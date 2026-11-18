@@ -844,23 +844,27 @@ h3 + .course-list {
   background: var(--court-tint);
 }
 
+/* Monospaced, so one- and two-digit numbers line up. */
 .lesson-nav-num {
   flex: none;
-  min-width: 1.4rem;
+  min-width: 2ch;
   text-align: right;
-  font-family: var(--font-display);
-  font-weight: 800;
+  font-family: var(--font-code);
+  font-size: 0.95em;
+  font-weight: 600;
   color: var(--court);
 }
 
+/* The current lesson: a soft gold tint with a gold edge, so it stands out
+   without glaring. */
 .lesson-nav-list a[aria-current="page"] {
-  background: var(--shuttle);
-  color: #0b2545;
+  background: var(--shuttle-tint);
+  box-shadow: inset 3px 0 0 var(--shuttle);
   font-weight: 700;
 }
 
 .lesson-nav-list a[aria-current="page"] .lesson-nav-num {
-  color: #0b2545;
+  color: var(--ink);
 }
 
 /* A gold dot for lessons ticked off as "can say it". */
@@ -875,7 +879,7 @@ h3 + .course-list {
 }
 
 .lesson-nav-list a[aria-current="page"] .lesson-nav-done {
-  background: #0b2545;
+  background: var(--ink);
 }
 
 @media (min-width: 75rem) {
