@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Building the query step by step</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="assets/style.css">
+  <style>
+    /* Page-specific: the court diagram. */
+    .court text {
+      font-family: "Atkinson Hyperlegible", system-ui, sans-serif;
+      font-weight: 700;
+    }
+
+    /* The SQL pieces on the server side are code, so they use the code
+       font. */
+    .court .sql {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-weight: 600;
+    }
+
+    /* Shapes filled with the court colour, so court lines don't show
+       through them. */
+    .court .solid {
+      fill: var(--court);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .court .solid {
+        fill: #0f4d3b;
+      }
+    }
+
+    /* Code in the caption sits on the green court, so it needs a see-through
+       background and white text to stay readable. */
+    .court figcaption code {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+    }
+
+    /* Long addresses like ?sort=player.name;DROP TABLE player may break in
+       running text, so phones never scroll sideways. */
+    p > code {
+      overflow-wrap: anywhere;
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+
+    <header class="lesson-head">
+      <a class="back" href="index.html">All lessons</a>
+      <h1>An algorithmic approach chosen over a simpler one, and why</h1>
+      <p class="meta">Lesson 5. About 10 minutes, or 2 if you only read the numbered lines.</p>
+    </header>
+
+    <figure class="court">
+      <svg viewBox="0 0 640 420" role="img" aria-labelledby="court-title">
+        <title id="court-title">A badminton court seen from above. The browser is on the left and the server on the right, with the net down the middle. On the browser side are the four form boxes: Name, Country, Event and Sort by. Each one crosses the net to its own piece of the query on the server side. The name piece, LIKE ?, is always there. The country and event pieces are dashed, because they are only added if chosen (3). The sort becomes ORDER BY, looked up in SORT_OPTIONS (5).</title>
+        <defs>
+          <marker id="q-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="#ffffff"/>
+          </marker>
+        </defs>
+
+        <!-- Court lines: outer boundary, singles sidelines, long and short
+             service lines, centre lines. Faint, so the query stands out. -->
+        <g fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2">
+          <rect x="16" y="16" width="608" height="388"/>
+          <path d="M16 39H624 M16 381H624 M50 16V404 M590 16V404 M230 16V404 M410 16V404 M16 210H230 M410 210H624"/>
+        </g>
+
+        <!-- The net -->
+        <line x1="320" y1="8" x2="320" y2="412" stroke="#ffffff" stroke-width="5"/>
+        <circle cx="320" cy="8" r="6" fill="#ffffff"/>
+        <circle cx="320" cy="412" r="6" fill="#ffffff"/>
+
+        <g fill="#ffffff" font-size="30">
+          <text x="40" y="74">Browser</text>
+          <text x="600" y="74" text-anchor="end">Server</text>
+        </g>
+
+        <!-- Browser side: the four boxes of the search form -->
+        <g stroke="#ffffff" stroke-width="3">
+          <rect class="solid" x="44" y="104" width="180" height="48" rx="8"/>
+          <rect class="solid" x="44" y="176" width="180" height="48" rx="8"/>
+          <rect class="solid" x="44" y="248" width="180" height="48" rx="8"/>
+          <rect class="solid" x="44" y="320" width="180" height="48" rx="8"/>
+        </g>
+        <g fill="#ffffff" font-size="28">
+          <text x="62" y="138">Name</text>
+          <text x="62" y="210">Country</text>
+          <text x="62" y="282">Event</text>
+          <text x="62" y="354">Sort by</text>
+        </g>
+
+        <!-- Each box crosses the net to its own piece of the query -->
+        <g fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round">
+          <path d="M232 128H350" marker-end="url(#q-head)"/>
+          <path d="M232 200H350" marker-end="url(#q-head)"/>
+          <path d="M232 272H350" marker-end="url(#q-head)"/>
+          <path d="M232 344H350" marker-end="url(#q-head)"/>
+        </g>
+
+        <!-- Server side: the query, piece by piece. Solid pieces are always
+             there; dashed pieces are only added if chosen. -->
+        <g stroke="#ffffff" stroke-width="3">
+          <rect class="solid" x="362" y="104" width="240" height="48" rx="8"/>
+          <rect class="solid" x="362" y="176" width="240" height="48" rx="8" stroke-dasharray="10 7"/>
+          <rect class="solid" x="362" y="248" width="240" height="48" rx="8" stroke-dasharray="10 7"/>
+          <rect class="solid" x="362" y="320" width="240" height="48" rx="8"/>
+        </g>
+        <g class="sql" fill="#ffffff" font-size="26" text-anchor="middle">
+          <text x="482" y="136">name LIKE ?</text>
+          <text x="482" y="208">country = ?</text>
+          <text x="482" y="280">event = ?</text>
+          <text x="482" y="352">ORDER BY</text>
+        </g>
+
+        <!-- Step markers -->
+        <g fill="#ffd65c" stroke="#0b2545" stroke-width="2">
+          <circle cx="602" cy="236" r="17"/>
+          <circle cx="602" cy="344" r="17"/>
+        </g>
+        <g fill="#0b2545" font-size="22" text-anchor="middle">
+          <text x="602" y="244">3</text>
+          <text x="602" y="352">5</text>
+        </g>
+      </svg>
+      <figcaption>Each form box becomes its own piece of the query. The name search is always there, the dashed pieces are only added if you picked them (3), and the sort is looked up in <code>SORT_OPTIONS</code> (5). The numbers match the steps.</figcaption>
+    </figure>
+
+    <section aria-labelledby="answer-heading">
+      <h2 id="answer-heading">The answer</h2>
+      <p>The numbered lines are what you say in the viva. Open a step to see how
+        it works. You saw <code>listPlayers()</code> run once in
+        <a href="0001-search-click-to-screen.html#step-4">lesson 1, step 4</a>.
+        This lesson is about why it's built that way. The example is a real
+        filter: Country Japan, Event Women's singles, Sort by Youngest first,
+        with the name box left empty.</p>
+      <div class="toolbar">
+        <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
+        <button class="button" type="button" data-practise aria-pressed="false">Practise: hide the answers</button>
+      </div>
+
+      <ol class="steps">
+        <li class="step" id="step-1">
+          <p class="say">The simpler way is what the tutorial taught: one fixed query that never changes. The tutorial's <code>listExtension()</code> just runs <code>SELECT * FROM extension</code>, and my first <code>listPlayers()</code> was the same, one query that always got all 20 players.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">Algorithm</p>
+                <p>A set of steps that solves a problem. Algorithms are built
+                  from three things: sequence (steps in order), selection
+                  (<code>if</code> statements that choose what runs) and
+                  iteration (loops that repeat).</p>
+              </aside>
+
+              <p>This is the tutorial's whole query function. The SQL is
+                written out once, and the function never changes it:</p>
+
+              <pre><code>def listExtension():
+    con = sql.connect("database/data_source.db")
+    cur = con.cursor()
+    data = cur.execute(<mark>"SELECT * FROM extension"</mark>).fetchall()
+    con.close()
+    return data</code></pre>
+
+              <p>My first version (the commit "add player database and
+                catalogue cards") worked the same way. It had a JOIN to get
+                the country name, but still no <code>WHERE</code>, so every
+                visit showed all 20 players:</p>
+
+              <pre><code>def listPlayers():
+    ...
+    data = cur.execute(
+        "SELECT player.player_id, player.name, country.name, ... "
+        "FROM player "
+        "JOIN country ON player.country_id = country.country_id "
+        "<mark>ORDER BY player.event, player.world_rank</mark>"
+    ).fetchall()</code></pre>
+
+              <p>Then I added a name box and two drop-downs. The simplest way
+                to keep one fixed query would be to put every filter in it all
+                the time, using <code>LIKE</code> with <code>%</code> on both
+                sides. When nothing is picked the value is <code>%%</code>,
+                which matches anything, so you'd need no <code>if</code>
+                statements at all:</p>
+
+              <pre><code>-- The simpler way (I didn't use this)
+WHERE player.name LIKE ?
+AND country.name <mark>LIKE ?</mark>
+AND player.event <mark>LIKE ?</mark></code></pre>
+
+              <p>Step 2 shows why that breaks. (The tutorial does show
+                <code>LIKE</code> once, as a practice query typed into the SQL
+                file: <code>WHERE language LIKE '#BASH'</code>. Its app never
+                uses it.)</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-2">
+          <p class="say">That doesn't work, because <code>LIKE</code> matches part of the text, and a filter needs an exact match. Picking Men's singles would also match Women's singles, because "Women's singles" has "men's singles" inside it. That gives 20 players instead of 10.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <p><code>%</code> means "any characters", and
+                <code>LIKE</code> in SQLite ignores capital letters. So
+                <code>'%Men''s singles%'</code> matches any event with
+                "men's singles" anywhere in it, and "Wo<mark>men's
+                singles</mark>" has it. Run both in sqlite3 and see:</p>
+
+              <pre><code>SELECT COUNT(*) FROM player
+WHERE event <mark>LIKE '%Men''s singles%'</mark>;
+<mark>20</mark>
+
+SELECT COUNT(*) FROM player
+WHERE event <mark>= 'Men''s singles'</mark>;
+<mark>10</mark></code></pre>
+
+              <p>(The <code>''</code> is how you write an apostrophe inside
+                SQL text.) So the filters have to use <code>=</code>, which
+                only matches the whole text exactly. How <code>LIKE</code> and
+                <code>=</code> work is in
+                <a href="0004-two-query-methods.html">lesson 4</a>.</p>
+
+              <p>But <code>=</code> can't sit in a fixed query either. With
+                no country picked, the value is <code>""</code>, and
+                <code>country.name = ''</code> matches no player at all, so
+                the page would be empty. The only way out is to leave the
+                filter out completely when nothing is picked. That's why the
+                query has to be built step by step.</p>
+
+              <p>The fixed query has a second problem: it always checks all
+                three conditions, even the ones you didn't use.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-3">
+          <p class="say">So <code>listPlayers()</code> builds the query step by step. It always starts with the name search, <code>WHERE player.name LIKE ?</code>. Then one <code>if</code> adds <code>AND country.name = ?</code> only if I picked a country, and another adds <code>AND player.event = ?</code> only if I picked an event.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">Sequence and selection</p>
+                <p>The lines run top to bottom, one after another: that's
+                  sequence. Each <code>if</code> decides whether the next
+                  lines run at all: that's selection. These two are the whole
+                  algorithm here.</p>
+              </aside>
+
+              <p>The query starts as text in a variable called
+                <code>sql_text</code>. The name part is always in, because you
+                type part of a name, like <code>yu</code>. An empty name box
+                becomes <code>%%</code>, which matches every name, so this
+                part can always stay.</p>
+
+              <pre><code>sql_text = (
+    "SELECT player.player_id, player.name, country.name, ... "
+    "FROM player "
+    "JOIN country ON player.country_id = country.country_id "
+    "<mark>WHERE player.name LIKE ?</mark>"
+)
+...
+<mark>if country != "":</mark>
+    sql_text = sql_text + " AND country.name = ?"
+    ...
+<mark>if event != "":</mark>
+    sql_text = sql_text + " AND player.event = ?"
+    ...</code></pre>
+
+              <p><code>!= ""</code> means "isn't empty". "All countries" and
+                "All events" send an empty value, so their <code>if</code> is
+                skipped. Each new piece starts with a space, so the words
+                don't run into each other.</p>
+
+              <p>For Japan and Women's singles, both <code>if</code>s are
+                true, so the finished <code>WHERE</code> part is:</p>
+
+              <pre><code>-- always there
+WHERE player.name LIKE ?
+-- added: you picked <mark>Japan</mark>
+AND country.name = ?
+-- added: you picked <mark>Women's singles</mark>
+AND player.event = ?</code></pre>
+
+              <p>With only Japan picked, the third line is never added. With
+                nothing picked, the query is just the name search, and you
+                get all 20 players.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-4">
+          <p class="say">Each time it adds a <code>?</code>, it adds the matching value to a list called <code>values</code> straight away. sqlite3 fills the <code>?</code> marks in order, so the list must be in the same order. For my example it's <code>%%</code>, <code>Japan</code>, then <code>Women's singles</code>.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">List</p>
+                <p>A Python list keeps its items in the order you put them in.
+                  <code>.append()</code> adds one more to the end.</p>
+              </aside>
+
+              <p>The list starts with the name pattern. Every
+                <code>append</code> sits right under the line that adds its
+                <code>?</code>, so they can never get out of step:</p>
+
+              <pre><code>values = [<mark>"%" + search + "%"</mark>]
+if country != "":
+    sql_text = sql_text + " AND country.name = ?"
+    <mark>values.append(country)</mark>
+if event != "":
+    sql_text = sql_text + " AND player.event = ?"
+    <mark>values.append(event)</mark>
+...
+data = cur.execute(sql_text, <mark>values</mark>).fetchall()</code></pre>
+
+              <p><code>execute</code> puts the first value into the first
+                <code>?</code>, the second into the second, and so on:</p>
+
+              <pre><code>1st ?  player.name LIKE ?
+       gets "<mark>%%</mark>"
+2nd ?  country.name = ?
+       gets "<mark>Japan</mark>"
+3rd ?  player.event = ?
+       gets "<mark>Women's singles</mark>"</code></pre>
+
+              <p>If the order were wrong, it would look for a country called
+                Women's singles and find 0 players. If a value were missing,
+                sqlite3 stops with an error:
+                <code>Incorrect number of bindings supplied. The current
+                statement uses 2, and there are 1 supplied.</code></p>
+
+              <p>Why the values travel in a separate list and are never typed
+                into the SQL is in
+                <a href="0004-two-query-methods.html">lesson 4</a>.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-5">
+          <p class="say">For sorting I used a dictionary, <code>SORT_OPTIONS</code>, instead of a long if/elif chain. It matches each Sort by choice to its <code>ORDER BY</code> text, and <code>.get(sort, DEFAULT_ORDER)</code> gives world ranking order if nothing is picked. Adding a new sort is one line in the dictionary, plus one option in the drop-down.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">Dictionary</p>
+                <p>A set of key and value pairs. You give it a key and it hands
+                  back the value, without checking every option one by one.
+                  <code>.get(key, default)</code> gives the default if the key
+                  isn't there.</p>
+              </aside>
+
+              <p>The dictionary sits at the top of
+                <code>database_manager.py</code>. Each key matches the value
+                of one Sort by option in <code>index.html</code>, like
+                <code>&lt;option value="youngest"&gt;</code>:</p>
+
+              <pre><code>SORT_OPTIONS = {
+    "name": "player.name ASC",
+    "name_desc": "player.name DESC",
+    "<mark>youngest</mark>": "<mark>player.date_of_birth DESC, player.name ASC</mark>",
+}
+
+DEFAULT_ORDER = "player.world_rank, player.event"
+...
+order_by = <mark>SORT_OPTIONS.get(sort, DEFAULT_ORDER)</mark>
+sql_text = sql_text + " ORDER BY " + order_by</code></pre>
+
+              <p>Youngest first sends <code>sort=youngest</code>, so
+                <code>.get</code> finds the key. My Japan example comes out as
+                Tomoka Miyazaki (<code>2006-08-17</code>), Akane Yamaguchi,
+                then Nozomi Okuhara. World ranking sends an empty
+                <code>sort</code>, which isn't a key, so you get
+                <code>DEFAULT_ORDER</code>.</p>
+
+              <p>This is the if/elif chain I didn't write. It gives the same
+                answers, but it's longer, and every new sort means
+                another two lines in the middle of the function:</p>
+
+              <pre><code># The if/elif way (I didn't use this)
+if sort == "name":
+    order_by = "player.name ASC"
+elif sort == "name_desc":
+    order_by = "player.name DESC"
+elif sort == "youngest":
+    order_by = "player.date_of_birth DESC, player.name ASC"
+else:
+    order_by = DEFAULT_ORDER</code></pre>
+
+              <p>With the dictionary, all the choices are in one place at the
+                top of the file. To add Country A to Z, I'd add one line,
+                <code>"country": "country.name ASC"</code>, and one
+                <code>&lt;option value="country"&gt;</code> in
+                <code>index.html</code>.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-6">
+          <p class="say">The sort is the one part that can't use a <code>?</code>, because a placeholder can only stand for a value, not a column name or a word like <code>DESC</code>. So <code>SORT_OPTIONS</code> is also a whitelist: only text I wrote can go after <code>ORDER BY</code>. If someone types <code>?sort=player.name;DROP TABLE player</code> in the address, it isn't a key, so they just get the default order.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">Whitelist</p>
+                <p>A list of the only things allowed (also called an
+                  allow-list). Anything not on it is refused, or swapped for a
+                  safe default.</p>
+              </aside>
+
+              <p>So what would <code>ORDER BY ?</code> do? A placeholder is
+                always filled in as a plain value. If I sent
+                <code>"player.name DESC"</code>, SQLite would sort by that bit
+                of text itself, which is the same for every row, so nothing
+                moves. Try it in sqlite3: the players come out in table order,
+                Christo Popov, Kunlavut Vitidsarn, Anders Antonsen, not Z to
+                A.</p>
+
+              <p>So the sort choice is never put into the SQL. It's only used
+                to look up a key. Someone changes the address by hand:</p>
+
+              <pre><code>/?sort=<mark>player.name;DROP TABLE player</mark>
+
+# that sort isn't a key, so
+SORT_OPTIONS.get(sort, DEFAULT_ORDER)
+# gives the default:
+"<mark>player.world_rank, player.event</mark>"</code></pre>
+
+              <p>The text after <code>ORDER BY</code> is always one of four
+                things I wrote myself. The attacker's text is just thrown
+                away.</p>
+
+              <p>This is in my testing log as test M3-9: the page showed all
+                20 cards in the default order, and the player table still had
+                20 rows afterwards.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-7">
+          <p class="say">So my way is better in three ways: the filters match exactly, the query only has the parts I asked for, and nothing the user types ever becomes part of the SQL. The cost is that the finished SQL is never written out in one place, so I wrote the full versions in <code>my_queries.sql</code> to test them.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <p>A better algorithm isn't always faster. Mine is better
+                because it's right (Men's singles gives 10, not 20), safer
+                (the user's text only travels in <code>values</code>, and the
+                sort goes through the whitelist) and easier to change (a new
+                filter is one more <code>if</code>, a new sort is one more
+                line).</p>
+
+              <p>The downside is that you can't read the query in one go: it's
+                stuck together at run time, so a typo like a missing space
+                would only show up when that filter is picked. That's why
+                <code>database/my_queries.sql</code>, section 5, has each
+                finished query written out with example values, and how many
+                rows to expect:</p>
+
+              <pre><code>-- Search, country and event together. Every AND must be true for a row
+-- to be kept. Expect <mark>3 rows</mark> (Japanese women's singles players).
+...
+WHERE player.name LIKE '%a%'
+AND country.name = 'Japan'
+AND player.event = 'Women''s singles'</code></pre>
+
+              <p>My testing log has the same checks in the app (tests M3-1 to
+                M3-9): each filter on its own, Japan and Women's singles
+                together (3 players), and every sort.</p>
+            </div>
+          </details>
+        </li>
+      </ol>
+    </section>
+
+    <section class="also" aria-labelledby="also-heading">
+      <h2 id="also-heading">They might also ask</h2>
+      <p>Different questions on the same topic. Same ideas, said another way.</p>
+      <dl class="also-list">
+        <dt>Why can't <code>ORDER BY</code> use a <code>?</code>?</dt>
+        <dd>
+          <p class="say">A placeholder can only stand for a value, not a column name or a word like <code>DESC</code>. So the sort choice is looked up in my <code>SORT_OPTIONS</code> whitelist, and anything else, like <code>?sort=player.name;DROP TABLE player</code>, just gets the default order.</p>
+          <p class="also-link"><a href="#step-6">See step 6</a>, and <a href="0004-two-query-methods.html">lesson 4</a> for how <code>?</code> stops SQL injection</p>
+        </dd>
+
+        <dt>Where do you use sequence, selection and iteration?</dt>
+        <dd>
+          <p class="say">In <code>listPlayers()</code> the lines run top to bottom, which is sequence, and the two <code>if</code> statements decide whether to add the country and event filters, which is selection. The iteration is in <code>index.html</code>: a <code>for</code> loop goes through the rows and makes one card for each.</p>
+          <p class="also-link"><a href="#step-3">See step 3</a>, and <a href="0001-search-click-to-screen.html#step-5">lesson 1, step 5</a> for the loop</p>
+        </dd>
+
+        <dt>How would you add another filter, like left or right-handed?</dt>
+        <dd>
+          <p class="say">I'd add one more <code>if</code> to <code>listPlayers()</code>: if <code>plays</code> isn't empty, add <code>AND player.plays = ?</code> and append <code>plays</code> to <code>values</code>. Then I'd add a Plays drop-down to the form and read it in <code>index()</code>. Nothing else in the query changes.</p>
+          <p class="also-link"><a href="#step-3">See step 3</a> and <a href="#step-4">step 4</a></p>
+        </dd>
+      </dl>
+    </section>
+
+    <section class="quiz" aria-labelledby="quiz-heading">
+      <h2 id="quiz-heading">Check yourself</h2>
+      <p>One go at each. Your answer is marked straight away.</p>
+
+      <fieldset>
+        <legend>Why don't the Country and Event filters use <code>LIKE</code>?</legend>
+        <label><input type="radio" name="q1" value="right"> Men's singles would also match Women's singles</label>
+        <label><input type="radio" name="q1" value="wrong"> LIKE is too slow for small tables</label>
+        <label><input type="radio" name="q1" value="wrong"> LIKE cannot be used with a placeholder</label>
+        <p class="why"><code>LIKE '%Men''s singles%'</code> matches the text anywhere and ignores capitals, so it finds all 20 players. <code>=</code> only matches the whole text, which gives the 10 men. (The name search does use <code>LIKE ?</code>, so placeholders are fine.)</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Why must the <code>values</code> list be in the same order as the <code>?</code> marks?</legend>
+        <label><input type="radio" name="q2" value="right"> sqlite3 fills the marks in order</label>
+        <label><input type="radio" name="q2" value="wrong"> Python sorts the list before running</label>
+        <label><input type="radio" name="q2" value="wrong"> The database reads the list backwards</label>
+        <p class="why">The first value goes into the first <code>?</code>, the second into the second, and so on. Swap Japan and Women's singles and it looks for a country called Women's singles, which finds nobody.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Why is <code>SORT_OPTIONS</code> a dictionary instead of an if/elif chain?</legend>
+        <label><input type="radio" name="q3" value="right"> Shorter, and all choices in one place</label>
+        <label><input type="radio" name="q3" value="wrong"> Dictionaries run SQL faster than if statements</label>
+        <label><input type="radio" name="q3" value="wrong"> if/elif cannot compare two strings in Python</label>
+        <p class="why">Both give the same answer. The dictionary is shorter, sits at the top of the file, and a new sort is one line. <code>.get(sort, DEFAULT_ORDER)</code> does the job of the <code>else</code>.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Someone opens <code>/?sort=player.name;DROP TABLE player</code>. What happens?</legend>
+        <label><input type="radio" name="q4" value="right"> The default ranking order, table untouched</label>
+        <label><input type="radio" name="q4" value="wrong"> The player table is deleted completely</label>
+        <label><input type="radio" name="q4" value="wrong"> Flask shows an error page instead</label>
+        <p class="why">That text isn't a key in <code>SORT_OPTIONS</code>, so <code>.get</code> gives <code>DEFAULT_ORDER</code>. Only text I wrote ever goes after <code>ORDER BY</code>. Test M3-9 in the testing log shows 20 cards, and the table still has 20 rows.</p>
+      </fieldset>
+
+      <fieldset>
+        <p class="from-earlier">From lesson 3</p>
+        <legend>Why is <code>world_rank</code> stored as an <code>INTEGER</code>?</legend>
+        <label><input type="radio" name="q5" value="right"> So rank 10 sorts after rank 9</label>
+        <label><input type="radio" name="q5" value="wrong"> So the cards can show the rank</label>
+        <label><input type="radio" name="q5" value="wrong"> So the rank takes less disk space</label>
+        <p class="why">Text sorts one character at a time, so "10" would come right after "1". As a number it sorts 1 to 10, which is what <code>DEFAULT_ORDER</code>, <code>player.world_rank, player.event</code>, needs.</p>
+      </fieldset>
+
+      <fieldset>
+        <p class="from-earlier">From lesson 2</p>
+        <legend>You searched for <code>yu</code> yesterday. Why does that search open offline today?</legend>
+        <label><input type="radio" name="q6" value="right"> The cache saved that exact address</label>
+        <label><input type="radio" name="q6" value="wrong"> The whole database is copied over</label>
+        <label><input type="radio" name="q6" value="wrong"> The browser remembers every page forever</label>
+        <p class="why">Network first saved a clone of the page with <code>cache.put</code>, under the full address including the query string. Offline, <code>caches.match</code> finds it. A search you never did isn't there.</p>
+      </fieldset>
+
+      <p class="quiz-score" aria-live="polite"></p>
+      <button class="button" type="button" data-quiz-retry hidden>Try again</button>
+    </section>
+
+    <section class="say-it" aria-labelledby="say-heading">
+      <h2 id="say-heading">Say it out loud</h2>
+      <p>Press "Practise: hide the answers" at the top, then say each step
+        out loud. Click a blurred line to check it.</p>
+      <p>If they ask you to show it, open <code>database_manager.py</code> at
+        <code>SORT_OPTIONS</code> and <code>listPlayers()</code>. Then pick
+        Japan and Women's singles in the app and point out that you get 3
+        players, and that the address has
+        <code>country=Japan&amp;<wbr>event=Women%27s+singles</code> in
+        it.</p>
+      <label class="check">
+        <input type="checkbox" data-done-lesson="0005">
+        I can say this answer without looking
+      </label>
+    </section>
+
+    <footer class="lesson-foot">
+      <p>Read more: <a href="https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html">SQL Injection Prevention Cheat Sheet, from OWASP</a>.
+        Its "Allow-list input validation" part says a placeholder can't stand
+        for a column name or <code>ASC</code>/<code>DESC</code>, and maps the
+        user's choice to fixed text, the same idea as
+        <code>SORT_OPTIONS</code>.</p>
+      <p class="muted">Stuck on something? Ask Claude to explain it another way.</p>
+      <nav class="pager" aria-label="Lessons">
+        <a href="0004-two-query-methods.html">Previous: Two ways to query</a>
+        <a href="0006-fetch-fails-offline.html">Next: When a fetch fails offline</a>
+      </nav>
+    </footer>
+
+  </main>
+  <script src="assets/lesson.js"></script>
+</body>
+</html>

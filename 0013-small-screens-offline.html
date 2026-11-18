@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Small screens and offline</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="assets/style.css">
+  <style>
+    /* Page-specific: the court diagram and the table of screen widths. */
+    .court text {
+      font-family: "Atkinson Hyperlegible", system-ui, sans-serif;
+      font-weight: 700;
+    }
+
+    /* Shapes filled with the court colour, so court lines don't show
+       through them. */
+    .court .solid {
+      fill: var(--court);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .court .solid {
+        fill: #0f4d3b;
+      }
+    }
+
+    /* Code in the caption sits on the green court, so it needs a see-through
+       background and white text to stay readable. */
+    .court figcaption code {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+    }
+
+    /* Long values in running text may break, so phones never scroll
+       sideways. */
+    p > code,
+    li > code {
+      overflow-wrap: anywhere;
+    }
+
+    .how-body ul {
+      padding-left: 1.25rem;
+    }
+
+    .widths {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0 0 1rem;
+      font-size: 1rem;
+    }
+
+    .widths th,
+    .widths td {
+      padding: 0.4rem 0.5rem;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+    }
+
+    .widths th {
+      font-family: var(--font-display);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+
+    <header class="lesson-head">
+      <a class="back" href="index.html">All lessons</a>
+      <h1>How did you ensure the UI remains usable on small screens and offline?</h1>
+      <p class="meta">Lesson 13. About 8 minutes, or 2 if you only read the numbered lines.</p>
+    </header>
+
+    <figure class="court">
+      <svg viewBox="0 0 640 420" role="img" aria-labelledby="court-title">
+        <title id="court-title">A badminton court seen from above. The browser is on the left and the server on the right, with the net down the middle. The server sends the same style.css over the net to a laptop and a phone. The laptop shows three columns of cards (2) and the phone shows one column with its menu stacked (3). Below them on the browser side is the cache, which the server's files are saved into for offline (6).</title>
+        <defs>
+          <marker id="rs-head" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="#ffffff"/>
+          </marker>
+        </defs>
+
+        <!-- Court lines: outer boundary, singles sidelines, long and short
+             service lines, centre lines. Faint, so the devices stand out. -->
+        <g fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2">
+          <rect x="16" y="16" width="608" height="388"/>
+          <path d="M16 39H624 M16 381H624 M50 16V404 M590 16V404 M230 16V404 M410 16V404 M16 210H230 M410 210H624"/>
+        </g>
+
+        <!-- The net -->
+        <line x1="320" y1="8" x2="320" y2="412" stroke="#ffffff" stroke-width="5"/>
+        <circle cx="320" cy="8" r="6" fill="#ffffff"/>
+        <circle cx="320" cy="412" r="6" fill="#ffffff"/>
+
+        <g fill="#ffffff" font-size="30">
+          <text x="40" y="74">Browser</text>
+          <text x="600" y="74" text-anchor="end">Server</text>
+        </g>
+
+        <!-- Laptop: three columns of cards -->
+        <rect class="solid" x="40" y="104" width="168" height="110" rx="8" stroke="#ffffff" stroke-width="3"/>
+        <rect x="24" y="218" width="200" height="12" rx="5" fill="#ffffff"/>
+        <g fill="#ffffff" fill-opacity="0.25" stroke="#ffffff" stroke-width="2">
+          <rect x="50" y="120" width="44" height="80" rx="4"/>
+          <rect x="102" y="120" width="44" height="80" rx="4"/>
+          <rect x="154" y="120" width="44" height="80" rx="4"/>
+        </g>
+        <g fill="#ffffff" fill-opacity="0.75">
+          <rect x="56" y="126" width="32" height="32" rx="3"/>
+          <rect x="108" y="126" width="32" height="32" rx="3"/>
+          <rect x="160" y="126" width="32" height="32" rx="3"/>
+          <rect x="56" y="166" width="32" height="5" rx="2"/>
+          <rect x="108" y="166" width="32" height="5" rx="2"/>
+          <rect x="160" y="166" width="32" height="5" rx="2"/>
+          <rect x="56" y="177" width="24" height="5" rx="2"/>
+          <rect x="108" y="177" width="24" height="5" rx="2"/>
+          <rect x="160" y="177" width="24" height="5" rx="2"/>
+        </g>
+
+        <!-- Phone: menu stacked, one column of cards -->
+        <rect class="solid" x="238" y="126" width="66" height="128" rx="12" stroke="#ffffff" stroke-width="3"/>
+        <g fill="#ffffff" fill-opacity="0.75">
+          <rect x="255" y="138" width="32" height="6" rx="3"/>
+          <rect x="249" y="150" width="12" height="5" rx="2"/>
+          <rect x="265" y="150" width="12" height="5" rx="2"/>
+          <rect x="281" y="150" width="12" height="5" rx="2"/>
+        </g>
+        <rect x="249" y="162" width="44" height="80" rx="4" fill="#ffffff" fill-opacity="0.25" stroke="#ffffff" stroke-width="2"/>
+        <g fill="#ffffff" fill-opacity="0.75">
+          <rect x="255" y="168" width="32" height="32" rx="3"/>
+          <rect x="255" y="208" width="32" height="5" rx="2"/>
+          <rect x="255" y="219" width="24" height="5" rx="2"/>
+        </g>
+
+        <g fill="#ffffff" font-size="24" text-anchor="middle">
+          <text x="124" y="290">3 columns</text>
+          <text x="256" y="290">1 column</text>
+        </g>
+
+        <!-- Server: one CSS file -->
+        <rect class="solid" x="424" y="96" width="160" height="110" rx="8" stroke="#ffffff" stroke-width="3"/>
+        <text x="504" y="160" font-size="26" fill="#ffffff" text-anchor="middle">style.css</text>
+
+        <!-- The same file goes over the net to both screens. -->
+        <g fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round">
+          <path d="M418 116H218" marker-end="url(#rs-head)"/>
+          <path d="M418 190H314" marker-end="url(#rs-head)"/>
+        </g>
+
+        <!-- Cache, on the browser side -->
+        <path class="solid" d="M70 330 v40 a40,11 0 0 0 80,0 v-40" stroke="#ffffff" stroke-width="3"/>
+        <ellipse class="solid" cx="110" cy="330" rx="40" ry="11" stroke="#ffffff" stroke-width="3"/>
+        <text x="110" y="366" font-size="22" fill="#ffffff" text-anchor="middle">Cache</text>
+
+        <!-- 6: saved for offline -->
+        <path d="M440 212 C440 320 360 352 162 352" fill="none" stroke="#ffffff" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round" marker-end="url(#rs-head)"/>
+        <g fill="#ffffff" font-size="24" text-anchor="end">
+          <text x="600" y="294">Saved for</text>
+          <text x="600" y="322">offline</text>
+        </g>
+
+        <!-- Step markers -->
+        <g fill="#ffd65c" stroke="#0b2545" stroke-width="2">
+          <circle cx="40" cy="104" r="17"/>
+          <circle cx="238" cy="244" r="17"/>
+          <circle cx="70" cy="330" r="17"/>
+        </g>
+        <g fill="#0b2545" font-size="22" text-anchor="middle">
+          <text x="40" y="112">2</text>
+          <text x="238" y="252">3</text>
+          <text x="70" y="338">6</text>
+        </g>
+      </svg>
+      <figcaption>The same <code>style.css</code> crosses the net to every screen. The laptop fits three columns of cards (2), the phone fits one with the menu stacked (3), and the cache keeps pages for when the net is down (6). The numbers match the steps.</figcaption>
+    </figure>
+
+    <section aria-labelledby="answer-heading">
+      <h2 id="answer-heading">The answer</h2>
+      <p>The numbered lines are what you say in the viva. Open a step to see how
+        it works. Steps 1 to 5 are small screens, which is most of the answer.
+        Steps 6 and 7 are offline, and only cover what the user sees.</p>
+      <div class="toolbar">
+        <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
+        <button class="button" type="button" data-practise aria-pressed="false">Practise: hide the answers</button>
+      </div>
+
+      <ol class="steps">
+        <li class="step" id="step-1">
+          <p class="say">Every page gets the viewport meta tag from <code>layout.html</code>. It tells a phone to make the page as wide as its screen. Without it, a phone pretends to be a desktop about 980px wide and shrinks the whole page, so the text is tiny.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <p><code>layout.html</code> is the shared frame that every page
+                extends, so this one line is on Home, Add me and About:</p>
+
+              <pre><code>&lt;meta name="viewport" content="<mark>width=device-width</mark>, <mark>initial-scale=1.0</mark>"&gt;</code></pre>
+
+              <aside class="idea">
+                <p class="idea-name">Viewport</p>
+                <p>The part of the page you can see in the window. On a phone,
+                  that's the screen.</p>
+              </aside>
+
+              <p>Phone browsers came out when most websites were only built
+                for computers. So unless a page says otherwise, a phone lays it
+                out as if the screen were about 980px wide, then zooms out to
+                fit it all in.</p>
+
+              <p><code>width=device-width</code> makes the page exactly as wide
+                as the screen, for example 375px on an iPhone SE.
+                <code>initial-scale=1.0</code> means start at normal size, with
+                no zoom.</p>
+
+              <p>Everything in steps 2 and 3 depends on this line. Without it,
+                the phone would think it's 980px wide, so the phone rules in
+                step 3 would never switch on.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-2">
+          <p class="say">The player cards are in a CSS grid with <code>repeat(auto-fit, minmax(15rem, 17.5rem))</code>. The browser works out how many columns fit, so a laptop gets three, a tablet two and a phone one, without me writing separate code for each screen.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">CSS grid</p>
+                <p>A way to lay things out in rows and columns.
+                  <code>grid-template-columns</code> says how many columns
+                  there are and how wide each one is.</p>
+              </aside>
+
+              <p>This is the rule for the box that holds the cards, in
+                <code>static/css/style.css</code>:</p>
+
+              <pre><code>.container {
+  display: grid;
+  grid-template-columns: repeat(<mark>auto-fit</mark>, minmax(<mark>15rem</mark>, <mark>17.5rem</mark>));
+  justify-content: center;
+  gap: 1rem;
+}</code></pre>
+
+              <aside class="idea">
+                <p class="idea-name">auto-fit and minmax</p>
+                <p><code>minmax(15rem, 17.5rem)</code> means each column is
+                  between 15rem and 17.5rem wide. <code>auto-fit</code> means
+                  "make as many columns as will fit". So the number of columns
+                  changes by itself with the screen.</p>
+              </aside>
+
+              <p>1rem is 16px, so a column is up to 280px wide and the gap is
+                16px. The page is at most 900px wide with 8px of padding on
+                each side, so the cards get at most 884px. I loaded the app at
+                each width and Chrome gave exactly these columns, each 280px
+                wide:</p>
+
+              <table class="widths">
+                <thead>
+                  <tr><th>Window</th><th>Room for cards</th><th>Columns</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>320px</td><td>304px</td><td>1</td></tr>
+                  <tr><td>375px</td><td>359px</td><td>1</td></tr>
+                  <tr><td>768px</td><td>752px</td><td>2</td></tr>
+                  <tr><td>1280px</td><td>884px</td><td>3</td></tr>
+                </tbody>
+              </table>
+
+              <p>Three columns need 3 × 280 plus two 16px gaps, which is
+                872px. That fits in 884px but not in 752px, so a tablet gets
+                two. One card needs 280px, which fits even on a 320px
+                phone.</p>
+
+              <p><code>justify-content: center</code> keeps a short row of
+                cards in the middle. At first the columns were
+                <code>minmax(15rem, 1fr)</code>, where <code>1fr</code> means
+                "share out all the spare space". With only one or two results,
+                a card stretched across the whole page, so I capped it at
+                17.5rem. That's row 20 of the testing log.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-3">
+          <p class="say">I have one media query, for screens 600px wide or less. On a phone it stacks the logo above the menu links and puts each label above its box, so the search form becomes one neat column.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">Media query and breakpoint</p>
+                <p>A media query is a block of CSS that only applies when
+                  something is true, like "the window is 600px wide or less".
+                  The width where the layout changes is called a
+                  breakpoint.</p>
+              </aside>
+
+              <p>It's the last part of <code>style.css</code>, so its rules win
+                over the ones above it. Shortened:</p>
+
+              <pre><code>@media (<mark>max-width: 600px</mark>) {
+  nav {
+    flex-direction: <mark>column</mark>;
+    justify-content: center;
+  }
+  ...
+  .form-field {
+    flex: 1 1 100%;
+    flex-direction: <mark>column</mark>;
+    align-items: stretch;
+  }
+}</code></pre>
+
+              <p>At 320px and 375px the rules are on: the logo and title sit on
+                top, the three links go underneath, and each label sits above a
+                full-width box. At 768px and 1280px they're off: logo and menu
+                side by side, and the form fields in a row. I checked this in
+                Chrome at all four widths.</p>
+
+              <aside class="idea">
+                <p class="idea-name">Flexbox and flex-wrap</p>
+                <p>Flexbox lines items up in a row (or a column).
+                  <code>flex-wrap: wrap</code> lets them drop onto the next row
+                  when there's no room, instead of spilling off the side. The
+                  menu and the search form both use it.</p>
+              </aside>
+
+              <p>Each label and its box are inside one
+                <code>.form-field</code> div, so when the form wraps they move
+                together and a label is never left on its own at the end of a
+                line.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-4">
+          <p class="say">I mostly use relative units, <code>rem</code> and <code>%</code>, instead of fixed pixels. The photos are <code>width: 100%</code> of their card with <code>aspect-ratio: 1 / 1</code>, so they stay square whatever the card's width, and long web addresses on the About page are allowed to break so they never push the page wider.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">Relative units</p>
+                <p><code>rem</code> is a multiple of the page's normal text
+                  size, which is 16px unless the user changes it.
+                  <code>%</code> is a share of the box it's inside. A
+                  <code>px</code> size never changes.</p>
+              </aside>
+
+              <p>The photo fills the card's width, and the height follows from
+                the width:</p>
+
+              <pre><code>.card-image {
+  width: <mark>100%</mark>;
+  aspect-ratio: <mark>1 / 1</mark>;
+  object-fit: cover;
+  object-position: top;
+}</code></pre>
+
+              <p><code>object-fit: cover</code> crops the photo to fill the
+                square instead of stretching it, and
+                <code>object-position: top</code> keeps the player's face in
+                view.</p>
+
+              <p>Padding, gaps and text sizes are in <code>rem</code>, like
+                <code>padding: 0.5rem</code> and <code>font-size: 1rem</code>.
+                If someone sets bigger text in their browser, everything in
+                <code>rem</code> grows with it, including the card columns, so
+                fewer cards fit across and nothing gets squashed. Why that
+                matters for accessibility is in
+                <a href="0012-accessibility.html">lesson 12</a>.</p>
+
+              <p>A long web address has no spaces, so normally it can't break
+                and would make the page wider than a phone:</p>
+
+              <pre><code>.about-container {
+  overflow-wrap: <mark>anywhere</mark>;
+}</code></pre>
+
+              <p>A few sizes are still <code>px</code> on purpose: the 900px
+                page width, the 600px breakpoint and the 44px menu links, which
+                is the size that's easy to tap with a finger.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-5">
+          <p class="say">I tested every page at 320, 375, 768 and 1280px wide in Chrome's device toolbar. The first time, at 375px the menu was 420px wide, so the page scrolled sideways and About was cut off. After I fixed it, all 16 checks passed: the page is never wider than the window.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <p>The device toolbar is in Chrome DevTools (Cmd + Shift + M on
+                a Mac, Ctrl + Shift + M on Windows). It lets you set the window
+                to any width. The four widths stand for:</p>
+
+              <ul>
+                <li>320px: the narrowest phones still around</li>
+                <li>375px: an iPhone SE</li>
+                <li>768px: a tablet held upright</li>
+                <li>1280px: a laptop</li>
+              </ul>
+
+              <p>I checked four pages (Home, Home with
+                <code>?country=Japan</code>, Add me and About) at each width.
+                That's 4 × 4 = 16 checks. For each one, the page's full width
+                had to equal the window's width. If the page is wider, you can
+                scroll sideways, which is what you don't want on a phone.</p>
+
+              <p>What testing found at 375px, from the testing log:</p>
+
+              <ul>
+                <li>Row 1: the menu didn't fit, so the page was 420px wide. I
+                  added <code>flex-wrap</code> to the menu and the 600px media
+                  query from step 3.</li>
+                <li>Row 2: when the form wrapped, labels ended up apart from
+                  their boxes. I put each pair in a <code>.form-field</code>
+                  div.</li>
+              </ul>
+
+              <p>The whole testing story is in
+                <a href="0017-testing.html">lesson 17</a>, and the changes it
+                led to are in <a href="0018-refining-after-testing.html">lesson 18</a>.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-6">
+          <p class="say">For offline, my service worker saves the main pages, the CSS and all 20 photos on the first visit. After that, every page and any search I've done before still opens with no internet. A search I've never done isn't saved, so it shows my own "You are offline" message instead of the browser's error page.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <p>How the service worker does this is
+                <a href="0002-service-worker-caching.html">lesson 2</a>. Here's
+                just what the user sees, with the network turned off:</p>
+
+              <ul>
+                <li>Home, Add me and About all open, even if you never clicked
+                  Add me or About. They're on the list saved at install
+                  (<a href="0002-service-worker-caching.html#step-2">lesson 2, step 2</a>).</li>
+                <li>A search you did online, like
+                  <code>/?search=yu</code>, opens with its photos, as it was
+                  last time.</li>
+                <li>A new search, like <code>/?search=xyz</code>, isn't saved,
+                  so you get this message
+                  (<a href="0002-service-worker-caching.html#step-5">lesson 2, step 5</a>):</li>
+              </ul>
+
+              <pre><code>You are offline, and this page has not been visited before, so it is not saved on this device.</code></pre>
+
+              <p>One thing doesn't work offline: sending the Add me form. It
+                fails and nothing is saved, so you have to send it again once
+                you're back online. What happens when a fetch fails is
+                <a href="0006-fetch-fails-offline.html">lesson 6</a>.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-7">
+          <p class="say">The app uses the device's own system font, so it never downloads anything from another website, and it looks the same offline. Favourites are saved in <code>localStorage</code> on the device, so starring players works offline too.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <pre><code>body {
+  font-family: <mark>system-ui</mark>, "Segoe UI", Roboto, sans-serif;
+}</code></pre>
+
+              <p><code>system-ui</code> means "the font this device already
+                uses": San Francisco on an iPhone or Mac, Segoe UI on Windows,
+                Roboto on Android. It's already on the device, so there's
+                nothing to download.</p>
+
+              <p>An earlier version used Google Fonts. That was an extra
+                download from another website, so it was slower, the styling
+                broke offline, and every visit told Google the user's IP
+                address. That's row 7 of the testing log. I checked in the
+                browser: every file the home page loads now comes from
+                <code>127.0.0.1:5001</code>, the app itself.</p>
+
+              <p>Favourites never touch the server.
+                <code>favourites.js</code> saves the starred
+                <code>player_id</code> numbers in <code>localStorage</code>
+                (<a href="0001-search-click-to-screen.html#step-7">lesson 1, step 7</a>),
+                and the script itself is saved at install. So offline you can
+                still star a player and tick "Show favourites only".</p>
+            </div>
+          </details>
+        </li>
+      </ol>
+    </section>
+
+    <section class="also" aria-labelledby="also-heading">
+      <h2 id="also-heading">They might also ask</h2>
+      <p>Different questions on the same topic. Same ideas, said another way.</p>
+      <dl class="also-list">
+        <dt>Why cards and not a table like the BWF website?</dt>
+        <dd>
+          <p class="say">Cards fit a phone one per row and still have room for a photo. A table with lots of columns would have to scroll sideways on a phone, which is exactly what my width tests check for.</p>
+          <p class="also-link"><a href="#step-2">See step 2</a>, and <a href="0011-layout-and-tasks.html">lesson 11</a> for the layout</p>
+        </dd>
+
+        <dt>What doesn't work offline?</dt>
+        <dd>
+          <p class="say">Sending the Add me form. It's a POST, and my service worker only saves GET requests, so offline the sign-up fails and nothing is saved. A search I've never done before doesn't work either, because there's no saved copy of it.</p>
+          <p class="also-link"><a href="#step-6">See step 6</a>, and <a href="0006-fetch-fails-offline.html">lesson 6</a></p>
+        </dd>
+      </dl>
+    </section>
+
+    <section class="quiz" aria-labelledby="quiz-heading">
+      <h2 id="quiz-heading">Check yourself</h2>
+      <p>One go at each. Your answer is marked straight away.</p>
+
+      <fieldset>
+        <legend>At 768px wide, how many columns of cards does the home page show?</legend>
+        <label><input type="radio" name="q1" value="right"> Two, because three columns need 872px</label>
+        <label><input type="radio" name="q1" value="wrong"> Three, because every screen gets three</label>
+        <label><input type="radio" name="q1" value="wrong"> One, because the media query applies</label>
+        <p class="why">The cards get 752px. Three 280px columns plus two gaps need 872px, so only two fit. The media query only switches on at 600px or less.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>What would a phone do if the viewport meta tag was missing?</legend>
+        <label><input type="radio" name="q2" value="right"> Lay the page out desktop-wide and shrink it</label>
+        <label><input type="radio" name="q2" value="wrong"> Refuse to load the style sheet at all</label>
+        <label><input type="radio" name="q2" value="wrong"> Turn the whole page sideways into landscape mode</label>
+        <p class="why">Without it, a phone pretends to be about 980px wide and zooms out, so the text is tiny. It would also stop the 600px media query from ever switching on.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>On a phone, what puts each label above its box?</legend>
+        <label><input type="radio" name="q3" value="right"> <code>flex-direction: column</code> inside the 600px media query</label>
+        <label><input type="radio" name="q3" value="wrong"> The grid's auto-fit making only one column</label>
+        <label><input type="radio" name="q3" value="wrong"> The viewport meta tag at the top</label>
+        <p class="why">Inside <code>@media (max-width: 600px)</code>, each <code>.form-field</code> turns from a row into a column, so the label sits on top. The grid only lays out the cards.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>You're offline and open About, which you've never clicked before. What happens?</legend>
+        <label><input type="radio" name="q4" value="right"> It opens, because install already saved it</label>
+        <label><input type="radio" name="q4" value="wrong"> You get the offline message, status 503</label>
+        <label><input type="radio" name="q4" value="wrong"> The browser shows its own error page</label>
+        <p class="why"><code>/about.html</code> is on the list the service worker saves when it installs, so it's in the cache before you ever click it. The offline message is only for pages that aren't saved, like a new search.</p>
+      </fieldset>
+
+      <fieldset>
+        <p class="from-earlier">From lesson 2</p>
+        <legend>You change <code>CACHE_NAME</code> from <code>v5</code> to <code>v6</code>. What does the activate event do?</legend>
+        <label><input type="radio" name="q5" value="right"> Deletes every cache that isn't the current one</label>
+        <label><input type="radio" name="q5" value="wrong"> Copies the old files into the new cache</label>
+        <label><input type="radio" name="q5" value="wrong"> Keeps all the old caches as offline backups</label>
+        <p class="why">It goes through <code>caches.keys()</code> and deletes any cache whose name isn't <code>CACHE_NAME</code>, so <code>shuttle-stars-v5</code> is removed and only <code>v6</code> is left.</p>
+      </fieldset>
+
+      <fieldset>
+        <p class="from-earlier">From lesson 3</p>
+        <legend>Where are the player photos stored?</legend>
+        <label><input type="radio" name="q6" value="right"> As files, with only the path in the database</label>
+        <label><input type="radio" name="q6" value="wrong"> Inside the player table, stored as one big value</label>
+        <label><input type="radio" name="q6" value="wrong"> On the BWF website, downloaded again every single time</label>
+        <p class="why">The <code>image</code> column holds a path like <code>static/images/players/akane-yamaguchi.jpg</code>. Each photo is a normal file with its own address, which is also why the service worker can save it for offline.</p>
+      </fieldset>
+
+      <p class="quiz-score" aria-live="polite"></p>
+      <button class="button" type="button" data-quiz-retry hidden>Try again</button>
+    </section>
+
+    <section class="say-it" aria-labelledby="say-heading">
+      <h2 id="say-heading">Say it out loud</h2>
+      <p>Press "Practise: hide the answers" at the top, then say each step
+        out loud. Click a blurred line to check it.</p>
+      <p>If they ask you to show it, open DevTools, press Cmd + Shift + M and
+        pick iPhone SE: one column and the stacked menu. Then switch to
+        Responsive and drag the width wider, and watch the cards go from one
+        column to two, then three.</p>
+      <label class="check">
+        <input type="checkbox" data-done-lesson="0013">
+        I can say this answer without looking
+      </label>
+    </section>
+
+    <footer class="lesson-foot">
+      <p>Read more: <a href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Responsive_Design">Responsive design, on MDN</a>.
+        It covers the viewport meta tag, media queries and flexible grids, the
+        same three tools you used.</p>
+      <p class="muted">Stuck on something? Ask Claude to explain it another way.</p>
+      <nav class="pager" aria-label="Lessons">
+        <a href="0012-accessibility.html">Previous: Accessibility guidelines</a>
+        <a href="0014-code-structure.html">Next: How the code is organised</a>
+      </nav>
+    </footer>
+
+  </main>
+  <script src="assets/lesson.js"></script>
+</body>
+</html>

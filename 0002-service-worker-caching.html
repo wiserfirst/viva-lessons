@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Service worker caching</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="assets/style.css">
+  <style>
+    /* Page-specific: the court diagram and the three fetch outcomes. */
+    .court text {
+      font-family: "Atkinson Hyperlegible", system-ui, sans-serif;
+      font-weight: 700;
+    }
+
+    /* Shapes filled with the court colour, so court lines don't show
+       through them. */
+    .court .solid {
+      fill: var(--court);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .court .solid {
+        fill: #0f4d3b;
+      }
+    }
+
+    /* Long addresses in running text may break, so phones never scroll
+       sideways. */
+    p > code {
+      overflow-wrap: anywhere;
+    }
+
+    .outcomes {
+      display: grid;
+      gap: 0.75rem;
+      margin: 0 0 1rem;
+    }
+
+    @media (min-width: 48rem) {
+      .outcomes {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .outcome {
+      border: 1px solid var(--line);
+      border-top: 5px solid var(--court);
+      border-radius: var(--radius-small);
+      padding: 0.6rem 0.8rem 0.2rem;
+      font-size: 1rem;
+      line-height: 1.45;
+    }
+
+    .outcome.cached {
+      border-top-color: var(--shuttle);
+    }
+
+    .outcome.missing {
+      border-top-color: var(--wrong);
+    }
+
+    .outcome-name {
+      font-family: var(--font-display);
+      font-weight: 700;
+      margin: 0 0 0.15rem;
+    }
+
+    .outcome-url {
+      margin: 0 0 0.5rem;
+    }
+
+    .outcome dl {
+      margin: 0;
+    }
+
+    .outcome dt {
+      font-size: 0.85rem;
+      color: var(--ink-soft);
+    }
+
+    .outcome dd {
+      margin: 0 0 0.5rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+
+    <header class="lesson-head">
+      <a class="back" href="index.html">All lessons</a>
+      <h1>How does your service worker handle caching?</h1>
+      <p class="meta">Lesson 2. About 10 minutes, or 2 if you only read the numbered lines.</p>
+    </header>
+
+    <figure class="court">
+      <svg viewBox="0 0 640 360" role="img" aria-labelledby="court-title">
+        <title id="court-title">A badminton court seen from above. The page is on the left and the server on the right, with the net down the middle. The service worker stands at the net on the page's side, with the cache below it. Requests go over the net to the server first, and only go to the cache when the net is down.</title>
+        <defs>
+          <marker id="sw-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#ffffff"/>
+          </marker>
+        </defs>
+
+        <!-- Court lines -->
+        <g fill="none" stroke="#ffffff">
+          <rect x="12" y="12" width="616" height="336" rx="4" stroke-width="3" stroke-opacity="0.6"/>
+          <line x1="244" y1="12" x2="244" y2="348" stroke-width="2" stroke-opacity="0.3"/>
+          <line x1="396" y1="12" x2="396" y2="348" stroke-width="2" stroke-opacity="0.3"/>
+          <line x1="12" y1="180" x2="244" y2="180" stroke-width="2" stroke-opacity="0.3"/>
+          <line x1="396" y1="180" x2="628" y2="180" stroke-width="2" stroke-opacity="0.3"/>
+        </g>
+
+        <!-- The net -->
+        <line x1="320" y1="12" x2="320" y2="348" stroke="#ffffff" stroke-width="6"/>
+        <circle cx="320" cy="12" r="8" fill="#ffffff"/>
+        <circle cx="320" cy="348" r="8" fill="#ffffff"/>
+
+        <!-- Page (browser) -->
+        <text x="88" y="96" font-size="28" fill="#ffffff" text-anchor="middle">Page</text>
+        <rect class="solid" x="32" y="116" width="112" height="92" rx="10" stroke="#ffffff" stroke-width="3"/>
+        <line x1="32" y1="138" x2="144" y2="138" stroke="#ffffff" stroke-width="3"/>
+        <circle cx="46" cy="127" r="3.5" fill="#ffffff"/>
+        <circle cx="58" cy="127" r="3.5" fill="#ffffff"/>
+        <circle cx="70" cy="127" r="3.5" fill="#ffffff"/>
+        <rect x="46" y="152" width="70" height="8" rx="4" fill="#ffffff" fill-opacity="0.7"/>
+        <rect x="46" y="168" width="84" height="8" rx="4" fill="#ffffff" fill-opacity="0.7"/>
+        <rect x="46" y="184" width="52" height="8" rx="4" fill="#ffffff" fill-opacity="0.7"/>
+
+        <!-- Server -->
+        <text x="544" y="96" font-size="28" fill="#ffffff" text-anchor="middle">Server</text>
+        <g stroke="#ffffff" stroke-width="3">
+          <rect class="solid" x="488" y="117" width="112" height="26" rx="6"/>
+          <rect class="solid" x="488" y="149" width="112" height="26" rx="6"/>
+          <rect class="solid" x="488" y="181" width="112" height="26" rx="6"/>
+          <line x1="522" y1="130" x2="584" y2="130" stroke-opacity="0.6"/>
+          <line x1="522" y1="162" x2="584" y2="162" stroke-opacity="0.6"/>
+          <line x1="522" y1="194" x2="584" y2="194" stroke-opacity="0.6"/>
+        </g>
+        <circle cx="505" cy="130" r="4" fill="#ffd65c"/>
+        <circle cx="505" cy="162" r="4" fill="#ffd65c"/>
+        <circle cx="505" cy="194" r="4" fill="#ffd65c"/>
+
+        <!-- Page to worker: every request goes to the worker first -->
+        <line x1="148" y1="162" x2="186" y2="162" stroke="#ffffff" stroke-width="4" marker-end="url(#sw-head)"/>
+
+        <!-- Service worker, at the net on the page's side -->
+        <rect x="192" y="126" width="104" height="72" rx="14" fill="#ffffff"/>
+        <text x="244" y="157" font-size="24" fill="#0b2545" text-anchor="middle">Service</text>
+        <text x="244" y="184" font-size="24" fill="#0b2545" text-anchor="middle">worker</text>
+
+        <!-- 4: over the net to the server, and back -->
+        <line x1="302" y1="162" x2="478" y2="162" stroke="#ffffff" stroke-width="4" marker-start="url(#sw-head)" marker-end="url(#sw-head)"/>
+        <text x="404" y="134" font-size="24" fill="#ffffff" text-anchor="middle">Net first</text>
+
+        <!-- 5: down to the cache when the net is down -->
+        <line x1="244" y1="202" x2="244" y2="236" stroke="#ffffff" stroke-width="4" stroke-dasharray="6 6" marker-end="url(#sw-head)"/>
+        <text x="218" y="228" font-size="24" fill="#ffffff" text-anchor="end">Net down?</text>
+
+        <!-- Cache -->
+        <path class="solid" d="M198,252 v46 a46,12 0 0 0 92,0 v-46" stroke="#ffffff" stroke-width="3"/>
+        <ellipse class="solid" cx="244" cy="252" rx="46" ry="12" stroke="#ffffff" stroke-width="3"/>
+        <text x="244" y="295" font-size="24" fill="#ffffff" text-anchor="middle">Cache</text>
+
+        <!-- 2: install fills the cache from the server -->
+        <path d="M544,212 C544,284 420,284 298,280" fill="none" stroke="#ffffff" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round" marker-end="url(#sw-head)"/>
+        <text x="470" y="322" font-size="24" fill="#ffffff" text-anchor="middle">Saved at install</text>
+
+        <!-- Step markers -->
+        <g font-size="24" text-anchor="middle">
+          <circle cx="167" cy="134" r="17" fill="#ffd65c" stroke="#0b2545" stroke-width="2"/>
+          <text x="167" y="142" fill="#0b2545">1</text>
+          <circle cx="466" cy="271" r="17" fill="#ffd65c" stroke="#0b2545" stroke-width="2"/>
+          <text x="466" y="279" fill="#0b2545">2</text>
+          <circle cx="404" cy="162" r="17" fill="#ffd65c" stroke="#0b2545" stroke-width="2"/>
+          <text x="404" y="170" fill="#0b2545">4</text>
+          <circle cx="244" cy="219" r="17" fill="#ffd65c" stroke="#0b2545" stroke-width="2"/>
+          <text x="244" y="227" fill="#0b2545">5</text>
+        </g>
+      </svg>
+      <figcaption>The service worker stands at the net on your side. It always tries the net first (4) and only uses the cache when the net is down (5). The numbers match the steps below.</figcaption>
+    </figure>
+
+    <section aria-labelledby="answer-heading">
+      <h2 id="answer-heading">The answer</h2>
+      <p>The numbered lines are what you say in the viva. Open a step to see how
+        it works. You met the service worker in
+        <a href="0001-search-click-to-screen.html">lesson 1</a>: it catches
+        every request the page makes. This lesson is about what it saves, and
+        when.</p>
+      <div class="toolbar">
+        <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
+        <button class="button" type="button" data-practise aria-pressed="false">Practise: hide the answers</button>
+      </div>
+
+      <ol class="steps">
+        <li class="step" id="step-1">
+          <p class="say"><code>app.js</code> registers the service worker after the page loads. Flask serves it from <code>/serviceworker.js</code> at the root, because a service worker only controls pages inside the folder it comes from.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <p>Every page loads <code>app.js</code> from
+                <code>layout.html</code>. Once the page has finished loading,
+                it tells the browser where the worker file is:</p>
+
+              <pre><code>if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker
+      .register(<mark>"/serviceworker.js"</mark>)</code></pre>
+
+              <p>The <code>if</code> means an old browser with no service
+                workers skips this, and the app still works as a normal
+                website. Waiting for <code>load</code> means registering
+                doesn't slow the first page down.</p>
+
+              <aside class="idea">
+                <p class="idea-name">Scope</p>
+                <p>The scope is the set of pages a service worker controls:
+                  the folder its file is served from, and everything under it.
+                  Served from <code>/static/js/</code>, it would only control
+                  addresses starting with <code>/static/js/</code>, which is
+                  none of your pages.</p>
+              </aside>
+
+              <p>The file really lives in <code>static/js/</code>, so
+                <code>main.py</code> has a route that sends it from the root
+                address instead. Served from <code>/</code>, its scope is
+                <code>/</code>, so it controls every page.</p>
+
+              <pre><code>@app.route(<mark>"/serviceworker.js"</mark>)
+def serviceworker():
+    return app.send_static_file("js/serviceworker.js")</code></pre>
+
+              <aside class="idea">
+                <p class="idea-name">The lifecycle</p>
+                <p>A service worker goes through stages, and each one is an
+                  event the file listens for: install (once for each new
+                  version), activate (the new version takes over), then fetch
+                  (every request). Steps 2 to 5 follow that order.</p>
+              </aside>
+
+              <p>See it in DevTools: Application, then Service workers. You'll
+                see <code>serviceworker.js</code> with the status "activated
+                and is running".</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-2">
+          <p class="say">On install it opens a cache called <code>shuttle-stars-v6</code> and saves the main pages, CSS, scripts, icons and all 20 player photos with <code>cache.addAll</code>. Then it calls <code>skipWaiting</code>, so the new version takes over straight away.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <p>The first time the browser gets the worker file, it fires the
+                install event. The file has a list called <code>assets</code>
+                with 33 addresses: the three pages (<code>/</code>,
+                <code>/add.html</code>, <code>/about.html</code>), the CSS, two
+                scripts, the manifest, the logo, favicon and icons, and the 20
+                player photos.</p>
+
+              <aside class="idea">
+                <p class="idea-name">Cache Storage</p>
+                <p>A storage area in the browser for the service worker. Each
+                  cache has a name and holds pairs: a request (the address)
+                  and the response that came back (the file). It's separate
+                  from <code>localStorage</code>, where your favourites
+                  live.</p>
+              </aside>
+
+              <pre><code>const CACHE_NAME = "<mark>shuttle-stars-v6</mark>";
+
+self.addEventListener("install", function (event) {
+  event.waitUntil(
+    caches
+      .open(CACHE_NAME)
+      .then(function (cache) {
+        return <mark>cache.addAll(assets)</mark>;
+      })
+      .then(function () {
+        return <mark>self.skipWaiting()</mark>;
+      })
+  );
+});</code></pre>
+
+              <p><code>addAll</code> downloads every address on the list and
+                saves it. If one file fails, the whole install fails, so you
+                never get half a cache.</p>
+
+              <aside class="idea">
+                <p class="idea-name">Promises and waitUntil</p>
+                <p>Downloading takes time, so <code>open</code> and
+                  <code>addAll</code> give back a promise: "the answer will
+                  come later". <code>.then</code> runs the next part once it
+                  arrives. <code>event.waitUntil</code> tells the browser not
+                  to finish installing until the promise is done.</p>
+              </aside>
+
+              <p>Normally a new version then waits until every tab using the
+                old version is closed. <code>skipWaiting</code> skips that
+                wait, so it activates at once. (<code>self</code> means the
+                worker itself.)</p>
+
+              <p>See it in DevTools: Application, then Cache storage. Open
+                <code>shuttle-stars-v6</code> and you'll see all 33
+                addresses.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-3">
+          <p class="say">On activate it deletes every cache whose name isn't the current <code>CACHE_NAME</code>. I change the version number whenever the files change, so the old cache gets cleared out. Then <code>clients.claim</code> makes the pages already open use the new worker.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <p>Say you change some files and change <code>CACHE_NAME</code>
+                from <code>v5</code> to <code>v6</code>. Next time someone
+                opens the app, the browser sees that
+                <code>serviceworker.js</code> has changed and installs the new
+                version, which fills a new <code>shuttle-stars-v6</code> cache.
+                Then activate runs:</p>
+
+              <pre><code>self.addEventListener("activate", function (event) {
+  event.waitUntil(
+    caches
+      .keys()
+      .then(function (keys) {
+        return Promise.all(
+          keys.map(function (key) {
+            if (<mark>key !== CACHE_NAME</mark>) {
+              return caches.delete(key);
+            }
+          })
+        );
+      })
+      .then(function () {
+        return <mark>self.clients.claim()</mark>;
+      })
+  );
+});</code></pre>
+
+              <p><code>caches.keys()</code> gives the name of every cache, for
+                example <code>["shuttle-stars-v5", "shuttle-stars-v6"]</code>.
+                <code>v5</code> isn't the current name, so it's deleted and
+                only <code>v6</code> is left. (<code>Promise.all</code> just
+                waits for all the deletes to finish.)</p>
+
+              <aside class="idea">
+                <p class="idea-name">Why the version number</p>
+                <p>The browser only installs a new worker when
+                  <code>serviceworker.js</code> itself changes. Changing
+                  <code>CACHE_NAME</code> changes the file, so install runs
+                  again with fresh copies of all 33 files, and activate
+                  removes the old ones.</p>
+              </aside>
+
+              <p><code>clients.claim()</code> matters on the very first visit.
+                That page loaded before the worker existed, so without it the
+                page would only be controlled after a reload. Clients just
+                means the open pages.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-4">
+          <p class="say">On every request it ignores anything that isn't GET, like the Add me form. For a GET it's network first: it asks the server, and if it gets a 200 it saves a clone of the response with <code>cache.put</code>, because a response can only be read once.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <p>You search for <code>yu</code>. As you saw in lesson 1, the form sends
+                <code>GET /?search=yu&amp;country=&amp;event=&amp;sort=</code>
+                (from here on, <code>/?search=yu</code> for short). The
+                worker's fetch event runs first:</p>
+
+              <pre><code>self.addEventListener("fetch", function (event) {
+  if (event.request.method !== <mark>"GET"</mark>) {
+    return;
+  }
+
+  event.respondWith(
+    <mark>fetch(event.request)</mark>
+      .then(function (response) {
+        if (response.status === <mark>200</mark>) {
+          const copy = <mark>response.clone()</mark>;
+          caches.open(CACHE_NAME).then(function (cache) {
+            <mark>cache.put(event.request, copy)</mark>;
+          });
+        }
+        return response;
+      })</code></pre>
+
+              <p>The Add me form is a POST, so the function returns straight
+                away. The browser sends it normally and nothing is saved, which
+                also means Add me can't work offline.</p>
+
+              <aside class="idea">
+                <p class="idea-name">respondWith</p>
+                <p><code>event.respondWith</code> says "I'll give the page its
+                  response myself". Here that's whatever
+                  <code>fetch(event.request)</code> gets back from the
+                  server.</p>
+              </aside>
+
+              <p>Only a 200 is saved, so an error page like a 404 never
+                replaces a good copy. Saving under the same address replaces
+                the old copy, so the cache always has the newest version you've
+                seen. This is how searches get into the cache: nothing on the
+                install list covers them.</p>
+
+              <aside class="idea">
+                <p class="idea-name">Why clone</p>
+                <p>A response's body arrives as a stream, and reading it uses
+                  it up. The page and the cache both need to read it, so
+                  <code>clone()</code> makes a second copy, one for each.</p>
+              </aside>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-5">
+          <p class="say">If the network fails, it looks for a saved copy with <code>caches.match</code>. If there isn't one, it sends my own "You are offline" message with status 503, instead of the browser's error page.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <p><code>fetch</code> fails when it can't reach the server at
+                all: you're offline, or Flask isn't running. Then
+                <code>.catch</code> runs:</p>
+
+              <pre><code>.catch(function () {
+  return <mark>caches.match(event.request)</mark>.then(function (cached) {
+    if (cached) {
+      return cached;
+    }
+    return new Response(
+      "<mark>You are offline, and this page has not been visited before, so it is not saved on this device.</mark>",
+      { status: <mark>503</mark>, headers: { "Content-Type": "text/plain" } }
+    );
+  });
+})</code></pre>
+
+              <p>503 is the status code for "service unavailable". Put
+                together, one request can end three ways:</p>
+
+              <div class="outcomes">
+                <div class="outcome">
+                  <p class="outcome-name">Online</p>
+                  <p class="outcome-url"><code>/?search=yu</code></p>
+                  <dl>
+                    <dt>Network</dt>
+                    <dd>Works, status 200</dd>
+                    <dt>Cache</dt>
+                    <dd>Saves a clone with <code>cache.put</code></dd>
+                    <dt>You see</dt>
+                    <dd>The newest results</dd>
+                  </dl>
+                </div>
+                <div class="outcome cached">
+                  <p class="outcome-name">Offline, visited before</p>
+                  <p class="outcome-url"><code>/?search=yu</code></p>
+                  <dl>
+                    <dt>Network</dt>
+                    <dd>Fails, so <code>.catch</code> runs</dd>
+                    <dt>Cache</dt>
+                    <dd><code>caches.match</code> finds the copy</dd>
+                    <dt>You see</dt>
+                    <dd>The page as it was last time</dd>
+                  </dl>
+                </div>
+                <div class="outcome missing">
+                  <p class="outcome-name">Offline, never visited</p>
+                  <p class="outcome-url"><code>/?search=xyz</code></p>
+                  <dl>
+                    <dt>Network</dt>
+                    <dd>Fails, so <code>.catch</code> runs</dd>
+                    <dt>Cache</dt>
+                    <dd><code>caches.match</code> finds nothing</dd>
+                    <dt>You see</dt>
+                    <dd>The offline message, status 503</dd>
+                  </dl>
+                </div>
+              </div>
+
+              <aside class="idea">
+                <p class="idea-name">The address is the key</p>
+                <p><code>caches.match</code> looks for the exact address, query
+                  string included. So <code>/?search=yu</code> and
+                  <code>/?search=xyz</code> are different entries, and a search
+                  only works offline if you've done that exact search
+                  online.</p>
+              </aside>
+
+              <p>Try it: search for <code>yu</code>, then in DevTools open the Network tab
+                and tick Offline. Reload without changing the address. The page
+                still appears with no network, so the worker must have answered
+                from its cache. (The Size column says "(ServiceWorker)" even
+                online, because every request goes through the worker, so that
+                alone doesn't prove anything.) Now search for
+                <code>xyz</code>: you get the offline message.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-6">
+          <p class="say">I chose network first because rankings change, so online users always see the newest data, and pages they've visited still work offline. The downside is that on a slow connection you wait for the network to fail before you get the saved copy.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">Caching strategy</p>
+                <p>The rule for when to use the cache and when to use the
+                  network. These are the common ones.</p>
+              </aside>
+
+              <ul>
+                <li>Network first (yours): the newest data when online, the
+                  saved copy when not. A slow connection makes you wait.</li>
+                <li>Cache first: the saved copy straight away, and the network
+                  only if it isn't saved. Fast, but you could see old rankings
+                  for a long time.</li>
+                <li>Stale while revalidate: the saved copy straight away, and
+                  it updates the cache in the background, so you see the new
+                  data on your next visit.</li>
+              </ul>
+
+              <p>For a rankings catalogue, being right matters more than being
+                a moment faster, so network first fits. Your code also has no
+                time limit on <code>fetch</code>: on a weak signal it can hang
+                for a long time before it fails, and only then does the worker
+                try the cache. If asked what you'd improve, cache first would
+                suit files that never change, like the player photos.</p>
+            </div>
+          </details>
+        </li>
+      </ol>
+    </section>
+
+    <section class="also" aria-labelledby="also-heading">
+      <h2 id="also-heading">They might also ask</h2>
+      <p>Different questions on the same topic. Same ideas, said another way.</p>
+      <dl class="also-list">
+        <dt>What other caching strategies are there?</dt>
+        <dd>
+          <p class="say">Besides network first there's cache first, stale while revalidate, and the two simple ones, network only and cache only, which use just one with no backup. Cache first is the fastest but can show old data, so it suits files that never change, like the icons and player photos.</p>
+          <p class="also-link"><a href="#step-6">See step 6</a></p>
+        </dd>
+
+        <dt>What's the downside of network first?</dt>
+        <dd>
+          <p class="say">On a slow or patchy connection you have to wait for the network to fail before you get the saved copy. My <code>fetch</code> has no time limit, so that wait can be long.</p>
+          <p class="also-link"><a href="#step-6">See step 6</a></p>
+        </dd>
+
+        <dt>Why does a service worker need HTTPS?</dt>
+        <dd>
+          <p class="say">A service worker can catch and change every request, and it stays installed for later visits. Over plain HTTP, someone on the same Wi-Fi could swap the file as it downloads and plant their own worker, so browsers only allow it on HTTPS. Localhost, like my <code>127.0.0.1</code>, is allowed for testing, so it works on my laptop, but a real website would need HTTPS.</p>
+          <p class="also-link"><a href="#step-1">See step 1</a>, and <a href="0020-security.html">lesson 20</a> for how HTTPS works</p>
+        </dd>
+      </dl>
+    </section>
+
+    <section class="quiz" aria-labelledby="quiz-heading">
+      <h2 id="quiz-heading">Check yourself</h2>
+      <p>One go at each. Your answer is marked straight away.</p>
+
+      <fieldset>
+        <legend>You change <code>style.css</code> but forget to change <code>CACHE_NAME</code>. You're online. What do you see?</legend>
+        <label><input type="radio" name="q1" value="right"> The new style, because the network comes first</label>
+        <label><input type="radio" name="q1" value="wrong"> The old style, because the cache never changes</label>
+        <label><input type="radio" name="q1" value="wrong"> An error, because the cache and file disagree</label>
+        <p class="why">Network first asks the server every time you're online, so you get the new file, and <code>cache.put</code> replaces the old copy. The version number matters for offline: it makes install download all 33 files again, so files you haven't opened since are fresh too.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Why does the fetch handler clone the response before saving it?</legend>
+        <label><input type="radio" name="q2" value="right"> A response body can only be read once</label>
+        <label><input type="radio" name="q2" value="wrong"> The cache only accepts copies, never the original</label>
+        <label><input type="radio" name="q2" value="wrong"> Cloning makes the saved copy smaller and faster</label>
+        <p class="why">The body is a stream, and reading it uses it up. The page reads one copy and <code>cache.put</code> reads the other.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>You're offline and search for a name you've never searched before. What do you see?</legend>
+        <label><input type="radio" name="q3" value="right"> The offline message the service worker makes itself</label>
+        <label><input type="radio" name="q3" value="wrong"> The results page from your last search instead</label>
+        <label><input type="radio" name="q3" value="wrong"> The browser's own error page with a dinosaur</label>
+        <p class="why">The search is part of the address, so <code>caches.match</code> finds nothing. Instead of the browser's error page, the worker builds its own response: "You are offline, and this page has not been visited before..." with status 503.</p>
+      </fieldset>
+
+      <fieldset>
+        <p class="from-earlier">From lesson 1</p>
+        <legend>Why does your search end up in the address bar?</legend>
+        <label><input type="radio" name="q4" value="right"> The form uses GET, so values join the URL</label>
+        <label><input type="radio" name="q4" value="wrong"> Flask copies the search text into the address bar</label>
+        <label><input type="radio" name="q4" value="wrong"> The service worker adds it after saving the page</label>
+        <p class="why">With <code>method="get"</code> the browser puts every named box into the query string after the <code>?</code>. That's also why each different search gets its own entry in the cache.</p>
+      </fieldset>
+
+      <fieldset>
+        <p class="from-earlier">From lesson 1</p>
+        <legend>Why does the SQL use <code>?</code> placeholders instead of joining the search text in?</legend>
+        <label><input type="radio" name="q5" value="right"> So the user's text can never change the SQL</label>
+        <label><input type="radio" name="q5" value="wrong"> So Flask can fill them in from the form</label>
+        <label><input type="radio" name="q5" value="wrong"> So the search can ignore capital and small letters</label>
+        <p class="why">SQLite puts the values in as plain data, never as part of the command, so typed text can't change what the query does. That stops SQL injection.</p>
+      </fieldset>
+
+      <p class="quiz-score" aria-live="polite"></p>
+      <button class="button" type="button" data-quiz-retry hidden>Try again</button>
+    </section>
+
+    <section class="say-it" aria-labelledby="say-heading">
+      <h2 id="say-heading">Say it out loud</h2>
+      <p>Press "Practise: hide the answers" at the top, then say each step
+        out loud. Click a blurred line to check it.</p>
+      <label class="check">
+        <input type="checkbox" data-done-lesson="0002">
+        I can say this answer without looking
+      </label>
+    </section>
+
+    <footer class="lesson-foot">
+      <p>Read more: <a href="https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API/Using_Service_Workers">Using Service Workers (MDN)</a>,
+        the standard guide. It uses the same install, activate and fetch
+        events, with a cache first example to compare with yours.</p>
+      <p class="muted">Stuck on something? Ask Claude to explain it another way.</p>
+      <nav class="pager" aria-label="Lessons">
+        <a href="0001-search-click-to-screen.html">Previous: One search, from click to screen</a>
+        <a href="0003-data-schema.html">Next: Your data schema</a>
+      </nav>
+    </footer>
+
+  </main>
+  <script src="assets/lesson.js"></script>
+</body>
+</html>

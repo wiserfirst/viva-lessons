@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your data schema</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="assets/style.css">
+  <style>
+    /* Page-specific: the court diagram. */
+    .court text {
+      font-family: "Atkinson Hyperlegible", system-ui, sans-serif;
+      font-weight: 700;
+    }
+
+    /* Shapes filled with the court colour, so court lines don't show
+       through them. */
+    .court .solid {
+      fill: var(--court);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .court .solid {
+        fill: #0f4d3b;
+      }
+    }
+
+    /* Code in the caption sits on the green court, so it needs a see-through
+       background and white text to stay readable. */
+    .court figcaption code {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+    }
+
+    /* Long names like player.country_id may break in running text, so
+       phones never scroll sideways. */
+    p > code {
+      overflow-wrap: anywhere;
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+
+    <header class="lesson-head">
+      <a class="back" href="index.html">All lessons</a>
+      <h1>Explain your data schema and why it fits your catalogue</h1>
+      <p class="meta">Lesson 3. About 10 minutes, or 2 if you only read the numbered lines.</p>
+    </header>
+
+    <figure class="court">
+      <svg viewBox="0 0 640 420" role="img" aria-labelledby="court-title">
+        <title id="court-title">A badminton court seen from above. The browser is on the left and the server on the right, with the net down the middle. On the server side are three tables: player, country and contact_list. Player links down to country through country_id (3). The player table becomes the player cards on the browser side (1), and the country table becomes the Country drop-down, which shows Japan (4) (4). Contact_list stands on its own.</title>
+        <defs>
+          <marker id="db-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="#ffffff"/>
+          </marker>
+        </defs>
+
+        <!-- Court lines: outer boundary, singles sidelines, long and short
+             service lines, centre lines. Faint, so the tables stand out. -->
+        <g fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2">
+          <rect x="16" y="16" width="608" height="388"/>
+          <path d="M16 39H624 M16 381H624 M50 16V404 M590 16V404 M230 16V404 M410 16V404 M16 210H230 M410 210H624"/>
+        </g>
+
+        <!-- The net -->
+        <line x1="320" y1="8" x2="320" y2="412" stroke="#ffffff" stroke-width="5"/>
+        <circle cx="320" cy="8" r="6" fill="#ffffff"/>
+        <circle cx="320" cy="412" r="6" fill="#ffffff"/>
+
+        <g fill="#ffffff" font-size="30">
+          <text x="40" y="74">Browser</text>
+          <text x="600" y="74" text-anchor="end">Server</text>
+        </g>
+
+        <!-- Browser side: a player card and the Country drop-down -->
+        <rect class="solid" x="70" y="92" width="150" height="134" rx="10" stroke="#ffffff" stroke-width="3"/>
+        <rect x="84" y="106" width="52" height="52" rx="6" fill="#ffffff" fill-opacity="0.7"/>
+        <rect x="84" y="172" width="112" height="9" rx="4" fill="#ffffff" fill-opacity="0.7"/>
+        <rect x="84" y="190" width="90" height="9" rx="4" fill="#ffffff" fill-opacity="0.7"/>
+        <rect x="84" y="208" width="66" height="9" rx="4" fill="#ffffff" fill-opacity="0.7"/>
+        <text x="145" y="262" font-size="24" fill="#ffffff" text-anchor="middle">Player card</text>
+
+        <rect class="solid" x="54" y="282" width="182" height="44" rx="8" stroke="#ffffff" stroke-width="3"/>
+        <text x="70" y="312" font-size="24" fill="#ffffff">Japan (4)</text>
+        <path d="M208 298 L224 298 L216 309 z" fill="#ffffff"/>
+
+        <!-- Server side: the three tables -->
+        <g stroke="#ffffff" stroke-width="3">
+          <rect class="solid" x="360" y="92" width="240" height="114" rx="8"/>
+          <rect class="solid" x="360" y="262" width="240" height="70" rx="8"/>
+          <rect class="solid" x="360" y="348" width="240" height="44" rx="8"/>
+        </g>
+        <!-- Header bands -->
+        <rect x="361.5" y="93.5" width="237" height="38" rx="7" fill="#ffffff" fill-opacity="0.2"/>
+        <rect x="361.5" y="263.5" width="237" height="38" rx="7" fill="#ffffff" fill-opacity="0.2"/>
+        <!-- Rows -->
+        <g stroke="#ffffff" stroke-opacity="0.55" stroke-width="2">
+          <path d="M376 152H584 M376 170H584 M376 188H584 M376 318H584"/>
+        </g>
+        <g fill="#ffffff" text-anchor="middle">
+          <text x="480" y="121" font-size="26">player</text>
+          <text x="480" y="291" font-size="26">country</text>
+          <text x="480" y="378" font-size="24">contact_list</text>
+        </g>
+
+        <!-- 3: the foreign key from player down to country -->
+        <line x1="440" y1="206" x2="440" y2="262" stroke="#ffffff" stroke-width="4"/>
+        <text x="464" y="242" font-size="22" fill="#ffffff">country_id</text>
+
+        <!-- 1: each player row becomes a card. 4: the country table fills
+             the drop-down. Both cross the net back to the browser. -->
+        <g fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round">
+          <path d="M354 150H232" marker-end="url(#db-head)"/>
+          <path d="M354 304H246" marker-end="url(#db-head)"/>
+        </g>
+
+        <!-- Step markers -->
+        <g fill="#ffd65c" stroke="#0b2545" stroke-width="2">
+          <circle cx="282" cy="150" r="17"/>
+          <circle cx="440" cy="234" r="17"/>
+          <circle cx="282" cy="304" r="17"/>
+        </g>
+        <g fill="#0b2545" font-size="22" text-anchor="middle">
+          <text x="282" y="158">1</text>
+          <text x="440" y="242">3</text>
+          <text x="282" y="312">4</text>
+        </g>
+      </svg>
+      <figcaption>Three tables live on the server. Each player row becomes a card (1), player links to country by <code>country_id</code> (3), and the country table fills the drop-down (4). The numbers match the steps.</figcaption>
+    </figure>
+
+    <section aria-labelledby="answer-heading">
+      <h2 id="answer-heading">The answer</h2>
+      <p>The numbered lines are what you say in the viva. Open a step to see how
+        it works. The example player is Akane Yamaguchi, the women's singles
+        number 2 from Japan.</p>
+      <div class="toolbar">
+        <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
+        <button class="button" type="button" data-practise aria-pressed="false">Practise: hide the answers</button>
+      </div>
+
+      <ol class="steps">
+        <li class="step" id="step-1">
+          <p class="say">My database, <code>data_source.db</code>, has three tables. <code>player</code> has one row for each of the 20 players, and each row becomes one card on the home page. <code>country</code> has the 10 countries, and <code>contact_list</code> holds the people who join the mailing list on Add me.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">Table, row and column</p>
+                <p>A table is like one sheet of a spreadsheet. Each row is one
+                  record (one player), and each column is one fact about it
+                  (name, rank, country).</p>
+              </aside>
+
+              <p>Each table was made with <code>CREATE TABLE</code>. They're
+                all in <code>database/my_queries.sql</code>, sections 1 and 6.
+                This is the player table:</p>
+
+              <pre><code>CREATE TABLE player (
+  <mark>player_id</mark> INTEGER NOT NULL PRIMARY KEY,
+  name TEXT NOT NULL,
+  <mark>country_id</mark> INTEGER NOT NULL,
+  event TEXT NOT NULL,
+  world_rank INTEGER NOT NULL,
+  date_of_birth TEXT NOT NULL,
+  plays TEXT NOT NULL,
+  about TEXT NOT NULL,
+  image TEXT NOT NULL,
+  profile_url TEXT NOT NULL,
+  FOREIGN KEY (country_id) REFERENCES country(country_id)
+);</code></pre>
+
+              <aside class="idea">
+                <p class="idea-name">Schema</p>
+                <p>The plan of the database: which tables there are, their
+                  columns, the type of each column and its rules. The
+                  <code>CREATE TABLE</code> lines above are the schema. The
+                  rows are the data that fills it.</p>
+              </aside>
+
+              <p>The other two are small:</p>
+
+              <pre><code>CREATE TABLE country (
+  <mark>country_id</mark> INTEGER NOT NULL PRIMARY KEY,
+  name TEXT NOT NULL UNIQUE
+);
+
+CREATE TABLE contact_list (
+  <mark>id</mark> INTEGER PRIMARY KEY AUTOINCREMENT,
+  email TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL
+);</code></pre>
+
+              <p>Akane Yamaguchi's row in <code>player</code> looks like
+                this. It has everything her card needs:</p>
+
+              <pre><code>12 | Akane Yamaguchi | 8 | Women's singles | 2 |
+1997-06-06 | Right | Japanese player who has won ... |
+static/images/players/akane-yamaguchi.jpg |
+https://bwfbadminton.com/player/96312/akane-yamaguchi/</code></pre>
+
+              <p>Counting the rows gives 20 players and 10 countries.
+                <code>contact_list</code> has 0 rows right now: it only fills
+                up when someone joins on the Add me page.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-2">
+          <p class="say">Every table has a primary key: <code>player_id</code>, <code>country_id</code> and <code>id</code>. It's a number that's different for every row, so one number always means one player. My favourite stars save the <code>player_id</code>, not the name.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">Primary key</p>
+                <p>A column that gives every row its own ID. No two rows can
+                  share it and it can't be empty, so it's the quickest and
+                  safest way to point at exactly one row.</p>
+              </aside>
+
+              <pre><code>player_id INTEGER NOT NULL <mark>PRIMARY KEY</mark></code></pre>
+
+              <p>I numbered the players myself: men's singles ranks 1 to 10
+                are <code>player_id</code> 1 to 10, and women's singles ranks 1
+                to 10 are 11 to 20. Akane Yamaguchi is
+                <code>12</code>.</p>
+
+              <p>Each card's star button carries that number, and
+                <code>favourites.js</code> saves it in localStorage when you
+                star her:</p>
+
+              <pre><code>&lt;button class="fav-btn" data-player-id="{{ <mark>row[0]</mark> }}" ...&gt;
+
+localStorage "favourites": ["<mark>12</mark>"]</code></pre>
+
+              <p>A name would be a worse ID: two players could share a name,
+                or a spelling could be fixed later, and then the saved star
+                would point at nothing. The number never changes.</p>
+
+              <p>In <code>contact_list</code>, the <code>id</code> is
+                <code>AUTOINCREMENT</code>. That means the database picks the
+                next number by itself (1, 2, 3...) every time someone joins,
+                so the form never has to send one.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-3">
+          <p class="say">The player table doesn't store the country's name. It stores <code>country_id</code>, a foreign key that points to a row in the country table. One country can have many players, like Japan with 4, so it's a one-to-many relationship.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">Foreign key</p>
+                <p>A column that holds another table's primary key, to link a
+                  row to a row in that table. <code>player.country_id</code>
+                  holds a <code>country.country_id</code>.</p>
+              </aside>
+
+              <pre><code>country_id INTEGER NOT NULL,
+...
+<mark>FOREIGN KEY (country_id) REFERENCES country(country_id)</mark></code></pre>
+
+              <p>Akane Yamaguchi has <code>country_id</code> 8. Row 8 of the
+                country table is Japan:</p>
+
+              <pre><code>SELECT * FROM country WHERE country_id = 8;
+
+<mark>8</mark> | Japan</code></pre>
+
+              <aside class="idea">
+                <p class="idea-name">One-to-many</p>
+                <p>One row in one table links to many rows in another. One
+                  country has many players, but each player has only one
+                  country.</p>
+              </aside>
+
+              <p>Four players point at Japan:</p>
+
+              <pre><code>SELECT player_id, name, country_id FROM player
+WHERE country_id = 8;
+
+8  | Kodai Naraoka   | <mark>8</mark>
+12 | Akane Yamaguchi | <mark>8</mark>
+17 | Tomoka Miyazaki | <mark>8</mark>
+20 | Nozomi Okuhara  | <mark>8</mark></code></pre>
+
+              <p>To show "Japan" on the card, the search query uses a JOIN to
+                look up the name from the number. You met it in
+                <a href="0001-search-click-to-screen.html#step-4">lesson 1, step 4</a>.</p>
+
+              <p>If they ask what stops a player having a country that
+                doesn't exist: the <code>FOREIGN KEY</code> rule, but SQLite
+                only checks it after <code>PRAGMA foreign_keys = ON;</code> on
+                that connection. My app never adds players (I added all 20
+                from <code>my_queries.sql</code>), so it never needs to.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-4">
+          <p class="say">I split country out so each country's name is stored only once. That's called normalisation. My Country filter needs an exact match, so if Japan was typed into four player rows, one typo would hide that player. Now it can't, and the drop-down is read from the same table.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">Normalisation</p>
+                <p>Storing each fact only once, and linking tables with keys
+                  instead of copying the same data into lots of rows.</p>
+              </aside>
+
+              <p>Imagine the player table stored the country as text. Every
+                Japanese player repeats it, and a slip like this is easy to
+                make:</p>
+
+              <pre><code>Kodai Naraoka   | Japan
+Akane Yamaguchi | Japan
+Tomoka Miyazaki | <mark>japan</mark>
+Nozomi Okuhara  | Japan</code></pre>
+
+              <p>The filter in <code>listPlayers()</code> uses
+                <code>=</code>, which only matches exactly:</p>
+
+              <pre><code>sql_text = sql_text + " AND <mark>country.name = ?</mark>"</code></pre>
+
+              <p>So picking Japan would only find three players. With a
+                country table, Japan is written once, in row 8, and all four
+                players point at it. Fixing a spelling means changing one
+                row.</p>
+
+              <p>The Country drop-down comes from
+                <code>listCountries()</code>, which reads the country table and
+                counts each country's players. That's where
+                <code>Japan (4)</code> comes from, so the options always match
+                the data exactly. Adding a new country is just one new row.
+                The <code>GROUP BY</code> that does the counting is in
+                <a href="0004-two-query-methods.html">lesson 4</a>.</p>
+
+              <p><code>name</code> in the country table is also
+                <code>UNIQUE</code>, so the same country can't be added
+                twice.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-5">
+          <p class="say"><code>world_rank</code> is an <code>INTEGER</code>, so it sorts as a number: as text, 10 would come before 2. SQLite has no date type, so <code>date_of_birth</code> is text written year-month-day, like <code>1997-06-06</code>, which still sorts in date order. At first I only stored the birth year, but two players were born in 2005, so I changed to the full date.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">Data type</p>
+                <p>Every column says what kind of value it holds. In my
+                  schema, <code>INTEGER</code> is for whole numbers and
+                  <code>TEXT</code> is for words. The type decides how values
+                  are compared and sorted.</p>
+              </aside>
+
+              <p>Text is sorted one character at a time, like words in a
+                dictionary. So as text, "10" comes straight after "1", because
+                its first character is 1. Sorting the ranks as text in sqlite3
+                really gives:</p>
+
+              <pre><code>1, <mark>10</mark>, 2, 3, 4, 5, 6, 7, 8, 9</code></pre>
+
+              <p>Stored as an <code>INTEGER</code>, they sort 1 to 10, so the
+                default order <code>ORDER BY player.world_rank</code> is
+                right.</p>
+
+              <p>Dates work the other way round. Written as
+                <code>YYYY-MM-DD</code>, the biggest part (the year) comes
+                first, so sorting the text sorts the dates. The Youngest first
+                option in <code>database_manager.py</code> uses that:</p>
+
+              <pre><code>"youngest": "<mark>player.date_of_birth DESC</mark>, player.name ASC",</code></pre>
+
+              <p>DESC means latest date first, so Tomoka Miyazaki
+                (<code>2006-08-17</code>) comes first. Written day first, like
+                06-06-1997, sorting would compare the days first and the years
+                last, which is useless for age.</p>
+
+              <p>The change: the table first had <code>birth_year
+                INTEGER</code>. Alex Lanier and Alwi Farhan were both 2005, so
+                Youngest first couldn't tell them apart. I took the full dates
+                from the BWF profiles, rebuilt the player table, and logged it
+                in <code>my_queries.sql</code> section 7. Now Alwi Farhan
+                (<code>2005-05-12</code>) comes before Alex Lanier
+                (<code>2005-01-26</code>).</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-6">
+          <p class="say">Columns also have rules. Every player column is <code>NOT NULL</code>, so every card is complete, with no missing photo or rank. In <code>contact_list</code>, <code>email</code> is <code>UNIQUE</code>, so the database itself refuses the same email twice.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">Constraint</p>
+                <p>A rule on a column that the database checks every time a
+                  row is added or changed. <code>NOT NULL</code> means it can't
+                  be left empty. <code>UNIQUE</code> means no two rows can
+                  have the same value.</p>
+              </aside>
+
+              <p>Every new row has to follow the same columns and rules as the
+                ones already there. If I tried to add a player with no photo,
+                SQLite would refuse the whole row:</p>
+
+              <pre><code><mark>NOT NULL constraint failed: player.image</mark></code></pre>
+
+              <p>That's why every card can safely show a photo, a rank, a date
+                of birth and a BWF link. The template never has to check for
+                gaps.</p>
+
+              <p>If someone signs up again with an email that's already saved,
+                the insert fails like this:</p>
+
+              <pre><code>email TEXT NOT NULL <mark>UNIQUE</mark>
+
+<mark>UNIQUE constraint failed: contact_list.email</mark></code></pre>
+
+              <p><code>main.py</code> catches that error and shows a friendly
+                message instead. How the insert works, and the message, is in
+                <a href="0004-two-query-methods.html">lesson 4</a>.</p>
+
+              <p>If I added a new column later, I'd have to give it a type
+                and rules too, and fill it in for all 20 players, so the data
+                stays consistent.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-7">
+          <p class="say">The photos aren't stored inside the database. The <code>image</code> column just holds the file path, like <code>static/images/players/akane-yamaguchi.jpg</code>. That keeps the database small, and each photo is a normal file with its own address, so the service worker can save it for offline.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <p>The template puts a <code>/</code> in front of the path and
+                uses it as the image address:</p>
+
+              <pre><code>&lt;img class="card-image" src="/{{ <mark>row[8]</mark> }}" alt="Photo of {{ row[1] }}" loading="lazy"&gt;</code></pre>
+
+              <p>So the browser asks for
+                <code>/static/images/players/akane-yamaguchi.jpg</code>, and
+                Flask sends it from the <code>static</code> folder like any
+                other file.</p>
+
+              <p>The numbers: the whole database is 36 KB, and the 20 photos
+                together are about 450 KB. With the photos inside, the
+                database would be over ten times bigger, and Flask would need
+                extra code to send each picture. As files, the database only
+                stores one short line of text for each photo.</p>
+
+              <p>Because each photo has its own address, the service worker
+                can list all 20 and save them when it installs. That's in
+                <a href="0002-service-worker-caching.html#step-2">lesson 2, step 2</a>.</p>
+            </div>
+          </details>
+        </li>
+      </ol>
+    </section>
+
+    <section class="also" aria-labelledby="also-heading">
+      <h2 id="also-heading">They might also ask</h2>
+      <p>Different questions on the same topic. Same ideas, said another way.</p>
+      <dl class="also-list">
+        <dt>What does <code>UNIQUE</code> do on email?</dt>
+        <dd>
+          <p class="say">It makes the database refuse a second row with the same email, so the mailing list can't have duplicates. My Python only checks that the email looks right, so <code>UNIQUE</code> is the only thing that stops a repeat. <code>main.py</code> catches the error and shows "That email is already on the mailing list."</p>
+          <p class="also-link"><a href="#step-6">See step 6</a>, and <a href="0004-two-query-methods.html">lesson 4</a> for the insert.</p>
+        </dd>
+      </dl>
+    </section>
+
+    <section class="quiz" aria-labelledby="quiz-heading">
+      <h2 id="quiz-heading">Check yourself</h2>
+      <p>One go at each. Your answer is marked straight away.</p>
+
+      <fieldset>
+        <legend>Why does the player table store <code>country_id</code> instead of the country's name?</legend>
+        <label><input type="radio" name="q1" value="right"> So each country name is stored only once</label>
+        <label><input type="radio" name="q1" value="wrong"> So the page loads faster on a phone</label>
+        <label><input type="radio" name="q1" value="wrong"> Because SQLite can't store text in two tables</label>
+        <p class="why">That's normalisation. Japan is written once, in the country table, so it can't be spelled two ways and break the exact-match Country filter.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>What would go wrong if <code>world_rank</code> were stored as TEXT?</legend>
+        <label><input type="radio" name="q2" value="right"> Rank 10 would sort before rank 2</label>
+        <label><input type="radio" name="q2" value="wrong"> Cards could not show the rank</label>
+        <label><input type="radio" name="q2" value="wrong"> SQLite would refuse to save them</label>
+        <p class="why">Text is sorted one character at a time, so "10" comes right after "1". As an INTEGER it sorts 1 to 10.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Why does a date like <code>1997-06-06</code> sort correctly as text?</legend>
+        <label><input type="radio" name="q3" value="right"> The year comes first, then month, then day</label>
+        <label><input type="radio" name="q3" value="wrong"> SQLite turns the text into a real date</label>
+        <label><input type="radio" name="q3" value="wrong"> The dashes tell SQLite it is a date</label>
+        <p class="why">SQLite has no date type and just compares the characters. With the biggest part first, character order and date order are the same.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Someone joins the mailing list with an email that's already saved. What stops the repeat?</legend>
+        <label><input type="radio" name="q4" value="right"> The UNIQUE rule on the email column</label>
+        <label><input type="radio" name="q4" value="wrong"> The primary key on the id column</label>
+        <label><input type="radio" name="q4" value="wrong"> The NOT NULL rule on the email</label>
+        <p class="why">The new row would get a new <code>id</code> anyway, because it's AUTOINCREMENT, and NOT NULL only stops an empty email. UNIQUE is what refuses a repeat.</p>
+      </fieldset>
+
+      <fieldset>
+        <p class="from-earlier">From lesson 1</p>
+        <legend>In the search query, what does the JOIN do?</legend>
+        <label><input type="radio" name="q5" value="right"> Looks up each player's country name</label>
+        <label><input type="radio" name="q5" value="wrong"> Sorts the players by their country</label>
+        <label><input type="radio" name="q5" value="wrong"> Copies the country names into player</label>
+        <p class="why">The player row only has <code>country_id</code>. <code>JOIN country ON player.country_id = country.country_id</code> finds the matching country row, so each result has the name. The player table itself never changes.</p>
+      </fieldset>
+
+      <fieldset>
+        <p class="from-earlier">From lesson 2</p>
+        <legend>Why do all 20 player photos work offline, even ones you never scrolled to?</legend>
+        <label><input type="radio" name="q6" value="right"> They're saved at install with cache.addAll</label>
+        <label><input type="radio" name="q6" value="wrong"> They're stored inside the database file</label>
+        <label><input type="radio" name="q6" value="wrong"> The browser keeps every image forever</label>
+        <p class="why">The service worker's install list has all 20 photo addresses, and <code>cache.addAll</code> saves them before you ever see them. That only works because each photo is a file with its own address.</p>
+      </fieldset>
+
+      <p class="quiz-score" aria-live="polite"></p>
+      <button class="button" type="button" data-quiz-retry hidden>Try again</button>
+    </section>
+
+    <section class="say-it" aria-labelledby="say-heading">
+      <h2 id="say-heading">Say it out loud</h2>
+      <p>Press "Practise: hide the answers" at the top, then say each step
+        out loud. Click a blurred line to check it.</p>
+      <p>If they ask you to show it, open <code>database/my_queries.sql</code>
+        at section 1 (the <code>CREATE TABLE</code> lines) and section 6
+        (<code>contact_list</code>).</p>
+      <label class="check">
+        <input type="checkbox" data-done-lesson="0003">
+        I can say this answer without looking
+      </label>
+    </section>
+
+    <footer class="lesson-foot">
+      <p>Read more: <a href="https://www.sqlite.org/datatype3.html">Datatypes In SQLite</a>,
+        from the SQLite docs. Section 2.2 says SQLite has no date type and
+        suggests text like 2002-03-08, which is exactly what you did.</p>
+      <p class="muted">Stuck on something? Ask Claude to explain it another way.</p>
+      <nav class="pager" aria-label="Lessons">
+        <a href="0002-service-worker-caching.html">Previous: How the service worker caches</a>
+        <a href="0004-two-query-methods.html">Next: Two ways to query</a>
+      </nav>
+    </footer>
+
+  </main>
+  <script src="assets/lesson.js"></script>
+</body>
+</html>

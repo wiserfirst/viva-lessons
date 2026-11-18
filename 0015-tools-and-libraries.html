@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tools and libraries</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="assets/style.css">
+  <style>
+    /* Page-specific: the court diagram. */
+    .court text {
+      font-family: "Atkinson Hyperlegible", system-ui, sans-serif;
+      font-weight: 700;
+    }
+
+    /* Shapes filled with the court colour, so court lines don't show
+       through them. */
+    .court .solid {
+      fill: var(--court);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .court .solid {
+        fill: #0f4d3b;
+      }
+    }
+
+    /* Code in the caption sits on the green court, so it needs a see-through
+       background and white text to stay readable. */
+    .court figcaption code {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+    }
+
+    /* Long names like requirements.txt may break in running text, so
+       phones never scroll sideways. */
+    p > code,
+    li > code {
+      overflow-wrap: anywhere;
+    }
+
+    .how-body ul {
+      padding-left: 1.25rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+
+    <header class="lesson-head">
+      <a class="back" href="index.html">All lessons</a>
+      <h1>Which tools or libraries did you choose and why, over alternatives?</h1>
+      <p class="meta">Lesson 15. About 10 minutes, or 2 if you only read the numbered lines.</p>
+    </header>
+
+    <figure class="court">
+      <svg viewBox="0 0 640 430" role="img" aria-labelledby="court-title">
+        <title id="court-title">A badminton court seen from above. The browser is on the left and the server on the right, with the net down the middle. On the server side stand Flask (1), Jinja2 (2) and SQLite (3). On the browser side stand CSS (4), JavaScript (5) and the service worker (5). Below the court, on the bench, are VS Code and Git (6) and DevTools (7), the tools used to build and test the app.</title>
+
+        <!-- Court lines: outer boundary, singles sidelines, long and short
+             service lines, centre lines. Faint, so the tools stand out. -->
+        <g fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2">
+          <rect x="16" y="16" width="608" height="320"/>
+          <path d="M16 39H624 M16 313H624 M50 16V336 M590 16V336 M230 16V336 M410 16V336 M16 176H230 M410 176H624"/>
+        </g>
+
+        <!-- The net -->
+        <line x1="320" y1="8" x2="320" y2="344" stroke="#ffffff" stroke-width="5"/>
+        <circle cx="320" cy="8" r="6" fill="#ffffff"/>
+        <circle cx="320" cy="344" r="6" fill="#ffffff"/>
+
+        <g fill="#ffffff" font-size="30">
+          <text x="44" y="76">Browser</text>
+          <text x="596" y="76" text-anchor="end">Server</text>
+        </g>
+
+        <!-- Browser side: what runs on the user's device -->
+        <g stroke="#ffffff" stroke-width="3">
+          <rect class="solid" x="40" y="96" width="250" height="60" rx="10"/>
+          <rect class="solid" x="40" y="172" width="250" height="60" rx="10"/>
+          <rect class="solid" x="40" y="248" width="250" height="60" rx="10"/>
+        </g>
+        <g fill="#ffffff" font-size="26">
+          <text x="76" y="135">CSS</text>
+          <text x="76" y="211">JavaScript</text>
+          <text x="76" y="287">Service worker</text>
+        </g>
+
+        <!-- Server side: what runs on the computer running Flask -->
+        <g stroke="#ffffff" stroke-width="3">
+          <rect class="solid" x="350" y="96" width="250" height="60" rx="10"/>
+          <rect class="solid" x="350" y="172" width="250" height="60" rx="10"/>
+          <rect class="solid" x="350" y="248" width="250" height="60" rx="10"/>
+        </g>
+        <g fill="#ffffff" font-size="26">
+          <text x="386" y="135">Flask</text>
+          <text x="386" y="211">Jinja2</text>
+          <text x="386" y="287">SQLite</text>
+        </g>
+
+        <!-- The bench, off the court: tools for building and testing -->
+        <rect x="16" y="360" width="608" height="58" rx="12" fill="#ffffff" fill-opacity="0.14" stroke="#ffffff" stroke-width="2" stroke-dasharray="8 6"/>
+        <g fill="#ffffff" font-size="26">
+          <text x="76" y="398">VS Code, Git</text>
+          <text x="386" y="398">DevTools</text>
+        </g>
+
+        <!-- Step markers -->
+        <g fill="#ffd65c" stroke="#0b2545" stroke-width="2">
+          <circle cx="350" cy="126" r="19"/>
+          <circle cx="350" cy="202" r="19"/>
+          <circle cx="350" cy="278" r="19"/>
+          <circle cx="40" cy="126" r="19"/>
+          <circle cx="40" cy="202" r="19"/>
+          <circle cx="40" cy="278" r="19"/>
+          <circle cx="44" cy="389" r="19"/>
+          <circle cx="354" cy="389" r="19"/>
+        </g>
+        <g fill="#0b2545" font-size="22" text-anchor="middle">
+          <text x="350" y="134">1</text>
+          <text x="350" y="210">2</text>
+          <text x="350" y="286">3</text>
+          <text x="40" y="134">4</text>
+          <text x="40" y="210">5</text>
+          <text x="40" y="286">5</text>
+          <text x="44" y="397">6</text>
+          <text x="354" y="397">7</text>
+        </g>
+      </svg>
+      <figcaption>Each tool stands on the side where it runs: Flask, Jinja2 and SQLite on the server, CSS and JavaScript in the browser. The tools you built and tested with sit on the bench. The numbers match the steps.</figcaption>
+    </figure>
+
+    <section aria-labelledby="answer-heading">
+      <h2 id="answer-heading">The answer</h2>
+      <p>The numbered lines are what you say in the viva. Open a step to see how
+        it works. Each step is one tool: what it does in your app, and why you
+        picked it over the usual alternative.</p>
+      <div class="toolbar">
+        <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
+        <button class="button" type="button" data-practise aria-pressed="false">Practise: hide the answers</button>
+      </div>
+
+      <ol class="steps">
+        <li class="step" id="step-1">
+          <p class="say">On the server I used Flask, a small Python web framework. It's the only line in my <code>requirements.txt</code>. My whole app is four routes in <code>main.py</code>, so I didn't need Django, which adds an admin site, logins, its own database layer and a big project structure that my app doesn't use.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">Library and framework</p>
+                <p>A library is code you call to do one job. A framework is a
+                  bigger set of ready-made code that gives your whole app its
+                  shape, and you fill in your parts. Flask is a framework: it
+                  handles the requests, and you write the functions.</p>
+              </aside>
+
+              <p>This is the whole of <code>requirements.txt</code>:</p>
+
+              <pre><code><mark>Flask</mark></code></pre>
+
+              <aside class="idea">
+                <p class="idea-name">Package</p>
+                <p>Code someone else wrote that you download and use.
+                  <code>pip3 install -r requirements.txt</code> reads the list
+                  and installs each package, plus anything those packages need
+                  themselves.</p>
+              </aside>
+
+              <p>So one line gets you Flask 3.1.3 and the packages it needs,
+                including Jinja2 3.1.6 for the templates and Werkzeug 3.1.9,
+                which reads each request and runs the test server.</p>
+
+              <p>In Flask a whole page is one function with a route above it.
+                The About page is just this:</p>
+
+              <pre><code>@app.route("<mark>/about.html</mark>", methods=["GET"])
+def about():
+    return render_template("about.html")</code></pre>
+
+              <p>My app has four of these: <code>index</code>,
+                <code>add</code>, <code>about</code> and
+                <code>serviceworker</code>. Django is "batteries included": a
+                new project starts with a settings file, a URL file and more
+                before you write a single page, and it usually writes the SQL
+                for you from Python classes. With Flask I write my own SQL,
+                which means I can show it and explain it. How the files are
+                split up is in <a href="0014-code-structure.html">lesson
+                14</a>.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-2">
+          <p class="say">Flask comes with Jinja2, its template language. It builds each page on the server, for example a <code>for</code> loop makes one card per player. I chose it over React because my pages work without JavaScript, there's no build step, and the browser gets a finished page straight away. React suits really interactive apps, and mine mostly shows data.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <p><code>{{ }}</code> puts a value into the HTML, and
+                <code>{% %}</code> runs logic like a loop. This part of
+                <code>index.html</code> makes the cards:</p>
+
+              <pre><code><mark>{% for row in content %}</mark>
+&lt;article class="card"&gt;
+  ...
+  &lt;h3 class="card-name"&gt;<mark>{{ row[1] }}</mark>&lt;/h3&gt;
+  ...
+&lt;/article&gt;
+{% else %}
+&lt;p&gt;No players match your search.&lt;/p&gt;
+{% endfor %}</code></pre>
+
+              <p>Flask runs this before sending the page, so the cards are
+                already in the HTML that arrives. Search, the filters and sort
+                are a normal HTML form, so they work even with JavaScript
+                switched off. Only the favourite stars need JavaScript.</p>
+
+              <aside class="idea">
+                <p class="idea-name">Build step</p>
+                <p>A tool you have to run to turn the code you wrote into code
+                  the browser can use. React is usually written in JSX, which
+                  looks like HTML inside JavaScript, so a build tool has to
+                  convert it first. My files go to the browser exactly as I
+                  wrote them.</p>
+              </aside>
+
+              <p>React works the other way: the server sends data, and
+                JavaScript in the browser builds the cards. That's great when
+                lots of the page changes as you click, like a chat app. My page
+                mostly shows a list, so a finished page is simpler and shows up
+                faster. Server-side and client-side rendering are compared in
+                <a href="0001-search-click-to-screen.html#step-7">lesson 1,
+                step 7</a>.</p>
+
+              <p>Jinja2 also gives me <code>{% extends 'layout.html' %}</code>
+                to share the menu between pages
+                (<a href="0014-code-structure.html">lesson 14</a>), and it
+                escapes every <code>{{ }}</code> value, which helps keep the
+                app safe (<a href="0020-security.html">lesson 20</a>).</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-3">
+          <p class="say">My database is SQLite. It's one 36 KB file, <code>data_source.db</code>, with no database server to install or run, and Python's built-in <code>sqlite3</code> module talks to it. MySQL or PostgreSQL run as a separate server and handle lots of people writing at once, but my app mostly reads, and only Add me writes.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">Database server</p>
+                <p>MySQL and PostgreSQL are separate programs that run all the
+                  time and wait for your app to connect, often on another
+                  computer. SQLite has no server: your app opens the file and
+                  reads it directly, like opening a document.</p>
+              </aside>
+
+              <p><code>sqlite3</code> is part of Python's standard library,
+                the modules that come with Python. That's why it isn't in
+                <code>requirements.txt</code>. The top of
+                <code>database_manager.py</code> just imports it:</p>
+
+              <pre><code>import <mark>sqlite3</mark> as sql
+...
+con = sql.connect("<mark>database/data_source.db</mark>")
+cur = con.cursor()
+data = cur.execute(sql_text, values).fetchall()
+con.close()</code></pre>
+
+              <p>Because it's one file, the whole database is in my Git
+                project, so it gets backed up with the code and anyone who
+                copies the folder has the data too. There's nothing to set up:
+                <code>python3 main.py</code> and it works.</p>
+
+              <p>The downside: SQLite only lets one write happen at a time, so
+                if hundreds of people pressed Add me at the same moment, they'd
+                have to queue. For a mailing list that gets a few sign-ups,
+                that never matters. What I'd change for a big app is in
+                <a href="0021-beyond-the-app.html">lesson 21</a>.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-4">
+          <p class="say">I wrote plain CSS instead of using Bootstrap. <code>style.css</code> is one 8 KB file and I understand every line. Bootstrap's CSS is over 20 times bigger, and most of it would go unused but still be downloaded. I also use the device's own font instead of Google Fonts, so nothing comes from another website.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <p>Bootstrap is a ready-made CSS library. You add its file and
+                use its class names, like <code>row</code> and
+                <code>col</code>, and you get a grid, buttons, menus and pop-up
+                boxes. My app needs a grid of cards, a form and a menu, so I
+                wrote just those. The card grid is these lines:</p>
+
+              <pre><code>.container {
+  display: <mark>grid</mark>;
+  grid-template-columns: repeat(auto-fit, <mark>minmax(15rem, 17.5rem)</mark>);
+  justify-content: center;
+  gap: 1rem;
+}</code></pre>
+
+              <p>That fits as many columns as the screen has room for, each
+                between 15rem and 17.5rem wide. Bootstrap would also make my
+                app look like lots of other Bootstrap sites, and to change its
+                look I'd be fighting its styles instead of writing my own.</p>
+
+              <aside class="idea">
+                <p class="idea-name">System font</p>
+                <p>The font already on the device: San Francisco on an iPhone
+                  or Mac, Segoe UI on Windows, Roboto on Android.
+                  <code>system-ui</code> asks for it, so there's nothing to
+                  download.</p>
+              </aside>
+
+              <pre><code>font-family: <mark>system-ui</mark>, "Segoe UI", Roboto, sans-serif;</code></pre>
+
+              <p>At first I used Google Fonts. The DevTools Network tab showed
+                it downloading from Google's website on every page: slower,
+                the font broke offline, and each visitor's IP address was sent
+                to Google. So I switched, and the About page says so. Speed is
+                covered properly in <a href="0016-performance.html">lesson
+                16</a>.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-5">
+          <p class="say">My JavaScript is plain too, with no library. There are three small files: <code>app.js</code> registers the service worker, <code>favourites.js</code> saves the stars in localStorage, and <code>serviceworker.js</code> does the caching. The browser already has everything they need built in, so a library like jQuery or React would just be one more download.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">Browser API</p>
+                <p>A feature built into the browser that JavaScript can use.
+                  <code>localStorage</code>, <code>querySelector</code>, the
+                  service worker and the cache are all browser APIs, so they
+                  cost nothing to download.</p>
+              </aside>
+
+              <p>The three files together are about 8 KB. Here
+                <code>favourites.js</code> finds every card and saves the stars,
+                using only what the browser gives it:</p>
+
+              <pre><code>document.<mark>querySelectorAll</mark>(".card").forEach(function (card) {
+  ...
+});
+
+<mark>localStorage</mark>.setItem(STORAGE_KEY, JSON.stringify(favourites));</code></pre>
+
+              <p>jQuery used to be popular because old browsers all did
+                things differently, and it smoothed that over. Today
+                <code>querySelectorAll</code> does what jQuery's
+                <code>$(".card")</code> did, so I don't need it.</p>
+
+              <p>There's one more reason. My page has a Content Security
+                Policy, <code>script-src 'self'</code>, which only lets scripts
+                from my own site run. A library loaded from another website
+                would be blocked unless I saved a copy in
+                <code>static</code>. That's in
+                <a href="0020-security.html">lesson 20</a>.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-6">
+          <p class="say">I wrote everything in VS Code and used a SQLite extension to open <code>data_source.db</code> and try my queries before putting them in Python. I used Git and made a commit after each milestone, so there's a history of every change and I can go back if something breaks.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <p>VS Code is free, colours Python, HTML, CSS, JavaScript and SQL
+                so mistakes stand out, and the extension lets me run SQL
+                straight on the database file. Every query I tried is saved in
+                <code>database/my_queries.sql</code>.</p>
+
+              <aside class="idea">
+                <p class="idea-name">Commit</p>
+                <p>A saved snapshot of the whole project in Git, with a short
+                  message saying what changed. You can look back at any
+                  commit, or go back to it.</p>
+              </aside>
+
+              <p>The first commits follow my milestones, in order
+                (<code>git log --oneline --reverse</code>):</p>
+
+              <pre><code>d826c62 feat: add <mark>Flask and Jinja2 skeleton</mark>
+554d78b feat: add player database and catalogue cards
+7d82dad feat: add search, country and event filters, and sort
+b4ae4ec feat: add mailing list sign-up with server-side validation
+223009f feat: add About page with sources, privacy statement and limitations
+16523b0 feat: add favourites saved in localStorage
+fb498a2 feat: make the app an installable, offline PWA
+a33af1c feat: make the layout work on small screens and improve accessibility
+14ef562 test: add testing log and fix validator findings</code></pre>
+
+              <p>The alternative is saving copies like
+                <code>main_v2_final.py</code>, which gets messy fast and doesn't
+                say what changed. Why version control matters in general is in
+                <a href="0021-beyond-the-app.html">lesson 21</a>.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-7">
+          <p class="say">To test it I used Chrome DevTools to try phone widths and check the service worker and cache, Lighthouse to measure speed and accessibility, and the W3C validators to check my HTML and CSS. They're all free and either built into Chrome or on the web, so there was nothing extra to install.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">Validator</p>
+                <p>A checker that reads your code and lists anything that
+                  breaks the official HTML or CSS rules. The W3C is the group
+                  that writes those rules.</p>
+              </aside>
+
+              <p>One real result from each tool (all in
+                <code>working_documents/testing_log.md</code>):</p>
+
+              <ul>
+                <li>DevTools device toolbar at 375px: the menu made the page
+                  420px wide, so it scrolled sideways. I fixed it with
+                  <code>flex-wrap</code> and a media query.</li>
+                <li>DevTools Application tab: the tutorial's service worker
+                  controlled no pages, until I served it from
+                  <code>/serviceworker.js</code>.</li>
+                <li>Lighthouse: Performance, Accessibility and Best practices
+                  all <mark>100</mark> on every page.</li>
+                <li>W3C CSS validator: one warning about
+                  <code>-apple-system</code>, which I removed, so now 0 errors
+                  and 0 warnings.</li>
+              </ul>
+
+              <p>What the tests found and what I changed is the topic of
+                <a href="0017-testing.html">lesson 17</a>, and the Lighthouse
+                numbers are in <a href="0016-performance.html">lesson 16</a>.
+                For this question, just name the tools and what each one is
+                for.</p>
+            </div>
+          </details>
+        </li>
+      </ol>
+    </section>
+
+    <section class="also" aria-labelledby="also-heading">
+      <h2 id="also-heading">They might also ask</h2>
+      <p>Different questions on the same topic. Same ideas, said another way.</p>
+      <dl class="also-list">
+        <dt>What's the difference between a library and a framework?</dt>
+        <dd>
+          <p class="say">I call a library when I need it, to do one job. A framework gives the whole app its shape and calls my code: Flask decides when <code>index()</code> runs, I just write what it does. Bootstrap and jQuery are libraries, and Flask and Django are frameworks.</p>
+          <p class="also-link"><a href="#step-1">See step 1</a></p>
+        </dd>
+
+        <dt>When would you switch to Django, PostgreSQL or React?</dt>
+        <dd>
+          <p class="say">If lots of people were writing data at once, I'd move to PostgreSQL, because SQLite only lets one write happen at a time. If I needed logins and an admin area, Django has those ready-made. React would only make sense if the page got really interactive, like scores updating live.</p>
+          <p class="also-link"><a href="#step-3">See step 3</a>, and <a href="0021-beyond-the-app.html">lesson 21</a> for scaling</p>
+        </dd>
+
+        <dt>Why didn't you use Google Fonts?</dt>
+        <dd>
+          <p class="say">The DevTools Network tab showed the font downloading from Google on every page. That's slower, the font broke offline, and it sent each visitor's IP address to Google. The system font looks just as good and nothing leaves my site.</p>
+          <p class="also-link"><a href="#step-4">See step 4</a></p>
+        </dd>
+
+        <dt>Why use version control?</dt>
+        <dd>
+          <p class="say">Git keeps a history of every change, so I can see what I did and go back if something breaks. It's also a backup, and my commits show I built the app in steps and tested each one.</p>
+          <p class="also-link"><a href="#step-6">See step 6</a>, and <a href="0021-beyond-the-app.html">lesson 21</a></p>
+        </dd>
+      </dl>
+    </section>
+
+    <section class="quiz" aria-labelledby="quiz-heading">
+      <h2 id="quiz-heading">Check yourself</h2>
+      <p>One go at each. Your answer is marked straight away.</p>
+
+      <fieldset>
+        <legend>Your app uses Flask, Jinja2 and SQLite. Why is Flask the only line in <code>requirements.txt</code>?</legend>
+        <label><input type="radio" name="q1" value="right"> sqlite3 is built in, and Flask brings Jinja2</label>
+        <label><input type="radio" name="q1" value="wrong"> The other packages were installed by VS Code</label>
+        <label><input type="radio" name="q1" value="wrong"> Jinja2 and SQLite only run inside the browser</label>
+        <p class="why"><code>sqlite3</code> comes with Python, so there's nothing to install. Jinja2 is something Flask needs, so pip installs it along with Flask.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Why did you choose Jinja2 templates over React?</legend>
+        <label><input type="radio" name="q2" value="right"> Pages arrive finished and work without JavaScript</label>
+        <label><input type="radio" name="q2" value="wrong"> React cannot show any data from databases</label>
+        <label><input type="radio" name="q2" value="wrong"> Jinja2 runs in the browser, saving downloads</label>
+        <p class="why">Jinja2 runs on the server, so the cards are already in the HTML and there's no build step. React can show database data too, but it builds the page in the browser with JavaScript, which suits much more interactive apps.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Your app suddenly has thousands of people signing up at once. Which tool would you change first?</legend>
+        <label><input type="radio" name="q3" value="right"> SQLite, for a database server like PostgreSQL</label>
+        <label><input type="radio" name="q3" value="wrong"> Flask, for a bigger framework like Django</label>
+        <label><input type="radio" name="q3" value="wrong"> Jinja2, for a browser library like React</label>
+        <p class="why">Signing up is writing, and SQLite only lets one write happen at a time. A database server like PostgreSQL is built for lots of writers. Django or React wouldn't fix that, because the bottleneck is the database.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>What's the main downside of Bootstrap for your app?</legend>
+        <label><input type="radio" name="q4" value="right"> Most of it would be downloaded but unused</label>
+        <label><input type="radio" name="q4" value="wrong"> It can't be used together with Flask templates</label>
+        <label><input type="radio" name="q4" value="wrong"> It makes the pages fail the HTML validator</label>
+        <p class="why">Bootstrap's CSS is over 20 times bigger than your 8 KB <code>style.css</code>, and it styles lots of things your app doesn't have. It works fine with Flask templates, because it's just a CSS file and class names in normal HTML.</p>
+      </fieldset>
+
+      <fieldset>
+        <p class="from-earlier">From lesson 3</p>
+        <legend>What does the <code>image</code> column in the player table hold?</legend>
+        <label><input type="radio" name="q5" value="right"> The file path of the player's photo</label>
+        <label><input type="radio" name="q5" value="wrong"> The photo itself, saved inside the database</label>
+        <label><input type="radio" name="q5" value="wrong"> A web link to the BWF photo</label>
+        <p class="why">It holds a path like <code>static/images/players/akane-yamaguchi.jpg</code>. That keeps the database small, and each photo gets its own address, so the service worker can cache it.</p>
+      </fieldset>
+
+      <fieldset>
+        <p class="from-earlier">From lesson 8</p>
+        <legend>What does <code>"display": "standalone"</code> in the manifest do?</legend>
+        <label><input type="radio" name="q6" value="right"> Opens the app in its own window, no address bar</label>
+        <label><input type="radio" name="q6" value="wrong"> Opens the app in a normal browser tab with buttons</label>
+        <label><input type="radio" name="q6" value="wrong"> Hides everything on the screen, even the clock and battery</label>
+        <p class="why">Standalone makes the installed app look like a real app. A normal tab is <code>browser</code>, and hiding everything, even the clock, is <code>fullscreen</code>.</p>
+      </fieldset>
+
+      <p class="quiz-score" aria-live="polite"></p>
+      <button class="button" type="button" data-quiz-retry hidden>Try again</button>
+    </section>
+
+    <section class="say-it" aria-labelledby="say-heading">
+      <h2 id="say-heading">Say it out loud</h2>
+      <p>Press "Practise: hide the answers" at the top, then say each step
+        out loud. Click a blurred line to check it.</p>
+      <p>If they ask you to show it, open <code>requirements.txt</code> (just
+        Flask), then the top of <code>database_manager.py</code>
+        (<code>import sqlite3 as sql</code>).</p>
+      <label class="check">
+        <input type="checkbox" data-done-lesson="0015">
+        I can say this answer without looking
+      </label>
+    </section>
+
+    <footer class="lesson-foot">
+      <p>Read more: <a href="https://www.sqlite.org/whentouse.html">Appropriate Uses For SQLite</a>,
+        from the SQLite docs. It says plainly when one SQLite file is the right
+        choice and when you need a database server instead, which is exactly
+        the trade-off in step 3.</p>
+      <p class="muted">Stuck on something? Ask Claude to explain it another way.</p>
+      <nav class="pager" aria-label="Lessons">
+        <a href="0014-code-structure.html">Previous: How the code is organised</a>
+        <a href="0016-performance.html">Next: Making it fast</a>
+      </nav>
+    </footer>
+
+  </main>
+  <script src="assets/lesson.js"></script>
+</body>
+</html>

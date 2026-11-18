@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Keeping it safe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="assets/style.css">
+  <style>
+    /* Page-specific: the court diagram. */
+    .court text {
+      font-family: "Atkinson Hyperlegible", system-ui, sans-serif;
+      font-weight: 700;
+    }
+
+    /* Shapes filled with the court colour, so court lines don't show
+       through them. */
+    .court .solid {
+      fill: var(--court);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .court .solid {
+        fill: #0f4d3b;
+      }
+    }
+
+    /* Long values like the CSP or a hash may break in running text, so
+       phones never scroll sideways. */
+    p > code,
+    li > code,
+    legend code {
+      overflow-wrap: anywhere;
+    }
+
+    /* Lists inside a step are plain lists, not the numbered rally. */
+    .how-body ul,
+    .how-body ol {
+      padding-left: 1.25rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+
+    <header class="lesson-head">
+      <a class="back" href="index.html">All lessons</a>
+      <h1>How does your app keep users and their data safe?</h1>
+      <p class="meta">Lesson 20. A likely follow-up question, not one of the 19. About 10 minutes, or 2 if you only read the numbered lines.</p>
+    </header>
+
+    <figure class="court">
+      <svg viewBox="0 0 640 380" role="img" aria-labelledby="court-title">
+        <title id="court-title">A badminton court seen from above. The browser is on the left and the server on the right, with the net down the middle. Along the top, what you type goes from the page over the net to Check (1), then into the database (2). Along the bottom, the answer comes back through Escape (3) on the server, over the net, through the CSP (4) in the browser, to the page. HTTPS (5) sits on the net itself.</title>
+        <defs>
+          <marker id="safe-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="#ffffff"/>
+          </marker>
+        </defs>
+
+        <!-- Court lines: outer boundary, singles sidelines, long and short
+             service lines, centre lines. Faint, so the defences stand out. -->
+        <g fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2">
+          <rect x="16" y="16" width="608" height="348"/>
+          <path d="M16 39H624 M16 341H624 M50 16V364 M590 16V364 M230 16V364 M410 16V364 M16 190H230 M410 190H624"/>
+        </g>
+
+        <!-- The net -->
+        <line x1="320" y1="8" x2="320" y2="372" stroke="#ffffff" stroke-width="5"/>
+        <circle cx="320" cy="8" r="6" fill="#ffffff"/>
+        <circle cx="320" cy="372" r="6" fill="#ffffff"/>
+
+        <g fill="#ffffff" font-size="30">
+          <text x="40" y="74">Browser</text>
+          <text x="600" y="74" text-anchor="end">Server</text>
+        </g>
+
+        <!-- Browser side: the page -->
+        <rect class="solid" x="30" y="110" width="76" height="230" rx="10" stroke="#ffffff" stroke-width="3"/>
+        <line x1="30" y1="132" x2="106" y2="132" stroke="#ffffff" stroke-width="3"/>
+        <circle cx="42" cy="121" r="3.5" fill="#ffffff"/>
+        <circle cx="53" cy="121" r="3.5" fill="#ffffff"/>
+        <circle cx="64" cy="121" r="3.5" fill="#ffffff"/>
+        <rect x="42" y="150" width="50" height="8" rx="4" fill="#ffffff" fill-opacity="0.7"/>
+        <rect x="42" y="166" width="38" height="8" rx="4" fill="#ffffff" fill-opacity="0.7"/>
+        <text x="68" y="240" font-size="26" fill="#ffffff" text-anchor="middle">Page</text>
+
+        <!-- Server side: the database -->
+        <path class="solid" d="M548,130 v200 a30,10 0 0 0 60,0 v-200" stroke="#ffffff" stroke-width="3"/>
+        <ellipse class="solid" cx="578" cy="130" rx="30" ry="10" stroke="#ffffff" stroke-width="3"/>
+        <text x="578" y="240" font-size="26" fill="#ffffff" text-anchor="middle">DB</text>
+
+        <!-- The rally: your typing goes in along the top, the page comes
+             back along the bottom. -->
+        <g fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round">
+          <path d="M112 160H334" marker-end="url(#safe-head)"/>
+          <path d="M488 160H538" marker-end="url(#safe-head)"/>
+          <path d="M544 300H512" marker-end="url(#safe-head)"/>
+          <path d="M340 300H278" marker-end="url(#safe-head)"/>
+          <path d="M140 300H114" marker-end="url(#safe-head)"/>
+        </g>
+
+        <!-- The defences, each where it acts -->
+        <g stroke="#ffffff" stroke-width="3">
+          <rect class="solid" x="344" y="136" width="140" height="48" rx="24"/>
+          <rect class="solid" x="344" y="276" width="162" height="48" rx="24"/>
+          <rect class="solid" x="144" y="276" width="124" height="48" rx="24"/>
+        </g>
+        <rect x="248" y="206" width="144" height="48" rx="24" fill="#ffffff"/>
+
+        <g fill="#ffffff" font-size="28">
+          <text x="392" y="170">Check</text>
+          <text x="392" y="310">Escape</text>
+          <text x="192" y="310">CSP</text>
+        </g>
+        <text x="294" y="240" font-size="28" fill="#0b2545">HTTPS</text>
+
+        <!-- Step markers -->
+        <g fill="#ffd65c" stroke="#0b2545" stroke-width="2">
+          <circle cx="368" cy="160" r="17"/>
+          <circle cx="512" cy="160" r="17"/>
+          <circle cx="368" cy="300" r="17"/>
+          <circle cx="168" cy="300" r="17"/>
+          <circle cx="272" cy="230" r="17"/>
+        </g>
+        <g fill="#0b2545" font-size="22" text-anchor="middle">
+          <text x="368" y="168">1</text>
+          <text x="512" y="168">2</text>
+          <text x="368" y="308">3</text>
+          <text x="168" y="308">4</text>
+          <text x="272" y="238">5</text>
+        </g>
+      </svg>
+      <figcaption>Each defence sits where it does its job. What you type is checked on the server (1) and goes into the database through placeholders (2). On the way back, Jinja escapes it (3) and the browser's CSP only runs your own scripts (4). HTTPS (5) would lock the net itself. The numbers match the steps.</figcaption>
+    </figure>
+
+    <section aria-labelledby="answer-heading">
+      <h2 id="answer-heading">The answer</h2>
+      <p>The numbered lines are what you say in the viva. Open a step to see how
+        it works. Steps 1 to 4 follow what someone types: checked on the way
+        in, stored safely, shown safely on the way back. Steps 5 to 8 are about
+        running it as a real website. Teachers often ask just one part, like
+        "What stops XSS?", so each line also works on its own.</p>
+      <div class="toolbar">
+        <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
+        <button class="button" type="button" data-practise aria-pressed="false">Practise: hide the answers</button>
+      </div>
+
+      <ol class="steps">
+        <li class="step" id="step-1">
+          <p class="say">When someone joins on Add me, <code>add()</code> in <code>main.py</code> checks the input on the server. It strips spaces, the name can't be empty or over 50 characters, the email has to match a pattern, and it's turned into lower case. The browser checks too, but anyone can switch that off, so the server never trusts what it gets.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <p>The Add me form sends a POST to <code>/add.html</code>.
+                <code>add()</code> reads the two boxes and tidies them
+                first:</p>
+
+              <pre><code>name = request.form.get("name", "")<mark>.strip()</mark>
+email = request.form.get("email", "")<mark>.strip().lower()</mark></code></pre>
+
+              <p><code>.strip()</code> removes spaces at the start and end.
+                <code>.lower()</code> makes <code>FAN@Example.com</code> and
+                <code>fan@example.com</code> the same email, so the
+                <code>UNIQUE</code> rule from
+                <a href="0003-data-schema.html#step-6">lesson 3, step 6</a>
+                catches a repeat. Then come three checks, and the first
+                problem found wins:</p>
+
+              <pre><code>error = ""
+if name == "":
+    error = "Please enter your name."
+elif <mark>len(name) &gt; 50</mark>:
+    error = "Your name must be 50 characters or fewer."
+elif <mark>re.match(EMAIL_PATTERN, email) is None</mark>:
+    error = "Please enter a valid email address, for example name@example.com."</code></pre>
+
+              <aside class="idea">
+                <p class="idea-name">Validation</p>
+                <p>Checking input is sensible before you use it: is it there,
+                  is it a sensible length, does it have the right shape. It
+                  can't prove an email really exists, only that it looks like
+                  one.</p>
+              </aside>
+
+              <p><code>EMAIL_PATTERN</code> is a regular expression, a
+                pattern for text: <code>^[^@\s]+@[^@\s]+\.[^@\s]+$</code>. It
+                means some characters with no @ or space, then an @, more of
+                the same, a dot, and more of the same. So
+                <code>fan@example.com</code> passes and
+                <code>not-an-email</code> fails. On an error, the page comes
+                back with the message and what they typed still in the
+                boxes.</p>
+
+              <aside class="idea">
+                <p class="idea-name">Client side and server side</p>
+                <p>Client side means in the browser, on the user's device.
+                  Server side means in Flask, on my computer. The user controls
+                  their browser, so only the server side is under my
+                  control.</p>
+              </aside>
+
+              <p>The browser checks too: <code>add.html</code> has
+                <code>required</code>, <code>maxlength="50"</code> and
+                <code>type="email"</code>. They're handy because they give a
+                quick message without a trip to the server. But anyone can
+                delete them in DevTools, or send a request with no form at
+                all. I tried that with curl, a command that sends requests
+                without a browser:</p>
+
+              <pre><code>curl -X POST --form-string "name=Sam" --form-string "email=<mark>not-an-email</mark>" http://127.0.0.1:5001/add.html</code></pre>
+
+              <p>No browser check ran, but the server still answered
+                "Error: Please enter a valid email address, for example
+                name@example.com." and nothing was saved.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-2">
+          <p class="say">Then the name and email go into the database through <code>?</code> placeholders, so whatever someone types can never change the SQL. That stops SQL injection.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <p><code>add()</code> passes the checked values to
+                <code>insertContact()</code>, which sends them separately from
+                the SQL:</p>
+
+              <pre><code>cur.execute(
+    "INSERT INTO contact_list (email, name) VALUES (<mark>?, ?</mark>)",
+    (<mark>email, name</mark>),
+)</code></pre>
+
+              <p>Validation and placeholders do different jobs. A name like
+                <code>'); DROP TABLE player; --</code> is under 50 characters,
+                so it passes validation. The placeholder is what makes it
+                harmless: it's saved as a strange name, and no table is
+                dropped. The search box works the same way.</p>
+
+              <p>The full explanation, with the <code>' OR 1=1 --</code>
+                demo, is in
+                <a href="0004-two-query-methods.html#step-7">lesson 4, step 7</a>.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-3">
+          <p class="say">When a page shows something a user typed, Jinja escapes it. It turns characters like <code>&lt;</code> and <code>&gt;</code> into codes like <code>&amp;lt;</code> and <code>&amp;gt;</code>, so if I search for <code>&lt;script&gt;alert(1)&lt;/script&gt;</code> it shows as text in the box and never runs. That stops cross-site scripting, or XSS.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">Cross-site scripting (XSS)</p>
+                <p>An attack where someone gets their own JavaScript into a
+                  page that other people open. Running inside the page, it
+                  could change what's shown, read what people type, or send
+                  them to another site.</p>
+              </aside>
+
+              <p>Every value on my pages goes in with <code>{{ }}</code>, like
+                <code>value="{{ search }}"</code> in the search box and
+                <code>Thanks, {{ name }}!</code> on Add me. In
+                <code>.html</code> templates Flask turns Jinja's escaping on
+                for every one of them. These are the swaps:</p>
+
+              <pre><code>&lt;   becomes  <mark>&amp;lt;</mark>
+&gt;   becomes  <mark>&amp;gt;</mark>
+"   becomes  &amp;#34;
+'   becomes  &amp;#39;
+&amp;   becomes  &amp;amp;</code></pre>
+
+              <aside class="idea">
+                <p class="idea-name">Escaping</p>
+                <p>Writing a special character as a code, so the browser shows
+                  it instead of acting on it. <code>&amp;lt;</code> is drawn on
+                  screen as <code>&lt;</code>, but it can never start a
+                  tag.</p>
+              </aside>
+
+              <p>I searched for <code>&lt;script&gt;alert(1)&lt;/script&gt;</code>.
+                This is what the server sent back:</p>
+
+              <pre><code>&lt;input type="search" id="search" name="search" value="<mark>&amp;lt;script&amp;gt;</mark>alert(1)<mark>&amp;lt;/script&amp;gt;</mark>"&gt;
+...
+&lt;p class="result-count"&gt;0 player(s) found&lt;/p&gt;</code></pre>
+
+              <p>The box shows the text just as I typed it, and no alert pops
+                up. The <code>"</code> is escaped too, so typing
+                <code>"&gt;</code> can't close <code>value="..."</code> early
+                and start a tag of its own. Add me is the same: I sent that
+                name with a bad email (so nothing was saved), and it came back
+                in the box as text.</p>
+
+              <p>Escaping can be switched off for one value with the
+                <code>|safe</code> filter. My templates never use it, and my
+                JavaScript only ever sets <code>textContent</code>, never
+                <code>innerHTML</code>, so it can't add HTML either.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-4">
+          <p class="say">As a second layer, <code>layout.html</code> has a Content Security Policy in a meta tag: <code>script-src 'self'</code>. It tells the browser to only run script files from my own site, so an inline script, or one from another website, is blocked even if it somehow gets into the page.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">Content Security Policy (CSP)</p>
+                <p>A rule the page gives the browser about what it's allowed
+                  to load and run. The browser enforces it, so it still
+                  protects the page if something gets past escaping.</p>
+              </aside>
+
+              <p>It's line 6 of <code>templates/layout.html</code>:</p>
+
+              <pre><code>&lt;meta http-equiv="Content-Security-Policy" content="<mark>script-src 'self';</mark>"&gt;</code></pre>
+
+              <p>Every page extends <code>layout.html</code>, so every page
+                has it. It isn't set in <code>main.py</code>: I checked the
+                response headers and there's no CSP header, only this meta
+                tag.</p>
+
+              <p><code>script-src</code> is the rule for JavaScript.
+                <code>'self'</code> means only files from the same site as the
+                page: same <code>http</code>, same address, same port, here
+                <code>http://127.0.0.1:5001</code>. So:</p>
+
+              <ul>
+                <li><code>/static/js/app.js</code> and
+                  <code>/static/js/favourites.js</code> run. They're files
+                  from my site.</li>
+                <li><code>&lt;script&gt;alert(1)&lt;/script&gt;</code>
+                  written inside the page is blocked, because it's
+                  inline.</li>
+                <li>An <code>onclick="..."</code> attribute is blocked too.
+                  It's also inline.</li>
+                <li>A script from any other website is blocked.</li>
+              </ul>
+
+              <p>I tested it: from the DevTools Console I added a
+                <code>&lt;script&gt;</code> element with code inside it. It
+                didn't run, and the Console said:</p>
+
+              <pre><code>Executing inline script <mark>violates the following Content Security Policy directive 'script-src 'self''</mark>. ... The action has been blocked.</code></pre>
+
+              <p>That's why all my JavaScript is in separate files with no
+                <code>onclick</code>: the policy never gets in the way of my
+                own code. Sending the CSP as a header from Flask would be the
+                more usual way, because a few rules only work as a header, but
+                for <code>script-src</code> the meta tag works the same.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-5">
+          <p class="say">A real website would need HTTPS. The browser and server use asymmetric encryption, with a public and a private key, just to share a secret key safely. Then they switch to symmetric encryption with that key, because it's much faster. The certificate, signed by a certificate authority, proves the server really is that site.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <p>With plain HTTP, everything crosses the network as readable
+                text. Anyone on the same Wi-Fi could read an Add me form going
+                past, like <code>name=Sam&amp;email=fan%40example.com</code>,
+                or even change the page on its way back.</p>
+
+              <aside class="idea">
+                <p class="idea-name">Symmetric and asymmetric encryption</p>
+                <p>Encryption scrambles data so only someone with the key can
+                  read it. Symmetric means the same key locks and unlocks: fast,
+                  but both sides need the key first. Asymmetric uses a pair: the
+                  public key locks, and only the private key unlocks. It's safe
+                  to share the public key, but it's slow.</p>
+              </aside>
+
+              <p>HTTPS uses each for what it's good at. When the browser
+                connects:</p>
+
+              <ol>
+                <li>The server sends its certificate, which has its public
+                  key.</li>
+                <li>The browser checks the certificate is signed by a
+                  certificate authority it trusts.</li>
+                <li>They use the public key to agree on a new secret key. Only
+                  the real server, with the private key, can do this
+                  part.</li>
+                <li>Everything after that is locked with the secret key, using
+                  fast symmetric encryption.</li>
+              </ol>
+
+              <aside class="idea">
+                <p class="idea-name">Certificate</p>
+                <p>A small file that says "this public key belongs to this
+                  website", signed by a certificate authority such as Let's
+                  Encrypt. Browsers come with a list of authorities they trust,
+                  so a fake site can't just make its own.</p>
+              </aside>
+
+              <p>My app runs on <code>http://127.0.0.1:5001</code>, which is
+                plain HTTP. That's fine for testing, because the request never
+                leaves my laptop, so there's no network in between to listen
+                on. Browsers also treat localhost as secure, which is why my
+                service worker works without HTTPS. Why a service worker needs
+                HTTPS in the first place is in
+                <a href="0002-service-worker-caching.html#also-heading">lesson 2, "They might also ask"</a>.</p>
+
+              <p>If they push: modern HTTPS (TLS 1.3) doesn't send the secret
+                key across at all. Both sides work it out from public values
+                with a maths trick called Diffie-Hellman, and the certificate's
+                key proves who the server is. The idea is the same: slow public
+                key maths once, then fast symmetric encryption.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-6">
+          <p class="say">Authentication is checking who you are, like a login. Authorisation is checking what you're allowed to do. My app has no logins, because everything on it is public and no page shows the mailing list. A next step would be an owner login, with the password stored salted and hashed, so only I'm authorised to see the list.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">Authentication and authorisation</p>
+                <p>Authentication answers "who are you?", usually with a
+                  username and password. Authorisation answers "what may you
+                  do?". You log in first, then the app decides what you can
+                  open.</p>
+              </aside>
+
+              <p>Right now the players, the search and the About page are
+                meant to be public. The only private data is the mailing list,
+                and nothing in the app reads it: <code>database_manager.py</code>
+                has an <code>INSERT</code> for <code>contact_list</code> but no
+                <code>SELECT</code>. To see it, I open the database file
+                myself.</p>
+
+              <p>To show the list in the app, I'd add an owner-only page. It
+                would need both: a login (authentication), and a check at the
+                top of the page that the logged-in person is the owner
+                (authorisation).</p>
+
+              <aside class="idea">
+                <p class="idea-name">Hash and salt</p>
+                <p>A hash is a one-way scramble: easy to make from a password,
+                  but it can't be turned back. A salt is random text added to
+                  each password before hashing, so the same password gives a
+                  different hash for every user.</p>
+              </aside>
+
+              <p>Flask comes with Werkzeug, which has
+                <code>generate_password_hash</code>. I ran it twice on the
+                same password (this isn't in my app, it's what I'd add):</p>
+
+              <pre><code>generate_password_hash("shuttle123")
+
+scrypt:32768:8:1$<mark>ZSdQoBo6XMtljICG</mark>$8c3f058ef2ed5623...
+scrypt:32768:8:1$<mark>PXIjvqeytmkRjPzD</mark>$a9976571068c26f4...</code></pre>
+
+              <p>The marked part is the salt. It's different each time, so the
+                hash is too. At login, <code>check_password_hash(saved,
+                typed)</code> hashes what was typed with the same salt and
+                compares. If someone stole the database, they'd only get
+                hashes, not passwords.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-7">
+          <p class="say">My app doesn't use cookies. Favourites are in localStorage, and nothing logs you in, so there's nothing for a cookie to remember. If I added the owner login, its session cookie would need <code>Secure</code> so it's only sent over HTTPS, <code>HttpOnly</code> so JavaScript can't read it, and <code>SameSite</code> so it isn't sent when another website makes the request.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">Cookie</p>
+                <p>A small piece of text a website asks the browser to keep and
+                  send back with every request to that site. A session cookie
+                  is how a site remembers you're logged in.</p>
+              </aside>
+
+              <p>My app never sets one. The response headers have no
+                <code>Set-Cookie</code> line, and in DevTools, Application,
+                Cookies is empty for <code>127.0.0.1:5001</code>. Favourites
+                use localStorage instead (see
+                <a href="0001-search-click-to-screen.html#step-7">lesson 1, step 7</a>),
+                which stays in the browser and is never sent to the
+                server.</p>
+
+              <p>With a login, Flask keeps you logged in with a session
+                cookie. Each of the three flags blocks a different
+                attack:</p>
+
+              <ul>
+                <li><code>Secure</code>: only sent over HTTPS, so nobody on the
+                  Wi-Fi can copy it (step 5).</li>
+                <li><code>HttpOnly</code>: JavaScript can't read it, so even an
+                  XSS script couldn't steal it (step 3).</li>
+                <li><code>SameSite</code>: not sent when another website starts
+                  the request, which stops CSRF (see "They might also ask"
+                  below).</li>
+              </ul>
+
+              <pre><code>app.config["SESSION_COOKIE_SECURE"] = <mark>True</mark>
+app.config["SESSION_COOKIE_HTTPONLY"] = <mark>True</mark>
+app.config["SESSION_COOKIE_SAMESITE"] = <mark>"Lax"</mark></code></pre>
+
+              <p>I checked Flask's defaults: <code>HttpOnly</code> is already
+                on, but <code>Secure</code> is off (Flask can't know you have
+                HTTPS) and <code>SameSite</code> isn't set, so those two need
+                adding. Flask also needs a <code>secret_key</code> to sign the
+                cookie, so nobody can change what's in it.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-8">
+          <p class="say">Debug mode isn't safe for a real website, it's only for while I'm building it. <code>debug=True</code> shows my code on error pages and has a debugger that can run Python, and <code>host="0.0.0.0"</code> lets any computer on the same network connect, not just mine. For real, I'd turn debug off and use a proper web server behind HTTPS.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <p>It's the last line of <code>main.py</code>:</p>
+
+              <pre><code>app.run(<mark>debug=True</mark>, <mark>host="0.0.0.0"</mark>, port=5001)</code></pre>
+
+              <aside class="idea">
+                <p class="idea-name">Debug mode</p>
+                <p>A Flask setting for development. It restarts the app when
+                  you save a file, and when something crashes it shows a
+                  detailed error page with your code and a console to run
+                  Python. Great for fixing bugs, dangerous for strangers.</p>
+              </aside>
+
+              <p>The console is locked with a PIN that's printed in the
+                terminal, but it's still not something to leave open to the
+                world, and the error page alone shows file paths and
+                code.</p>
+
+              <aside class="idea">
+                <p class="idea-name">127.0.0.1 and 0.0.0.0</p>
+                <p><code>127.0.0.1</code> (localhost) means "only this
+                  computer". <code>0.0.0.0</code> means "listen on every
+                  network this computer is on", so a phone on the same Wi-Fi
+                  can open the app too.</p>
+              </aside>
+
+              <p><code>0.0.0.0</code> is handy for testing the app on a real
+                phone. When the app starts, the terminal shows both settings.
+                Your own numbers will differ:</p>
+
+              <pre><code> * Debug mode: <mark>on</mark>
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on <mark>all addresses (0.0.0.0)</mark>
+ * Running on http://127.0.0.1:5001
+ * Running on http://192.168.1.20:5001
+ * Debugger is active!
+ * Debugger PIN: 123-456-789</code></pre>
+
+              <p>Together, those two settings mean anyone on the same Wi-Fi
+                could reach my debug error pages. For a real website I'd set
+                <code>debug=False</code>, run the app with a production server
+                like Gunicorn instead of <code>app.run</code>, and put HTTPS in
+                front of it.</p>
+            </div>
+          </details>
+        </li>
+      </ol>
+    </section>
+
+    <section class="also" aria-labelledby="also-heading">
+      <h2 id="also-heading">They might also ask</h2>
+      <p>Different questions on the same topic. Same ideas, said another way.</p>
+      <dl class="also-list">
+        <dt>The W3C validator says your scripts are blocked by the CSP. Why?</dt>
+        <dd>
+          <p class="say">It's a false alarm. When I paste page source into the validator there's no web address, so it can't tell which site <code>'self'</code> means. In Chrome my scripts run fine: the favourites work and the service worker registers.</p>
+          <p class="also-link"><a href="#step-4">See step 4</a>, and <a href="0017-testing.html">lesson 17</a> for the testing log</p>
+        </dd>
+
+        <dt>What is CSRF, and is your app open to it?</dt>
+        <dd>
+          <p class="say">Cross-site request forgery is when another website makes your browser send a request to a site you're logged in to, and your cookie goes along with it. My app has no logins or cookies, so there's nothing to borrow: another site could send a POST to Add me, but anyone can do that anyway. With a login, a <code>SameSite</code> cookie and a hidden token in each form would stop it.</p>
+          <p class="also-link"><a href="#step-7">See step 7</a></p>
+        </dd>
+
+        <dt>What's the weakest point in your app's security?</dt>
+        <dd>
+          <p class="say">Add me. There's no limit on how often it can be sent and no confirmation email, so a bot could fill the list with fake emails, or someone could sign up a friend's email without asking. I'd add a rate limit and an email with a link that has to be clicked before you're on the list.</p>
+          <p class="also-link"><a href="#step-1">See step 1</a></p>
+        </dd>
+      </dl>
+    </section>
+
+    <section class="quiz" aria-labelledby="quiz-heading">
+      <h2 id="quiz-heading">Check yourself</h2>
+      <p>One go at each. Your answer is marked straight away.</p>
+
+      <fieldset>
+        <legend>Add me already has <code>required</code> and <code>type="email"</code>. Why does <code>add()</code> check again?</legend>
+        <label><input type="radio" name="q1" value="right"> Anyone can switch off the browser's checks</label>
+        <label><input type="radio" name="q1" value="wrong"> The browser checks only run when offline</label>
+        <label><input type="radio" name="q1" value="wrong"> Flask strips those attributes before sending pages</label>
+        <p class="why">Those checks run in the browser, which the user controls. They can be deleted in DevTools, or skipped by sending a request with curl, so the server has to check for itself.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>You search for <code>&lt;script&gt;alert(1)&lt;/script&gt;</code>. What happens?</legend>
+        <label><input type="radio" name="q2" value="right"> It shows as text in the box</label>
+        <label><input type="radio" name="q2" value="wrong"> It runs and pops up an alert</label>
+        <label><input type="radio" name="q2" value="wrong"> Flask crashes and shows an error page</label>
+        <p class="why">Jinja escapes <code>{{ search }}</code>, so <code>&lt;</code> becomes <code>&amp;lt;</code>. The browser draws the characters instead of reading a tag, and you get "0 player(s) found".</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>What does <code>script-src 'self'</code> let the browser run?</legend>
+        <label><input type="radio" name="q3" value="right"> Script files from my own site only</label>
+        <label><input type="radio" name="q3" value="wrong"> Inline scripts written straight into the page</label>
+        <label><input type="radio" name="q3" value="wrong"> Any script from a website using HTTPS</label>
+        <p class="why"><code>'self'</code> means the same site as the page. <code>app.js</code> and <code>favourites.js</code> are files from your site, so they run. Inline code and scripts from other sites are blocked.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Why store passwords salted and hashed, not as plain text?</legend>
+        <label><input type="radio" name="q4" value="right"> A stolen database doesn't give away passwords</label>
+        <label><input type="radio" name="q4" value="wrong"> Hashing makes the login page load faster</label>
+        <label><input type="radio" name="q4" value="wrong"> Salt lets the owner read them back</label>
+        <p class="why">A hash can't be turned back into the password. The random salt means two people with the same password get different hashes, so one cracked hash doesn't give away the other.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Why must <code>debug=True</code> be off on a real website?</legend>
+        <label><input type="radio" name="q5" value="right"> Error pages would show code to strangers</label>
+        <label><input type="radio" name="q5" value="wrong"> Debug mode makes the database refuse writes</label>
+        <label><input type="radio" name="q5" value="wrong"> The service worker stops working in debug</label>
+        <p class="why">Debug mode shows your code on the error page and has a console that can run Python. With <code>host="0.0.0.0"</code>, anyone on the network could reach it.</p>
+      </fieldset>
+
+      <fieldset>
+        <p class="from-earlier">From lesson 4</p>
+        <legend>What can a <code>?</code> placeholder stand for?</legend>
+        <label><input type="radio" name="q6" value="right"> A value, never a column or keyword</label>
+        <label><input type="radio" name="q6" value="wrong"> Any part of the query, including DESC</label>
+        <label><input type="radio" name="q6" value="wrong"> Only numbers, never text from the user</label>
+        <p class="why">The value is sent separately and treated only as data. That's why it stops SQL injection, and why Sort by can't use one and needs a different trick.</p>
+      </fieldset>
+
+      <fieldset>
+        <p class="from-earlier">From lesson 2</p>
+        <legend>Why does your service worker work on <code>http://127.0.0.1</code> without HTTPS?</legend>
+        <label><input type="radio" name="q7" value="right"> Browsers treat localhost as a secure place</label>
+        <label><input type="radio" name="q7" value="wrong"> Service workers never need HTTPS at all</label>
+        <label><input type="radio" name="q7" value="wrong"> Flask adds HTTPS by itself in debug</label>
+        <p class="why">Browsers only allow service workers on HTTPS, with an exception for localhost so you can test. Once the app is on a real website, it needs HTTPS.</p>
+      </fieldset>
+
+      <p class="quiz-score" aria-live="polite"></p>
+      <button class="button" type="button" data-quiz-retry hidden>Try again</button>
+    </section>
+
+    <section class="say-it" aria-labelledby="say-heading">
+      <h2 id="say-heading">Say it out loud</h2>
+      <p>Press "Practise: hide the answers" at the top, then say each step
+        out loud. Click a blurred line to check it.</p>
+      <p>If they ask you to show it: search for
+        <code>&lt;script&gt;alert(1)&lt;/script&gt;</code> and point out
+        that no alert appears. Then open View Page Source (Ctrl or Cmd + U),
+        find <code>&amp;lt;script&amp;gt;</code> in the search box's value,
+        and scroll to the top to show the CSP meta tag.</p>
+      <label class="check">
+        <input type="checkbox" data-done-lesson="0020">
+        I can say this answer without looking
+      </label>
+    </section>
+
+    <footer class="lesson-foot">
+      <p>Read more: <a href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Server-side/First_steps/Website_security">Website security, on MDN</a>.
+        A short beginner page that covers XSS, SQL injection and CSRF with
+        the same defences you use.</p>
+      <p class="muted">Stuck on something? Ask Claude to explain it another way.</p>
+      <nav class="pager" aria-label="Lessons">
+        <a href="0019-biggest-trade-off.html">Previous: The biggest trade-off</a>
+        <a href="0021-beyond-the-app.html">Next: Beyond the app</a>
+      </nav>
+    </footer>
+
+  </main>
+  <script src="assets/lesson.js"></script>
+</body>
+</html>

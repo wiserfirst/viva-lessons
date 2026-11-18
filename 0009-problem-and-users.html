@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The problem and who it's for</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="assets/style.css">
+  <style>
+    /* Page-specific: the court diagram. */
+    .court text {
+      font-family: "Atkinson Hyperlegible", system-ui, sans-serif;
+      font-weight: 700;
+    }
+
+    /* Long addresses in running text may break, so phones never scroll
+       sideways. */
+    p > code,
+    li > code {
+      overflow-wrap: anywhere;
+    }
+
+    /* The needs and features lists inside the panels. */
+    .how-body ul {
+      padding-left: 1.25rem;
+    }
+
+    .how-body li {
+      margin-bottom: 0.4rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+
+    <header class="lesson-head">
+      <a class="back" href="index.html">All lessons</a>
+      <h1>What problem does your PWA solve and for whom?</h1>
+      <p class="meta">Lesson 9. About 6 minutes, or 2 if you only read the numbered lines.</p>
+    </header>
+
+    <figure class="court">
+      <svg viewBox="0 0 640 390" role="img" aria-labelledby="court-title">
+        <title id="court-title">A badminton court seen from above. Fans are on the left and my app is on the right, with the net in the middle. Each thing a fan wants crosses the net to the part of the app that does it: find a player goes to Search, just Japan goes to Filters, save favourites goes to Stars, and no signal goes to Offline.</title>
+        <defs>
+          <marker id="need-head" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+            <path d="M0 0 L10 5 L0 10 z" fill="#ffffff"/>
+          </marker>
+        </defs>
+
+        <!-- Court lines: outer boundary, singles sidelines, long and short
+             service lines, centre lines. Faint, so the labels stand out. -->
+        <g fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2">
+          <rect x="16" y="16" width="608" height="358"/>
+          <path d="M16 39H624 M16 351H624 M50 16V374 M590 16V374 M230 16V374 M410 16V374 M16 195H230 M410 195H624"/>
+        </g>
+
+        <!-- The net -->
+        <line x1="320" y1="8" x2="320" y2="382" stroke="#ffffff" stroke-width="5"/>
+        <circle cx="320" cy="8" r="6" fill="#ffffff"/>
+        <circle cx="320" cy="382" r="6" fill="#ffffff"/>
+
+        <!-- The two sides -->
+        <g fill="#ffffff" font-size="32">
+          <text x="100" y="92">Fans</text>
+          <text x="540" y="92" text-anchor="end">My app</text>
+        </g>
+
+        <!-- What fans want (left) and what the app gives them (right) -->
+        <g fill="#ffffff" font-size="28">
+          <text x="290" y="162" text-anchor="end">Find a player</text>
+          <text x="290" y="222" text-anchor="end">Just Japan</text>
+          <text x="290" y="282" text-anchor="end">Save favourites</text>
+          <text x="290" y="342" text-anchor="end">No signal</text>
+          <text x="364" y="162">Search</text>
+          <text x="364" y="222">Filters</text>
+          <text x="364" y="282">Stars</text>
+          <text x="364" y="342">Offline</text>
+        </g>
+
+        <!-- Each need crosses the net -->
+        <g fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round">
+          <path d="M298 153H350" marker-end="url(#need-head)"/>
+          <path d="M298 213H350" marker-end="url(#need-head)"/>
+          <path d="M298 273H350" marker-end="url(#need-head)"/>
+          <path d="M298 333H350" marker-end="url(#need-head)"/>
+        </g>
+
+        <!-- Step markers -->
+        <g fill="#ffd65c" stroke="#0b2545" stroke-width="2">
+          <circle cx="72" cy="81" r="19"/>
+          <circle cx="58" cy="243" r="19"/>
+          <circle cx="572" cy="81" r="19"/>
+          <circle cx="490" cy="333" r="19"/>
+        </g>
+        <g fill="#0b2545" font-size="22" text-anchor="middle">
+          <text x="72" y="89">1</text>
+          <text x="58" y="251">2</text>
+          <text x="572" y="89">3</text>
+          <text x="490" y="341">4</text>
+        </g>
+      </svg>
+      <figcaption>Fans are on the left with what they want to do (2). Each one crosses the net to the part of my app that does it (3). The numbers match the steps.</figcaption>
+    </figure>
+
+    <section aria-labelledby="answer-heading">
+      <h2 id="answer-heading">The answer</h2>
+      <p>The numbered lines are what you say in the viva. Open a step to see how
+        it works. Keep the features short: how the search works and how the
+        page is laid out are other questions.</p>
+      <div class="toolbar">
+        <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
+        <button class="button" type="button" data-practise aria-pressed="false">Practise: hide the answers</button>
+      </div>
+
+      <ol class="steps">
+        <li class="step" id="step-1">
+          <p class="say">Shuttle Stars is for badminton fans, club players and students who follow the big international tournaments. They want to look up the top players quickly: who's ranked where, which country they play for and a bit about them.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">Target audience</p>
+                <p>The group of people an app is made for. Knowing them tells
+                  you which features matter, how simple it has to be and what
+                  device they'll use it on.</p>
+              </aside>
+
+              <p>The app says who it's for on the first screen. The home page
+                starts with:</p>
+
+              <pre><code>&lt;h2&gt;The world's top badminton singles players&lt;/h2&gt;
+&lt;p&gt;Browse the <mark>top ten men's and women's singles players</mark> in the BWF World Rankings.&lt;/p&gt;</code></pre>
+
+              <p>BWF is the Badminton World Federation, which runs the big
+                tournaments and publishes the world rankings every week.</p>
+
+              <p>Picture a typical moment: you're about to watch a match and
+                you want to know who Tomoka Miyazaki is. Her card answers that
+                in one look:</p>
+
+              <pre><code>#7 Women's singles
+Tomoka Miyazaki
+Japan | Born 2006-08-17 | Right-handed
+Japanese player who won the 2022 World Junior Championships
+and the 2025 Taipei Open (Super 300).
+[BWF profile]</code></pre>
+
+              <p>It isn't meant for coaches who want match statistics, or for
+                players entering tournaments. The official BWF site already
+                does that, and each card links there for anyone who wants
+                more.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-2">
+          <p class="say">The official BWF rankings are long tables, one for each event, so the men and the women are on separate pages. If you just want one player, or only the Japanese women, you have to scroll and read row after row, and nothing remembers the players you follow.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">User need</p>
+                <p>Something a user is trying to get done, said in their own
+                  words, like "I want to see which Japanese women are in the
+                  top 10". The app's features should come from these, not the
+                  other way round.</p>
+              </aside>
+
+              <p>Take that question as the example. On the official site you
+                open the women's singles table, scan down the list and check
+                each player's country yourself.</p>
+
+              <p>In Shuttle Stars you pick Japan and Women's singles and click
+                Search. The form sends:</p>
+
+              <pre><code>/?search=&amp;country=<mark>Japan</mark>&amp;event=<mark>Women%27s+singles</mark>&amp;sort=</code></pre>
+
+              <p>(<code>%27</code> is the apostrophe and <code>+</code> is a
+                space. The browser writes them that way so they're safe in an
+                address.) You get <code>3 player(s) found</code>:</p>
+
+              <pre><code>#2  Akane Yamaguchi
+#7  Tomoka Miyazaki
+#10 Nozomi Okuhara</code></pre>
+
+              <p>Japan has four players, but Kodai Naraoka plays men's
+                singles, so he's left out. Both filters have to match. How the
+                app builds that query is in
+                <a href="0001-search-click-to-screen.html#step-4">lesson 1, step 4</a>.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-3">
+          <p class="say">My app puts the top 10 men's and top 10 women's singles players on one page as cards. You can search by name, filter by country and event, sort by ranking, name or age, and star your favourites. Each card links to the player's official BWF profile.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">Functional requirements</p>
+                <p>What the app must do: the jobs a user can get done with it,
+                  like search, filter and save favourites.</p>
+              </aside>
+
+              <p>Each need from step 2 has a feature that answers it. The
+                examples are real results from the app:</p>
+
+              <ul>
+                <li>See the best players together: the default order is world
+                  ranking, so both number 1s come first (Christo Popov and An
+                  Se Young), then both number 2s, down to the number 10s. All
+                  20 players fit on one page.</li>
+                <li>Find one player: type part of a name. <code>yu</code>
+                  finds Chen Yu Fei and Shi Yu Qi.</li>
+                <li>Narrow it down: the Country list shows how many players
+                  each country has, like <code>Japan (4)</code>, and Event
+                  splits men's and women's singles.</li>
+                <li>Compare: Sort by has World ranking, Name A to Z, Name Z to
+                  A and Youngest first.</li>
+                <li>Keep track: the Favourite star on each card, and "Show
+                  favourites only". The stars are saved in your own browser,
+                  not on the server.</li>
+                <li>Find out more: the BWF profile button, for example
+                  <code>https://bwfbadminton.com/player/96312/akane-yamaguchi/</code>.</li>
+                <li>Hear about updates: the Add me page puts you on a mailing
+                  list for when the rankings are refreshed.</li>
+              </ul>
+
+              <p>The About page and the manifest describe the app the same
+                way. This is the manifest's description:</p>
+
+              <pre><code>"description": "A catalogue of the top ten men's and women's singles badminton players. <mark>Search, filter, sort and save your favourites.</mark>"</code></pre>
+
+              <p>If they want more on the pages and buttons, that's
+                <a href="0011-layout-and-tasks.html">lesson 11</a>.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-4">
+          <p class="say">It also has to work well: on a phone, with no internet, and for everyone. Fans often look a player up at a tournament venue or on a train, where the signal is bad, so pages they've opened before and all 20 photos still work offline.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">Non-functional requirements</p>
+                <p>How well the app does its jobs, not what the jobs are: fast,
+                  works offline, fits a phone screen, easy for everyone to
+                  use.</p>
+              </aside>
+
+              <p>Each one comes from who the users are, and each has a
+                lesson of its own:</p>
+
+              <ul>
+                <li>Works offline, because a packed stadium or a train often
+                  has a weak signal, and that's exactly when a fan wants to
+                  check a player. See
+                  <a href="0002-service-worker-caching.html#step-5">lesson 2, step 5</a>.</li>
+                <li>Fits a phone, because fans look things up on their phones.
+                  The testing log checked 320, 375, 768 and 1280px wide with
+                  no sideways scrolling. See
+                  <a href="0013-small-screens-offline.html">lesson 13</a>.</li>
+                <li>Accessible, so fans who use a keyboard or a screen reader
+                  can use it too. Lighthouse Accessibility scored 100. See
+                  <a href="0012-accessibility.html">lesson 12</a>.</li>
+                <li>Fast: Lighthouse Performance scored 100 on mobile, with the
+                  main content shown in 1.2 seconds. See
+                  <a href="0016-performance.html">lesson 16</a>.</li>
+              </ul>
+
+              <p>Be honest about the offline limit: a search you've never done
+                before can't work offline, so you get the "You are offline"
+                message instead. Why these needs made a PWA the right choice
+                is <a href="0010-why-a-pwa.html">lesson 10</a>.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-5">
+          <p class="say">I kept it small on purpose: just the top 10 singles players in each event, from the BWF rankings for the week of 10 November 2026. Doubles are left out because each doubles entry is a pair, which needs a different table design. The rankings change every week, so the About page says the data is a snapshot.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">Scope</p>
+                <p>What the app covers, and what it leaves out on purpose. A
+                  clear scope keeps a project small enough to finish and
+                  test properly.</p>
+              </aside>
+
+              <p>In numbers: 20 players (10 men, 10 women) from 10 countries.
+                Japan has the most with 4, then China, Indonesia and Thailand
+                with 3 each.</p>
+
+              <p>The About page has a "Limitations of the data" section, so
+                users know what they're looking at. Two of its points:</p>
+
+              <pre><code>The rankings are a snapshot of one week (<mark>10 November 2026</mark>).
+BWF updates the rankings every week, so the order here goes
+out of date.
+
+Only singles players are included. Doubles players are left
+out because <mark>each doubles entry is a pair</mark>, which needs a
+different table design.</code></pre>
+
+              <p>Why a pair breaks the design: in the player table each row is
+                one person with one name, one country and one photo. A doubles
+                pair is two people, sometimes from two different countries, so
+                it doesn't fit one row. The table is in
+                <a href="0003-data-schema.html#step-1">lesson 3, step 1</a>.</p>
+
+              <p>It's also a school prototype. The player photos belong to
+                BWF/Badmintonphoto, so the app isn't published, and the
+                mailing list saves your details but doesn't send emails
+                yet.</p>
+            </div>
+          </details>
+        </li>
+      </ol>
+    </section>
+
+    <section class="also" aria-labelledby="also-heading">
+      <h2 id="also-heading">They might also ask</h2>
+      <p>Different questions on the same topic. Same ideas, said another way.</p>
+      <dl class="also-list">
+        <dt>What are your functional and non-functional requirements?</dt>
+        <dd>
+          <p class="say">Functional means what it does: search by name, filter by country and event, sort, save favourites and join the mailing list. Non-functional means how well: it works offline, fits a phone screen, loads fast and is accessible.</p>
+          <p class="also-link"><a href="#step-3">See step 3</a> and <a href="#step-4">step 4</a></p>
+        </dd>
+
+        <dt>Why didn't you include doubles players?</dt>
+        <dd>
+          <p class="say">Each doubles entry is a pair, sometimes from two countries, and my player table has one person per row. Adding doubles would need a new table to link players into pairs, so I kept to singles to keep it simple.</p>
+          <p class="also-link"><a href="#step-5">See step 5</a></p>
+        </dd>
+
+        <dt>How did you find out what your users needed?</dt>
+        <dd>
+          <p class="say">I started from what a fan wants to do before a match: find a player, narrow the list down and keep track of favourites. Then people tried the app, and their feedback changed it. For example, the default order put all the men before the women, so I changed it to show both number 1s first.</p>
+          <p class="also-link"><a href="#step-2">See step 2</a>, and <a href="0018-refining-after-testing.html">lesson 18</a> for the changes</p>
+        </dd>
+      </dl>
+    </section>
+
+    <section class="quiz" aria-labelledby="quiz-heading">
+      <h2 id="quiz-heading">Check yourself</h2>
+      <p>One go at each. Your answer is marked straight away.</p>
+
+      <fieldset>
+        <legend>Which of these is a non-functional requirement?</legend>
+        <label><input type="radio" name="q1" value="right"> It still works with no internet</label>
+        <label><input type="radio" name="q1" value="wrong"> You can filter players by country</label>
+        <label><input type="radio" name="q1" value="wrong"> You can save players as favourites</label>
+        <p class="why">Non-functional is about how well the app works, like offline, speed and accessibility. Filtering and favourites are jobs the app does, so they're functional.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>A fan picks Japan and Women's singles. What do they see?</legend>
+        <label><input type="radio" name="q2" value="right"> Three cards, all women's singles players</label>
+        <label><input type="radio" name="q2" value="wrong"> Four cards, men and women together</label>
+        <label><input type="radio" name="q2" value="wrong"> Ten cards, the whole women's list</label>
+        <p class="why">Both filters have to match. Japan has 4 players, but Kodai Naraoka is men's singles, so only Akane Yamaguchi, Tomoka Miyazaki and Nozomi Okuhara are left.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Why are doubles players left out?</legend>
+        <label><input type="radio" name="q3" value="right"> A doubles entry is two players</label>
+        <label><input type="radio" name="q3" value="wrong"> Doubles players have no BWF profiles</label>
+        <label><input type="radio" name="q3" value="wrong"> Fans are not interested in doubles</label>
+        <p class="why">Each row in the player table is one person. A pair doesn't fit one row, so doubles would need a different table design. The About page says so.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Why does working offline matter for these users?</legend>
+        <label><input type="radio" name="q4" value="right"> Venues and trains often have weak signal</label>
+        <label><input type="radio" name="q4" value="wrong"> Offline mode always shows the newest rankings</label>
+        <label><input type="radio" name="q4" value="wrong"> Saved pages make every search work offline</label>
+        <p class="why">Fans often check a player at a tournament or on the way there, where the signal is bad. Offline you get the saved copy, not the newest data, and only searches you've done before.</p>
+      </fieldset>
+
+      <fieldset>
+        <p class="from-earlier">From lesson 3</p>
+        <legend>When a fan stars a player, what is saved, and where?</legend>
+        <label><input type="radio" name="q5" value="right"> The player_id number, in browser localStorage</label>
+        <label><input type="radio" name="q5" value="wrong"> The player's name, in the database</label>
+        <label><input type="radio" name="q5" value="wrong"> The whole card, in Cache Storage</label>
+        <p class="why"><code>favourites.js</code> saves the <code>player_id</code>, like <code>"12"</code> for Akane Yamaguchi, in the browser's localStorage. The number never changes, and the server never sees your favourites.</p>
+      </fieldset>
+
+      <fieldset>
+        <p class="from-earlier">From lesson 2</p>
+        <legend>At a venue with no signal, a fan opens a search they did yesterday. What happens?</legend>
+        <label><input type="radio" name="q6" value="right"> The saved copy loads from the cache</label>
+        <label><input type="radio" name="q6" value="wrong"> The newest results load from the server</label>
+        <label><input type="radio" name="q6" value="wrong"> The page shows the offline message instead</label>
+        <p class="why">The network fails, so the service worker's <code>.catch</code> runs and <code>caches.match</code> finds the copy saved yesterday. The offline message only shows for a search that was never done.</p>
+      </fieldset>
+
+      <p class="quiz-score" aria-live="polite"></p>
+      <button class="button" type="button" data-quiz-retry hidden>Try again</button>
+    </section>
+
+    <section class="say-it" aria-labelledby="say-heading">
+      <h2 id="say-heading">Say it out loud</h2>
+      <p>Press "Practise: hide the answers" at the top, then say each step
+        out loud. Click a blurred line to check it.</p>
+      <p>If they ask you to show it, open the home page, pick Japan and
+        Women's singles, and click Search. Three cards make the point better
+        than any sentence.</p>
+      <label class="check">
+        <input type="checkbox" data-done-lesson="0009">
+        I can say this answer without looking
+      </label>
+    </section>
+
+    <footer class="lesson-foot">
+      <p>Read more: <a href="https://www.gov.uk/service-manual/user-research/start-by-learning-user-needs">Learning about users and their needs</a>,
+        from the GOV.UK Service Manual. It shows how to write a user need
+        ("I need to... so that...") and why to start from the problem, not
+        the feature.</p>
+      <p class="muted">Stuck on something? Ask Claude to explain it another way.</p>
+      <nav class="pager" aria-label="Lessons">
+        <a href="0008-manifest-install.html">Previous: The manifest and installing</a>
+        <a href="0010-why-a-pwa.html">Next: Why a PWA</a>
+      </nav>
+    </footer>
+
+  </main>
+  <script src="assets/lesson.js"></script>
+</body>
+</html>

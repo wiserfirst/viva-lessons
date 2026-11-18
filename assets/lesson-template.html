@@ -1,0 +1,135 @@
+<!doctype html>
+<!--
+  Lesson template. Copy this file to ../NNNN-dash-case-name.html and fill in
+  every part. Keep the class names: assets/style.css and assets/lesson.js
+  depend on them.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LESSON TITLE, 2 to 4 words</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <main class="page">
+
+    <header class="lesson-head">
+      <a class="back" href="index.html">All lessons</a>
+      <h1>THE VIVA QUESTION, word for word</h1>
+      <p class="meta">Lesson N. About N minutes.</p>
+    </header>
+
+    <!-- The big picture: an inline SVG drawn as a badminton court. Browser
+         on the left, server on the right, the net (the network) down the
+         middle. Number the arrows to match the steps below. -->
+    <figure class="court">
+      <svg viewBox="0 0 640 300" role="img" aria-labelledby="court-title">
+        <title id="court-title">SHORT DESCRIPTION OF THE DIAGRAM</title>
+        <!-- diagram here -->
+      </svg>
+      <figcaption>ONE SENTENCE saying what the picture shows.</figcaption>
+    </figure>
+
+    <section aria-labelledby="answer-heading">
+      <h2 id="answer-heading">The answer</h2>
+      <p>ONE OR TWO SENTENCES: the numbered lines are what you say in the viva.
+        Open a step to see how it works.</p>
+      <div class="toolbar">
+        <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
+        <button class="button" type="button" data-practise aria-pressed="false">Practise: hide the answers</button>
+      </div>
+
+      <!-- Give every step id="step-N" so "They might also ask" can link to it. -->
+      <ol class="steps">
+        <li class="step" id="step-1">
+          <p class="say">THE LINE TO SAY IN THE VIVA, first person.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <p>What you can see happen, with real values from the app.</p>
+
+              <aside class="idea">
+                <p class="idea-name">Name of the new idea</p>
+                <p>One to three sentences. Only ideas this step needs.</p>
+              </aside>
+
+              <pre><code>real code from the project, with <mark>the key value</mark> marked</code></pre>
+            </div>
+          </details>
+        </li>
+      </ol>
+    </section>
+
+    <!-- Other questions on the same topic that the teacher could ask
+         instead, and follow-ups from viva_prep.md Part B. Each answer is a
+         .say line, so Practise mode hides these too. Link to the step that
+         explains it, or to an earlier lesson. -->
+    <section class="also" aria-labelledby="also-heading">
+      <h2 id="also-heading">They might also ask</h2>
+      <p>Different questions on the same topic. Same ideas, said another way.</p>
+      <dl class="also-list">
+        <dt>OTHER QUESTION?</dt>
+        <dd>
+          <p class="say">One to three sentences, first person.</p>
+          <p class="also-link"><a href="#step-2">See step 2</a></p>
+        </dd>
+      </dl>
+    </section>
+
+    <section class="quiz" aria-labelledby="quiz-heading">
+      <h2 id="quiz-heading">Check yourself</h2>
+      <p>One go at each. Your answer is marked straight away.</p>
+
+      <fieldset>
+        <legend>QUESTION?</legend>
+        <!-- Every option has the same number of words. Give the right one
+             value="right" and the others value="wrong". lesson.js shuffles
+             them. -->
+        <label><input type="radio" name="q1" value="right"> Option text</label>
+        <label><input type="radio" name="q1" value="wrong"> Option text</label>
+        <label><input type="radio" name="q1" value="wrong"> Option text</label>
+        <p class="why">Why the right answer is right, in one or two sentences.</p>
+      </fieldset>
+
+      <!-- A question from an earlier lesson (spacing). Only from lesson 2 on. -->
+      <fieldset>
+        <p class="from-earlier">From lesson 1</p>
+        <legend>QUESTION?</legend>
+        <label><input type="radio" name="q5" value="right"> Option text</label>
+        <label><input type="radio" name="q5" value="wrong"> Option text</label>
+        <label><input type="radio" name="q5" value="wrong"> Option text</label>
+        <p class="why">Why.</p>
+      </fieldset>
+
+      <p class="quiz-score" aria-live="polite"></p>
+      <button class="button" type="button" data-quiz-retry hidden>Try again</button>
+    </section>
+
+    <section class="say-it" aria-labelledby="say-heading">
+      <h2 id="say-heading">Say it out loud</h2>
+      <p>Press "Practise: hide the answers" at the top, then say each step
+        out loud. Click a blurred line to check it.</p>
+      <label class="check">
+        <input type="checkbox" data-done-lesson="NNNN">
+        I can say this answer without looking
+      </label>
+    </section>
+
+    <footer class="lesson-foot">
+      <p>Read more: <a href="https://...">ONE high-quality source</a>, ONE
+        LINE on what it's good for.</p>
+      <p class="muted">Stuck on something? Ask Claude to explain it another way.</p>
+      <nav class="pager" aria-label="Lessons">
+        <a href="PREVIOUS.html">Previous: TITLE</a>
+        <a href="NEXT.html">Next: TITLE</a>
+      </nav>
+    </footer>
+
+  </main>
+  <script src="assets/lesson.js"></script>
+</body>
+</html>

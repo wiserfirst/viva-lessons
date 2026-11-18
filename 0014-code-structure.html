@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How the code is organised</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="assets/style.css">
+  <style>
+    /* Page-specific: the court diagram. */
+    .court text {
+      font-family: "Atkinson Hyperlegible", system-ui, sans-serif;
+      font-weight: 700;
+    }
+
+    /* Shapes filled with the court colour, so court lines don't show
+       through them. */
+    .court .solid {
+      fill: var(--court);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .court .solid {
+        fill: #0f4d3b;
+      }
+    }
+
+    /* Code in the caption sits on the green court, so it needs a see-through
+       background and white text to stay readable. */
+    .court figcaption code {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+    }
+
+    /* Long names like database_manager.py may break in running text, so
+       phones never scroll sideways. */
+    p > code,
+    dt > code {
+      overflow-wrap: anywhere;
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+
+    <header class="lesson-head">
+      <a class="back" href="index.html">All lessons</a>
+      <h1>How have you structured your code to support maintainability?</h1>
+      <p class="meta">Lesson 14. About 8 minutes, or 2 if you only read the numbered lines.</p>
+    </header>
+
+    <figure class="court">
+      <svg viewBox="0 0 640 470" role="img" aria-labelledby="court-title">
+        <title id="court-title">A badminton court seen from above. The browser is on the left and the server on the right, with the net down the middle. On the server side are three parts stacked up: templates (the view) at the top, main.py (the controller) in the middle, and database_manager.py (the model) at the bottom, joined to the database file data_source.db. Data goes up from the model to main.py, up to the templates, and across the net to the page on the browser side. Marker 1 is on main.py, marker 2 on the arrow from the templates to the page, and marker 3 on database_manager.py.</title>
+        <defs>
+          <marker id="code-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="#ffffff"/>
+          </marker>
+        </defs>
+
+        <!-- Court lines: outer boundary, singles sidelines, long and short
+             service lines, centre lines. Faint, so the parts stand out. -->
+        <g fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2">
+          <rect x="16" y="16" width="608" height="438"/>
+          <path d="M16 39H624 M16 431H624 M50 16V454 M590 16V454 M230 16V454 M410 16V454 M16 235H230 M410 235H624"/>
+        </g>
+
+        <!-- The net -->
+        <line x1="320" y1="8" x2="320" y2="462" stroke="#ffffff" stroke-width="5"/>
+        <circle cx="320" cy="8" r="6" fill="#ffffff"/>
+        <circle cx="320" cy="462" r="6" fill="#ffffff"/>
+
+        <g fill="#ffffff" font-size="30">
+          <text x="40" y="74">Browser</text>
+          <text x="600" y="74" text-anchor="end">Server</text>
+        </g>
+
+        <!-- Browser side: the finished page, with the shared menu bar on
+             top and two player cards. -->
+        <rect class="solid" x="62" y="100" width="166" height="212" rx="10" stroke="#ffffff" stroke-width="3"/>
+        <path d="M63.5 138V111a9.5 9.5 0 0 1 9.5-9.5H217a9.5 9.5 0 0 1 9.5 9.5V138z" fill="#ffffff" fill-opacity="0.25"/>
+        <circle cx="82" cy="120" r="8" fill="#ffffff"/>
+        <g fill="#ffffff" fill-opacity="0.85">
+          <rect x="118" y="114" width="28" height="11" rx="5"/>
+          <rect x="152" y="114" width="28" height="11" rx="5"/>
+          <rect x="186" y="114" width="28" height="11" rx="5"/>
+        </g>
+        <g fill="none" stroke="#ffffff" stroke-opacity="0.7" stroke-width="2">
+          <rect x="78" y="154" width="62" height="140" rx="6"/>
+          <rect x="150" y="154" width="62" height="140" rx="6"/>
+        </g>
+        <g fill="#ffffff" fill-opacity="0.7">
+          <rect x="86" y="162" width="46" height="46" rx="4"/>
+          <rect x="158" y="162" width="46" height="46" rx="4"/>
+          <rect x="86" y="220" width="44" height="8" rx="4"/>
+          <rect x="158" y="220" width="44" height="8" rx="4"/>
+          <rect x="86" y="236" width="34" height="8" rx="4"/>
+          <rect x="158" y="236" width="34" height="8" rx="4"/>
+          <rect x="86" y="252" width="40" height="8" rx="4"/>
+          <rect x="158" y="252" width="40" height="8" rx="4"/>
+        </g>
+        <text x="145" y="346" font-size="26" fill="#ffffff" text-anchor="middle">Page</text>
+
+        <!-- Server side: view, controller and model, then the database -->
+        <g stroke="#ffffff" stroke-width="3">
+          <rect class="solid" x="352" y="92" width="256" height="66" rx="10"/>
+          <rect class="solid" x="352" y="196" width="256" height="66" rx="10"/>
+          <rect class="solid" x="352" y="300" width="256" height="66" rx="10"/>
+          <path class="solid" d="M380 398v36a100 10 0 0 0 200 0v-36"/>
+          <ellipse class="solid" cx="480" cy="398" rx="100" ry="10"/>
+        </g>
+        <g fill="#ffffff" text-anchor="middle">
+          <text x="480" y="122" font-size="28">templates/</text>
+          <text x="480" y="148" font-size="24" fill-opacity="0.85">View</text>
+          <text x="480" y="230" font-size="28">main.py</text>
+          <text x="480" y="254" font-size="24" fill-opacity="0.85">Controller</text>
+          <text x="480" y="333" font-size="22">database_manager.py</text>
+          <text x="480" y="359" font-size="24" fill-opacity="0.85">Model</text>
+          <text x="480" y="433" font-size="22">data_source.db</text>
+        </g>
+
+        <!-- Data goes up from the model, through the controller, to the
+             view, then over the net to the page. -->
+        <line x1="480" y1="366" x2="480" y2="388" stroke="#ffffff" stroke-width="4"/>
+        <g fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round">
+          <path d="M480 296V268" marker-end="url(#code-head)"/>
+          <path d="M480 192V164" marker-end="url(#code-head)"/>
+          <path d="M346 125H236" marker-end="url(#code-head)"/>
+        </g>
+
+        <!-- Step markers -->
+        <g fill="#ffd65c" stroke="#0b2545" stroke-width="2">
+          <circle cx="352" cy="196" r="17"/>
+          <circle cx="282" cy="125" r="17"/>
+          <circle cx="352" cy="298" r="17"/>
+        </g>
+        <g fill="#0b2545" font-size="22" text-anchor="middle">
+          <text x="352" y="204">1</text>
+          <text x="282" y="133">2</text>
+          <text x="352" y="306">3</text>
+        </g>
+      </svg>
+      <figcaption>Three parts, one job each (1). <code>database_manager.py</code> gets the data (3), <code>main.py</code> passes it to the templates, and the templates, all built on one layout, make the page (2). The numbers match the steps.</figcaption>
+    </figure>
+
+    <section aria-labelledby="answer-heading">
+      <h2 id="answer-heading">The answer</h2>
+      <p>The numbered lines are what you say in the viva. Open a step to see how
+        it works. Every step is one thing you did so the code is easier to fix
+        or change later.</p>
+      <div class="toolbar">
+        <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
+        <button class="button" type="button" data-practise aria-pressed="false">Practise: hide the answers</button>
+      </div>
+
+      <ol class="steps">
+        <li class="step" id="step-1">
+          <p class="say">I split the code into three parts, using a pattern called MVC, so each part has one job. <code>database_manager.py</code> is the model and has all the SQL. The <code>templates</code> folder is the view, the HTML. <code>main.py</code> is the controller: its routes get the data from the model and pass it to the view. So to change a query I open one file, and to change how a page looks I open another.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">Maintainability</p>
+                <p>How easy the code is to fix or change later, by me or by
+                  someone who has never seen it. Every step in this lesson is
+                  one thing I did to make that easier.</p>
+              </aside>
+
+              <aside class="idea">
+                <p class="idea-name">Separation of concerns and MVC</p>
+                <p>Separation of concerns means each part of the code has one
+                  job. MVC (model, view, controller) is a common way to do that
+                  in a web app: the model handles the data, the view is what the
+                  user sees, and the controller connects them.</p>
+              </aside>
+
+              <p>You can see the split in the project folder:</p>
+
+              <pre><code>main.py              <mark>controller</mark>
+database_manager.py  <mark>model</mark>
+templates/           <mark>view</mark>
+  layout.html
+  index.html
+  add.html
+  about.html
+  partials/menu.html
+static/              CSS, JS
+database/            SQLite</code></pre>
+
+              <p>The home page route shows the controller's whole job. It
+                reads the form, asks the model for the data, and hands it to
+                the view. There's no SQL and no HTML in it:</p>
+
+              <pre><code>import database_manager as dbHandler
+...
+def index():
+    search = request.args.get("search", "").strip()
+    ...
+    data = <mark>dbHandler.listPlayers</mark>(search, country, event, sort)
+    countries = dbHandler.listCountries()
+    events = dbHandler.listEvents()
+    return <mark>render_template</mark>("index.html", content=data, ...)</code></pre>
+
+              <p>The browser's files are split the same way, in
+                <code>static</code>: <code>style.css</code> only does the look,
+                <code>app.js</code> only registers the service worker, and
+                <code>favourites.js</code> only handles the stars.</p>
+
+              <p>The full trip of one search through these parts is in
+                <a href="0001-search-click-to-screen.html#step-3">lesson 1, steps 3 to 5</a>.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-2">
+          <p class="say">I don't repeat the parts every page shares. <code>layout.html</code> has the head, the CSS link, the menu and the scripts, and my three pages, <code>index.html</code>, <code>add.html</code> and <code>about.html</code>, all extend it and only fill in their own content. The menu is its own file, <code>partials/menu.html</code>, so if I change the menu once, every page gets it.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">DRY</p>
+                <p>Don't repeat yourself: write something once and reuse it, so
+                  a change only happens in one place and copies can never
+                  disagree.</p>
+              </aside>
+
+              <p>This is the body of <code>layout.html</code>. The menu is
+                pasted in, and the gap in <code>&lt;main&gt;</code> is where
+                each page's own content goes:</p>
+
+              <pre><code>&lt;body&gt;
+  &lt;header&gt;{% <mark>include "partials/menu.html"</mark> %}&lt;/header&gt;
+  &lt;main&gt;{% <mark>block content</mark> %}{% endblock %}&lt;/main&gt;
+  &lt;script src="/static/js/app.js"&gt;&lt;/script&gt;
+  &lt;script src="/static/js/favourites.js"&gt;&lt;/script&gt;
+&lt;/body&gt;</code></pre>
+
+              <p>And every page starts like <code>add.html</code> does:</p>
+
+              <pre><code>{% <mark>extends 'layout.html'</mark> %}
+{% block content %}
+  ... only the Add me form ...
+{% endblock %}</code></pre>
+
+              <aside class="idea">
+                <p class="idea-name">extends, block and include</p>
+                <p>These are Jinja's ways of reusing HTML.
+                  <code>extends</code> means "start from the layout".
+                  <code>block</code> marks a gap a page fills in.
+                  <code>include</code> pastes in another file, here the
+                  menu.</p>
+              </aside>
+
+              <p>Without the layout, each of the three pages would have its own
+                copy of the menu, the CSS link and the scripts. Adding a menu
+                link would mean three edits, and missing one would make the
+                pages disagree. Now it's one edit in
+                <code>partials/menu.html</code>.</p>
+
+              <p>The head in <code>layout.html</code> also holds the security
+                policy, the manifest link and the theme colour, so every page
+                gets those too, without me remembering to add them.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-3">
+          <p class="say">There's one function per query in <code>database_manager.py</code>: <code>listPlayers</code>, <code>listCountries</code>, <code>listEvents</code> and <code>insertContact</code>. Each one opens the database, runs its query and closes it. So I can fix or test one query without touching the others, and <code>main.py</code> just calls it by name.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">Function and modularity</p>
+                <p>A function is a named block of code you can run whenever you
+                  need it. Modularity means building a program from small parts
+                  like this, so each part can be changed, tested or reused on
+                  its own.</p>
+              </aside>
+
+              <p>These are the four functions, one for each job:</p>
+
+              <pre><code>def <mark>listPlayers</mark>(search="", country="", event="", sort=""):
+def <mark>listCountries</mark>():
+def <mark>listEvents</mark>():
+def <mark>insertContact</mark>(email, name):</code></pre>
+
+              <p><code>main.py</code> never sees the SQL. When someone joins the
+                mailing list, <code>add()</code> just calls
+                <code>dbHandler.insertContact(email, name)</code>.</p>
+
+              <p>Because each function stands alone, I can test it straight
+                from Python in the project folder, without Flask or a browser.
+                These are the real results:</p>
+
+              <pre><code>&gt;&gt;&gt; import database_manager
+&gt;&gt;&gt; len(database_manager.listPlayers("yu"))
+<mark>2</mark>
+&gt;&gt;&gt; database_manager.listEvents()
+<mark>[("Men's singles",), ("Women's singles",)]</mark></code></pre>
+
+              <p>How <code>listPlayers</code> builds its query step by step is
+                in <a href="0005-algorithm-choice.html">lesson 5</a>, and the
+                two kinds of query (reading and saving) are in
+                <a href="0004-two-query-methods.html">lesson 4</a>.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-4">
+          <p class="say">Values that might change are set once, at the top of their file, with a name in capitals. <code>SORT_OPTIONS</code> is at the top of <code>database_manager.py</code>, <code>EMAIL_PATTERN</code> is at the top of <code>main.py</code>, and <code>CACHE_NAME</code> is at the top of <code>serviceworker.js</code>. So there's only one place to change each one.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">Constant</p>
+                <p>A value that's set once and doesn't change while the
+                  program runs. Writing its name in capitals is a convention
+                  (a habit programmers agree on) that says "don't change this
+                  here, change it at the top".</p>
+              </aside>
+
+              <p>In <code>database_manager.py</code>, the sort choices:</p>
+
+              <pre><code><mark>SORT_OPTIONS</mark> = {
+    "name": "player.name ASC",
+    "name_desc": "player.name DESC",
+    "youngest": "player.date_of_birth DESC, player.name ASC",
+}</code></pre>
+
+              <p>In <code>main.py</code>, the shape an email must have:</p>
+
+              <pre><code><mark>EMAIL_PATTERN</mark> = r"^[^@\s]+@[^@\s]+\.[^@\s]+$"</code></pre>
+
+              <p>In <code>static/js/serviceworker.js</code>, the cache
+                version:</p>
+
+              <pre><code>const <mark>CACHE_NAME</mark> = "shuttle-stars-v6";</code></pre>
+
+              <p><code>CACHE_NAME</code> is used three times, in install,
+                activate and fetch. When the files change I write
+                <code>v7</code> once and all three use it. Why the version
+                matters is in
+                <a href="0002-service-worker-caching.html#step-3">lesson 2, step 3</a>.</p>
+
+              <p>Adding a new sort order is one line in
+                <code>SORT_OPTIONS</code> plus one <code>&lt;option&gt;</code>
+                in the Sort by list in <code>index.html</code>. The search code
+                doesn't change. <code>DEFAULT_ORDER</code> in
+                <code>database_manager.py</code> and <code>STORAGE_KEY</code>
+                in <code>favourites.js</code> are constants too.</p>
+
+              <p>One I missed: the database path
+                <code>"database/data_source.db"</code> is typed out in all four
+                functions. If I moved the file, I'd have to change four lines,
+                so it should be a constant too, like <code>DB_PATH</code>.
+                That's a good answer if they ask what I'd improve.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-5">
+          <p class="say">My comments explain why I did something, not just what the code does. For example, one says I use port 5001 because macOS already uses 5000 for AirPlay. And my names say what things do, like <code>listCountries</code> and <code>insertContact</code>, so the code mostly explains itself.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">What and why comments</p>
+                <p>A "what" comment repeats the code in words, like "add 1 to
+                  count". A "why" comment gives the reason, which the code
+                  can't show. The reason is what the next person needs.</p>
+              </aside>
+
+              <p>The port, at the bottom of <code>main.py</code>. Without the
+                comment, 5001 looks like a random number someone might "fix"
+                back to Flask's usual 5000:</p>
+
+              <pre><code>if __name__ == "__main__":
+    <mark># Port 5001 because macOS uses port 5000 for AirPlay Receiver.</mark>
+    app.run(debug=True, host="0.0.0.0", port=5001)</code></pre>
+
+              <p>In <code>add()</code>, why the server checks the form even
+                though the browser already does:</p>
+
+              <pre><code># The browser also checks the form (required, type="email"), but
+# those checks can be switched off or skipped by anyone, so the
+# <mark>server must never trust the input</mark>. The first problem found wins.</code></pre>
+
+              <p>Above <code>listPlayers</code>, a list of what's in each
+                position of a row. That's how the templates' <code>row[1]</code>
+                and <code>row[8]</code> make sense:</p>
+
+              <pre><code># Each row is a tuple, and the templates read it by position:
+#   row[0] = player_id
+#   <mark>row[1] = player name</mark>
+#   row[2] = country name
+#   ...
+#   <mark>row[8] = image path</mark>
+#   row[9] = BWF profile URL</code></pre>
+
+              <p>The templates have comments too, written
+                <code>{# ... #}</code>. Jinja removes them, so they never reach
+                the browser. The one in <code>partials/menu.html</code> explains
+                why the logo has <code>alt=""</code>.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-6">
+          <p class="say">I also kept records. The README says how to run the app and what each folder holds, and <code>my_queries.sql</code> keeps every SQL statement I used to build and test the database. I used Git and made a commit after each feature, so there's a history of every change.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <p><code>README.md</code> starts with how to run the app, from the
+                project folder:</p>
+
+              <pre><code>pip3 install -r requirements.txt
+python3 main.py</code></pre>
+
+              <p>Then it says to open <code>http://127.0.0.1:5001</code> in
+                Chrome, explains how to check the install and offline parts in
+                DevTools, and has a map of the folders.</p>
+
+              <p><code>database/my_queries.sql</code> is a log in numbered
+                sections:</p>
+
+              <pre><code>-- 1. Create the tables
+-- 2. Insert the countries
+-- 3. Insert the players
+-- 4. Test queries (these can be run again)
+-- 5. Search, filter and sort (Milestone 3)
+-- 6. Mailing list (Milestone 4)
+-- <mark>7. Change: full date of birth (after Milestone 9)</mark></code></pre>
+
+              <p>Statements that were already run are commented out with
+                <code>--</code>, so they aren't run twice by accident. If the
+                database file was lost, I could rebuild it from sections 1, 2, 3
+                and 6. Section 7 records a change I made later, so anyone can
+                see what changed and why.</p>
+
+              <p>Each feature in Git is its own commit, like
+                <code>feat: add favourites saved in localStorage</code>. Why
+                version control matters is in
+                <a href="0021-beyond-the-app.html">lesson 21</a>.</p>
+            </div>
+          </details>
+        </li>
+      </ol>
+    </section>
+
+    <section class="also" aria-labelledby="also-heading">
+      <h2 id="also-heading">They might also ask</h2>
+      <p>Different questions on the same topic. Same ideas, said another way.</p>
+      <dl class="also-list">
+        <dt>How would you add a new feature, like doubles players?</dt>
+        <dd>
+          <p class="say">If I just added doubles players as rows with the event "Men's doubles", no Python would change: the Event and Country drop-downs are read from the database, so the new event shows up in them by itself. But a doubles entry is a pair ranked together, so to do it properly I'd add a table for pairs, which is why my About page says doubles need a different table design. I'd also add the new photos to the service worker's list and change <code>CACHE_NAME</code>.</p>
+          <p class="also-link"><a href="#step-3">See step 3</a> and <a href="#step-4">step 4</a>, and <a href="0003-data-schema.html#step-1">lesson 3</a> for the tables</p>
+        </dd>
+
+        <dt>How would someone new find their way around your code?</dt>
+        <dd>
+          <p class="say">The README says how to run it and maps the folders, and the file names say what's in them. Each part has one job, so they'd know a query is in <code>database_manager.py</code> and a page is in <code>templates</code>. The comment above each function says what it gives back, down to what's in each row.</p>
+          <p class="also-link"><a href="#step-1">See step 1</a>, <a href="#step-5">step 5</a> and <a href="#step-6">step 6</a></p>
+        </dd>
+
+        <dt>Why is the SQL in <code>database_manager.py</code> and not in <code>main.py</code>?</dt>
+        <dd>
+          <p class="say">Separation of concerns. <code>main.py</code> only decides what to show for each address, and all the database code is in one file, so it's easier to find, test and change. I can even test a query from Python without running Flask.</p>
+          <p class="also-link"><a href="#step-1">See step 1</a> and <a href="#step-3">step 3</a></p>
+        </dd>
+
+        <dt>Without templates, how many files would change to edit the menu?</dt>
+        <dd>
+          <p class="say">Three, one for each page: <code>index.html</code>, <code>add.html</code> and <code>about.html</code>, because each would have its own copy. With Jinja it's one file, <code>partials/menu.html</code>, which <code>layout.html</code> includes and all three pages extend.</p>
+          <p class="also-link"><a href="#step-2">See step 2</a></p>
+        </dd>
+
+        <dt>What are the three layers of your app's architecture?</dt>
+        <dd>
+          <p class="say">Presentation is what the user sees and uses: the templates, CSS, JavaScript, manifest and service worker. Application is Flask and <code>main.py</code>, which handle each request. Data is the SQLite database and <code>database_manager.py</code>, which reads and writes it.</p>
+          <p class="also-link"><a href="#step-1">See step 1</a>: it's the same idea as MVC</p>
+        </dd>
+      </dl>
+    </section>
+
+    <section class="quiz" aria-labelledby="quiz-heading">
+      <h2 id="quiz-heading">Check yourself</h2>
+      <p>One go at each. Your answer is marked straight away.</p>
+
+      <fieldset>
+        <legend>You want to add a new link to the menu. How many files do you edit?</legend>
+        <label><input type="radio" name="q1" value="right"> One, partials/menu.html, shared by every page</label>
+        <label><input type="radio" name="q1" value="wrong"> Three, one copy for each page</label>
+        <label><input type="radio" name="q1" value="wrong"> Four: the three pages and layout.html</label>
+        <p class="why"><code>layout.html</code> includes the menu file, and all three pages extend the layout. So the menu exists in one place only, and every page picks up the change.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>The Country drop-down shows the wrong player count for Japan. Where do you look?</legend>
+        <label><input type="radio" name="q2" value="right"> In listCountries, inside database_manager.py</label>
+        <label><input type="radio" name="q2" value="wrong"> In index, inside main.py</label>
+        <label><input type="radio" name="q2" value="wrong"> In index.html, inside templates</label>
+        <p class="why">The count comes from the SQL in <code>listCountries</code>, and all the SQL lives in the model. <code>main.py</code> only passes the rows on, and the template only shows <code>row[1]</code>.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Why is <code>CACHE_NAME</code> set once, at the top of <code>serviceworker.js</code>?</legend>
+        <label><input type="radio" name="q3" value="right"> It's used three times but changed in one place</label>
+        <label><input type="radio" name="q3" value="wrong"> JavaScript only lets you put constants at the top</label>
+        <label><input type="radio" name="q3" value="wrong"> The browser reads the top of the file first</label>
+        <p class="why">Install, activate and fetch all use it. To start a new cache version you change one line, and all three follow.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Which kind of comment helps the next person most?</legend>
+        <label><input type="radio" name="q4" value="right"> It says why the code was written this way</label>
+        <label><input type="radio" name="q4" value="wrong"> It repeats in words what every single line does</label>
+        <label><input type="radio" name="q4" value="wrong"> It is as long as possible with every detail</label>
+        <p class="why">The code already shows what it does. The reason, like "port 5001 because macOS uses 5000 for AirPlay", is the part nobody could guess.</p>
+      </fieldset>
+
+      <fieldset>
+        <p class="from-earlier">From lesson 3</p>
+        <legend>What does the <code>image</code> column in the player table hold?</legend>
+        <label><input type="radio" name="q5" value="right"> Just the photo's file path, as text</label>
+        <label><input type="radio" name="q5" value="wrong"> The whole photo, saved inside the database</label>
+        <label><input type="radio" name="q5" value="wrong"> A link to the photo on BWF</label>
+        <p class="why">It holds a path like <code>static/images/players/akane-yamaguchi.jpg</code>. That keeps the database small, and each photo is a normal file the service worker can save.</p>
+      </fieldset>
+
+      <fieldset>
+        <p class="from-earlier">From lesson 2</p>
+        <legend>What does the service worker's activate event do?</legend>
+        <label><input type="radio" name="q6" value="right"> Deletes every old cache not named CACHE_NAME</label>
+        <label><input type="radio" name="q6" value="wrong"> Downloads the 33 files into Cache Storage</label>
+        <label><input type="radio" name="q6" value="wrong"> Saves a clone of each server response</label>
+        <p class="why">Activate compares each cache's name with <code>CACHE_NAME</code> and deletes the rest. Downloading the 33 files happens at install, and saving clones happens in fetch.</p>
+      </fieldset>
+
+      <p class="quiz-score" aria-live="polite"></p>
+      <button class="button" type="button" data-quiz-retry hidden>Try again</button>
+    </section>
+
+    <section class="say-it" aria-labelledby="say-heading">
+      <h2 id="say-heading">Say it out loud</h2>
+      <p>Press "Practise: hide the answers" at the top, then say each step
+        out loud. Click a blurred line to check it.</p>
+      <p>If they ask you to show it, open <code>main.py</code>,
+        <code>database_manager.py</code> and the <code>templates</code> folder
+        side by side, and point at <code>{% extends 'layout.html' %}</code> at
+        the top of a page.</p>
+      <label class="check">
+        <input type="checkbox" data-done-lesson="0014">
+        I can say this answer without looking
+      </label>
+    </section>
+
+    <footer class="lesson-foot">
+      <p>Read more: <a href="https://developer.mozilla.org/en-US/docs/Glossary/MVC">MVC, on MDN</a>.
+        A short page on model, view and controller, with a section on how
+        they map onto a web app like yours.</p>
+      <p class="muted">Stuck on something? Ask Claude to explain it another way.</p>
+      <nav class="pager" aria-label="Lessons">
+        <a href="0013-small-screens-offline.html">Previous: Small screens and offline</a>
+        <a href="0015-tools-and-libraries.html">Next: Tools and libraries</a>
+      </nav>
+    </footer>
+
+  </main>
+  <script src="assets/lesson.js"></script>
+</body>
+</html>

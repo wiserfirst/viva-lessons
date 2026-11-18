@@ -1,0 +1,667 @@
+/* Shared stylesheet for every lesson and the index page.
+   Colours come from the Shuttle Stars app itself (court green, navy,
+   favourite gold), so the lessons feel like part of the same project. */
+
+:root {
+  --paper: #f4f7f5;
+  --surface: #ffffff;
+  --ink: #0b2545;
+  --ink-soft: #3e4c59;
+  --court: #13795b;
+  --court-strong: #0e6a4e;
+  --court-tint: #e2f1ea;
+  --line: #c9d6d0;
+  --shuttle: #ffd65c;
+  --shuttle-tint: #fff5d1;
+  --wrong: #a3261f;
+  --wrong-tint: #fbe6e4;
+  --code-bg: #e9f0ed;
+  --focus: #13795b;
+
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-body: "Atkinson Hyperlegible", system-ui, sans-serif;
+  --font-code: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --measure: 50rem;
+  --radius-small: 6px;
+  --radius-large: 14px;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #0c1a2b;
+    --surface: #12263b;
+    --ink: #e8eef3;
+    --ink-soft: #a9b8c6;
+    --court: #3fbf8f;
+    --court-strong: #5fd3a6;
+    --court-tint: #12362f;
+    --line: #2a4560;
+    --shuttle: #ffd65c;
+    --shuttle-tint: #362f14;
+    --wrong: #ff8a80;
+    --wrong-tint: #3b1f24;
+    --code-bg: #0f2135;
+    --focus: #5fd3a6;
+    color-scheme: dark;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+
+.page {
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: 2rem 1rem 4rem;
+}
+
+/* ---------- Type ---------- */
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+h1 {
+  font-size: clamp(2rem, 6vw, 2.75rem);
+  font-weight: 800;
+}
+
+h2 {
+  font-size: 1.6rem;
+  font-weight: 700;
+  margin-top: 3.5rem;
+  margin-bottom: 0.75rem;
+}
+
+h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin-top: 1.75rem;
+  margin-bottom: 0.5rem;
+}
+
+p,
+ul,
+ol {
+  margin: 0 0 1rem;
+}
+
+a {
+  color: var(--court-strong);
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* Ligatures are off so !== and => look exactly as they are typed, not
+   merged into single symbols. */
+code,
+pre {
+  font-variant-ligatures: none;
+}
+
+code {
+  font-family: var(--font-code);
+  font-size: 0.85em;
+  background: var(--code-bg);
+  padding: 0.1em 0.35em;
+  border-radius: 4px;
+}
+
+pre {
+  font-family: var(--font-code);
+  font-size: 0.85rem;
+  line-height: 1.55;
+  background: var(--code-bg);
+  border-left: 3px solid var(--court);
+  border-radius: 0 var(--radius-small) var(--radius-small) 0;
+  padding: 0.9rem 1rem;
+  margin: 0 0 1rem;
+  overflow-x: auto;
+}
+
+pre code {
+  background: none;
+  padding: 0;
+  font-size: inherit;
+}
+
+/* On a phone, wrap long code lines instead of scrolling sideways, so a
+   marked value is never hidden off the edge. */
+@media (max-width: 30rem) {
+  pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* A highlighted value inside code, for example the user's search text. */
+mark {
+  background: var(--shuttle);
+  color: #0b2545;
+  padding: 0 0.15em;
+  border-radius: 3px;
+}
+
+.muted {
+  color: var(--ink-soft);
+}
+
+/* ---------- Lesson header ---------- */
+
+.back {
+  display: inline-block;
+  font-size: 0.95rem;
+  margin-bottom: 1.5rem;
+}
+
+.lesson-head .meta {
+  color: var(--ink-soft);
+  margin-top: 0.75rem;
+}
+
+/* ---------- Court diagram ----------
+   The big picture for each lesson, drawn as inline SVG. Browser on the
+   left, server on the right, the net (the network) in the middle. */
+
+.court {
+  margin: 2rem 0 0;
+  background: var(--court);
+  border-radius: var(--radius-large);
+  padding: 1rem;
+  color: #ffffff;
+}
+
+.court svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.court figcaption {
+  font-size: 0.95rem;
+  margin-top: 0.75rem;
+  color: #e9f7f1;
+}
+
+@media (prefers-color-scheme: dark) {
+  .court {
+    background: #0f4d3b;
+  }
+}
+
+/* ---------- The answer: a numbered rally of steps ---------- */
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 1.5rem;
+}
+
+.button {
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 0.4rem 1rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--shuttle);
+  color: #0b2545;
+  border-color: #0b2545;
+}
+
+.button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.steps {
+  list-style: none;
+  counter-reset: step;
+  padding: 0;
+  margin: 0;
+  position: relative;
+}
+
+/* The vertical court line that joins the numbered steps. */
+.steps::before {
+  content: "";
+  position: absolute;
+  left: 1.05rem;
+  top: 0.5rem;
+  bottom: 0.5rem;
+  width: 3px;
+  background: var(--line);
+}
+
+/* The right padding leaves room for the + button beside each line. */
+.step {
+  counter-increment: step;
+  position: relative;
+  padding-left: 3.25rem;
+  padding-right: 3rem;
+  margin-bottom: 1rem;
+}
+
+.step::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2.15rem;
+  height: 2.15rem;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-weight: 800;
+  background: var(--paper);
+  border: 3px solid var(--court);
+  border-radius: 50%;
+  color: var(--ink);
+  transition: background-color 0.2s ease;
+}
+
+/* An open step turns its number shuttle gold, so you can see where you
+   are in the rally. */
+.step:has(details[open])::before {
+  background: var(--shuttle);
+  border-color: #0b2545;
+  color: #0b2545;
+}
+
+/* The line to say in the viva. */
+.say {
+  font-size: 1.15rem;
+  font-weight: 400;
+  margin: 0.15rem 0 0;
+  border-radius: var(--radius-small);
+  transition: filter 0.2s ease;
+}
+
+/* The "How it works" toggle is a round + button at the top right of each
+   step, level with the first line. Its text is kept for screen readers but
+   shrunk to nothing on screen (font-size 0), and the + is drawn by
+   ::before. The panel itself still opens below the line. */
+.how > summary {
+  position: absolute;
+  top: -0.3rem;
+  right: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  list-style: none;
+  font-size: 0;
+  color: var(--court-strong);
+  border-radius: 50%;
+}
+
+.how > summary::-webkit-details-marker {
+  display: none;
+}
+
+.how > summary::before {
+  content: "+";
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  font-family: var(--font-body);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.how > summary:hover::before {
+  background: var(--court-tint);
+}
+
+.how[open] > summary::before {
+  content: "\2212";
+  background: var(--court);
+  border-color: var(--court);
+  color: var(--paper);
+}
+
+/* The open panel runs under the + button too, so it uses the full width. */
+.how-body {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-large);
+  padding: 1.1rem 1.25rem 0.25rem;
+  margin: 0.6rem -3rem 0.5rem 0;
+}
+
+/* On a phone, the open panel slides out under the step number so code
+   and the idea boxes get the full screen width. */
+@media (max-width: 30rem) {
+  .step {
+    padding-right: 2.75rem;
+  }
+
+  .how-body {
+    margin-left: -3.25rem;
+    margin-right: -2.75rem;
+    padding: 1rem 0.9rem 0.1rem;
+  }
+}
+
+/* ---------- New idea: a term explained right where it's needed ---------- */
+
+.idea {
+  background: var(--shuttle-tint);
+  border-left: 4px solid var(--shuttle);
+  border-radius: 0 var(--radius-small) var(--radius-small) 0;
+  padding: 0.75rem 1rem 0.1rem;
+  margin: 0 0 1rem;
+  font-size: 1rem;
+}
+
+.idea-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+/* A tiny shuttlecock marks every new idea. It is a data URI because mask
+   images from separate files are blocked when the page is opened from
+   disk (file://). */
+.idea-name::before {
+  --shuttle-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 22a3 3 0 0 1-3-3v-1h6v1a3 3 0 0 1-3 3Zm-3.6-5.5L4 3.2 7.6 2l2.3 14.5Zm5.7 0L16.4 2 20 3.2l-4.4 13.3Zm-3.1 0V2h2v14.5Z'/%3E%3C/svg%3E");
+  content: "";
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  background: currentColor;
+  -webkit-mask: var(--shuttle-icon) center / contain no-repeat;
+  mask: var(--shuttle-icon) center / contain no-repeat;
+}
+
+/* ---------- Practice mode: hide the answer lines ---------- */
+
+.practice .say {
+  filter: blur(7px);
+  cursor: pointer;
+  user-select: none;
+}
+
+.practice .say.revealed {
+  filter: none;
+  user-select: auto;
+}
+
+/* A step reached from a "See step N" link gets a gold tint, so you can
+   see which one the link meant. */
+.step {
+  scroll-margin-top: 1.5rem;
+}
+
+.step:target .say {
+  background: var(--shuttle-tint);
+  box-shadow: 0 0 0 0.35rem var(--shuttle-tint);
+}
+
+/* ---------- They might also ask ---------- */
+
+.also-list {
+  margin: 0;
+}
+
+.also-list dt {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.1rem;
+  margin-top: 1.5rem;
+}
+
+.also-list dd {
+  margin: 0.4rem 0 0;
+  padding-left: 1rem;
+  border-left: 3px solid var(--court);
+}
+
+.also-list .say {
+  font-size: 1.05rem;
+  margin: 0 0 0.4rem;
+}
+
+.also-link {
+  font-size: 0.95rem;
+  margin: 0;
+}
+
+/* ---------- Quiz ---------- */
+
+.quiz fieldset {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: var(--radius-large);
+  padding: 1rem 1.25rem 0.5rem;
+  margin: 0 0 1rem;
+}
+
+/* Floating the legend takes it off the fieldset's top border, so a long
+   question that wraps onto two lines sits inside the box like normal text.
+   The full width makes the options start on the line below it. */
+.quiz legend {
+  float: left;
+  width: 100%;
+  font-weight: 700;
+  padding: 0;
+  margin: 0 0 0.6rem;
+}
+
+.quiz label {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  padding: 0.5rem 0.65rem;
+  border: 2px solid transparent;
+  border-radius: var(--radius-small);
+  cursor: pointer;
+  margin-bottom: 0.35rem;
+}
+
+.quiz label:hover {
+  background: var(--court-tint);
+}
+
+.quiz input[type="radio"] {
+  margin-top: 0.35rem;
+  accent-color: var(--court);
+  flex: none;
+}
+
+.quiz .right {
+  border-color: var(--court);
+  background: var(--court-tint);
+}
+
+.quiz .wrong {
+  border-color: var(--wrong);
+  background: var(--wrong-tint);
+}
+
+.quiz .why {
+  font-size: 1rem;
+  border-top: 1px solid var(--line);
+  padding-top: 0.6rem;
+}
+
+.quiz .from-earlier {
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+  margin: 0 0 0.4rem;
+}
+
+.quiz-score {
+  font-weight: 700;
+}
+
+/* ---------- Say it out loud ---------- */
+
+.say-it {
+  background: var(--court-tint);
+  border-radius: var(--radius-large);
+  padding: 1.25rem 1.25rem 0.5rem;
+}
+
+.say-it h2 {
+  margin-top: 0;
+}
+
+.check {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  font-weight: 700;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.check input {
+  width: 1.3rem;
+  height: 1.3rem;
+  accent-color: var(--court);
+}
+
+/* ---------- Footer ---------- */
+
+.lesson-foot {
+  margin-top: 3rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+  font-size: 1rem;
+}
+
+.pager {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-top: 1.5rem;
+}
+
+/* The second link stays on the right, even when it wraps on a phone. */
+.pager a:last-child {
+  margin-left: auto;
+  text-align: right;
+}
+
+/* ---------- Index page ---------- */
+
+.course-list {
+  list-style: none;
+  padding: 0;
+  margin: 2rem 0 0;
+}
+
+/* Groups on the index page: a small heading, then its lessons. */
+h3 + .course-list {
+  margin-top: 0.5rem;
+}
+
+.course-list li {
+  border-top: 1px solid var(--line);
+  padding: 1.1rem 0;
+  display: grid;
+  grid-template-columns: 2.5rem 1fr;
+  gap: 0 0.75rem;
+}
+
+.course-list li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.course-num {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.6rem;
+  color: var(--court);
+  line-height: 1.2;
+}
+
+.course-list a {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.2rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.course-list a:hover {
+  text-decoration: underline;
+}
+
+.course-list p {
+  margin: 0.2rem 0 0;
+  color: var(--ink-soft);
+  font-size: 1rem;
+}
+
+.done-badge {
+  display: inline-block;
+  margin-left: 0.5rem;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 700;
+  background: var(--shuttle);
+  color: #0b2545;
+  border-radius: 999px;
+  padding: 0.05rem 0.6rem;
+  vertical-align: middle;
+}
+
+.done-badge[hidden] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

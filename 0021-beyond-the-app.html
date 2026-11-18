@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Beyond the app</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="assets/style.css">
+  <style>
+    /* Page-specific: the court diagram. */
+    .court text {
+      font-family: "Atkinson Hyperlegible", system-ui, sans-serif;
+      font-weight: 700;
+    }
+
+    /* Shapes filled with the court colour, so court lines don't show
+       through them. */
+    .court .solid {
+      fill: var(--court);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .court .solid {
+        fill: #0f4d3b;
+      }
+    }
+
+    /* Long names in running text may break, so phones never scroll
+       sideways. */
+    p > code,
+    li > code {
+      overflow-wrap: anywhere;
+    }
+
+    /* The "which steps answer which question" list above the steps. */
+    .topics {
+      margin: 0 0 1.25rem;
+      padding-left: 1.25rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+
+    <header class="lesson-head">
+      <a class="back" href="index.html">All lessons</a>
+      <h1>Privacy, growing bigger and version control: what did you think about beyond the code?</h1>
+      <p class="meta">Lesson 21. These are likely follow-up questions from the class worksheets, not among the 19. About 10 minutes, or 3 if you only read the numbered lines.</p>
+    </header>
+
+    <figure class="court">
+      <svg viewBox="0 0 640 420" role="img" aria-labelledby="court-title">
+        <title id="court-title">A badminton court seen from above. The browser is on the left and the server on the right, with the net down the middle. On the browser side, the page saves favourites just below it, and they never cross the net (2). The Add me form sends a name and email over the net to the SQLite database on the server (1). Below that, drawn with dashed lines, is what the server side would add if the app grew: a CDN and 3 servers (5), and a bigger database (6).</title>
+        <defs>
+          <marker id="by-head" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 z" fill="#ffffff"/>
+          </marker>
+        </defs>
+
+        <!-- Court lines: outer boundary, long service lines, singles
+             sidelines and short service lines. Faint, so the boxes stand
+             out. -->
+        <g fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2">
+          <rect x="16" y="16" width="608" height="388"/>
+          <path d="M16 39H624 M16 381H624 M50 16V404 M590 16V404 M230 16V404 M410 16V404"/>
+        </g>
+
+        <!-- The net: the network between the two computers. -->
+        <line x1="320" y1="8" x2="320" y2="412" stroke="#ffffff" stroke-width="5"/>
+        <circle cx="320" cy="8" r="6" fill="#ffffff"/>
+        <circle cx="320" cy="412" r="6" fill="#ffffff"/>
+
+        <g fill="#ffffff" font-size="30">
+          <text x="40" y="72">Browser</text>
+          <text x="600" y="72" text-anchor="end">Server</text>
+        </g>
+
+        <!-- Browser side: the page -->
+        <rect class="solid" x="60" y="96" width="150" height="110" rx="10" stroke="#ffffff" stroke-width="3"/>
+        <line x1="60" y1="118" x2="210" y2="118" stroke="#ffffff" stroke-width="3"/>
+        <g fill="#ffffff">
+          <circle cx="74" cy="107" r="3.5"/>
+          <circle cx="86" cy="107" r="3.5"/>
+          <circle cx="98" cy="107" r="3.5"/>
+        </g>
+        <g fill="#ffffff" fill-opacity="0.7">
+          <rect x="74" y="134" width="96" height="8" rx="4"/>
+          <rect x="74" y="152" width="112" height="8" rx="4"/>
+          <rect x="74" y="170" width="70" height="8" rx="4"/>
+          <rect x="74" y="188" width="88" height="8" rx="4"/>
+        </g>
+
+        <!-- Browser side: favourites in localStorage, below the page -->
+        <rect class="solid" x="44" y="262" width="182" height="64" rx="10" stroke="#ffffff" stroke-width="3"/>
+        <text x="135" y="303" font-size="28" fill="#ffffff" text-anchor="middle">Favourites</text>
+        <text x="135" y="364" font-size="24" fill="#ffffff" text-anchor="middle">Never sent</text>
+
+        <!-- Server side: the database that keeps the name and email -->
+        <path class="solid" d="M456,104 v64 a64,14 0 0 0 128,0 v-64" stroke="#ffffff" stroke-width="3"/>
+        <ellipse class="solid" cx="520" cy="104" rx="64" ry="14" stroke="#ffffff" stroke-width="3"/>
+        <text x="520" y="152" font-size="26" fill="#ffffff" text-anchor="middle">SQLite</text>
+        <text x="520" y="218" font-size="24" fill="#ffffff" text-anchor="middle">Name, email</text>
+
+        <!-- 2: page and favourites, both ways, on the browser side only.
+             1: Add me sends the name and email over the net. -->
+        <g fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round">
+          <path d="M135 214V252" marker-start="url(#by-head)" marker-end="url(#by-head)"/>
+          <path d="M216 140H446" marker-end="url(#by-head)"/>
+        </g>
+        <text x="390" y="126" font-size="24" fill="#ffffff" text-anchor="middle">Add me</text>
+
+        <!-- Server side, dashed: what scaling up would add -->
+        <text x="380" y="262" font-size="24" fill="#ffffff">If it grew</text>
+        <g stroke="#ffffff" stroke-width="3" stroke-dasharray="8 6">
+          <rect class="solid" x="380" y="278" width="96" height="50" rx="8"/>
+          <rect class="solid" x="488" y="278" width="116" height="50" rx="8"/>
+          <rect class="solid" x="380" y="340" width="224" height="50" rx="8"/>
+        </g>
+        <g fill="#ffffff" font-size="22" text-anchor="middle">
+          <text x="428" y="311">CDN</text>
+          <text x="546" y="311">3 servers</text>
+          <text x="492" y="373">Bigger database</text>
+        </g>
+
+        <!-- Step markers -->
+        <g fill="#ffd65c" stroke="#0b2545" stroke-width="2">
+          <circle cx="268" cy="140" r="17"/>
+          <circle cx="176" cy="234" r="17"/>
+          <circle cx="355" cy="303" r="17"/>
+          <circle cx="355" cy="365" r="17"/>
+        </g>
+        <g fill="#0b2545" font-size="22" text-anchor="middle">
+          <text x="268" y="148">1</text>
+          <text x="176" y="242">2</text>
+          <text x="355" y="311">5</text>
+          <text x="355" y="373">6</text>
+        </g>
+      </svg>
+      <figcaption>Favourites stay on your side and never cross the net (2). The server only keeps a name and email from Add me (1). If the app grew, the server side would add the dashed parts (5, 6). The numbers match the steps.</figcaption>
+    </figure>
+
+    <section aria-labelledby="answer-heading">
+      <h2 id="answer-heading">The answer</h2>
+      <p>The numbered lines are what you say in the viva. Open a step to see how
+        it works. These usually come as three separate questions, so you only
+        need the steps for the one they ask:</p>
+      <ul class="topics">
+        <li>"Privacy and ethics?" Steps 1 to 4.</li>
+        <li>"How would this scale to big data?" Steps 5 and 6.</li>
+        <li>"Why use version control?" Steps 7 and 8.</li>
+      </ul>
+      <p>Security (HTTPS, debug mode, logins) is a different topic, in
+        <a href="0020-security.html">lesson 20</a>.</p>
+      <div class="toolbar">
+        <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
+        <button class="button" type="button" data-practise aria-pressed="false">Practise: hide the answers</button>
+      </div>
+
+      <ol class="steps">
+        <li class="step" id="step-1">
+          <p class="say">The only personal data my app collects is a name and an email, on the Add me page, and only for one reason: to send an update when the rankings are refreshed. That's data minimisation. The mailing list is never shown on any page, and the About page has a privacy statement saying what I collect, why, who sees it and how to be removed.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">Personal data</p>
+                <p>Any information about a real person who could be identified
+                  from it, like their name or email address.</p>
+              </aside>
+
+              <aside class="idea">
+                <p class="idea-name">Data minimisation</p>
+                <p>Only collecting the personal data you really need for a
+                  purpose you've told people about, and nothing more. Data you
+                  never collect can't leak or be misused.</p>
+              </aside>
+
+              <p>The <code>contact_list</code> table has just three columns.
+                There's no phone number, age, address or even the date they
+                joined:</p>
+
+              <pre><code>CREATE TABLE contact_list (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  <mark>email</mark> TEXT NOT NULL UNIQUE,
+  <mark>name</mark> TEXT NOT NULL
+);</code></pre>
+
+              <p>The purpose is stated right on the Add me page, before anyone
+                types anything:</p>
+
+              <pre><code>Get an update when the rankings in this catalogue are
+refreshed. <mark>We only keep your name and email, and we only
+use them for these updates.</mark> Read the privacy statement
+to find out more.</code></pre>
+
+              <p>The privacy statement on the About page has four parts: What
+                we collect, Why, Who sees it, and Removing your details. Who
+                sees it says:</p>
+
+              <pre><code>Only the owner of this app can read them. <mark>They are never
+shown on a web page, sold or shared.</mark></code></pre>
+
+              <p>That's true in the code. <code>database_manager.py</code> only
+                ever runs an <code>INSERT</code> on <code>contact_list</code>.
+                No function reads it back, so no page could show the list even
+                by mistake. The only time a name appears is the "Thanks, Sam!"
+                message, shown to the person who just typed it.</p>
+
+              <p>My SQL log, <code>my_queries.sql</code>, also says "This holds
+                personal data, so delete test rows". The database file is saved
+                in Git too, so a test email left in it would end up in the
+                history. Right now the table has 0 rows.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-2">
+          <p class="say">My app doesn't track anyone. It sets no cookies, and it never loads anything from another website: the photos are my own copies and even the font is the device's own, so no other company finds out who visits. Favourites stay in <code>localStorage</code> on the user's device and are never sent to the server.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">Tracking</p>
+                <p>Following what someone does across visits or websites. It's
+                  usually done with cookies, or by making the page load a file
+                  from another company, like a web font or an analytics script.
+                  Every file you load tells that company your IP address and
+                  which page you're on.</p>
+              </aside>
+
+              <p>Many sites load their font from Google Fonts, which means a
+                request to Google on every page. My CSS just uses whatever font
+                the device already has:</p>
+
+              <pre><code>font-family: <mark>system-ui</mark>, "Segoe UI", Roboto, sans-serif;</code></pre>
+
+              <p>Every <code>src</code> in my templates starts with
+                <code>/</code>, which means "from my own server":</p>
+
+              <pre><code>&lt;img src="<mark>/</mark>static/images/logo.png" alt="" ...&gt;
+&lt;img class="card-image" src="<mark>/</mark>{{ row[8] }}" ...&gt;
+&lt;script src="<mark>/</mark>static/js/app.js"&gt;&lt;/script&gt;
+&lt;script src="<mark>/</mark>static/js/favourites.js"&gt;&lt;/script&gt;</code></pre>
+
+              <p>The only other websites in the app are links, like each card's
+                BWF profile button. A link only goes there if you click it.</p>
+
+              <p>See it in DevTools: Application, then Cookies, is empty. In
+                the Network tab, every request goes to
+                <code>127.0.0.1:5001</code>. The privacy statement says it
+                too: "this app does not set cookies."</p>
+
+              <p>Favourites are the other half. Clicking a star saves the
+                player's ID in <code>localStorage</code> and sends no request,
+                so the server never knows who you like. How that works is in
+                <a href="0007-request-and-cache-data.html#step-5">lesson 7, step 5</a>.
+                The catch is they stay on that one browser, because there are
+                no accounts.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-3">
+          <p class="say">The player photos are copyrighted by BWF/Badmintonphoto, so they're not free to reuse. I used them only for this school assignment, under fair dealing for research or study, which is section 40 of Australia's Copyright Act 1968. That's why I haven't published the app, and the About page credits every source.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">Copyright</p>
+                <p>The person or company who made a photo or a piece of writing
+                  owns the right to copy and share it. Using it without their
+                  permission is only allowed in a few cases the law sets
+                  out.</p>
+              </aside>
+
+              <aside class="idea">
+                <p class="idea-name">Fair dealing</p>
+                <p>One of those cases in Australian law. Section 40 of the
+                  Copyright Act 1968 allows fair dealing with a work for
+                  research or study.</p>
+              </aside>
+
+              <p>The About page, under "Where the data and images come from",
+                says:</p>
+
+              <pre><code>Player photos: <mark>&copy; BWF/Badmintonphoto</mark>, taken from the BWF
+website. They are not free to reuse. They are used here only
+for a school assignment, under fair dealing for research or
+study (<mark>section 40 of Australia's Copyright Act 1968</mark>). This
+app is not published, and the photos must not be copied
+from it.</code></pre>
+
+              <p>The same section credits the rest:</p>
+              <ul>
+                <li>Rankings, names, countries and dates of birth: the BWF
+                  World Rankings and each player's BWF profile.</li>
+                <li>Player descriptions: written by me, using facts from
+                  Wikipedia, whose text is licensed under CC BY-SA 4.0. Four
+                  players' playing hand also comes from Wikipedia, because
+                  their BWF profile doesn't list it.</li>
+                <li>My own code: the GNU General Public License v3, in the
+                  <code>LICENSE</code> file.</li>
+              </ul>
+
+              <p>Crediting sources is honest, and it lets users check the
+                facts for themselves.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-4">
+          <p class="say">The data is a snapshot of the BWF World Rankings for the week of 10 November 2026. BWF updates the rankings every week, so the About page says the order goes out of date, and it lists the app's other limits too. Being honest about that is part of being ethical: users shouldn't think old data is live.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">Ethics</p>
+                <p>Doing the right thing by everyone your app affects, not just
+                  what the law makes you do. Here that's the users, the people
+                  on the mailing list, the players and the photographers.</p>
+              </aside>
+
+              <p>The About page has a section called "Limitations of the
+                data". The first point is:</p>
+
+              <pre><code>The rankings are a snapshot of one week (<mark>10 November 2026</mark>).
+BWF updates the rankings every week, so the order here goes
+out of date.</code></pre>
+
+              <p>It also says only singles players are included, the
+                descriptions are based on Wikipedia "which anyone can edit, so
+                they may contain mistakes", some photos look slightly blurry,
+                and:</p>
+
+              <pre><code>This is a prototype: joining the mailing list saves your
+details, but <mark>no emails are actually sent yet.</mark></code></pre>
+
+              <p>That last one matters: the Add me page promises updates, so
+                it would be misleading not to say they don't go out yet.</p>
+
+              <p>I also kept the data close to the source. Country names are
+                spelled the way BWF spells them, and the dates of birth come
+                from each player's BWF profile. How I'd keep the rankings up
+                to date is in <a href="0019-biggest-trade-off.html">lesson 19</a>.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-5">
+          <p class="say">If thousands of people used it, one computer running Flask couldn't keep up. I'd put the photos on a CDN, so each user gets them from a server near them, and run several copies of my Flask app with a load balancer in front that shares the requests out between them.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">Scaling</p>
+                <p>Making an app cope with more users or more data. Scaling up
+                  means a bigger, faster computer. Scaling out means more
+                  computers sharing the work, which is what this step and the
+                  next are about.</p>
+              </aside>
+
+              <p>Right now everything comes from one Python program on my
+                laptop: every page, the CSS, the scripts and every photo.</p>
+
+              <pre><code>app.run(debug=True, host="0.0.0.0", port=<mark>5001</mark>)</code></pre>
+
+              <aside class="idea">
+                <p class="idea-name">CDN</p>
+                <p>A content delivery network: lots of servers around the
+                  world that keep copies of files that don't change, like
+                  photos. Each user gets them from the closest one, so they
+                  load faster and my server does less work.</p>
+              </aside>
+
+              <p>The photos are the heaviest part: about 450 KB for the 20 of
+                them, and a first visit downloads all 20 when the service
+                worker installs (<a href="0002-service-worker-caching.html#step-2">lesson 2, step 2</a>).
+                With a CDN, the <code>src</code> of each photo would point to
+                the CDN's address instead of mine.</p>
+
+              <aside class="idea">
+                <p class="idea-name">Load balancer</p>
+                <p>A server that sits in front of the others and passes each
+                  request to whichever copy of the app is least busy. If one
+                  copy crashes, the others carry on.</p>
+              </aside>
+
+              <p>My Flask app would be easy to copy, because it doesn't
+                remember anything between requests. Each function opens the
+                database, reads or writes, and closes it again, and favourites
+                live in the browser. So any copy can answer any request. The
+                catch is that they all need the same data, which is step
+                6.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-6">
+          <p class="say">The harder part is the database. SQLite is one file on one computer, and it only lets one write happen at a time. With several servers, or lots of people signing up at once, I'd move to a server database that they all connect to. For really huge data, a distributed database spreads it over many computers.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <p>Every function in <code>database_manager.py</code> opens the
+                database by its file path:</p>
+
+              <pre><code>con = sql.connect("<mark>database/data_source.db</mark>")</code></pre>
+
+              <p>That path is a file on the same computer as Flask. With three
+                copies of Flask on three computers, each would have its own
+                file. Someone who joined the mailing list through server 1
+                wouldn't be in server 2's list.</p>
+
+              <aside class="idea">
+                <p class="idea-name">Server database</p>
+                <p>A database that runs as its own program, usually on its own
+                  computer. All the app servers connect to it over the network,
+                  and it handles lots of reads and writes at the same time.
+                  PostgreSQL and MySQL are common ones.</p>
+              </aside>
+
+              <aside class="idea">
+                <p class="idea-name">Big data and distributed databases</p>
+                <p>Big data is data too big, or arriving too fast, for one
+                  computer to handle. A distributed database splits it across
+                  many computers that work together as one.</p>
+              </aside>
+
+              <p>For my app, SQLite is the right choice. The whole database is
+                36 KB: 20 players, 10 countries and 0 people on the mailing
+                list. It needs no setup, it's one file, and it's easy to back
+                up. Most of my SQL, like the <code>SELECT</code> with
+                <code>JOIN</code>, would carry over, because server databases
+                use SQL too.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-7">
+          <p class="say">I used Git for version control. A commit is a saved snapshot of the whole project with a message saying what changed. My project has 17 commits, starting with "add Flask and Jinja2 skeleton" and then one for each milestone, like search, the mailing list, favourites and the PWA.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">Version control</p>
+                <p>A system that records every change to your files, when it
+                  happened and why, so you can look back or go back. Git is
+                  the most used one.</p>
+              </aside>
+
+              <aside class="idea">
+                <p class="idea-name">Commit</p>
+                <p>A snapshot of all your files at one moment, with a message.
+                  Each commit gets its own ID, like <code>faf363a</code>.</p>
+              </aside>
+
+              <p><code>git log --oneline --reverse</code> lists the commits,
+                oldest first. These are the first nine, one per milestone:</p>
+
+              <pre><code>d826c62 feat: add Flask and Jinja2 skeleton
+554d78b feat: add player database and catalogue cards
+7d82dad feat: add <mark>search, country and event filters</mark>, and sort
+b4ae4ec feat: add <mark>mailing list sign-up</mark> with server-side validation
+223009f feat: add About page with sources, privacy statement and limitations
+16523b0 feat: add <mark>favourites</mark> saved in localStorage
+fb498a2 feat: make the app an <mark>installable, offline PWA</mark>
+a33af1c feat: make the layout work on small screens and improve accessibility
+14ef562 test: add testing log and fix validator findings</code></pre>
+
+              <p>The word at the start says what kind of change it is:
+                <code>feat</code> is a new feature, <code>fix</code> fixes a
+                bug, <code>test</code> is testing and <code>docs</code> is
+                writing.</p>
+
+              <p>To count them, run:</p>
+
+              <pre><code>git log --oneline | wc -l
+
+<mark>17</mark></code></pre>
+
+              <p>The number goes up with each new commit, so run it again the
+                day before the viva and use that number.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-8">
+          <p class="say">Git gives me four things. A history, so I can see what changed and why. A backup, because the project is pushed to GitHub. Safe experiments, because a branch lets me try a change without touching the working version. And evidence that I built and tested the app in steps, not all at once.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <p>History: <code>git show faf363a</code> shows exactly which
+                lines changed in the date of birth change, and the message
+                says why:</p>
+
+              <pre><code>feat: store full dates of birth and sort by ranking first
+
+Replaces birth_year INTEGER with date_of_birth TEXT
+(YYYY-MM-DD) from the BWF player profiles, <mark>so Youngest first
+can separate players born in the same year</mark>, ...</code></pre>
+
+              <p>If a change broke something, I could find the commit that did
+                it and undo just that one.</p>
+
+              <p>Backup: <code>git push</code> sends my commits to GitHub. If
+                my laptop died, <code>git clone</code> would get the whole
+                project back, history and all.</p>
+
+              <aside class="idea">
+                <p class="idea-name">Branch</p>
+                <p>A separate line of commits. You make a change on a branch
+                  and test it, and only merge it into <code>main</code> when it
+                  works. If it goes wrong, you just delete the branch and
+                  <code>main</code> is untouched.</p>
+              </aside>
+
+              <p>To be honest, I did everything on <code>main</code>. The date
+                of birth change rebuilt the whole player table, so next time
+                I'd try a change like that on its own branch first.</p>
+
+              <p>Evidence: after the nine milestones come fixes I made after
+                testing, like
+                <code>fix: cap card width and make player photos square</code>.
+                That shows iterative development: build a bit, test it, improve
+                it. More on that in
+                <a href="0018-refining-after-testing.html">lesson 18</a>.</p>
+            </div>
+          </details>
+        </li>
+      </ol>
+    </section>
+
+    <section class="also" aria-labelledby="also-heading">
+      <h2 id="also-heading">They might also ask</h2>
+      <p>Different questions on the same topics. Same ideas, said another way.</p>
+      <dl class="also-list">
+        <dt>What would you do if someone asked to be taken off the mailing list?</dt>
+        <dd>
+          <p class="say">Delete their row. The About page promises it, under "Removing your details". I'd run <code>DELETE FROM contact_list WHERE email = ?</code> with their email in the placeholder, because a <code>DELETE</code> without a <code>WHERE</code> would empty the whole list.</p>
+          <p class="also-link"><a href="#step-1">See step 1</a>, and <a href="0004-two-query-methods.html">lesson 4</a> for <code>DELETE</code></p>
+        </dd>
+
+        <dt>Why not just use one SQLite file forever?</dt>
+        <dd>
+          <p class="say">For an app this size, I would. It's 36 KB, needs no setup and runs on one server. It stops working when there are several servers, because each one would have its own file, or when lots of people write at once, because SQLite only lets one write happen at a time.</p>
+          <p class="also-link"><a href="#step-6">See step 6</a></p>
+        </dd>
+
+        <dt>What makes a good commit message?</dt>
+        <dd>
+          <p class="say">A short first line that says what changed, like <code>feat: add favourites saved in localStorage</code>, starting with the type of change. If the reason isn't obvious, a longer part underneath explains why, like my date of birth commit does. And one change per commit, so each one can be understood or undone on its own.</p>
+          <p class="also-link"><a href="#step-7">See step 7</a> and <a href="#step-8">step 8</a></p>
+        </dd>
+      </dl>
+    </section>
+
+    <section class="quiz" aria-labelledby="quiz-heading">
+      <h2 id="quiz-heading">Check yourself</h2>
+      <p>One go at each. Your answer is marked straight away.</p>
+
+      <fieldset>
+        <legend>What personal data does Shuttle Stars save on the server?</legend>
+        <label><input type="radio" name="q1" value="right"> Only a name and an email</label>
+        <label><input type="radio" name="q1" value="wrong"> A name, email and favourite players</label>
+        <label><input type="radio" name="q1" value="wrong"> A name, email and search history</label>
+        <p class="why"><code>contact_list</code> has just <code>id</code>, <code>email</code> and <code>name</code>. Favourites stay in <code>localStorage</code> on the device, and searches aren't saved anywhere on the server.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Why isn't Shuttle Stars published as a public website?</legend>
+        <label><input type="radio" name="q2" value="right"> The player photos are copyrighted by BWF</label>
+        <label><input type="radio" name="q2" value="wrong"> SQLite cannot run on a public server</label>
+        <label><input type="radio" name="q2" value="wrong"> Service workers only work on localhost addresses</label>
+        <p class="why">The photos are &copy; BWF/Badmintonphoto. Fair dealing (section 40) covers using them for study, which is why the About page says the app isn't published. SQLite runs fine on servers, and service workers work on any HTTPS site.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Thousands of fans start using the app. What shares their requests between several copies of Flask?</legend>
+        <label><input type="radio" name="q3" value="right"> A load balancer</label>
+        <label><input type="radio" name="q3" value="wrong"> A service worker</label>
+        <label><input type="radio" name="q3" value="wrong"> A foreign key</label>
+        <p class="why">A load balancer sits in front of the servers and passes each request to the least busy one. A CDN would help too, but only with files like photos.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>What's the best reason to make a Git branch?</legend>
+        <label><input type="radio" name="q4" value="right"> Try a big change without breaking main</label>
+        <label><input type="radio" name="q4" value="wrong"> Make the app run faster for users</label>
+        <label><input type="radio" name="q4" value="wrong"> Store each user's favourites on the server</label>
+        <p class="why">A branch is a separate line of commits. You test the change there and only merge it into <code>main</code> when it works, or delete the branch if it doesn't.</p>
+      </fieldset>
+
+      <fieldset>
+        <p class="from-earlier">From lesson 4</p>
+        <legend>What does <code>con.commit()</code> do after the <code>INSERT</code>?</legend>
+        <label><input type="radio" name="q5" value="right"> Saves the new row for good</label>
+        <label><input type="radio" name="q5" value="wrong"> Closes the connection to the database</label>
+        <label><input type="radio" name="q5" value="wrong"> Checks that the email is unique</label>
+        <p class="why">Without <code>commit()</code> the new row is thrown away when the connection closes. <code>con.close()</code> closes it, and the <code>UNIQUE</code> rule is checked by the insert itself. (A database commit and a Git commit share the idea: save it for good.)</p>
+      </fieldset>
+
+      <fieldset>
+        <p class="from-earlier">From lesson 6</p>
+        <legend>You're offline and press Join on Add me. What happens?</legend>
+        <label><input type="radio" name="q6" value="right"> The browser shows its no internet page</label>
+        <label><input type="radio" name="q6" value="wrong"> The service worker saves it for later</label>
+        <label><input type="radio" name="q6" value="wrong"> It is added when you go online</label>
+        <p class="why">Join sends a POST, and the service worker skips anything that isn't GET. So the browser sends it itself, it fails, and nothing is saved. Background Sync would be the fix.</p>
+      </fieldset>
+
+      <p class="quiz-score" aria-live="polite"></p>
+      <button class="button" type="button" data-quiz-retry hidden>Try again</button>
+    </section>
+
+    <section class="say-it" aria-labelledby="say-heading">
+      <h2 id="say-heading">Say it out loud</h2>
+      <p>Press "Practise: hide the answers" at the top, then say each step
+        out loud. Click a blurred line to check it.</p>
+      <p>If they ask you to show it, open the About page for the privacy
+        statement, the photo credit and the limitations. For Git, run
+        <code>git log --oneline</code> in a terminal.</p>
+      <label class="check">
+        <input type="checkbox" data-done-lesson="0021">
+        I can say this answer without looking
+      </label>
+    </section>
+
+    <footer class="lesson-foot">
+      <p>Read more: <a href="https://git-scm.com/book/en/v2/Getting-Started-About-Version-Control">About Version Control, from the Pro Git book</a>.
+        The free official Git book's first page explains what version control
+        is for, with simple pictures of how it keeps your history.</p>
+      <p class="muted">Stuck on something? Ask Claude to explain it another way.</p>
+      <nav class="pager" aria-label="Lessons">
+        <a href="0020-security.html">Previous: Keeping it safe</a>
+        <a href="0022-dot-points.html">Next: Your dot points</a>
+      </nav>
+    </footer>
+
+  </main>
+  <script src="assets/lesson.js"></script>
+</body>
+</html>

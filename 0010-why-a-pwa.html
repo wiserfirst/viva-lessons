@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why a PWA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="assets/style.css">
+  <style>
+    /* Page-specific: the court diagram. */
+    .court text {
+      font-family: "Atkinson Hyperlegible", system-ui, sans-serif;
+      font-weight: 700;
+    }
+
+    /* Shapes filled with the court colour, so court lines don't show
+       through them. */
+    .court .solid {
+      fill: var(--court);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .court .solid {
+        fill: #0f4d3b;
+      }
+    }
+
+    /* Long names like static/js/serviceworker.js may break in running
+       text, so phones never scroll sideways. */
+    p > code,
+    li > code {
+      overflow-wrap: anywhere;
+    }
+
+    /* The lists inside the panels are plain lists, not the numbered rally. */
+    .how-body ul {
+      padding-left: 1.25rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+
+    <header class="lesson-head">
+      <a class="back" href="index.html">All lessons</a>
+      <h1>Why a PWA and not a native app or a standard website?</h1>
+      <p class="meta">Lesson 10. About 8 minutes, or 2 if you only read the numbered lines.</p>
+    </header>
+
+    <figure class="court">
+      <svg viewBox="0 0 640 380" role="img" aria-labelledby="court-title">
+        <title id="court-title">A badminton court seen from above. The browser side on the left has a laptop and a phone, with the service worker at the net and a cache below it. The server is on the right. One code base on the server reaches every device (2), with no app store (3). Updates come over the net to the service worker (4). The phone has the app's icon on its home screen (5), and the cache keeps the app working offline (6).</title>
+        <defs>
+          <marker id="pwa-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="#ffffff"/>
+          </marker>
+        </defs>
+
+        <!-- Court lines: outer boundary, singles sidelines, long and short
+             service lines, centre lines. Faint, so the pictures stand out. -->
+        <g fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2">
+          <rect x="16" y="16" width="608" height="348"/>
+          <path d="M16 39H624 M16 341H624 M50 16V364 M590 16V364 M230 16V364 M410 16V364 M16 190H230 M410 190H624"/>
+        </g>
+
+        <!-- The net -->
+        <line x1="320" y1="8" x2="320" y2="372" stroke="#ffffff" stroke-width="5"/>
+        <circle cx="320" cy="8" r="6" fill="#ffffff"/>
+        <circle cx="320" cy="372" r="6" fill="#ffffff"/>
+
+        <g fill="#ffffff" font-size="30">
+          <text x="40" y="74">Browser</text>
+          <text x="600" y="74" text-anchor="end">Server</text>
+        </g>
+
+        <!-- Laptop -->
+        <rect class="solid" x="46" y="96" width="128" height="84" rx="6" stroke="#ffffff" stroke-width="3"/>
+        <g fill="#ffffff" fill-opacity="0.7">
+          <rect x="60" y="114" width="80" height="8" rx="4"/>
+          <rect x="60" y="130" width="96" height="8" rx="4"/>
+          <rect x="60" y="146" width="60" height="8" rx="4"/>
+        </g>
+        <path d="M30 184 H190 L180 198 H40 z" fill="#ffffff"/>
+
+        <!-- Phone, with the app's icon on its home screen -->
+        <rect class="solid" x="78" y="222" width="68" height="120" rx="12" stroke="#ffffff" stroke-width="3"/>
+        <line x1="102" y1="236" x2="122" y2="236" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+        <rect x="96" y="258" width="32" height="32" rx="8" fill="#ffffff"/>
+
+        <!-- Service worker, at the net on the browser side -->
+        <rect x="202" y="100" width="104" height="72" rx="14" fill="#ffffff"/>
+        <text x="254" y="131" font-size="24" fill="#0b2545" text-anchor="middle">Service</text>
+        <text x="254" y="158" font-size="24" fill="#0b2545" text-anchor="middle">worker</text>
+
+        <!-- 6: the cache below the service worker -->
+        <line x1="254" y1="176" x2="254" y2="230" stroke="#ffffff" stroke-width="4" stroke-dasharray="6 6" marker-end="url(#pwa-head)"/>
+        <path class="solid" d="M208,248 v46 a46,12 0 0 0 92,0 v-46" stroke="#ffffff" stroke-width="3"/>
+        <ellipse class="solid" cx="254" cy="248" rx="46" ry="12" stroke="#ffffff" stroke-width="3"/>
+        <text x="254" y="291" font-size="24" fill="#ffffff" text-anchor="middle">Cache</text>
+
+        <!-- Server -->
+        <g stroke="#ffffff" stroke-width="3">
+          <rect class="solid" x="488" y="101" width="112" height="26" rx="6"/>
+          <rect class="solid" x="488" y="133" width="112" height="26" rx="6"/>
+          <rect class="solid" x="488" y="165" width="112" height="26" rx="6"/>
+          <line x1="522" y1="114" x2="584" y2="114" stroke-opacity="0.6"/>
+          <line x1="522" y1="146" x2="584" y2="146" stroke-opacity="0.6"/>
+          <line x1="522" y1="178" x2="584" y2="178" stroke-opacity="0.6"/>
+        </g>
+        <circle cx="505" cy="114" r="4" fill="#ffd65c"/>
+        <circle cx="505" cy="146" r="4" fill="#ffd65c"/>
+        <circle cx="505" cy="178" r="4" fill="#ffd65c"/>
+
+        <!-- 4: updates come straight over the net -->
+        <line x1="478" y1="136" x2="312" y2="136" stroke="#ffffff" stroke-width="4" marker-end="url(#pwa-head)"/>
+        <text x="396" y="114" font-size="24" fill="#ffffff" text-anchor="middle">Updates</text>
+
+        <!-- 2: one code base -->
+        <text x="446" y="237" font-size="24" fill="#ffffff">One code base</text>
+
+        <!-- 3: no app store (a crossed-out shopping bag) -->
+        <rect class="solid" x="454" y="284" width="40" height="34" rx="5" stroke="#ffffff" stroke-width="3"/>
+        <path d="M464 284 v-5 a10 10 0 0 1 20 0 v5" fill="none" stroke="#ffffff" stroke-width="3"/>
+        <line x1="446" y1="326" x2="502" y2="274" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+        <text x="512" y="310" font-size="24" fill="#ffffff">No store</text>
+
+        <!-- Step markers -->
+        <g fill="#ffd65c" stroke="#0b2545" stroke-width="2">
+          <circle cx="424" cy="229" r="17"/>
+          <circle cx="424" cy="300" r="17"/>
+          <circle cx="396" cy="136" r="17"/>
+          <circle cx="170" cy="274" r="17"/>
+          <circle cx="254" cy="206" r="17"/>
+        </g>
+        <g fill="#0b2545" font-size="22" text-anchor="middle">
+          <text x="424" y="237">2</text>
+          <text x="424" y="308">3</text>
+          <text x="396" y="144">4</text>
+          <text x="170" y="282">5</text>
+          <text x="254" y="214">6</text>
+        </g>
+      </svg>
+      <figcaption>Your app is a website with two extras. One code base reaches every device (2) with no app store (3), and updates come over the net (4). The manifest puts it on the home screen (5), and the service worker's cache keeps it working offline (6). The numbers match the steps.</figcaption>
+    </figure>
+
+    <section aria-labelledby="answer-heading">
+      <h2 id="answer-heading">The answer</h2>
+      <p>The numbered lines are what you say in the viva. Open a step to see how
+        it works. Steps 2 to 4 compare your app with a native app, and steps 5
+        and 6 compare it with a normal website.</p>
+      <div class="toolbar">
+        <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
+        <button class="button" type="button" data-practise aria-pressed="false">Practise: hide the answers</button>
+      </div>
+
+      <ol class="steps">
+        <li class="step" id="step-1">
+          <p class="say">A native app is built for one kind of phone and installed from an app store. A normal website runs in the browser and needs the internet every time. A PWA is a website with two extra files, a manifest and a service worker, so it gets the good parts of both. That's what I built.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">Native app</p>
+                <p>An app made for one platform, like iPhone or Android, in
+                  that platform's own language, and installed from its app
+                  store (the App Store or Google Play). "Native" just means it
+                  runs straight on the phone, not inside a browser.</p>
+              </aside>
+
+              <aside class="idea">
+                <p class="idea-name">PWA</p>
+                <p>A progressive web app: a normal website plus three things.
+                  HTTPS (a secure connection), a manifest (so it can be
+                  installed) and a service worker (so it works offline).</p>
+              </aside>
+
+              <p>Shuttle Stars is a Flask website. Every page uses
+                <code>layout.html</code>, and two lines in it turn the website
+                into a PWA:</p>
+
+              <pre><code>&lt;link rel="manifest" href="<mark>/static/manifest.json</mark>"&gt;
+...
+&lt;script src="<mark>/static/js/app.js</mark>"&gt;&lt;/script&gt;</code></pre>
+
+              <p>The first links the manifest. The second loads
+                <code>app.js</code>, which registers
+                <code>serviceworker.js</code>
+                (<a href="0002-service-worker-caching.html#step-1">lesson 2, step 1</a>).</p>
+
+              <p>HTTPS has one exception: <code>localhost</code>, your own
+                computer, counts as secure for testing. That's why it all
+                works at <code>http://127.0.0.1:5001</code> on your laptop.
+                A phone opening your laptop over plain <code>http</code>
+                wouldn't get the service worker, so demo it on the laptop.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-2">
+          <p class="say">Compared with a native app, I only write it once. An iPhone app is written in Swift and an Android app in Kotlin, so that's two apps. Mine is HTML, CSS and JavaScript in the browser, which every browser understands, so the same code works on an iPhone, an Android phone or a laptop.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">Code base</p>
+                <p>All the code for one app. One code base means one set of
+                  files to write, test and fix, instead of a separate set for
+                  each kind of device.</p>
+              </aside>
+
+              <p>Your Python (<code>main.py</code> and
+                <code>database_manager.py</code>) only runs on the server. The
+                device only gets back HTML, CSS, JavaScript and photos, and
+                every modern browser can show those. The browser deals with
+                the differences between phones, so you don't have to.</p>
+
+              <p>The same <code>style.css</code> also fits every screen. The
+                cards use a CSS grid that works out how many columns fit, and
+                one rule changes the menu and form on narrow screens:</p>
+
+              <pre><code>@media (<mark>max-width: 600px</mark>) {
+  nav {
+    flex-direction: column;
+    ...</code></pre>
+
+              <p>How it fits small screens is
+                <a href="0013-small-screens-offline.html">lesson 13</a>.</p>
+
+              <p>Be honest if they push: right now it only runs on your
+                laptop, because it isn't published. Put on a real HTTPS
+                server, the same files would work on every device. Tools like
+                Flutter let a native app share most of its code, but you still
+                build two apps and put them in two stores.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-3">
+          <p class="say">There's no app store. Apple and Google check every app before it goes in their store, and they charge developers to publish. Mine needs no approval: you open the address, and the browser offers to install it because of my manifest.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">App store review</p>
+                <p>Before an app appears in the App Store or Google Play,
+                  the store checks it against its rules. That can take days,
+                  and it happens again for every update.</p>
+              </aside>
+
+              <p>Publishing costs money too. Apple charges developers 99 US
+                dollars a year, and Google charges 25 dollars once. A PWA
+                only needs a web server.</p>
+
+              <p>Installing depends on the device:</p>
+
+              <ul>
+                <li>Chrome on a laptop: an install icon appears at the right
+                  end of the address bar.</li>
+                <li>Chrome on Android: Install app, in the menu.</li>
+                <li>iPhone: the Share button, then Add to Home Screen.</li>
+              </ul>
+
+              <p>The browser reads the name and icons for the install box
+                from <code>static/manifest.json</code>:</p>
+
+              <pre><code>"name": "<mark>Shuttle Stars: Top Badminton Players</mark>",
+"short_name": "Shuttle Stars",
+"start_url": "/",</code></pre>
+
+              <p>Which properties matter for installing, and why, is
+                <a href="0008-manifest-install.html">lesson 8</a>.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-4">
+          <p class="say">Updates just happen. With a native app, every change goes through the store again and users have to download it. My service worker is network first, so when I change something on the server, the next online visit gets it. It's small too: everything it saves is about half a megabyte, mostly the 20 photos.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <p>Say you fix a player's rank in the database. The next time
+                someone opens the app online, the service worker asks the
+                server first and gets the new page:</p>
+
+              <pre><code>event.respondWith(
+  <mark>fetch(event.request)</mark>
+    ...</code></pre>
+
+              <p>So nobody downloads an update or reinstalls anything. When
+                you change the CSS or JavaScript, you also change
+                <code>CACHE_NAME</code> (now <code>shuttle-stars-v6</code>), so
+                the offline copies get replaced too. That's in
+                <a href="0002-service-worker-caching.html#step-3">lesson 2, step 3</a>.</p>
+
+              <aside class="idea">
+                <p class="idea-name">KB and MB</p>
+                <p>File sizes. A kilobyte (KB) is about a thousand bytes, and a
+                  megabyte (MB) is about a thousand KB. One short line of text
+                  is under 1 KB, and one player photo is about 20 KB.</p>
+              </aside>
+
+              <p>What the service worker saves when it installs, from the
+                real files:</p>
+
+              <ul>
+                <li>The 20 player photos: about 423 KB.</li>
+                <li>The logo, favicon and four icons: about 61 KB.</li>
+                <li>The CSS, the two scripts and the manifest: about 14 KB.</li>
+                <li>Plus the three pages, which are small.</li>
+              </ul>
+
+              <p>That's about half a megabyte. A native app has to carry all
+                its code and pictures inside the download, so most are many
+                megabytes.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-5">
+          <p class="say">Compared with a normal website, it can be installed. It gets its own icon on the home screen and opens in its own window with no address bar, because my manifest says <code>"display": "standalone"</code>. So it feels like an app.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">Standalone</p>
+                <p>A display mode. The app opens in its own window, with no
+                  address bar or browser buttons, like a native app. A normal
+                  website always opens inside a browser tab.</p>
+              </aside>
+
+              <p>These lines from <code>manifest.json</code> decide how the
+                installed app looks:</p>
+
+              <pre><code>"short_name": "<mark>Shuttle Stars</mark>",
+"display": "<mark>standalone</mark>",
+"theme_color": "#0b2545",
+"icons": [ ... 192x192 ... 512x512 ... ]</code></pre>
+
+              <p><code>short_name</code> goes under the icon on the home
+                screen, and <code>theme_color</code> colours the window's top
+                bar in your navy. A normal website can be bookmarked, but it
+                never gets its own window. The rest of the manifest is
+                <a href="0008-manifest-install.html">lesson 8</a>.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-6">
+          <p class="say">It also works offline. A normal website just shows the browser's no-internet page. My service worker saves the home page, Add me, About and all 20 photos when it installs, plus every page I visit, so they still open with no signal, like at a tournament venue.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <p>Your testing log (M7-4 to M7-7) shows what happens offline:</p>
+
+              <ul>
+                <li>A search you've done before, like <code>/?search=yu</code>,
+                  opens with its photos and CSS.</li>
+                <li>About and Add me open.</li>
+                <li>A search you've never done shows your own "You are
+                  offline..." message, not the browser's error page.</li>
+                <li>Sending the Add me form fails, because it's a POST and the
+                  service worker never caches those.</li>
+              </ul>
+
+              <p>How the saving works is
+                <a href="0002-service-worker-caching.html#step-2">lesson 2</a>,
+                and what happens when a fetch fails is
+                <a href="0006-fetch-fails-offline.html">lesson 6</a>.</p>
+
+              <aside class="idea">
+                <p class="idea-name">Progressive</p>
+                <p>The app works in every browser and adds the extras only
+                  where they're supported. That's the "progressive" in
+                  progressive web app.</p>
+              </aside>
+
+              <p>You can see it in <code>app.js</code>:</p>
+
+              <pre><code>if (<mark>"serviceWorker" in navigator</mark>) {
+  ...</code></pre>
+
+              <p>A browser with no service workers skips this, and Shuttle
+                Stars still works as a normal website, just not offline.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-7">
+          <p class="say">A PWA fits because Shuttle Stars is a catalogue. It only shows, searches and saves players, so it doesn't need the camera, Bluetooth or background tasks, which is where native apps win. The costs I accept are no app store listing, and iPhones giving PWAs fewer features.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">Trade-off</p>
+                <p>Giving up one thing to get another. Every choice of
+                  platform has some, so the question is which ones matter for
+                  your app.</p>
+              </aside>
+
+              <p>What a PWA gives up next to a native app:</p>
+
+              <ul>
+                <li>Less access to the phone. Bluetooth, some sensors and
+                  background tasks work better, or only, in native apps.
+                  iPhones are the strictest about what a PWA can do.</li>
+                <li>Heavy things like games or video editing usually run
+                  smoother as native apps.</li>
+                <li>It isn't in the app stores, so people won't find it there,
+                  and many don't know you can install from a browser.</li>
+              </ul>
+
+              <p>What it costs next to a normal website:</p>
+
+              <ul>
+                <li>More work: you wrote the manifest and the service worker
+                  and tested offline.</li>
+                <li>Bad caching can show old data. That's why you chose
+                  network first
+                  (<a href="0002-service-worker-caching.html#step-6">lesson 2, step 6</a>).</li>
+                <li>It needs HTTPS once it's on a real server.</li>
+              </ul>
+
+              <p>None of that hurts a catalogue, so you get the benefits
+                without losing anything you need. You'd pick native for
+                something like a fitness tracker that reads the phone's
+                sensors, or a game that has to be as fast as possible. Your
+                biggest trade-off overall is
+                <a href="0019-biggest-trade-off.html">lesson 19</a>.</p>
+            </div>
+          </details>
+        </li>
+      </ol>
+    </section>
+
+    <section class="also" aria-labelledby="also-heading">
+      <h2 id="also-heading">They might also ask</h2>
+      <p>Different questions on the same topic. Same ideas, said another way.</p>
+      <dl class="also-list">
+        <dt>What are the downsides of a PWA compared with a native app?</dt>
+        <dd>
+          <p class="say">It has less access to the phone: Bluetooth, sensors and background tasks work better, or only, in native apps, and iPhones are the strictest. It's not in the app stores, so people won't find it there, and lots of people don't know you can install from a browser.</p>
+          <p class="also-link"><a href="#step-7">See step 7</a></p>
+        </dd>
+
+        <dt>And what does a PWA cost compared with a normal website?</dt>
+        <dd>
+          <p class="say">More work: I had to write the manifest and the service worker and test offline. If caching is done badly it shows old data, which is why I chose network first. And it needs HTTPS, except on localhost.</p>
+          <p class="also-link"><a href="#step-7">See step 7</a>, and <a href="0002-service-worker-caching.html#step-6">lesson 2, step 6</a> for network first</p>
+        </dd>
+
+        <dt>When would you pick a native app instead?</dt>
+        <dd>
+          <p class="say">When the app needs deep access to the phone, like a fitness tracker reading the sensors, or a game that has to be as fast and smooth as possible.</p>
+          <p class="also-link"><a href="#step-7">See step 7</a></p>
+        </dd>
+      </dl>
+    </section>
+
+    <section class="quiz" aria-labelledby="quiz-heading">
+      <h2 id="quiz-heading">Check yourself</h2>
+      <p>One go at each. Your answer is marked straight away.</p>
+
+      <fieldset>
+        <legend>Chrome offers to install Shuttle Stars. Which file gives it the name and icons?</legend>
+        <label><input type="radio" name="q1" value="right"> The manifest linked in layout.html</label>
+        <label><input type="radio" name="q1" value="wrong"> The service worker's install event</label>
+        <label><input type="radio" name="q1" value="wrong"> The favicon link in layout.html</label>
+        <p class="why">The manifest holds <code>name</code>, <code>short_name</code>, the icons and <code>"display": "standalone"</code>. The service worker's install event is about saving files for offline, and the favicon is only the small tab icon.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Why doesn't Shuttle Stars need one version for iPhone and one for Android?</legend>
+        <label><input type="radio" name="q2" value="right"> It runs inside any modern browser</label>
+        <label><input type="radio" name="q2" value="wrong"> Flask turns it into two apps</label>
+        <label><input type="radio" name="q2" value="wrong"> iPhone and Android share one language</label>
+        <p class="why">It's HTML, CSS and JavaScript, which every browser understands, so the browser deals with the device. Native apps use Swift on iPhone and Kotlin on Android, so they need two versions.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>You fix a player's rank in the database. How does someone who installed the app get it?</legend>
+        <label><input type="radio" name="q3" value="right"> Next time they're online, network first fetches it</label>
+        <label><input type="radio" name="q3" value="wrong"> They download an update from the app store</label>
+        <label><input type="radio" name="q3" value="wrong"> They have to delete and reinstall the app</label>
+        <p class="why">The service worker asks the server first whenever there's a network, so the new page arrives on the next visit, and <code>cache.put</code> saves it for offline. There's no store and nothing to reinstall.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Which of these would suit a native app better than a PWA?</legend>
+        <label><input type="radio" name="q4" value="right"> A fitness tracker reading the phone's sensors</label>
+        <label><input type="radio" name="q4" value="wrong"> A catalogue that has to work offline</label>
+        <label><input type="radio" name="q4" value="wrong"> A search page for phones and laptops</label>
+        <p class="why">PWAs have limited access to sensors and background tasks, especially on iPhone. Working offline and running on many devices are exactly what a PWA is good at.</p>
+      </fieldset>
+
+      <fieldset>
+        <p class="from-earlier">From lesson 2</p>
+        <legend>You're offline and open the home page you visited yesterday. Where does it come from?</legend>
+        <label><input type="radio" name="q5" value="right"> The cache, found with caches.match</label>
+        <label><input type="radio" name="q5" value="wrong"> The server, through a slower connection</label>
+        <label><input type="radio" name="q5" value="wrong"> localStorage, saved there by favourites.js</label>
+        <p class="why"><code>fetch</code> fails, so <code>.catch</code> runs <code>caches.match(event.request)</code> and returns the saved copy. localStorage only holds your favourite players' ids.</p>
+      </fieldset>
+
+      <fieldset>
+        <p class="from-earlier">From lesson 3</p>
+        <legend>Why can the service worker save every player photo?</legend>
+        <label><input type="radio" name="q6" value="right"> Each photo is a file with an address</label>
+        <label><input type="radio" name="q6" value="wrong"> The photos are stored inside the database file</label>
+        <label><input type="radio" name="q6" value="wrong"> The browser saves every image it ever sees</label>
+        <p class="why">The <code>image</code> column only holds a path like <code>static/images/players/akane-yamaguchi.jpg</code>. Each photo has its own address, so the install list can name all 20.</p>
+      </fieldset>
+
+      <p class="quiz-score" aria-live="polite"></p>
+      <button class="button" type="button" data-quiz-retry hidden>Try again</button>
+    </section>
+
+    <section class="say-it" aria-labelledby="say-heading">
+      <h2 id="say-heading">Say it out loud</h2>
+      <p>Press "Practise: hide the answers" at the top, then say each step
+        out loud. Click a blurred line to check it.</p>
+      <p>If they ask you to show it, open the app in Chrome and point at the
+        install icon at the right end of the address bar, then open the
+        installed app in its own window. Your testing log (M7-10) says you
+        haven't tried installing yet, so do it once before the viva.</p>
+      <label class="check">
+        <input type="checkbox" data-done-lesson="0010">
+        I can say this answer without looking
+      </label>
+    </section>
+
+    <footer class="lesson-foot">
+      <p>Read more: <a href="https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps">Progressive web apps (MDN)</a>.
+        The first part explains what a PWA is by comparing it with
+        platform-specific apps and normal websites, the same comparison as
+        this lesson.</p>
+      <p class="muted">Stuck on something? Ask Claude to explain it another way.</p>
+      <nav class="pager" aria-label="Lessons">
+        <a href="0009-problem-and-users.html">Previous: The problem and who it's for</a>
+        <a href="0011-layout-and-tasks.html">Next: The layout and main tasks</a>
+      </nav>
+    </footer>
+
+  </main>
+  <script src="assets/lesson.js"></script>
+</body>
+</html>

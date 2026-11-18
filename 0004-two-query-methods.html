@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Two ways to query</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="assets/style.css">
+  <style>
+    /* Page-specific: the court diagram. */
+    .court text {
+      font-family: "Atkinson Hyperlegible", system-ui, sans-serif;
+      font-weight: 700;
+    }
+
+    /* Shapes filled with the court colour, so court lines don't show
+       through them. */
+    .court .solid {
+      fill: var(--court);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .court .solid {
+        fill: #0f4d3b;
+      }
+    }
+
+    /* Long names like player.country_id may break in running text, so
+       phones never scroll sideways. */
+    p > code,
+    li > code {
+      overflow-wrap: anywhere;
+    }
+
+    /* The CRUD list in step 1 is a plain list, not the numbered rally. */
+    .how-body ul {
+      padding-left: 1.25rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+
+    <header class="lesson-head">
+      <a class="back" href="index.html">All lessons</a>
+      <h1>Demonstrate two different query methods and their SQL</h1>
+      <p class="meta">Lesson 4. About 10 minutes, or 2 if you only read the numbered lines.</p>
+    </header>
+
+    <figure class="court">
+      <svg viewBox="0 0 640 420" role="img" aria-labelledby="court-title">
+        <title id="court-title">A badminton court seen from above. The browser is on the left and the server on the right, with the net down the middle. At the top, the search box with yu in it is linked to the player table by a two-way arrow marked Read (2). In the middle, the country table sends the Country drop-down, which shows Japan (4) (4). At the bottom, the Add me form sends an arrow marked Write over the net to the contact_list table (5).</title>
+        <defs>
+          <marker id="q-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#ffffff"/>
+          </marker>
+        </defs>
+
+        <!-- Court lines: outer boundary, singles sidelines, long and short
+             service lines, centre lines. Faint, so the queries stand out. -->
+        <g fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2">
+          <rect x="16" y="16" width="608" height="388"/>
+          <path d="M16 39H624 M16 381H624 M50 16V404 M590 16V404 M230 16V404 M410 16V404 M16 210H230 M410 210H624"/>
+        </g>
+
+        <!-- The net -->
+        <line x1="320" y1="8" x2="320" y2="412" stroke="#ffffff" stroke-width="5"/>
+        <circle cx="320" cy="8" r="6" fill="#ffffff"/>
+        <circle cx="320" cy="412" r="6" fill="#ffffff"/>
+
+        <g fill="#ffffff" font-size="30">
+          <text x="40" y="74">Browser</text>
+          <text x="600" y="74" text-anchor="end">Server</text>
+        </g>
+
+        <!-- Browser side: search box, Country drop-down, Add me form -->
+        <rect class="solid" x="40" y="108" width="130" height="48" rx="8" stroke="#ffffff" stroke-width="3"/>
+        <text x="56" y="141" font-size="26" fill="#ffffff">yu</text>
+        <circle cx="140" cy="127" r="9" fill="none" stroke="#ffffff" stroke-width="3"/>
+        <line x1="147" y1="134" x2="156" y2="143" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+
+        <rect class="solid" x="40" y="228" width="170" height="44" rx="8" stroke="#ffffff" stroke-width="3"/>
+        <text x="54" y="258" font-size="24" fill="#ffffff">Japan (4)</text>
+        <path d="M184 245 L198 245 L191 256 z" fill="#ffffff"/>
+
+        <rect class="solid" x="40" y="298" width="130" height="92" rx="10" stroke="#ffffff" stroke-width="3"/>
+        <text x="54" y="326" font-size="22" fill="#ffffff">Add me</text>
+        <rect x="54" y="338" width="102" height="14" rx="4" fill="#ffffff" fill-opacity="0.7"/>
+        <rect x="54" y="362" width="102" height="14" rx="4" fill="#ffffff" fill-opacity="0.7"/>
+
+        <!-- Server side: the three tables -->
+        <g stroke="#ffffff" stroke-width="3">
+          <rect class="solid" x="400" y="92" width="210" height="84" rx="8"/>
+          <rect class="solid" x="400" y="222" width="210" height="56" rx="8"/>
+          <rect class="solid" x="400" y="318" width="210" height="50" rx="8"/>
+        </g>
+        <!-- Header bands and rows -->
+        <rect x="401.5" y="93.5" width="207" height="36" rx="7" fill="#ffffff" fill-opacity="0.2"/>
+        <rect x="401.5" y="223.5" width="207" height="36" rx="7" fill="#ffffff" fill-opacity="0.2"/>
+        <g stroke="#ffffff" stroke-opacity="0.55" stroke-width="2">
+          <path d="M416 150H594 M416 164H594 M416 268H594"/>
+        </g>
+        <g fill="#ffffff" text-anchor="middle">
+          <text x="505" y="120" font-size="26">player</text>
+          <text x="505" y="250" font-size="26">country</text>
+          <text x="505" y="351" font-size="24">contact_list</text>
+        </g>
+
+        <!-- player and country are read together (the JOIN) -->
+        <line x1="470" y1="176" x2="470" y2="222" stroke="#ffffff" stroke-width="4"/>
+
+        <!-- The arrows. Read goes both ways (the search goes out, rows come
+             back). Write goes one way, into contact_list. The country table
+             fills the drop-down. -->
+        <g fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round">
+          <path d="M190 132H272" marker-start="url(#q-head)"/>
+          <path d="M368 132H390" marker-end="url(#q-head)"/>
+          <path d="M392 250H218" marker-end="url(#q-head)"/>
+          <path d="M180 343H272"/>
+          <path d="M368 343H390" marker-end="url(#q-head)"/>
+        </g>
+
+        <!-- Labels on the net, like a shuttle crossing it -->
+        <g fill="#ffffff">
+          <rect x="270" y="113" width="100" height="38" rx="19"/>
+          <rect x="270" y="324" width="100" height="38" rx="19"/>
+        </g>
+        <g fill="#0b2545" font-size="24" text-anchor="middle">
+          <text x="320" y="140">Read</text>
+          <text x="320" y="351">Write</text>
+        </g>
+
+        <!-- Step markers -->
+        <g fill="#ffd65c" stroke="#0b2545" stroke-width="2">
+          <circle cx="230" cy="132" r="17"/>
+          <circle cx="282" cy="250" r="17"/>
+          <circle cx="230" cy="343" r="17"/>
+        </g>
+        <g fill="#0b2545" font-size="22" text-anchor="middle">
+          <text x="230" y="140">2</text>
+          <text x="282" y="258">4</text>
+          <text x="230" y="351">5</text>
+        </g>
+      </svg>
+      <figcaption>Two kinds of query. The search reads rows from player and country (2), and the drop-down count comes from country (4). Add me writes a new row into contact_list (5). The numbers match the steps.</figcaption>
+    </figure>
+
+    <section aria-labelledby="answer-heading">
+      <h2 id="answer-heading">The answer</h2>
+      <p>The numbered lines are what you say in the viva. Open a step to see how
+        it works. The examples are real: a search for <code>yu</code> with
+        Country set to China, and Sam joining the mailing list as
+        <code>fan@example.com</code>.</p>
+      <div class="toolbar">
+        <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
+        <button class="button" type="button" data-practise aria-pressed="false">Practise: hide the answers</button>
+      </div>
+
+      <ol class="steps">
+        <li class="step" id="step-1">
+          <p class="say">My two query methods are a <code>SELECT</code> and an <code>INSERT</code>. The search on the home page uses <code>SELECT</code> to read players from the database, and the Add me form uses <code>INSERT</code> to write a new row into the mailing list. All my SQL lives in <code>database_manager.py</code>.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">SQL and query</p>
+                <p>SQL is the language you use to talk to a database. A query
+                  is one SQL command, like "give me these rows" or "save this
+                  row". Python sends it to SQLite with
+                  <code>cur.execute()</code>.</p>
+              </aside>
+
+              <p><code>database_manager.py</code> has four functions, and
+                each one runs one query:</p>
+
+              <pre><code>listPlayers()    <mark>SELECT</mark>  the search results
+listCountries()  <mark>SELECT</mark>  the Country drop-down
+listEvents()     <mark>SELECT</mark>  the Event drop-down
+insertContact()  <mark>INSERT</mark>  the Add me form</code></pre>
+
+              <p>The reads and the write also come from different kinds of
+                request. The search form uses GET, so <code>index()</code> in
+                <code>main.py</code> calls <code>listPlayers()</code>. The Add
+                me form uses POST, so <code>add()</code> calls
+                <code>insertContact()</code>.</p>
+
+              <aside class="idea">
+                <p class="idea-name">CRUD</p>
+                <p>The four things you can do to data: create, read, update
+                  and delete. In SQL they are <code>INSERT</code>,
+                  <code>SELECT</code>, <code>UPDATE</code> and
+                  <code>DELETE</code>.</p>
+              </aside>
+
+              <ul>
+                <li>Create: <code>INSERT</code>, when someone joins on Add
+                  me.</li>
+                <li>Read: <code>SELECT</code>, for the search and both
+                  drop-downs.</li>
+                <li>Update and delete: my app doesn't use them. I added all
+                  20 players myself from <code>my_queries.sql</code>.</li>
+              </ul>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-2">
+          <p class="say">The search is a <code>SELECT</code>. It lists the columns I want back, takes them <code>FROM</code> the player table, and uses <code>JOIN</code> to add each player's country name from the country table. <code>ORDER BY</code> then sorts them by world ranking, so the number 1 players come first.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <p>This is the query from <code>listPlayers()</code> for
+                <code>yu</code> with China. In the code it's one long Python
+                string; here it's laid out one part per line:</p>
+
+              <pre><code><mark>SELECT</mark> player.player_id, player.name, country.name,
+       player.event, player.world_rank, player.date_of_birth,
+       player.plays, player.about, player.image, player.profile_url
+<mark>FROM</mark> player
+<mark>JOIN</mark> country ON player.country_id = country.country_id
+<mark>WHERE</mark> player.name LIKE ? AND country.name = ?
+<mark>ORDER BY</mark> player.world_rank, player.event</code></pre>
+
+              <p>Reading it part by part:</p>
+              <ul>
+                <li><code>SELECT</code> picks the 10 columns that come back.
+                  The card can only show what's listed here, and the template
+                  reads them by position, so <code>row[1]</code> is always
+                  the name.</li>
+                <li>Both tables have a column called <code>name</code>, so
+                  I write <code>player.name</code> and
+                  <code>country.name</code> to say which one I mean.</li>
+                <li><code>FROM player</code> is the main table: one result
+                  row per player.</li>
+                <li><code>JOIN country ON ...</code> brings in the country
+                  table. <code>ON</code> says which columns have to match:
+                  the player's <code>country_id</code> and the country's
+                  <code>country_id</code>.</li>
+                <li><code>WHERE</code> is the filter. It's in
+                  <a href="#step-3">step 3</a>.</li>
+              </ul>
+
+              <p>Why the player table only has a number for the country is
+                in <a href="0003-data-schema.html#step-3">lesson 3, step 3</a>.
+                You also met this query in
+                <a href="0001-search-click-to-screen.html#step-4">lesson 1, step 4</a>.</p>
+
+              <aside class="idea">
+                <p class="idea-name">ORDER BY</p>
+                <p>Sorts the rows. <code>ASC</code> is smallest first (A to Z,
+                  1 to 10) and is used if you don't say. <code>DESC</code> is
+                  the other way round. A second column only decides the order
+                  when the first one is the same.</p>
+              </aside>
+
+              <p>My default order is <code>player.world_rank,
+                player.event</code>. Two players share each rank, so the event
+                breaks the tie, and "Men's" comes before "Women's" in A to Z
+                order:</p>
+
+              <pre><code>Christo Popov      | Men's singles   | <mark>1</mark>
+An Se Young        | Women's singles | <mark>1</mark>
+Kunlavut Vitidsarn | Men's singles   | <mark>2</mark>
+Akane Yamaguchi    | Women's singles | <mark>2</mark></code></pre>
+
+              <p>The other orders you can pick in Sort by, and how they get
+                into the query safely, are in
+                <a href="0005-algorithm-choice.html">lesson 5</a>.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-3">
+          <p class="say"><code>WHERE</code> keeps only the rows that match. The name uses <code>LIKE</code> with <code>%</code> on both sides, which means "contains", so <code>yu</code> finds Chen Yu Fei and Shi Yu Qi. The filters use <code>=</code>, which only matches exactly, because <code>LIKE</code> on Men's singles would also find Women's singles.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">LIKE and %</p>
+                <p><code>LIKE</code> matches a pattern. <code>%</code> means
+                  "any characters, or none", so <code>'%yu%'</code> means
+                  "has yu somewhere in it". It also ignores capital letters,
+                  so <code>yu</code> matches Yu.</p>
+              </aside>
+
+              <p>The search box text gets a <code>%</code> on each side, and
+                the country you picked goes in as it is:</p>
+
+              <pre><code>WHERE player.name <mark>LIKE ?</mark> AND country.name <mark>= ?</mark>
+
+values = ["<mark>%yu%</mark>", "<mark>China</mark>"]</code></pre>
+
+              <p><code>AND</code> means every condition has to be true for a
+                row to be kept. Only two players have "yu" in their name, and
+                both are from China, so two rows come back:</p>
+
+              <pre><code>14 | <mark>Chen Yu Fei</mark> | China | Women's singles | 4
+7  | <mark>Shi Yu Qi</mark>   | China | Men's singles   | 7</code></pre>
+
+              <p>If you leave the box empty, the pattern is
+                <code>'%%'</code>, which matches every name, so you see all
+                20.</p>
+
+              <p>Why not use <code>LIKE</code> for the filters too? Because
+                "Women's singles" has "men's singles" inside it. I tried both
+                in sqlite3 (inside SQL text, an apostrophe is written twice,
+                as <code>''</code>):</p>
+
+              <pre><code>WHERE event LIKE '%Men''s singles%'   <mark>20 rows</mark>
+WHERE event = 'Men''s singles'        <mark>10 rows</mark></code></pre>
+
+              <p>So <code>LIKE</code> is right for a search, where you only
+                know part of the name, and <code>=</code> is right for a
+                filter, where the value comes from the drop-down and has to
+                match exactly. <code>=</code> also cares about capitals, but
+                that's fine: the drop-down options are read from the database,
+                so they're always spelled the same.</p>
+
+              <p>Each filter is only added to the SQL when you pick one. How
+                <code>listPlayers()</code> builds the query piece by piece is
+                <a href="0005-algorithm-choice.html">lesson 5</a>.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-4">
+          <p class="say">The Country drop-down comes from another <code>SELECT</code>, in <code>listCountries()</code>. <code>GROUP BY country.name</code> puts each country's players into one group, and <code>COUNT</code> counts the players in each group. That's how it shows Japan (4).</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <pre><code>SELECT country.name, <mark>COUNT(player.player_id)</mark>
+FROM country
+JOIN player ON player.country_id = country.country_id
+<mark>GROUP BY country.name</mark>
+ORDER BY country.name</code></pre>
+
+              <aside class="idea">
+                <p class="idea-name">GROUP BY and COUNT</p>
+                <p><code>GROUP BY</code> squashes all the rows with the same
+                  value into one row. <code>COUNT</code> then says how many
+                  rows went into each group. So instead of 20 player rows you
+                  get one row per country.</p>
+              </aside>
+
+              <p>Before grouping, the JOIN gives one row per player. These
+                four have Japan:</p>
+
+              <pre><code>Japan | Kodai Naraoka
+Japan | Akane Yamaguchi
+Japan | Tomoka Miyazaki
+Japan | Nozomi Okuhara</code></pre>
+
+              <p><code>GROUP BY</code> turns those four into one row, and
+                <code>COUNT</code> gives 4. The full result is 10 rows, one
+                per country, in A to Z order:</p>
+
+              <pre><code>Canada         | 1
+China          | 3
+Chinese Taipei | 1
+Denmark        | 1
+France         | 2
+India          | 1
+Indonesia      | 3
+<mark>Japan          | 4</mark>
+Korea          | 1
+Thailand       | 3</code></pre>
+
+              <p>The template puts the two values together for each
+                option:</p>
+
+              <pre><code>&lt;option value="{{ row[0] }}" ...&gt;{{ <mark>row[0]</mark> }} ({{ <mark>row[1]</mark> }})&lt;/option&gt;</code></pre>
+
+              <p>The 4 isn't stored anywhere. It's counted fresh every time
+                the page loads, so it's always right. Because it's a
+                <code>JOIN</code>, a country with no players at all wouldn't
+                show up, which is what I want: picking it would find nobody.
+                All 10 of my countries have at least one player.</p>
+
+              <p>The Event drop-down uses <code>SELECT DISTINCT event</code>
+                instead. <code>DISTINCT</code> just removes repeats, so you
+                get Men's singles and Women's singles once each, with no
+                count.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-5">
+          <p class="say">Add me uses <code>INSERT INTO contact_list (email, name) VALUES (?, ?)</code>. The brackets name the columns, and the values fill them in the same order. Then <code>con.commit()</code> saves the new row for good. I don't send an id, because the database numbers each row itself.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <p>Sam types his name and <code>fan@example.com</code> and
+                clicks Join. The form sends a POST to
+                <code>/add.html</code>. <code>add()</code> in
+                <code>main.py</code> tidies and checks the values first (the
+                name isn't empty, the email has the right shape), then calls
+                <code>insertContact(email, name)</code>:</p>
+
+              <pre><code>def insertContact(email, name):
+    con = sql.connect("database/data_source.db")
+    cur = con.cursor()
+    try:
+        cur.execute(
+            "<mark>INSERT INTO contact_list (email, name) VALUES (?, ?)</mark>",
+            (<mark>email, name</mark>),
+        )
+        <mark>con.commit()</mark>
+    finally:
+        con.close()</code></pre>
+
+              <ul>
+                <li><code>contact_list</code> is the table.</li>
+                <li><code>(email, name)</code> are the columns being filled
+                  in.</li>
+                <li><code>VALUES (?, ?)</code> are the values, in the same
+                  order. The first <code>?</code> gets the email and the
+                  second gets the name, from <code>(email, name)</code>.</li>
+              </ul>
+
+              <aside class="idea">
+                <p class="idea-name">Commit</p>
+                <p>A change to the database is only kept for good once you
+                  commit it. If the connection closes without
+                  <code>con.commit()</code>, SQLite throws the new row away.
+                  A <code>SELECT</code> doesn't change anything, so it never
+                  needs one.</p>
+              </aside>
+
+              <p><code>id</code> is <code>AUTOINCREMENT</code>, so the
+                database fills it in. The table is empty right now, so Sam's
+                row would be the first:</p>
+
+              <pre><code><mark>1</mark> | fan@example.com | Sam</code></pre>
+
+              <p><code>try</code> and <code>finally</code> make sure
+                <code>con.close()</code> runs even if the insert fails, which
+                is what happens in <a href="#step-6">step 6</a>.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-6">
+          <p class="say">If the same email is sent again, the <code>UNIQUE</code> rule on email makes SQLite refuse the insert and raise an <code>IntegrityError</code>. <code>main.py</code> catches it and shows "That email is already on the mailing list." with what they typed still in the boxes, instead of crashing.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <p>Sam joins again with <code>fan@example.com</code>. The
+                insert runs, but the email column is <code>UNIQUE</code> (see
+                <a href="0003-data-schema.html#step-6">lesson 3, step 6</a>),
+                so SQLite refuses the row:</p>
+
+              <pre><code>sqlite3.IntegrityError: <mark>UNIQUE constraint failed: contact_list.email</mark></code></pre>
+
+              <aside class="idea">
+                <p class="idea-name">Exception, try and except</p>
+                <p>An exception is Python's way of saying "something went
+                  wrong". If nothing catches it, the program stops and the
+                  user gets an error page. <code>try</code> runs some code,
+                  and <code>except</code> says what to do instead if that
+                  exception happens.</p>
+              </aside>
+
+              <p><code>insertContact()</code> only has
+                <code>finally</code>, not <code>except</code>, so it closes
+                the connection and lets the error carry on up to
+                <code>add()</code>, which catches it:</p>
+
+              <pre><code>try:
+    dbHandler.insertContact(email, name)
+<mark>except sqlite3.IntegrityError:</mark>
+    return render_template(
+        "add.html",
+        error="<mark>That email is already on the mailing list.</mark>",
+        name=name,
+        email=email,
+    )</code></pre>
+
+              <p>The page shows "Error: That email is already on the mailing
+                list." Sending <code>name</code> and <code>email</code> back
+                fills the boxes again, so Sam doesn't have to retype them.</p>
+
+              <p>One detail: <code>add()</code> runs
+                <code>.lower()</code> on the email first, so
+                <code>FAN@example.com</code> is saved as
+                <code>fan@example.com</code> and counts as the same email. My
+                Python never checks for repeats itself. The
+                <code>UNIQUE</code> rule in the database is what stops
+                them.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-7">
+          <p class="say">In both queries the user's text never goes into the SQL itself. Each value goes in a <code>?</code> placeholder and is sent separately, so sqlite3 only ever treats it as data. That stops SQL injection: if I type <code>' OR 1=1 --</code> in the search box, it just finds no one.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">SQL injection</p>
+                <p>An attack where someone types SQL into a form box. If the
+                  app glues their text into its query, their SQL becomes part
+                  of the command and changes what it does, like showing every
+                  row or deleting a table.</p>
+              </aside>
+
+              <p>This is the wrong way, gluing the text straight into the
+                SQL. My app never does this:</p>
+
+              <pre><code>"SELECT * FROM player WHERE name LIKE '%" + search + "%'"</code></pre>
+
+              <p>Type <code>' OR 1=1 --</code> and the query becomes:</p>
+
+              <pre><code>SELECT * FROM player WHERE name LIKE '%<mark>' OR 1=1 --</mark>%'</code></pre>
+
+              <ul>
+                <li>The <code>'</code> ends the text early.</li>
+                <li><code>OR 1=1</code> is always true, so every row
+                  matches.</li>
+                <li><code>--</code> turns the rest of the line into a
+                  comment, so the leftover <code>%'</code> doesn't cause an
+                  error.</li>
+              </ul>
+
+              <p>I ran it in sqlite3: it gives back all <mark>20</mark>
+                players. The typed text changed what the query means. This
+                example is at the end of <code>my_queries.sql</code> section 5,
+                commented out as a warning.</p>
+
+              <p>My real code keeps the text in a separate list:</p>
+
+              <pre><code>cur.execute(sql_text, <mark>values</mark>)
+
+values = ["<mark>%' OR 1=1 --%</mark>"]</code></pre>
+
+              <p>sqlite3 puts the whole thing in place of the
+                <code>?</code> as one piece of text, so it looks for a player
+                whose name contains <code>' OR 1=1 --</code>. There isn't
+                one, so you get 0 rows and "No players match your search."
+                The <code>INSERT</code> works the same way, so a name like
+                <code>'); DROP TABLE player; --</code> would just be saved as
+                a strange name.</p>
+
+              <p>A <code>?</code> can only stand for a value, never a column
+                name or a word like <code>DESC</code>. That's why Sort by needs
+                a different trick, in
+                <a href="0005-algorithm-choice.html">lesson 5</a>.</p>
+            </div>
+          </details>
+        </li>
+      </ol>
+    </section>
+
+    <section class="also" aria-labelledby="also-heading">
+      <h2 id="also-heading">They might also ask</h2>
+      <p>Different questions on the same topic. Same ideas, said another way.</p>
+      <dl class="also-list">
+        <dt>What does <code>VALUES (?, ?)</code> protect against?</dt>
+        <dd>
+          <p class="say">SQL injection. The values travel separately from the SQL, so sqlite3 only ever treats them as data, never as part of the command. If I type <code>' OR 1=1 --</code> in the search box, it's searched for as a name and finds nobody, instead of showing every player.</p>
+          <p class="also-link"><a href="#step-7">See step 7</a></p>
+        </dd>
+
+        <dt>What would <code>UPDATE</code> and <code>DELETE</code> look like?</dt>
+        <dd>
+          <p class="say">My app only creates and reads. <code>UPDATE</code> changes a row that's already there, like <code>UPDATE player SET world_rank = 3 WHERE player_id = 12</code>, and <code>DELETE</code> removes rows, like <code>DELETE FROM contact_list WHERE email = ?</code>. Both need a <code>WHERE</code>, or they change every row in the table.</p>
+          <p class="also-link"><a href="#step-1">See step 1</a></p>
+        </dd>
+
+        <dt>Does the search care about capital letters?</dt>
+        <dd>
+          <p class="say">No. <code>LIKE</code> ignores upper and lower case, so <code>yu</code> finds Shi Yu Qi. <code>=</code> does care, but the drop-downs only send values that were read from the database, so they always match.</p>
+          <p class="also-link"><a href="#step-3">See step 3</a></p>
+        </dd>
+      </dl>
+    </section>
+
+    <section class="quiz" aria-labelledby="quiz-heading">
+      <h2 id="quiz-heading">Check yourself</h2>
+      <p>One go at each. Your answer is marked straight away.</p>
+
+      <fieldset>
+        <legend>Why does the Event filter use <code>=</code> instead of <code>LIKE</code>?</legend>
+        <label><input type="radio" name="q1" value="right"> Women's singles also contains men's singles</label>
+        <label><input type="radio" name="q1" value="wrong"> LIKE cannot be used on text columns</label>
+        <label><input type="radio" name="q1" value="wrong"> An equals sign makes the query faster</label>
+        <p class="why"><code>LIKE</code> ignores capitals and <code>%</code> allows anything around the text, so <code>LIKE '%Men''s singles%'</code> finds all 20 players. <code>=</code> finds exactly the 10 men.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Where does the 4 in <code>Japan (4)</code> come from?</legend>
+        <label><input type="radio" name="q2" value="right"> COUNT on each group made by GROUP BY</label>
+        <label><input type="radio" name="q2" value="wrong"> A number column stored in the country table</label>
+        <label><input type="radio" name="q2" value="wrong"> The template counting the cards on the page</label>
+        <p class="why"><code>listCountries()</code> groups the players by country and <code>COUNT</code> counts each group. The 4 isn't stored anywhere, so it's always right, and the template just prints it.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Someone types <code>' OR 1=1 --</code> into the search box. What happens?</legend>
+        <label><input type="radio" name="q3" value="right"> No name contains it, so no cards show</label>
+        <label><input type="radio" name="q3" value="wrong"> All 20 players show, because 1=1 is true</label>
+        <label><input type="radio" name="q3" value="wrong"> Flask crashes and shows an error page instead</label>
+        <p class="why">The text goes in a <code>?</code> placeholder, so it's only a value to search for, and you get "No players match your search." If it were glued into the SQL, it really would show all 20.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>You join twice with the same email. Where is the error caught?</legend>
+        <label><input type="radio" name="q4" value="right"> In main.py, with try and except</label>
+        <label><input type="radio" name="q4" value="wrong"> In insertContact, with try and finally</label>
+        <label><input type="radio" name="q4" value="wrong"> In app.js, with a catch block</label>
+        <p class="why"><code>finally</code> in <code>insertContact()</code> only makes sure the connection closes. The error carries on up to <code>add()</code>, where <code>except sqlite3.IntegrityError</code> shows "That email is already on the mailing list."</p>
+      </fieldset>
+
+      <fieldset>
+        <p class="from-earlier">From lesson 3</p>
+        <legend>What does <code>player.country_id</code> hold?</legend>
+        <label><input type="radio" name="q5" value="right"> A number that points to a country row</label>
+        <label><input type="radio" name="q5" value="wrong"> The name of the player's country as text</label>
+        <label><input type="radio" name="q5" value="wrong"> How many players come from that same country</label>
+        <p class="why">It's a foreign key. Akane Yamaguchi's is 8, and row 8 of country is Japan. The JOIN's <code>ON</code> part uses it to find the name.</p>
+      </fieldset>
+
+      <fieldset>
+        <p class="from-earlier">From lesson 2</p>
+        <legend>Why doesn't the service worker save the Add me form?</legend>
+        <label><input type="radio" name="q6" value="right"> It's a POST, and the worker skips non-GET requests</label>
+        <label><input type="radio" name="q6" value="wrong"> The email is private, so the worker refuses it</label>
+        <label><input type="radio" name="q6" value="wrong"> The cache is already full of the 20 photos</label>
+        <p class="why">The fetch handler starts with <code>if (event.request.method !== "GET") return;</code>. Add me writes data, so it's a POST, and the browser sends it normally. That's also why joining needs the network.</p>
+      </fieldset>
+
+      <p class="quiz-score" aria-live="polite"></p>
+      <button class="button" type="button" data-quiz-retry hidden>Try again</button>
+    </section>
+
+    <section class="say-it" aria-labelledby="say-heading">
+      <h2 id="say-heading">Say it out loud</h2>
+      <p>Press "Practise: hide the answers" at the top, then say each step
+        out loud. Click a blurred line to check it.</p>
+      <p>If they ask you to demonstrate it: search for <code>yu</code> with
+        Country set to China, then join on Add me twice with the same email
+        to show the message. Then open <code>database/my_queries.sql</code>
+        in the SQLite editor and run the section 5 queries. Afterwards, run
+        <code>DELETE FROM contact_list;</code> to remove your test row,
+        because it's personal data.</p>
+      <label class="check">
+        <input type="checkbox" data-done-lesson="0004">
+        I can say this answer without looking
+      </label>
+    </section>
+
+    <footer class="lesson-foot">
+      <p>Read more: <a href="https://docs.python.org/3/library/sqlite3.html#sqlite3-placeholders">How to use placeholders to bind values in SQL queries</a>,
+        from the Python sqlite3 docs. It shows the unsafe way next to the
+        <code>?</code> way, with <code>INSERT</code> examples like yours.</p>
+      <p class="muted">Stuck on something? Ask Claude to explain it another way.</p>
+      <nav class="pager" aria-label="Lessons">
+        <a href="0003-data-schema.html">Previous: Your data schema</a>
+        <a href="0005-algorithm-choice.html">Next: Building the query step by step</a>
+      </nav>
+    </footer>
+
+  </main>
+  <script src="assets/lesson.js"></script>
+</body>
+</html>

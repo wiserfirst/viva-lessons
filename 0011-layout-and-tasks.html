@@ -1,0 +1,680 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The layout and main tasks</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="assets/style.css">
+  <style>
+    /* Page-specific: the court diagram, a wireframe of the home page. */
+    .court text {
+      font-family: "Atkinson Hyperlegible", system-ui, sans-serif;
+      font-weight: 700;
+    }
+
+    .court .mono text {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-weight: 600;
+    }
+
+    /* Shapes filled with the court colour, so court lines don't show
+       through them. */
+    .court .solid {
+      fill: var(--court);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .court .solid {
+        fill: #0f4d3b;
+      }
+    }
+
+    /* Long names in running text may break, so phones never scroll
+       sideways. */
+    p > code {
+      overflow-wrap: anywhere;
+    }
+
+    /* The task table in step 7. */
+    .tasks {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 1rem;
+      line-height: 1.4;
+      margin: 0 0 1rem;
+    }
+
+    .tasks th,
+    .tasks td {
+      text-align: left;
+      vertical-align: top;
+      padding: 0.45rem 0.5rem 0.45rem 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .tasks th {
+      font-family: var(--font-display);
+      font-weight: 700;
+    }
+
+    .tasks td:last-child,
+    .tasks th:last-child {
+      padding-right: 0;
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+
+    <header class="lesson-head">
+      <a class="back" href="index.html">All lessons</a>
+      <h1>Walk us through your UI layout and the main user tasks</h1>
+      <p class="meta">Lesson 11. About 10 minutes, or 2 if you only read the numbered lines.</p>
+    </header>
+
+    <figure class="court">
+      <svg viewBox="0 0 640 400" role="img" aria-labelledby="court-title">
+        <title id="court-title">A badminton court seen from above. On the browser side is a sketch of the home page: the header and menu (1), the search form (2), the result count (3), and three player cards (4) with a Favourite button on each (5). The menu reaches over the net to the three pages on the server side: Catalogue at /, Add me at /add.html and About at /about.html (6). All three use layout.html.</title>
+        <defs>
+          <marker id="ui-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="#ffffff"/>
+          </marker>
+        </defs>
+
+        <!-- Court lines: outer boundary, singles sidelines, long and short
+             service lines, centre lines. Faint, so the sketch stands out. -->
+        <g fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2">
+          <rect x="16" y="16" width="608" height="368"/>
+          <path d="M16 39H624 M16 361H624 M50 16V384 M590 16V384 M230 16V384 M410 16V384 M16 200H230 M410 200H624"/>
+        </g>
+
+        <!-- The net -->
+        <line x1="320" y1="8" x2="320" y2="392" stroke="#ffffff" stroke-width="5"/>
+        <circle cx="320" cy="8" r="6" fill="#ffffff"/>
+        <circle cx="320" cy="392" r="6" fill="#ffffff"/>
+
+        <g fill="#ffffff" font-size="28">
+          <text x="64" y="70">Browser</text>
+          <text x="600" y="70" text-anchor="end">Server</text>
+        </g>
+
+        <!-- Browser side: a sketch of the home page -->
+        <rect class="solid" x="64" y="84" width="232" height="290" rx="10" stroke="#ffffff" stroke-width="3"/>
+
+        <!-- Header: logo, title, three menu links, and the line under it -->
+        <rect x="76" y="94" width="22" height="22" rx="4" fill="#ffffff"/>
+        <rect x="106" y="100" width="64" height="10" rx="4" fill="#ffffff"/>
+        <g fill="#ffffff" fill-opacity="0.8">
+          <rect x="200" y="101" width="24" height="8" rx="3"/>
+          <rect x="232" y="101" width="24" height="8" rx="3"/>
+          <rect x="264" y="101" width="24" height="8" rx="3"/>
+        </g>
+        <line x1="64" y1="126" x2="296" y2="126" stroke="#ffffff" stroke-width="3"/>
+
+        <!-- Form: search box, three drop-downs, Search button -->
+        <g fill="none" stroke="#ffffff" stroke-width="2">
+          <rect x="76" y="142" width="60" height="20" rx="3"/>
+          <rect x="142" y="142" width="40" height="20" rx="3"/>
+          <rect x="188" y="142" width="40" height="20" rx="3"/>
+          <rect x="234" y="142" width="22" height="20" rx="3"/>
+        </g>
+        <rect x="262" y="142" width="24" height="20" rx="3" fill="#ffffff"/>
+
+        <!-- Result count -->
+        <rect x="140" y="178" width="80" height="8" rx="4" fill="#ffffff" fill-opacity="0.8"/>
+
+        <!-- Three cards: photo, text lines, Favourite button -->
+        <g stroke="#ffffff" stroke-width="2" fill="none">
+          <rect x="76" y="200" width="64" height="162" rx="6"/>
+          <rect x="148" y="200" width="64" height="162" rx="6"/>
+          <rect x="220" y="200" width="64" height="162" rx="6"/>
+        </g>
+        <g fill="#ffffff" fill-opacity="0.7">
+          <rect x="77" y="201" width="62" height="56" rx="5"/>
+          <rect x="149" y="201" width="62" height="56" rx="5"/>
+          <rect x="221" y="201" width="62" height="56" rx="5"/>
+          <rect x="84" y="266" width="40" height="6" rx="3"/>
+          <rect x="156" y="266" width="40" height="6" rx="3"/>
+          <rect x="228" y="266" width="40" height="6" rx="3"/>
+          <rect x="84" y="278" width="48" height="6" rx="3"/>
+          <rect x="156" y="278" width="48" height="6" rx="3"/>
+          <rect x="228" y="278" width="48" height="6" rx="3"/>
+          <rect x="84" y="326" width="48" height="6" rx="3"/>
+          <rect x="156" y="326" width="48" height="6" rx="3"/>
+          <rect x="228" y="326" width="48" height="6" rx="3"/>
+        </g>
+        <!-- Favourite buttons, the middle one switched on (gold) -->
+        <g stroke="#ffffff" stroke-width="2">
+          <rect x="84" y="294" width="30" height="16" rx="3" fill="none"/>
+          <rect x="156" y="294" width="30" height="16" rx="3" fill="#ffd65c"/>
+          <rect x="228" y="294" width="30" height="16" rx="3" fill="none"/>
+        </g>
+        <!-- The BWF profile buttons -->
+        <g fill="#ffffff">
+          <rect x="84" y="340" width="48" height="14" rx="3"/>
+          <rect x="156" y="340" width="48" height="14" rx="3"/>
+          <rect x="228" y="340" width="48" height="14" rx="3"/>
+        </g>
+
+        <!-- 6: the menu reaches over the net to the three pages -->
+        <g fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round">
+          <path d="M300 105H336V292"/>
+          <path d="M336 122H350" marker-end="url(#ui-head)"/>
+          <path d="M336 206H350" marker-end="url(#ui-head)"/>
+          <path d="M336 292H350" marker-end="url(#ui-head)"/>
+        </g>
+
+        <!-- Server side: the three pages Flask sends -->
+        <g stroke="#ffffff" stroke-width="3">
+          <rect class="solid" x="356" y="96" width="244" height="52" rx="8"/>
+          <rect class="solid" x="356" y="180" width="244" height="52" rx="8"/>
+          <rect class="solid" x="356" y="266" width="244" height="52" rx="8"/>
+        </g>
+        <g fill="#ffffff" font-size="24">
+          <text x="370" y="131">Catalogue</text>
+          <text x="370" y="215">Add me</text>
+          <text x="370" y="301">About</text>
+        </g>
+        <g class="mono" fill="#ffffff" font-size="21" text-anchor="end">
+          <text x="588" y="130">/</text>
+          <text x="588" y="214">/add.html</text>
+          <text x="588" y="300">/about.html</text>
+        </g>
+        <g fill="#ffffff" font-size="23" text-anchor="middle">
+          <text x="478" y="346">Same header on</text>
+          <text x="478" y="372">every page</text>
+        </g>
+
+        <!-- Step markers -->
+        <g fill="#ffd65c" stroke="#0b2545" stroke-width="2">
+          <circle cx="40" cy="105" r="17"/>
+          <circle cx="40" cy="146" r="17"/>
+          <circle cx="40" cy="184" r="17"/>
+          <circle cx="40" cy="232" r="17"/>
+          <circle cx="40" cy="302" r="17"/>
+          <circle cx="336" cy="250" r="17"/>
+        </g>
+        <g fill="#0b2545" font-size="22" text-anchor="middle">
+          <text x="40" y="113">1</text>
+          <text x="40" y="154">2</text>
+          <text x="40" y="192">3</text>
+          <text x="40" y="240">4</text>
+          <text x="40" y="310">5</text>
+          <text x="336" y="258">6</text>
+        </g>
+      </svg>
+      <figcaption>Your home page, top to bottom: the header and menu (1), the form (2), the result count (3), then the player cards (4) with a Favourite button on each (5). The menu leads to the other two pages on the server (6). The numbers match the steps.</figcaption>
+    </figure>
+
+    <section aria-labelledby="answer-heading">
+      <h2 id="answer-heading">The answer</h2>
+      <p>The numbered lines are what you say in the viva. Open a step to see how
+        it works. Go from the top of the screen down, like you're showing
+        the app. If you can, have it open on
+        <code>http://127.0.0.1:5001</code> and point as you talk.</p>
+      <div class="toolbar">
+        <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
+        <button class="button" type="button" data-practise aria-pressed="false">Practise: hide the answers</button>
+      </div>
+
+      <ol class="steps">
+        <li class="step" id="step-1">
+          <p class="say">Every page starts with the same header. The logo and the title Shuttle Stars are one link back to the home page, like on most websites. Next to it is the menu with just three links: Catalogue, Add me and About.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">Navigation</p>
+                <p>How users move between pages, usually a menu. Good
+                  navigation is short and in the same place on every page, so
+                  nobody has to hunt for it.</p>
+              </aside>
+
+              <p>The header lives in <code>templates/partials/menu.html</code>.
+                The logo and the title sit inside one <code>&lt;a&gt;</code>,
+                so clicking either goes home:</p>
+
+              <pre><code>&lt;nav&gt;
+  &lt;a class="brand" href="<mark>/</mark>"&gt;
+    &lt;img src="/static/images/logo.png" alt="" width="56" height="56"&gt;
+    &lt;h1&gt;Shuttle Stars&lt;/h1&gt;
+  &lt;/a&gt;
+  &lt;ul class="topnav"&gt;
+    &lt;li&gt;&lt;a href="/"&gt;<mark>Catalogue</mark>&lt;/a&gt;&lt;/li&gt;
+    &lt;li&gt;&lt;a href="/add.html"&gt;<mark>Add me</mark>&lt;/a&gt;&lt;/li&gt;
+    &lt;li&gt;&lt;a href="/about.html"&gt;<mark>About</mark>&lt;/a&gt;&lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/nav&gt;</code></pre>
+
+              <p>On a computer the brand is on the left and the menu on the
+                right, with a green line under both. The CSS shows the menu
+                words in capitals with <code>text-transform: uppercase</code>,
+                but in the HTML they're normal words.</p>
+
+              <aside class="idea">
+                <p class="idea-name">A shared layout</p>
+                <p><code>layout.html</code> holds everything that's the same
+                  on every page: the header, the CSS link and the scripts.
+                  Each page starts with
+                  <code>{% extends 'layout.html' %}</code> and only fills in
+                  its own middle part.</p>
+              </aside>
+
+              <pre><code>&lt;header&gt;{% include "<mark>partials/menu.html</mark>" %}&lt;/header&gt;
+&lt;main&gt;{% block content %}{% endblock %}&lt;/main&gt;</code></pre>
+
+              <p>So the menu is written once. If I added a fourth page, I'd
+                add one line to <code>menu.html</code> and every page would
+                get it. This is also why the app feels consistent: you can't
+                end up on a page with a different header.</p>
+
+              <p>Why the logo has <code>alt=""</code>, and the 44px size of
+                the menu links, are accessibility points. They're in
+                <a href="0012-accessibility.html">lesson 12</a>.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-2">
+          <p class="say">The home page has a heading, then the form, then the cards. The form is in the order people use it: Search by name first, because finding one player is the most common job, then Country and Event to narrow it down, then Sort by. Then the Search button, and Clear to reset everything in one click.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">Visual hierarchy</p>
+                <p>Putting the most important things first, or biggest, so
+                  the eye goes there first. On my home page it goes heading,
+                  form, result count, cards.</p>
+              </aside>
+
+              <p>At the top is the heading "The world's top badminton singles
+                players" and one line under it: "Browse the top ten men's and
+                women's singles players in the BWF World Rankings." So a new
+                visitor knows straight away what the app is for.</p>
+
+              <p>Then the form. These are the real labels and choices:</p>
+
+              <ul>
+                <li><mark>Search by name</mark>: a text box. You can type
+                  part of a name, like <code>yu</code>.</li>
+                <li><mark>Country</mark>: All countries, then each country
+                  with how many players it has, like Japan (4) or
+                  China (3).</li>
+                <li><mark>Event</mark>: All events, Men's singles, Women's
+                  singles.</li>
+                <li><mark>Sort by</mark>: World ranking (the default), Name A
+                  to Z, Name Z to A, Youngest first.</li>
+                <li>A green <mark>Search</mark> button, and a
+                  <mark>Clear</mark> link.</li>
+              </ul>
+
+              <p>The order goes from "find" to "narrow" to "put in order",
+                which is how you'd think about it. You can use one box or all
+                four at once. For example, Country Japan, Event Women's
+                singles and Sort by Youngest first gives 3 players: Tomoka
+                Miyazaki, Akane Yamaguchi, Nozomi Okuhara.</p>
+
+              <pre><code>&lt;form class="search-form" action="/" method="get"&gt;
+  ... Search by name, Country, Event, Sort by ...
+  &lt;button class="btn" type="submit"&gt;<mark>Search</mark>&lt;/button&gt;
+  &lt;a class="clear-link" href="<mark>/</mark>"&gt;<mark>Clear</mark>&lt;/a&gt;
+&lt;/form&gt;</code></pre>
+
+              <p>Clear isn't a button that empties each box. It's just a link
+                to <code>/</code>, the home page with nothing in the address,
+                so every box goes back to its default in one click.</p>
+
+              <p>What happens after you click Search, from the browser to the
+                database and back, is
+                <a href="0001-search-click-to-screen.html#step-1">lesson 1</a>.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-3">
+          <p class="say">The app always tells you what happened. Under the form it says how many players were found, like "3 player(s) found", or "No players match your search." instead of a blank page. And the form keeps what you chose after the page reloads, so you can see what you searched and just change one thing.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">Feedback</p>
+                <p>Showing the user what happened after they do something.
+                  Without it, people aren't sure if their click worked, and
+                  they click again or give up.</p>
+              </aside>
+
+              <p>The count line comes from the template. <code>content</code>
+                is the list of rows, and <code>|length</code> counts them:</p>
+
+              <pre><code>&lt;p class="result-count"&gt;{{ <mark>content|length</mark> }} player(s) found&lt;/p&gt;</code></pre>
+
+              <p>With nothing chosen it says <code>20 player(s) found</code>.
+                If nothing matches, like a search for <code>xyz</code>, it
+                says <code>0 player(s) found</code>, and the
+                <code>{% else %}</code> part of the card loop shows a
+                message where the cards would be:</p>
+
+              <pre><code>{% for row in content %}
+  ... one card ...
+{% else %}
+&lt;p&gt;<mark>No players match your search.</mark>&lt;/p&gt;
+{% endfor %}</code></pre>
+
+              <p>Keeping your choices: <code>main.py</code> sends the values
+                you picked back to the template, and the template marks the
+                matching option as <code>selected</code>. So after searching
+                for Japan, the Country box still shows Japan (4):</p>
+
+              <pre><code>&lt;option value="{{ row[0] }}" {% if <mark>row[0] == country</mark> %}selected{% endif %}&gt;</code></pre>
+
+              <p>The search box does the same with
+                <code>value="{{ search }}"</code>. Without this, every box
+                would jump back to the default and you'd forget what you just
+                searched for.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-4">
+          <p class="say">Each player is a card. The photo is at the top, then the rank and event, the name, country, date of birth and playing hand, the Favourite button, a short description, and a BWF profile button at the bottom. Rank and name are near the top so you can scan down the cards quickly.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">Card</p>
+                <p>A small box that holds everything about one thing, like a
+                  product on a shopping site. Every card has the same parts in
+                  the same places, so once you've read one, you can read them
+                  all.</p>
+              </aside>
+
+              <p>Akane Yamaguchi's card reads, from top to bottom:</p>
+
+              <pre><code>[photo]
+<mark>#2 Women's singles</mark>
+<mark>Akane Yamaguchi</mark>
+Japan | Born 1997-06-06 | Right-handed
+☆ Favourite
+Japanese player who has won the World Championships
+three times: 2021, 2022 and 2025.
+[BWF profile]</code></pre>
+
+              <p>The template builds it from one row of the database, read by
+                position:</p>
+
+              <pre><code>&lt;article class="card"&gt;
+  &lt;img class="card-image" src="/{{ row[8] }}" ...&gt;
+  &lt;p class="card-rank"&gt;#{{ <mark>row[4]</mark> }} {{ row[3] }}&lt;/p&gt;
+  &lt;h3 class="card-name"&gt;{{ <mark>row[1]</mark> }}&lt;/h3&gt;
+  &lt;p class="card-details"&gt;{{ row[2] }} | Born {{ row[5] }} | {{ row[6] }}-handed&lt;/p&gt;
+  ... Favourite button ...
+  &lt;p class="card-about"&gt;{{ row[7] }}&lt;/p&gt;
+  &lt;a class="btn" href="{{ row[9] }}"&gt;BWF profile&lt;/a&gt;
+&lt;/article&gt;</code></pre>
+
+              <p>The rank is in bold green and the name is a heading, so
+                they're the first things you see. The BWF profile button opens
+                the player's official page on the BWF website, for people who
+                want more than the card shows.</p>
+
+              <p>The descriptions are different lengths, so the description
+                is set to fill the spare space (<code>flex-grow: 1</code>).
+                That pushes every BWF profile button to the bottom of its
+                card, so they line up across a row.</p>
+
+              <p>By default the cards are in world ranking order: both number
+                1 players first (Christo Popov, An Se Young), then both number
+                2s, and so on. On a computer three cards fit across. How the
+                grid changes on a phone is in
+                <a href="0013-small-screens-offline.html">lesson 13</a>.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-5">
+          <p class="say">Each card has a Favourite button. One click turns the star gold and saves that player on your device. Above the cards, the "Show favourites only" tickbox hides everyone else, and next to it it says how many favourites you've saved.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <p>Click <mark>☆ Favourite</mark> on Akane Yamaguchi and it
+                changes to <mark>★ Favourite</mark> with a gold background.
+                Click again to undo it. Above the cards you'll see:</p>
+
+              <pre><code>☐ Show favourites only  <mark>(1 favourite saved)</mark></code></pre>
+
+              <p>Tick the box and only your starred players stay on screen.
+                <code>favourites.js</code> doesn't reload the page. It just
+                adds a <code>hidden</code> class to every other card. The
+                stars are saved in localStorage, so they're still there next
+                time, even after a new search
+                (<a href="0001-search-click-to-screen.html#step-7">lesson 1,
+                step 7</a>).</p>
+
+              <aside class="idea">
+                <p class="idea-name">Progressive enhancement</p>
+                <p>Build the basic page so it works with plain HTML, then add
+                  extras with JavaScript on top. If the JavaScript doesn't
+                  run, you still get a working page, just without the
+                  extras.</p>
+              </aside>
+
+              <p>The star buttons and the tickbox start with the
+                <code>hidden</code> attribute in the HTML.
+                <code>favourites.js</code> shows them only when it runs,
+                because without JavaScript they would do nothing:</p>
+
+              <pre><code>&lt;button class="fav-btn" ... aria-pressed="false" <mark>hidden</mark>&gt;&amp;#9734; Favourite&lt;/button&gt;
+
+// in favourites.js
+button.hidden = <mark>false</mark>;</code></pre>
+
+              <p>Something to know if they look closely: with "Show favourites
+                only" ticked, the count line doesn't change. It still says
+                <code>3 player(s) found</code> even if only one card is
+                showing, because the server counted the players before the
+                page arrived and the tickbox only hides cards in the browser.
+                The tick also clears when you search again, because the page
+                reloads. Both would be easy fixes later.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-6">
+          <p class="say">The other two pages are simple. Add me is a short form, just Name and Email address and a Join button, to join the mailing list. About says what the app does, where the data and photos come from, the privacy statement, and the limits of the data.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <p><mark>Add me</mark> (<code>/add.html</code>) has the heading
+                "Join the mailing list", a line saying what your details are
+                used for with a link to the privacy statement, then the form.
+                The email box shows <code>name@example.com</code> as a hint.
+                It's one column, labels above boxes, so there's nothing to get
+                lost in.</p>
+
+              <p>It gives feedback too. If something's wrong, the form comes
+                back with a red message and what you typed still in the
+                boxes, for example:</p>
+
+              <pre><code><mark>Error: Please enter your name.</mark>
+<mark>Error: That email is already on the mailing list.</mark></code></pre>
+
+              <p>If it works, the form is replaced by a green message and a
+                link home:</p>
+
+              <pre><code>Thanks, Akane! You have been added to the mailing list.
+Back to the catalogue</code></pre>
+
+              <aside class="idea">
+                <p class="idea-name">Validation</p>
+                <p>Checking what the user typed before using it. The browser
+                  checks first (<code>required</code>,
+                  <code>type="email"</code>), and <code>main.py</code> checks
+                  again on the server.</p>
+              </aside>
+
+              <p>Why the server checks again is a security point, in
+                <a href="0020-security.html">lesson 20</a>.</p>
+
+              <p><mark>About</mark> (<code>/about.html</code>) is just text,
+                in four parts: What this app does, Where the data and images
+                come from, Privacy statement, and Limitations of the data (for
+                example, the rankings are from one week, 10 November 2026).
+                The text is left-aligned and not too wide, so it's easy to
+                read.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-7">
+          <p class="say">So the main tasks are: find a player, narrow and sort the list, save favourites, open a player's BWF profile, and join the mailing list. All the catalogue tasks happen on the home page, and most of them take one or two clicks.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">Usability</p>
+                <p>How quickly and easily users can do their tasks without
+                  getting confused. Counting the clicks for each task is a
+                  simple way to check it.</p>
+              </aside>
+
+              <table class="tasks">
+                <thead>
+                  <tr><th>Task</th><th>Where</th><th>How</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Find a player</td><td>Home</td><td>Type a name, click Search (or press Enter)</td></tr>
+                  <tr><td>Narrow the list</td><td>Home</td><td>Pick a Country or Event, click Search</td></tr>
+                  <tr><td>Change the order</td><td>Home</td><td>Pick Sort by, click Search</td></tr>
+                  <tr><td>Save a favourite</td><td>Home</td><td>One click on Favourite</td></tr>
+                  <tr><td>See only favourites</td><td>Home</td><td>Tick Show favourites only</td></tr>
+                  <tr><td>Find out more</td><td>Home</td><td>One click on BWF profile</td></tr>
+                  <tr><td>Join the list</td><td>Add me</td><td>Menu, type name and email, click Join</td></tr>
+                  <tr><td>Check privacy</td><td>About</td><td>One click in the menu</td></tr>
+                </tbody>
+              </table>
+
+              <p>These match the people the app is for: fans who want to
+                look a player up fast. Who they are is in
+                <a href="0009-problem-and-users.html">lesson 9</a>.</p>
+            </div>
+          </details>
+        </li>
+      </ol>
+    </section>
+
+    <section class="also" aria-labelledby="also-heading">
+      <h2 id="also-heading">They might also ask</h2>
+      <p>Different questions on the same topic. Same ideas, said another way.</p>
+      <dl class="also-list">
+        <dt>What design principles did you follow?</dt>
+        <dd>
+          <p class="say">Keep it simple: one main page and only three menu links. Be consistent: every page has the same header because they all use <code>layout.html</code>. Give feedback, like the result count and the error messages. And use things people already know, like the logo going home, cards like a shopping site, and a star for favourites.</p>
+          <p class="also-link"><a href="#step-1">See step 1</a> and <a href="#step-3">step 3</a></p>
+        </dd>
+
+        <dt>Why cards and not a table like the BWF website?</dt>
+        <dd>
+          <p class="say">A card has room for a photo and a description, and it's easy to scan because every card has the same parts in the same place. A wide table would have to scroll sideways on a phone, but cards just stack one under another.</p>
+          <p class="also-link"><a href="#step-4">See step 4</a>, and <a href="0013-small-screens-offline.html">lesson 13</a> for phones</p>
+        </dd>
+
+        <dt>What would you change about the layout?</dt>
+        <dd>
+          <p class="say">The menu doesn't show which page you're on, so I'd highlight the current link. And with "Show favourites only" ticked, the count still shows the server's number, so I'd make it count the cards that are actually showing.</p>
+          <p class="also-link"><a href="#step-5">See step 5</a></p>
+        </dd>
+      </dl>
+    </section>
+
+    <section class="quiz" aria-labelledby="quiz-heading">
+      <h2 id="quiz-heading">Check yourself</h2>
+      <p>One go at each. Your answer is marked straight away.</p>
+
+      <fieldset>
+        <legend>After you search for Japan, why does the Country box still show Japan (4)?</legend>
+        <label><input type="radio" name="q1" value="right"> The template marks that option as selected</label>
+        <label><input type="radio" name="q1" value="wrong"> The browser remembers the last thing chosen</label>
+        <label><input type="radio" name="q1" value="wrong"> The service worker saves the form values</label>
+        <p class="why"><code>main.py</code> sends your choice back to the template, and <code>{% if row[0] == country %}selected{% endif %}</code> picks the matching option. The page is brand new each time, so nothing would be remembered otherwise.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Three players are found and one is starred. You tick "Show favourites only". What does the count line say?</legend>
+        <label><input type="radio" name="q2" value="right"> The same count as before ticking</label>
+        <label><input type="radio" name="q2" value="wrong"> It changes to 1 player(s) found</label>
+        <label><input type="radio" name="q2" value="wrong"> It disappears until you untick it</label>
+        <p class="why">The server counted the players when it built the page, so it still says <code>3 player(s) found</code>. The tickbox only hides cards in the browser. That's one thing you could improve.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Why do the Favourite buttons start with the <code>hidden</code> attribute?</legend>
+        <label><input type="radio" name="q3" value="right"> Without JavaScript they would do nothing</label>
+        <label><input type="radio" name="q3" value="wrong"> They load after the photos finish</label>
+        <label><input type="radio" name="q3" value="wrong"> Screen readers cannot read them otherwise</label>
+        <p class="why">Saving a favourite needs <code>favourites.js</code>. If it doesn't run, a button that does nothing would just confuse people, so the script shows the buttons itself. That's progressive enhancement.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Where does the header on every page come from?</legend>
+        <label><input type="radio" name="q4" value="right"> From layout.html, which every page extends</label>
+        <label><input type="radio" name="q4" value="wrong"> Each template has its own copy</label>
+        <label><input type="radio" name="q4" value="wrong"> favourites.js builds it after page load</label>
+        <p class="why"><code>layout.html</code> includes <code>partials/menu.html</code>, and each page starts with <code>{% extends 'layout.html' %}</code>. So the menu is written once and is the same everywhere.</p>
+      </fieldset>
+
+      <fieldset>
+        <p class="from-earlier">From lesson 1</p>
+        <legend>When you search, which part of the address does Flask use to pick the function?</legend>
+        <label><input type="radio" name="q5" value="right"> Only the path, before the question mark</label>
+        <label><input type="radio" name="q5" value="wrong"> The whole address including the query string</label>
+        <label><input type="radio" name="q5" value="wrong"> Only the values after the question mark</label>
+        <p class="why">Flask matches the path <code>/</code> to <code>index()</code>, with or without <code>?search=yu</code>. The values after the <code>?</code> are read inside the function with <code>request.args</code>.</p>
+      </fieldset>
+
+      <fieldset>
+        <p class="from-earlier">From lesson 3</p>
+        <legend>Where does the number in Japan (4) come from?</legend>
+        <label><input type="radio" name="q6" value="right"> listCountries counts players in the database</label>
+        <label><input type="radio" name="q6" value="wrong"> I typed the number into index.html</label>
+        <label><input type="radio" name="q6" value="wrong"> favourites.js counts the cards on screen</label>
+        <p class="why"><code>listCountries()</code> reads the country table and counts each country's players, so the drop-down always matches the data. Four players point at Japan.</p>
+      </fieldset>
+
+      <p class="quiz-score" aria-live="polite"></p>
+      <button class="button" type="button" data-quiz-retry hidden>Try again</button>
+    </section>
+
+    <section class="say-it" aria-labelledby="say-heading">
+      <h2 id="say-heading">Say it out loud</h2>
+      <p>Press "Practise: hide the answers" at the top, then say each step
+        out loud. Click a blurred line to check it.</p>
+      <p>If they ask you to show it, open the home page and point from the
+        top down: menu, form, count, cards. Star a player and tick "Show
+        favourites only", then click Add me and About. After that, open
+        <code>templates/index.html</code> to show the form and the card
+        loop.</p>
+      <label class="check">
+        <input type="checkbox" data-done-lesson="0011">
+        I can say this answer without looking
+      </label>
+    </section>
+
+    <footer class="lesson-foot">
+      <p>Read more: <a href="https://www.nngroup.com/articles/ten-usability-heuristics/">10 Usability Heuristics for User Interface Design</a>,
+        from the Nielsen Norman Group. It's the classic list of design
+        principles, and feedback, consistency and "match the real world" are
+        all things your layout already does.</p>
+      <p class="muted">Stuck on something? Ask Claude to explain it another way.</p>
+      <nav class="pager" aria-label="Lessons">
+        <a href="0010-why-a-pwa.html">Previous: Why a PWA</a>
+        <a href="0012-accessibility.html">Next: Accessibility guidelines</a>
+      </nav>
+    </footer>
+
+  </main>
+  <script src="assets/lesson.js"></script>
+</body>
+</html>
