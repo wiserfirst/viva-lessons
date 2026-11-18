@@ -47,8 +47,9 @@
 
     <header class="lesson-head">
       <a class="back" href="index.html">All lessons</a>
-      <h1>How does your app keep users and their data safe?</h1>
-      <p class="meta">Lesson 20. A likely follow-up question, not one of the 19. About 10 minutes, or 2 if you only read the numbered lines.</p>
+      <h1>Keeping it safe</h1>
+      <p class="question"><span class="question-label">Likely follow-up, not one of the 19</span> How does your app keep users and their data safe?</p>
+      <p class="meta">Lesson 20. About 10 minutes, or 2 if you only read the numbered lines.</p>
     </header>
 
     <figure class="court">
@@ -138,8 +139,7 @@
 
     <section aria-labelledby="answer-heading">
       <h2 id="answer-heading">The answer</h2>
-      <p>The numbered lines are what you say in the viva. Open a step to see how
-        it works. Steps 1 to 4 follow what someone types: checked on the way
+      <p>Steps 1 to 4 follow what someone types: checked on the way
         in, stored safely, shown safely on the way back. Steps 5 to 8 are about
         running it as a real website. Teachers often ask just one part, like
         "What stops XSS?", so each line also works on its own.</p>
@@ -165,7 +165,7 @@ email = request.form.get("email", "")<mark>.strip().lower()</mark></code></pre>
                 <code>.lower()</code> makes <code>FAN@Example.com</code> and
                 <code>fan@example.com</code> the same email, so the
                 <code>UNIQUE</code> rule from
-                <a href="0003-data-schema.html#step-6">lesson 3, step 6</a>
+                <a href="0009-data-schema.html#step-6">lesson 9, step 6</a>
                 catches a repeat. Then come three checks, and the first
                 problem found wins:</p>
 
@@ -241,7 +241,7 @@ elif <mark>re.match(EMAIL_PATTERN, email) is None</mark>:
 
               <p>The full explanation, with the <code>' OR 1=1 --</code>
                 demo, is in
-                <a href="0004-two-query-methods.html#step-7">lesson 4, step 7</a>.</p>
+                <a href="0010-two-query-methods.html#step-7">lesson 10, step 7</a>.</p>
             </div>
           </details>
         </li>
@@ -402,7 +402,7 @@ elif <mark>re.match(EMAIL_PATTERN, email) is None</mark>:
                 on. Browsers also treat localhost as secure, which is why my
                 service worker works without HTTPS. Why a service worker needs
                 HTTPS in the first place is in
-                <a href="0002-service-worker-caching.html#also-heading">lesson 2, "They might also ask"</a>.</p>
+                <a href="0012-service-worker-caching.html#also-heading">lesson 12, "They might also ask"</a>.</p>
 
               <p>If they push: modern HTTPS (TLS 1.3) doesn't send the secret
                 key across at all. Both sides work it out from public values
@@ -480,7 +480,7 @@ scrypt:32768:8:1$<mark>PXIjvqeytmkRjPzD</mark>$a9976571068c26f4...</code></pre>
                 <code>Set-Cookie</code> line, and in DevTools, Application,
                 Cookies is empty for <code>127.0.0.1:5001</code>. Favourites
                 use localStorage instead (see
-                <a href="0001-search-click-to-screen.html#step-7">lesson 1, step 7</a>),
+                <a href="0006-search-click-to-screen.html#step-7">lesson 6, step 7</a>),
                 which stays in the browser and is never sent to the
                 server.</p>
 
@@ -633,7 +633,7 @@ WARNING: This is a development server. Do not use it in a production deployment.
       </fieldset>
 
       <fieldset>
-        <p class="from-earlier">From lesson 4</p>
+        <p class="from-earlier">From lesson 10</p>
         <legend>What can a <code>?</code> placeholder stand for?</legend>
         <label><input type="radio" name="q6" value="right"> A value, never a column or keyword</label>
         <label><input type="radio" name="q6" value="wrong"> Any part of the query, including DESC</label>
@@ -642,7 +642,7 @@ WARNING: This is a development server. Do not use it in a production deployment.
       </fieldset>
 
       <fieldset>
-        <p class="from-earlier">From lesson 2</p>
+        <p class="from-earlier">From lesson 12</p>
         <legend>Why does your service worker work on <code>http://127.0.0.1</code> without HTTPS?</legend>
         <label><input type="radio" name="q7" value="right"> Browsers treat localhost as a secure place</label>
         <label><input type="radio" name="q7" value="wrong"> Service workers never need HTTPS at all</label>

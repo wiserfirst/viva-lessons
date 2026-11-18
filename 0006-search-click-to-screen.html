@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>From click to screen</title>
+  <title>One search, from click to screen</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
@@ -32,8 +32,9 @@
 
     <header class="lesson-head">
       <a class="back" href="index.html">All lessons</a>
-      <h1>One user action (search) from click to pixels on screen</h1>
-      <p class="meta">Lesson 1. About 10 minutes, or 2 if you only read the numbered lines.</p>
+      <h1>One search, from click to screen</h1>
+      <p class="question"><span class="question-label">Programming Structures &amp; Code Organisation</span> Walk me through a single user action (e.g., “search”) from click to pixels on screen. Which modules/functions run, in what order?</p>
+      <p class="meta">Lesson 6. About 10 minutes, or 2 if you only read the numbered lines.</p>
     </header>
 
     <figure class="court">
@@ -112,8 +113,7 @@
 
     <section aria-labelledby="answer-heading">
       <h2 id="answer-heading">The answer</h2>
-      <p>The numbered lines are what you say in the viva. Open a step to see how
-        it works. The example is a real search: <code>yu</code>, with
+      <p>The example is a real search: <code>yu</code>, with
         Country set to China.</p>
       <div class="toolbar">
         <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
@@ -181,7 +181,7 @@
                 <p class="idea-name">Service worker</p>
                 <p>A JavaScript file the browser keeps running in the
                   background, between your page and the network. It can pass a
-                  request on, answer it from a saved copy, or both. Lesson 2
+                  request on, answer it from a saved copy, or both. Lesson 12
                   covers it properly.</p>
               </aside>
 
@@ -244,9 +244,19 @@ def index():
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
+              <p>The players are kept in an SQLite database, in tables. A
+                table is like a spreadsheet: one row per player and one column
+                for each fact, like name or country. SQL is the language you
+                use to ask the database for rows.
+                <a href="0009-data-schema.html">Lesson 9</a> shows the tables
+                and <a href="0010-two-query-methods.html">lesson 10</a>
+                explains the queries.</p>
+
               <p><code>listPlayers("yu", "China", "", "")</code> starts the SQL
                 with <code>WHERE player.name LIKE ?</code> and keeps the
-                values in a separate list.
+                values in a separate list. <code>WHERE</code> keeps only the
+                rows that match, and <code>LIKE</code> matches part of the
+                text instead of the whole thing.
                 The <code>%</code> on both sides means "any characters before
                 or after", so <code>yu</code> can be anywhere in a name.</p>
 
@@ -369,7 +379,7 @@ values = ["<mark>%yu%</mark>", "<mark>China</mark>"]</code></pre>
 })</code></pre>
 
               <p>It's saved under the full address, query string included,
-                so this exact search opens offline later. Lesson 2 has the
+                so this exact search opens offline later. Lesson 12 has the
                 rest.</p>
             </div>
           </details>
@@ -438,7 +448,7 @@ values = ["<mark>%yu%</mark>", "<mark>China</mark>"]</code></pre>
         <dt>Can you show a 200, a 404 and a cached response?</dt>
         <dd>
           <p class="say">In the DevTools Network tab my search page comes back as 200, and <code>/players</code> gives 404 because no route matches it. For a cached one I search for <code>yu</code>, tick Offline and reload the same address, and the page still loads because the service worker answered from the cache.</p>
-          <p class="also-link"><a href="#step-6">See step 6</a>, and <a href="0002-service-worker-caching.html#step-5">lesson 2, step 5</a></p>
+          <p class="also-link"><a href="#step-6">See step 6</a>, and <a href="0012-service-worker-caching.html#step-5">lesson 12, step 5</a></p>
         </dd>
       </dl>
     </section>
@@ -479,6 +489,24 @@ values = ["<mark>%yu%</mark>", "<mark>China</mark>"]</code></pre>
         <p class="why">render_template fills in index.html on the server, so the cards are already in the HTML that arrives (View Page Source shows them). favourites.js only fills in the stars, and the service worker only passes the page on and saves a copy.</p>
       </fieldset>
 
+      <fieldset>
+        <p class="from-earlier">From lesson 3</p>
+        <legend>Why is Search by name the first box in the form?</legend>
+        <label><input type="radio" name="q5" value="right"> Finding one player is the most common job</label>
+        <label><input type="radio" name="q5" value="wrong"> Flask has to read the name box first</label>
+        <label><input type="radio" name="q5" value="wrong"> The name must be checked before the country</label>
+        <p class="why">The form is in the order people use it: name first, then Country and Event to narrow the list, then Sort by. Flask reads each value from <code>request.args</code> by its name, so the order of the boxes makes no difference to the code.</p>
+      </fieldset>
+
+      <fieldset>
+        <p class="from-earlier">From lesson 5</p>
+        <legend>You're offline and try a search you've never done before. What do you see?</legend>
+        <label><input type="radio" name="q6" value="right"> The app's own "You are offline" page</label>
+        <label><input type="radio" name="q6" value="wrong"> The same results as when you're online</label>
+        <label><input type="radio" name="q6" value="wrong"> The browser's usual no internet error page</label>
+        <p class="why">A search is only saved after you've done it online, under its exact address. This one was never saved, so the service worker sends the app's own offline message instead of the browser's error page.</p>
+      </fieldset>
+
       <p class="quiz-score" aria-live="polite"></p>
       <button class="button" type="button" data-quiz-retry hidden>Try again</button>
     </section>
@@ -491,7 +519,7 @@ values = ["<mark>%yu%</mark>", "<mark>China</mark>"]</code></pre>
         search. The first row is the page request with status 200, then the
         CSS, scripts and photos.</p>
       <label class="check">
-        <input type="checkbox" data-done-lesson="0001">
+        <input type="checkbox" data-done-lesson="0006">
         I can say this answer without looking
       </label>
     </section>
@@ -502,8 +530,8 @@ values = ["<mark>%yu%</mark>", "<mark>China</mark>"]</code></pre>
         Flask example.</p>
       <p class="muted">Stuck on something? Ask Claude to explain it another way.</p>
       <nav class="pager" aria-label="Lessons">
-        <a href="index.html">All lessons</a>
-        <a href="0002-service-worker-caching.html">Next: How the service worker caches</a>
+        <a href="0005-small-screens-offline.html">Previous: Small screens and offline</a>
+        <a href="0007-code-structure.html">Next: How the code is organised</a>
       </nav>
     </footer>
 

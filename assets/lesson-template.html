@@ -19,7 +19,12 @@
 
     <header class="lesson-head">
       <a class="back" href="index.html">All lessons</a>
-      <h1>THE VIVA QUESTION, word for word</h1>
+      <h1>SHORT TITLE, same as the title tag and the index</h1>
+      <!-- Section title, question and outcome codes copied exactly from
+           the assessment notification. -->
+      <p class="question"><span class="question-label">SECTION TITLE</span> THE VIVA QUESTION, word for word <span class="question-code">(SE-12-0N)</span></p>
+      <!-- Notes to the student (what the lesson builds on, its example) go
+           here, after the time. -->
       <p class="meta">Lesson N. About N minutes.</p>
     </header>
 
@@ -34,14 +39,28 @@
       <figcaption>ONE SENTENCE saying what the picture shows.</figcaption>
     </figure>
 
-    <section aria-labelledby="answer-heading">
-      <h2 id="answer-heading">The answer</h2>
-      <p>ONE OR TWO SENTENCES: the numbered lines are what you say in the viva.
-        Open a step to see how it works.</p>
-      <div class="toolbar">
-        <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
-        <button class="button" type="button" data-practise aria-pressed="false">Practise: hide the answers</button>
+    <!-- The buttons work on both answers below. -->
+    <div class="toolbar">
+      <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
+      <button class="button" type="button" data-practise aria-pressed="false">Practise: hide the answers</button>
+    </div>
+
+    <!-- The whole answer in about 75 words (30 seconds spoken), following
+         the steps in order, without code names. -->
+    <section aria-labelledby="short-heading">
+      <h2 id="short-heading">Short answer</h2>
+      <div class="short-answer">
+        <p class="short-answer-label">About 30 seconds</p>
+        <p class="say">THE SHORT ANSWER, first person.</p>
       </div>
+    </section>
+
+    <section aria-labelledby="answer-heading">
+      <h2 id="answer-heading">Full answer</h2>
+      <!-- Only the numbered steps go here. Both answer sections are his
+           own words to say, so nothing in them talks to him. Notes for him
+           go in the meta line, definitions in idea boxes, and delivery tips
+           in "Say it out loud". -->
 
       <!-- Give every step id="step-N" so "They might also ask" can link to it. -->
       <ol class="steps">

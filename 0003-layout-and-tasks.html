@@ -71,8 +71,9 @@
 
     <header class="lesson-head">
       <a class="back" href="index.html">All lessons</a>
-      <h1>Walk us through your UI layout and the main user tasks</h1>
-      <p class="meta">Lesson 11. About 10 minutes, or 2 if you only read the numbered lines.</p>
+      <h1>The layout and main tasks</h1>
+      <p class="question"><span class="question-label">Interface Design, Usability &amp; Accessibility</span> Walk us through your UI layout. How does it support your main user tasks? <span class="question-code">(SE-12-06)</span></p>
+      <p class="meta">Lesson 3. About 10 minutes, or 2 if you only read the numbered lines.</p>
     </header>
 
     <figure class="court">
@@ -211,8 +212,7 @@
 
     <section aria-labelledby="answer-heading">
       <h2 id="answer-heading">The answer</h2>
-      <p>The numbered lines are what you say in the viva. Open a step to see how
-        it works. Go from the top of the screen down, like you're showing
+      <p>Go from the top of the screen down, like you're showing
         the app. If you can, have it open on
         <code>http://127.0.0.1:5001</code> and point as you talk.</p>
       <div class="toolbar">
@@ -256,7 +256,9 @@
 
               <aside class="idea">
                 <p class="idea-name">A shared layout</p>
-                <p><code>layout.html</code> holds everything that's the same
+                <p>A template is an HTML file with gaps that Flask fills in
+                  on the server before sending the page.
+                  <code>layout.html</code> holds everything that's the same
                   on every page: the header, the CSS link and the scripts.
                   Each page starts with
                   <code>{% extends 'layout.html' %}</code> and only fills in
@@ -273,7 +275,7 @@
 
               <p>Why the logo has <code>alt=""</code>, and the 44px size of
                 the menu links, are accessibility points. They're in
-                <a href="0012-accessibility.html">lesson 12</a>.</p>
+                <a href="0004-accessibility.html">lesson 4</a>.</p>
             </div>
           </details>
         </li>
@@ -329,7 +331,7 @@
 
               <p>What happens after you click Search, from the browser to the
                 database and back, is
-                <a href="0001-search-click-to-screen.html#step-1">lesson 1</a>.</p>
+                <a href="0006-search-click-to-screen.html#step-1">lesson 6</a>.</p>
             </div>
           </details>
         </li>
@@ -429,7 +431,7 @@ three times: 2021, 2022 and 2025.
                 1 players first (Christo Popov, An Se Young), then both number
                 2s, and so on. On a computer three cards fit across. How the
                 grid changes on a phone is in
-                <a href="0013-small-screens-offline.html">lesson 13</a>.</p>
+                <a href="0005-small-screens-offline.html">lesson 5</a>.</p>
             </div>
           </details>
         </li>
@@ -448,9 +450,10 @@ three times: 2021, 2022 and 2025.
               <p>Tick the box and only your starred players stay on screen.
                 <code>favourites.js</code> doesn't reload the page. It just
                 adds a <code>hidden</code> class to every other card. The
-                stars are saved in localStorage, so they're still there next
-                time, even after a new search
-                (<a href="0001-search-click-to-screen.html#step-7">lesson 1,
+                stars are saved in localStorage, a small store inside your
+                own browser that stays after you close the tab, so they're
+                still there next time, even after a new search
+                (<a href="0006-search-click-to-screen.html#step-7">lesson 6,
                 step 7</a>).</p>
 
               <aside class="idea">
@@ -558,7 +561,7 @@ Back to the catalogue</code></pre>
 
               <p>These match the people the app is for: fans who want to
                 look a player up fast. Who they are is in
-                <a href="0009-problem-and-users.html">lesson 9</a>.</p>
+                <a href="0001-problem-and-users.html">lesson 1</a>.</p>
             </div>
           </details>
         </li>
@@ -578,7 +581,7 @@ Back to the catalogue</code></pre>
         <dt>Why cards and not a table like the BWF website?</dt>
         <dd>
           <p class="say">A card has room for a photo and a description, and it's easy to scan because every card has the same parts in the same place. A wide table would have to scroll sideways on a phone, but cards just stack one under another.</p>
-          <p class="also-link"><a href="#step-4">See step 4</a>, and <a href="0013-small-screens-offline.html">lesson 13</a> for phones</p>
+          <p class="also-link"><a href="#step-4">See step 4</a>, and <a href="0005-small-screens-offline.html">lesson 5</a> for phones</p>
         </dd>
 
         <dt>What would you change about the layout?</dt>
@@ -627,20 +630,20 @@ Back to the catalogue</code></pre>
 
       <fieldset>
         <p class="from-earlier">From lesson 1</p>
-        <legend>When you search, which part of the address does Flask use to pick the function?</legend>
-        <label><input type="radio" name="q5" value="right"> Only the path, before the question mark</label>
-        <label><input type="radio" name="q5" value="wrong"> The whole address including the query string</label>
-        <label><input type="radio" name="q5" value="wrong"> Only the values after the question mark</label>
-        <p class="why">Flask matches the path <code>/</code> to <code>index()</code>, with or without <code>?search=yu</code>. The values after the <code>?</code> are read inside the function with <code>request.args</code>.</p>
+        <legend>Shuttle Stars isn't made for coaches who want match statistics. Where does it send them?</legend>
+        <label><input type="radio" name="q5" value="right"> To the player's official BWF profile</label>
+        <label><input type="radio" name="q5" value="wrong"> To the app's own statistics page</label>
+        <label><input type="radio" name="q5" value="wrong"> To the About page's data section</label>
+        <p class="why">The official BWF site already has the details, so the app doesn't copy them. Each card's BWF profile button links there for anyone who wants more than the card shows.</p>
       </fieldset>
 
       <fieldset>
-        <p class="from-earlier">From lesson 3</p>
-        <legend>Where does the number in Japan (4) come from?</legend>
-        <label><input type="radio" name="q6" value="right"> listCountries counts players in the database</label>
-        <label><input type="radio" name="q6" value="wrong"> I typed the number into index.html</label>
-        <label><input type="radio" name="q6" value="wrong"> favourites.js counts the cards on screen</label>
-        <p class="why"><code>listCountries()</code> reads the country table and counts each country's players, so the drop-down always matches the data. Four players point at Japan.</p>
+        <p class="from-earlier">From lesson 2</p>
+        <legend>What makes the installed app open in its own window with no address bar?</legend>
+        <label><input type="radio" name="q6" value="right"> The manifest sets display to standalone</label>
+        <label><input type="radio" name="q6" value="wrong"> The service worker hides the bar</label>
+        <label><input type="radio" name="q6" value="wrong"> Chrome opens Flask apps like that</label>
+        <p class="why"><code>"display": "standalone"</code> in <code>manifest.json</code> tells the browser to open the installed app in its own window, like a native app. The service worker is about working offline, and a normal website always opens in a tab.</p>
       </fieldset>
 
       <p class="quiz-score" aria-live="polite"></p>
@@ -657,7 +660,7 @@ Back to the catalogue</code></pre>
         <code>templates/index.html</code> to show the form and the card
         loop.</p>
       <label class="check">
-        <input type="checkbox" data-done-lesson="0011">
+        <input type="checkbox" data-done-lesson="0003">
         I can say this answer without looking
       </label>
     </section>
@@ -669,8 +672,8 @@ Back to the catalogue</code></pre>
         all things your layout already does.</p>
       <p class="muted">Stuck on something? Ask Claude to explain it another way.</p>
       <nav class="pager" aria-label="Lessons">
-        <a href="0010-why-a-pwa.html">Previous: Why a PWA</a>
-        <a href="0012-accessibility.html">Next: Accessibility guidelines</a>
+        <a href="0002-why-a-pwa.html">Previous: Why a PWA</a>
+        <a href="0004-accessibility.html">Next: Accessibility guidelines</a>
       </nav>
     </footer>
 

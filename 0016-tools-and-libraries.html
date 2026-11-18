@@ -51,8 +51,9 @@
 
     <header class="lesson-head">
       <a class="back" href="index.html">All lessons</a>
-      <h1>Which tools or libraries did you choose and why, over alternatives?</h1>
-      <p class="meta">Lesson 15. About 10 minutes, or 2 if you only read the numbered lines.</p>
+      <h1>Tools and libraries</h1>
+      <p class="question"><span class="question-label">Back-End Functionality &amp; Data Connections</span> Which tools/libraries did you choose (e.g., framework, DB, build tooling) and why over alternatives? <span class="question-code">(SE-12-06)</span></p>
+      <p class="meta">Lesson 16. About 10 minutes, or 2 if you only read the numbered lines.</p>
     </header>
 
     <figure class="court">
@@ -134,8 +135,7 @@
 
     <section aria-labelledby="answer-heading">
       <h2 id="answer-heading">The answer</h2>
-      <p>The numbered lines are what you say in the viva. Open a step to see how
-        it works. Each step is one tool: what it does in your app, and why you
+      <p>Each step is one tool: what it does in your app, and why you
         picked it over the usual alternative.</p>
       <div class="toolbar">
         <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
@@ -186,8 +186,8 @@ def about():
                 before you write a single page, and it usually writes the SQL
                 for you from Python classes. With Flask I write my own SQL,
                 which means I can show it and explain it. How the files are
-                split up is in <a href="0014-code-structure.html">lesson
-                14</a>.</p>
+                split up is in <a href="0007-code-structure.html">lesson
+                7</a>.</p>
             </div>
           </details>
         </li>
@@ -230,12 +230,12 @@ def about():
                 lots of the page changes as you click, like a chat app. My page
                 mostly shows a list, so a finished page is simpler and shows up
                 faster. Server-side and client-side rendering are compared in
-                <a href="0001-search-click-to-screen.html#step-7">lesson 1,
+                <a href="0006-search-click-to-screen.html#step-7">lesson 6,
                 step 7</a>.</p>
 
               <p>Jinja2 also gives me <code>{% extends 'layout.html' %}</code>
                 to share the menu between pages
-                (<a href="0014-code-structure.html">lesson 14</a>), and it
+                (<a href="0007-code-structure.html">lesson 7</a>), and it
                 escapes every <code>{{ }}</code> value, which helps keep the
                 app safe (<a href="0020-security.html">lesson 20</a>).</p>
             </div>
@@ -318,8 +318,8 @@ con.close()</code></pre>
                 it downloading from Google's website on every page: slower,
                 the font broke offline, and each visitor's IP address was sent
                 to Google. So I switched, and the About page says so. Speed is
-                covered properly in <a href="0016-performance.html">lesson
-                16</a>.</p>
+                covered properly in <a href="0013-performance.html">lesson
+                13</a>.</p>
             </div>
           </details>
         </li>
@@ -431,7 +431,7 @@ a33af1c feat: make the layout work on small screens and improve accessibility
 
               <p>What the tests found and what I changed is the topic of
                 <a href="0017-testing.html">lesson 17</a>, and the Lighthouse
-                numbers are in <a href="0016-performance.html">lesson 16</a>.
+                numbers are in <a href="0013-performance.html">lesson 13</a>.
                 For this question, just name the tools and what each one is
                 for.</p>
             </div>
@@ -507,7 +507,7 @@ a33af1c feat: make the layout work on small screens and improve accessibility
       </fieldset>
 
       <fieldset>
-        <p class="from-earlier">From lesson 3</p>
+        <p class="from-earlier">From lesson 9</p>
         <legend>What does the <code>image</code> column in the player table hold?</legend>
         <label><input type="radio" name="q5" value="right"> The file path of the player's photo</label>
         <label><input type="radio" name="q5" value="wrong"> The photo itself, saved inside the database</label>
@@ -516,7 +516,7 @@ a33af1c feat: make the layout work on small screens and improve accessibility
       </fieldset>
 
       <fieldset>
-        <p class="from-earlier">From lesson 8</p>
+        <p class="from-earlier">From lesson 11</p>
         <legend>What does <code>"display": "standalone"</code> in the manifest do?</legend>
         <label><input type="radio" name="q6" value="right"> Opens the app in its own window, no address bar</label>
         <label><input type="radio" name="q6" value="wrong"> Opens the app in a normal browser tab with buttons</label>
@@ -536,7 +536,7 @@ a33af1c feat: make the layout work on small screens and improve accessibility
         Flask), then the top of <code>database_manager.py</code>
         (<code>import sqlite3 as sql</code>).</p>
       <label class="check">
-        <input type="checkbox" data-done-lesson="0015">
+        <input type="checkbox" data-done-lesson="0016">
         I can say this answer without looking
       </label>
     </section>
@@ -548,8 +548,8 @@ a33af1c feat: make the layout work on small screens and improve accessibility
         the trade-off in step 3.</p>
       <p class="muted">Stuck on something? Ask Claude to explain it another way.</p>
       <nav class="pager" aria-label="Lessons">
-        <a href="0014-code-structure.html">Previous: How the code is organised</a>
-        <a href="0016-performance.html">Next: Making it fast</a>
+        <a href="0015-fetch-fails-offline.html">Previous: When a fetch fails offline</a>
+        <a href="0017-testing.html">Next: Testing and what it found</a>
       </nav>
     </footer>
 

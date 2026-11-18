@@ -53,8 +53,9 @@
 
     <header class="lesson-head">
       <a class="back" href="index.html">All lessons</a>
-      <h1>An algorithmic approach chosen over a simpler one, and why</h1>
-      <p class="meta">Lesson 5. About 10 minutes, or 2 if you only read the numbered lines.</p>
+      <h1>Building the query step by step</h1>
+      <p class="question"><span class="question-label">Programming Structures &amp; Code Organisation</span> Give an example where you chose an algorithmic approach over a simpler one. Why? <span class="question-code">(SE-12-02)</span></p>
+      <p class="meta">Lesson 8. About 10 minutes, or 2 if you only read the numbered lines.</p>
     </header>
 
     <figure class="court">
@@ -135,9 +136,8 @@
 
     <section aria-labelledby="answer-heading">
       <h2 id="answer-heading">The answer</h2>
-      <p>The numbered lines are what you say in the viva. Open a step to see how
-        it works. You saw <code>listPlayers()</code> run once in
-        <a href="0001-search-click-to-screen.html#step-4">lesson 1, step 4</a>.
+      <p>You saw <code>listPlayers()</code> run once in
+        <a href="0006-search-click-to-screen.html#step-4">lesson 6, step 4</a>.
         This lesson is about why it's built that way. The example is a real
         filter: Country Japan, Event Women's singles, Sort by Youngest first,
         with the name box left empty.</p>
@@ -169,6 +169,18 @@
     data = cur.execute(<mark>"SELECT * FROM extension"</mark>).fetchall()
     con.close()
     return data</code></pre>
+
+              <aside class="idea">
+                <p class="idea-name">The parts of a query</p>
+                <p><code>SELECT</code> picks the columns (<code>*</code> means
+                  all of them), <code>FROM</code>
+                  names the table, and <code>WHERE</code> keeps only the rows
+                  that match. <code>AND</code> means every condition has to be
+                  true. <code>ORDER BY</code> sets the order:
+                  <code>ASC</code> is A to Z and <code>DESC</code> is the other
+                  way. <a href="0010-two-query-methods.html">Lesson 10</a> goes
+                  through each part.</p>
+              </aside>
 
               <p>My first version (the commit "add player database and
                 catalogue cards") worked the same way. It had a JOIN to get
@@ -213,7 +225,8 @@ AND player.event <mark>LIKE ?</mark></code></pre>
                 <code>LIKE</code> in SQLite ignores capital letters. So
                 <code>'%Men''s singles%'</code> matches any event with
                 "men's singles" anywhere in it, and "Wo<mark>men's
-                singles</mark>" has it. Run both in sqlite3 and see:</p>
+                singles</mark>" has it. Run both in sqlite3 and see
+                (<code>COUNT(*)</code> counts the rows that match):</p>
 
               <pre><code>SELECT COUNT(*) FROM player
 WHERE event <mark>LIKE '%Men''s singles%'</mark>;
@@ -227,7 +240,7 @@ WHERE event <mark>= 'Men''s singles'</mark>;
                 SQL text.) So the filters have to use <code>=</code>, which
                 only matches the whole text exactly. How <code>LIKE</code> and
                 <code>=</code> work is in
-                <a href="0004-two-query-methods.html">lesson 4</a>.</p>
+                <a href="0010-two-query-methods.html">lesson 10</a>.</p>
 
               <p>But <code>=</code> can't sit in a fixed query either. With
                 no country picked, the value is <code>""</code>, and
@@ -340,7 +353,7 @@ data = cur.execute(sql_text, <mark>values</mark>).fetchall()</code></pre>
 
               <p>Why the values travel in a separate list and are never typed
                 into the SQL is in
-                <a href="0004-two-query-methods.html">lesson 4</a>.</p>
+                <a href="0010-two-query-methods.html">lesson 10</a>.</p>
             </div>
           </details>
         </li>
@@ -487,13 +500,13 @@ AND player.event = 'Women''s singles'</code></pre>
         <dt>Why can't <code>ORDER BY</code> use a <code>?</code>?</dt>
         <dd>
           <p class="say">A placeholder can only stand for a value, not a column name or a word like <code>DESC</code>. So the sort choice is looked up in my <code>SORT_OPTIONS</code> whitelist, and anything else, like <code>?sort=player.name;DROP TABLE player</code>, just gets the default order.</p>
-          <p class="also-link"><a href="#step-6">See step 6</a>, and <a href="0004-two-query-methods.html">lesson 4</a> for how <code>?</code> stops SQL injection</p>
+          <p class="also-link"><a href="#step-6">See step 6</a>, and <a href="0010-two-query-methods.html">lesson 10</a> for how <code>?</code> stops SQL injection</p>
         </dd>
 
         <dt>Where do you use sequence, selection and iteration?</dt>
         <dd>
           <p class="say">In <code>listPlayers()</code> the lines run top to bottom, which is sequence, and the two <code>if</code> statements decide whether to add the country and event filters, which is selection. The iteration is in <code>index.html</code>: a <code>for</code> loop goes through the rows and makes one card for each.</p>
-          <p class="also-link"><a href="#step-3">See step 3</a>, and <a href="0001-search-click-to-screen.html#step-5">lesson 1, step 5</a> for the loop</p>
+          <p class="also-link"><a href="#step-3">See step 3</a>, and <a href="0006-search-click-to-screen.html#step-5">lesson 6, step 5</a> for the loop</p>
         </dd>
 
         <dt>How would you add another filter, like left or right-handed?</dt>
@@ -541,21 +554,21 @@ AND player.event = 'Women''s singles'</code></pre>
       </fieldset>
 
       <fieldset>
-        <p class="from-earlier">From lesson 3</p>
-        <legend>Why is <code>world_rank</code> stored as an <code>INTEGER</code>?</legend>
-        <label><input type="radio" name="q5" value="right"> So rank 10 sorts after rank 9</label>
-        <label><input type="radio" name="q5" value="wrong"> So the cards can show the rank</label>
-        <label><input type="radio" name="q5" value="wrong"> So the rank takes less disk space</label>
-        <p class="why">Text sorts one character at a time, so "10" would come right after "1". As a number it sorts 1 to 10, which is what <code>DEFAULT_ORDER</code>, <code>player.world_rank, player.event</code>, needs.</p>
+        <p class="from-earlier">From lesson 6</p>
+        <legend>In <code>/?search=yu&amp;country=China</code>, what is the part after the <code>?</code> called?</legend>
+        <label><input type="radio" name="q5" value="right"> The query string</label>
+        <label><input type="radio" name="q5" value="wrong"> The route path</label>
+        <label><input type="radio" name="q5" value="wrong"> The status code</label>
+        <p class="why">Everything after the <code>?</code> is the query string: <code>name=value</code> pairs joined with <code>&amp;</code>. Flask reads it with <code>request.args</code>. The path, <code>/</code>, is the part that picks the route.</p>
       </fieldset>
 
       <fieldset>
-        <p class="from-earlier">From lesson 2</p>
-        <legend>You searched for <code>yu</code> yesterday. Why does that search open offline today?</legend>
-        <label><input type="radio" name="q6" value="right"> The cache saved that exact address</label>
-        <label><input type="radio" name="q6" value="wrong"> The whole database is copied over</label>
-        <label><input type="radio" name="q6" value="wrong"> The browser remembers every page forever</label>
-        <p class="why">Network first saved a clone of the page with <code>cache.put</code>, under the full address including the query string. Offline, <code>caches.match</code> finds it. A search you never did isn't there.</p>
+        <p class="from-earlier">From lesson 7</p>
+        <legend>Where does <code>main.py</code> get the player rows for the home page?</legend>
+        <label><input type="radio" name="q6" value="right"> It calls listPlayers in database_manager.py</label>
+        <label><input type="radio" name="q6" value="wrong"> It runs its own SQL</label>
+        <label><input type="radio" name="q6" value="wrong"> The template reads the database</label>
+        <p class="why"><code>main.py</code> is the controller and has no SQL in it. It calls <code>dbHandler.listPlayers()</code>, because all the SQL lives in the model, <code>database_manager.py</code>. The template only shows the rows it's given.</p>
       </fieldset>
 
       <p class="quiz-score" aria-live="polite"></p>
@@ -573,7 +586,7 @@ AND player.event = 'Women''s singles'</code></pre>
         <code>country=Japan&amp;<wbr>event=Women%27s+singles</code> in
         it.</p>
       <label class="check">
-        <input type="checkbox" data-done-lesson="0005">
+        <input type="checkbox" data-done-lesson="0008">
         I can say this answer without looking
       </label>
     </section>
@@ -586,8 +599,8 @@ AND player.event = 'Women''s singles'</code></pre>
         <code>SORT_OPTIONS</code>.</p>
       <p class="muted">Stuck on something? Ask Claude to explain it another way.</p>
       <nav class="pager" aria-label="Lessons">
-        <a href="0004-two-query-methods.html">Previous: Two ways to query</a>
-        <a href="0006-fetch-fails-offline.html">Next: When a fetch fails offline</a>
+        <a href="0007-code-structure.html">Previous: How the code is organised</a>
+        <a href="0009-data-schema.html">Next: Your data schema</a>
       </nav>
     </footer>
 

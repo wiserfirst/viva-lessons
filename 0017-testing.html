@@ -50,7 +50,8 @@
 
     <header class="lesson-head">
       <a class="back" href="index.html">All lessons</a>
-      <h1>Describe the tests you performed. What issues did they uncover?</h1>
+      <h1>Testing and what it found</h1>
+      <p class="question"><span class="question-label">Testing &amp; Evaluation</span> Describe the tests you performed. What issues did they uncover? <span class="question-code">(SE-12-08)</span></p>
       <p class="meta">Lesson 17. About 10 minutes, or 2 if you only read the numbered lines.</p>
     </header>
 
@@ -121,8 +122,7 @@
 
     <section aria-labelledby="answer-heading">
       <h2 id="answer-heading">The answer</h2>
-      <p>The numbered lines are what you say in the viva. Open a step to see
-        the real rows from your testing log
+      <p>Each step shows the real rows from your testing log
         (<code>working_documents/testing_log.md</code>). This lesson is about
         the tests and what they found. How you fixed each problem is in
         <a href="0018-refining-after-testing.html">lesson 18</a>.</p>
@@ -252,7 +252,7 @@ elif re.match(EMAIL_PATTERN, email) is None:
 
               <p>The duplicate is caught by the <code>UNIQUE</code> rule on
                 email, not by these checks. That's in
-                <a href="0004-two-query-methods.html#step-6">lesson 4, step 6</a>.</p>
+                <a href="0010-two-query-methods.html#step-6">lesson 10, step 6</a>.</p>
 
               <p>What it found: every row passed. One gap: a full boundary
                 test checks both sides of the line. The log tries 51 (should
@@ -293,7 +293,7 @@ elif re.match(EMAIL_PATTERN, email) is None:
 
               <p>The search is safe because the text goes in a
                 <code>?</code> placeholder, which sqlite3 only treats as data
-                (<a href="0004-two-query-methods.html#step-7">lesson 4, step 7</a>).
+                (<a href="0010-two-query-methods.html#step-7">lesson 10, step 7</a>).
                 The sort can't use a placeholder, so it's looked up in a list
                 I wrote, and anything not on the list gets the default:</p>
 
@@ -307,7 +307,7 @@ elif re.match(EMAIL_PATTERN, email) is None:
                 would fix it.</p>
 
               <p>How the query is built step by step is in
-                <a href="0005-algorithm-choice.html">lesson 5</a>, and the
+                <a href="0008-algorithm-choice.html">lesson 8</a>, and the
                 rest of security is in
                 <a href="0020-security.html">lesson 20</a>.</p>
             </div>
@@ -365,9 +365,9 @@ elif re.match(EMAIL_PATTERN, email) is None:
               <p>Not run yet: M7-10, installing the app from the address bar,
                 because it needs a real Chrome window. How the worker saves
                 pages is in
-                <a href="0002-service-worker-caching.html#step-1">lesson 2</a>,
+                <a href="0012-service-worker-caching.html#step-1">lesson 12</a>,
                 and what the user sees offline is in
-                <a href="0006-fetch-fails-offline.html#step-3">lesson 6, step 3</a>.</p>
+                <a href="0015-fetch-fails-offline.html#step-3">lesson 15, step 3</a>.</p>
             </div>
           </details>
         </li>
@@ -404,7 +404,7 @@ it scrolled sideways and "About" was cut off</code></pre>
 
               <p>One gap: the log only uses Chrome on a Mac, so Safari and
                 Firefox are still to test. How the layout fits small screens
-                is in <a href="0013-small-screens-offline.html">lesson 13</a>.</p>
+                is in <a href="0005-small-screens-offline.html">lesson 5</a>.</p>
             </div>
           </details>
         </li>
@@ -494,7 +494,7 @@ it scrolled sideways and "About" was cut off</code></pre>
 
               <p>It found nothing to fix, only notes like "Minify CSS" (4
                 KiB), which don't lower the score. What LCP and TBT mean is in
-                <a href="0016-performance.html">lesson 16</a>.</p>
+                <a href="0013-performance.html">lesson 13</a>.</p>
 
               <p>The keyboard check pressed Tab through the whole home page
                 with no mouse: the header link, the menu, every search box,
@@ -514,7 +514,7 @@ After:  "<mark>Favourite Christo Popov</mark>", "Favourite Kunlavut Vitidsarn" .
 
               <p>Lighthouse can't tell whether a name makes sense to a
                 person, which is why this needed its own check. The fix is
-                in <a href="0012-accessibility.html">lesson 12</a>.</p>
+                in <a href="0004-accessibility.html">lesson 4</a>.</p>
 
               <p>Still to do: in the log, these checks were run by a script.
                 Section 3, rows 3 to 5, are still empty: three tasks with only
@@ -588,7 +588,7 @@ After:  "<mark>Favourite Christo Popov</mark>", "Favourite Kunlavut Vitidsarn" .
       </fieldset>
 
       <fieldset>
-        <p class="from-earlier">From lesson 3</p>
+        <p class="from-earlier">From lesson 9</p>
         <legend>Test M4-4 sends the same email twice. What stops the second one being saved?</legend>
         <label><input type="radio" name="q5" value="right"> The UNIQUE rule on the email column</label>
         <label><input type="radio" name="q5" value="wrong"> The email pattern check written in main.py</label>
@@ -597,7 +597,7 @@ After:  "<mark>Favourite Christo Popov</mark>", "Favourite Kunlavut Vitidsarn" .
       </fieldset>
 
       <fieldset>
-        <p class="from-earlier">From lesson 2</p>
+        <p class="from-earlier">From lesson 12</p>
         <legend>Row 18: why did changing <code>CACHE_NAME</code> to v3 clear out the old files?</legend>
         <label><input type="radio" name="q6" value="right"> Activate deletes every cache with another name</label>
         <label><input type="radio" name="q6" value="wrong"> The browser empties every cache each night</label>
@@ -635,7 +635,7 @@ After:  "<mark>Favourite Christo Popov</mark>", "Favourite Kunlavut Vitidsarn" .
         of your log.</p>
       <p class="muted">Stuck on something? Ask Claude to explain it another way.</p>
       <nav class="pager" aria-label="Lessons">
-        <a href="0016-performance.html">Previous: Making it fast</a>
+        <a href="0016-tools-and-libraries.html">Previous: Tools and libraries</a>
         <a href="0018-refining-after-testing.html">Next: Changes after testing</a>
       </nav>
     </footer>

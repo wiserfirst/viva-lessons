@@ -47,8 +47,9 @@
 
     <header class="lesson-head">
       <a class="back" href="index.html">All lessons</a>
-      <h1>How does the front end request and cache data?</h1>
-      <p class="meta">Lesson 7. About 6 minutes, or 2 if you only read the numbered lines.</p>
+      <h1>Requesting and caching data</h1>
+      <p class="question"><span class="question-label">Back-End Functionality &amp; Data Connections</span> How does the front-end request and cache data? <span class="question-code">(SE-12-02, SE-12-06)</span></p>
+      <p class="meta">Lesson 14. About 6 minutes, or 2 if you only read the numbered lines.</p>
     </header>
 
     <figure class="court">
@@ -155,10 +156,9 @@
 
     <section aria-labelledby="answer-heading">
       <h2 id="answer-heading">The answer</h2>
-      <p>The numbered lines are what you say in the viva. Open a step to see how
-        it works. This is the big picture.
-        <a href="0001-search-click-to-screen.html">Lesson 1</a> followed one
-        search in detail and <a href="0002-service-worker-caching.html">lesson 2</a>
+      <p>This is the big picture.
+        <a href="0006-search-click-to-screen.html">Lesson 6</a> followed one
+        search in detail and <a href="0012-service-worker-caching.html">lesson 12</a>
         covered the service worker, so this lesson links back to them instead
         of repeating them.</p>
       <div class="toolbar">
@@ -202,7 +202,7 @@
                 <code>main.py</code>, <code>index()</code> reads the four values
                 with <code>request.args.get</code>. The whole journey of one
                 search is in
-                <a href="0001-search-click-to-screen.html#step-1">lesson 1, steps 1 to 3</a>.</p>
+                <a href="0006-search-click-to-screen.html#step-1">lesson 6, steps 1 to 3</a>.</p>
 
               <aside class="idea">
                 <p class="idea-name">GET</p>
@@ -251,7 +251,7 @@ def add():
               <p><code>insertContact</code> runs
                 <code>INSERT INTO contact_list (email, name) VALUES (?, ?)</code>.
                 The SQL and the error checks are in
-                <a href="0004-two-query-methods.html">lesson 4</a>. The answer
+                <a href="0010-two-query-methods.html">lesson 10</a>. The answer
                 that comes back is HTML too: the Add me page with "Thanks, Sam!
                 You have been added to the mailing list."</p>
 
@@ -319,9 +319,9 @@ def add():
                 Network tab as the page first, then the CSS, the two scripts,
                 the logo and the photos. The one JSON file in the app,
                 <code>manifest.json</code>, describes the app for installing,
-                not player data (<a href="0008-manifest-install.html">lesson 8</a>).
+                not player data (<a href="0011-manifest-install.html">lesson 11</a>).
                 How the browser draws it all is in
-                <a href="0001-search-click-to-screen.html#step-7">lesson 1, step 7</a>.</p>
+                <a href="0006-search-click-to-screen.html#step-7">lesson 6, step 7</a>.</p>
             </div>
           </details>
         </li>
@@ -365,9 +365,9 @@ if (response.status === <mark>200</mark>) {
               <p>Saving the same address again replaces the old copy, so the
                 cache always has the newest version you've seen. Each part,
                 line by line, is in
-                <a href="0002-service-worker-caching.html#step-2">lesson 2, steps 2 to 4</a>.
+                <a href="0012-service-worker-caching.html#step-2">lesson 12, steps 2 to 4</a>.
                 What happens when the network fails is in
-                <a href="0006-fetch-fails-offline.html">lesson 6</a>.</p>
+                <a href="0015-fetch-fails-offline.html">lesson 15</a>.</p>
 
               <p>See it in DevTools: Application, then Cache storage, then
                 <code>shuttle-stars-v6</code>. Don't use the Network tab's Size
@@ -448,7 +448,7 @@ function saveFavourites(favourites) {
         <dt>Where is data stored in your app?</dt>
         <dd>
           <p class="say">Player data and the mailing list are in the SQLite database on the server. Copies of pages and files are in the browser's Cache Storage, and favourites are in <code>localStorage</code> on the user's own device.</p>
-          <p class="also-link"><a href="#step-4">See step 4</a> and <a href="#step-5">step 5</a>, and <a href="0003-data-schema.html#step-1">lesson 3</a> for the tables</p>
+          <p class="also-link"><a href="#step-4">See step 4</a> and <a href="#step-5">step 5</a>, and <a href="0009-data-schema.html#step-1">lesson 9</a> for the tables</p>
         </dd>
 
         <dt>How are favourites saved?</dt>
@@ -496,7 +496,7 @@ function saveFavourites(favourites) {
       </fieldset>
 
       <fieldset>
-        <p class="from-earlier">From lesson 2</p>
+        <p class="from-earlier">From lesson 12</p>
         <legend>Why is the service worker served from <code>/serviceworker.js</code>, not from <code>/static/js/</code>?</legend>
         <label><input type="radio" name="q5" value="right"> Its scope only covers its own folder</label>
         <label><input type="radio" name="q5" value="wrong"> Flask can't send any files from static/js</label>
@@ -505,7 +505,7 @@ function saveFavourites(favourites) {
       </fieldset>
 
       <fieldset>
-        <p class="from-earlier">From lesson 3</p>
+        <p class="from-earlier">From lesson 9</p>
         <legend>Why does the star save <code>player_id</code> and not the player's name?</legend>
         <label><input type="radio" name="q6" value="right"> The id is unique and never changes</label>
         <label><input type="radio" name="q6" value="wrong"> Names are too long to save there</label>
@@ -525,7 +525,7 @@ function saveFavourites(favourites) {
         go to Application and open Cache storage (the saved pages and files)
         and Local storage (your <code>favourites</code> key).</p>
       <label class="check">
-        <input type="checkbox" data-done-lesson="0007">
+        <input type="checkbox" data-done-lesson="0014">
         I can say this answer without looking
       </label>
     </section>
@@ -537,8 +537,8 @@ function saveFavourites(favourites) {
         of text like your favourites list.</p>
       <p class="muted">Stuck on something? Ask Claude to explain it another way.</p>
       <nav class="pager" aria-label="Lessons">
-        <a href="0006-fetch-fails-offline.html">Previous: When a fetch fails offline</a>
-        <a href="0008-manifest-install.html">Next: The manifest and installing</a>
+        <a href="0013-performance.html">Previous: Making it fast</a>
+        <a href="0015-fetch-fails-offline.html">Next: When a fetch fails offline</a>
       </nav>
     </footer>
 

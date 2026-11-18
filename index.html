@@ -20,190 +20,186 @@
     </header>
 
     <h2>How to use a lesson</h2>
+    <p>Each lesson has a short title, with the exact viva question it answers
+      under it.</p>
     <ol>
       <li>Read the numbered lines. That's the answer you say, and it takes about
         2 minutes.</li>
-      <li>If a line doesn't make sense, open its step to see how it works.</li>
+      <li>If a line doesn't make sense, press the + beside it to see how it
+        works.</li>
       <li>Read "They might also ask". The teacher can word the question
         differently, and this is the same idea said another way.</li>
       <li>Do the quiz, then hide the answers and say them out loud.</li>
     </ol>
     <p class="muted">Tick "I can say this answer without looking" at the end of a
-      lesson and it gets a badge here. The lessons are in an order where each one
-      builds on the ones before, so they don't follow the question numbers.</p>
+      lesson and it gets a badge here.</p>
+    <p class="muted">The lessons follow the sections of the assessment
+      notification, with two small changes so each lesson only builds on ones
+      before it: the search walkthrough comes first in its section, and Core
+      PWA Considerations comes before Back-End Functionality.</p>
 
     <h2>Lessons</h2>
 
-    <h3>Start here</h3>
+    <h3>Concept, Planning &amp; Rationale</h3>
     <ol class="course-list">
       <li>
         <span class="course-num" aria-hidden="true">1</span>
         <div>
-          <a href="0001-search-click-to-screen.html">One search, from click to screen</a>
+          <a href="0001-problem-and-users.html">The problem and who it's for</a>
           <span class="done-badge" data-badge-for="0001" hidden>Can say it</span>
-          <p>Question 8. What happens between clicking Search and seeing the
-            cards.</p>
+          <p>What the app solves, and for whom.</p>
         </div>
       </li>
       <li>
         <span class="course-num" aria-hidden="true">2</span>
         <div>
-          <a href="0002-service-worker-caching.html">How the service worker caches</a>
+          <a href="0002-why-a-pwa.html">Why a PWA</a>
           <span class="done-badge" data-badge-for="0002" hidden>Can say it</span>
-          <p>Question 15. How the app saves pages and keeps working
-            offline.</p>
+          <p>Why not a native app or a normal website. Also says what a PWA is.</p>
         </div>
       </li>
     </ol>
 
-    <h3>The data</h3>
+    <h3>Interface Design, Usability &amp; Accessibility</h3>
     <ol class="course-list">
       <li>
         <span class="course-num" aria-hidden="true">3</span>
         <div>
-          <a href="0003-data-schema.html">Your data schema</a>
+          <a href="0003-layout-and-tasks.html">The layout and main tasks</a>
           <span class="done-badge" data-badge-for="0003" hidden>Can say it</span>
-          <p>Question 9. The three tables, the keys that link them, and why
-            country has its own table.</p>
+          <p>A walk through the pages and what users do on them.</p>
         </div>
       </li>
       <li>
         <span class="course-num" aria-hidden="true">4</span>
         <div>
-          <a href="0004-two-query-methods.html">Two ways to query</a>
+          <a href="0004-accessibility.html">Accessibility guidelines</a>
           <span class="done-badge" data-badge-for="0004" hidden>Can say it</span>
-          <p>Question 10. Reading with SELECT, writing with INSERT, and how
-            <code>?</code> stops SQL injection.</p>
+          <p>The WCAG rules the app follows and where.</p>
         </div>
       </li>
       <li>
         <span class="course-num" aria-hidden="true">5</span>
         <div>
-          <a href="0005-algorithm-choice.html">Building the query step by step</a>
+          <a href="0005-small-screens-offline.html">Small screens and offline</a>
           <span class="done-badge" data-badge-for="0005" hidden>Can say it</span>
-          <p>Question 7. Adding filters only when picked, and the sort
-            dictionary.</p>
+          <p>Keeping the app usable on a phone and with no connection.</p>
         </div>
       </li>
     </ol>
 
-    <h3>Offline and installing</h3>
+    <h3>Programming Structures &amp; Code Organisation</h3>
     <ol class="course-list">
       <li>
         <span class="course-num" aria-hidden="true">6</span>
         <div>
-          <a href="0006-fetch-fails-offline.html">When a fetch fails offline</a>
+          <a href="0006-search-click-to-screen.html">One search, from click to screen</a>
           <span class="done-badge" data-badge-for="0006" hidden>Can say it</span>
-          <p>Question 12. What the user sees with no connection, and what
-            happens when it comes back.</p>
+          <p>What runs between clicking Search and seeing the cards. Done first in this section, because the next two build on it.</p>
         </div>
       </li>
       <li>
         <span class="course-num" aria-hidden="true">7</span>
         <div>
-          <a href="0007-request-and-cache-data.html">Requesting and caching data</a>
+          <a href="0007-code-structure.html">How the code is organised</a>
           <span class="done-badge" data-badge-for="0007" hidden>Can say it</span>
-          <p>Question 11. Every kind of request the front end makes, and
-            where each one gets saved.</p>
+          <p>Routes, database code and templates, each in their own place.</p>
         </div>
       </li>
       <li>
         <span class="course-num" aria-hidden="true">8</span>
         <div>
-          <a href="0008-manifest-install.html">The manifest and installing</a>
+          <a href="0008-algorithm-choice.html">Building the query step by step</a>
           <span class="done-badge" data-badge-for="0008" hidden>Can say it</span>
-          <p>Question 14. The <code>manifest.json</code> properties that make
-            the app installable.</p>
+          <p>Adding filters only when picked, and the sort dictionary.</p>
         </div>
       </li>
     </ol>
 
-    <h3>Planning and design</h3>
+    <h3>Data Model, Database &amp; Queries</h3>
     <ol class="course-list">
       <li>
         <span class="course-num" aria-hidden="true">9</span>
         <div>
-          <a href="0009-problem-and-users.html">The problem and who it's for</a>
+          <a href="0009-data-schema.html">Your data schema</a>
           <span class="done-badge" data-badge-for="0009" hidden>Can say it</span>
-          <p>Question 1. What the app solves and for whom.</p>
+          <p>The three tables, the keys that link them, and why country has its own table.</p>
         </div>
       </li>
       <li>
         <span class="course-num" aria-hidden="true">10</span>
         <div>
-          <a href="0010-why-a-pwa.html">Why a PWA</a>
+          <a href="0010-two-query-methods.html">Two ways to query</a>
           <span class="done-badge" data-badge-for="0010" hidden>Can say it</span>
-          <p>Question 2. Why not a native app or a normal website.</p>
+          <p>Reading with SELECT, writing with INSERT, and how <code>?</code> stops SQL injection.</p>
         </div>
       </li>
+    </ol>
+
+    <h3>Core PWA Considerations</h3>
+    <ol class="course-list">
       <li>
         <span class="course-num" aria-hidden="true">11</span>
         <div>
-          <a href="0011-layout-and-tasks.html">The layout and main tasks</a>
+          <a href="0011-manifest-install.html">The manifest and installing</a>
           <span class="done-badge" data-badge-for="0011" hidden>Can say it</span>
-          <p>Question 3. A walk through the pages and what users do on
-            them.</p>
+          <p>The <code>manifest.json</code> properties that make the app installable.</p>
         </div>
       </li>
       <li>
         <span class="course-num" aria-hidden="true">12</span>
         <div>
-          <a href="0012-accessibility.html">Accessibility guidelines</a>
+          <a href="0012-service-worker-caching.html">How the service worker caches</a>
           <span class="done-badge" data-badge-for="0012" hidden>Can say it</span>
-          <p>Question 4. The WCAG rules the app follows and where.</p>
+          <p>How the app saves pages and keeps working offline.</p>
         </div>
       </li>
       <li>
         <span class="course-num" aria-hidden="true">13</span>
         <div>
-          <a href="0013-small-screens-offline.html">Small screens and offline</a>
+          <a href="0013-performance.html">Making it fast</a>
           <span class="done-badge" data-badge-for="0013" hidden>Can say it</span>
-          <p>Question 5. Keeping the app usable on a phone and with no
-            connection.</p>
+          <p>What you measured and what you did to keep it fast.</p>
         </div>
       </li>
     </ol>
 
-    <h3>Code, tools and speed</h3>
+    <h3>Back-End Functionality &amp; Data Connections</h3>
     <ol class="course-list">
       <li>
         <span class="course-num" aria-hidden="true">14</span>
         <div>
-          <a href="0014-code-structure.html">How the code is organised</a>
+          <a href="0014-request-and-cache-data.html">Requesting and caching data</a>
           <span class="done-badge" data-badge-for="0014" hidden>Can say it</span>
-          <p>Question 6. Routes, database code and templates, each in their
-            own place.</p>
+          <p>Every kind of request the front end makes, and where each one gets saved.</p>
         </div>
       </li>
       <li>
         <span class="course-num" aria-hidden="true">15</span>
         <div>
-          <a href="0015-tools-and-libraries.html">Tools and libraries</a>
+          <a href="0015-fetch-fails-offline.html">When a fetch fails offline</a>
           <span class="done-badge" data-badge-for="0015" hidden>Can say it</span>
-          <p>Question 13. What you chose and why, over the other
-            options.</p>
+          <p>What the user sees with no connection, and what happens when it comes back.</p>
         </div>
       </li>
       <li>
         <span class="course-num" aria-hidden="true">16</span>
         <div>
-          <a href="0016-performance.html">Making it fast</a>
+          <a href="0016-tools-and-libraries.html">Tools and libraries</a>
           <span class="done-badge" data-badge-for="0016" hidden>Can say it</span>
-          <p>Question 16. What you measured and what you changed to speed it
-            up.</p>
+          <p>What you chose and why, over the other options.</p>
         </div>
       </li>
     </ol>
 
-    <h3>Testing and looking back</h3>
+    <h3>Testing &amp; Evaluation</h3>
     <ol class="course-list">
       <li>
         <span class="course-num" aria-hidden="true">17</span>
         <div>
           <a href="0017-testing.html">Testing and what it found</a>
           <span class="done-badge" data-badge-for="0017" hidden>Can say it</span>
-          <p>Question 17. The tests you ran and the problems they
-            caught.</p>
+          <p>The tests you ran and the problems they caught.</p>
         </div>
       </li>
       <li>
@@ -211,7 +207,7 @@
         <div>
           <a href="0018-refining-after-testing.html">Changes after testing</a>
           <span class="done-badge" data-badge-for="0018" hidden>Can say it</span>
-          <p>Question 18. How testing and feedback changed the app.</p>
+          <p>How testing and feedback changed the app.</p>
         </div>
       </li>
       <li>
@@ -219,8 +215,7 @@
         <div>
           <a href="0019-biggest-trade-off.html">The biggest trade-off</a>
           <span class="done-badge" data-badge-for="0019" hidden>Can say it</span>
-          <p>Question 19. What you gave up, and what you'd do
-            differently.</p>
+          <p>What you gave up, and what you'd do differently.</p>
         </div>
       </li>
     </ol>
@@ -232,8 +227,7 @@
         <div>
           <a href="0020-security.html">Keeping it safe</a>
           <span class="done-badge" data-badge-for="0020" hidden>Can say it</span>
-          <p>Not one of the 19, but likely to come up. XSS, HTTPS, cookies,
-            logins and debug mode.</p>
+          <p>Not in the notification, but likely to come up. XSS, HTTPS, cookies, logins and debug mode.</p>
         </div>
       </li>
       <li>
@@ -241,8 +235,7 @@
         <div>
           <a href="0021-beyond-the-app.html">Beyond the app</a>
           <span class="done-badge" data-badge-for="0021" hidden>Can say it</span>
-          <p>Privacy and ethics, growing to more users, and version
-            control.</p>
+          <p>Privacy and ethics, growing to more users, and version control.</p>
         </div>
       </li>
     </ol>
@@ -254,8 +247,7 @@
         <div>
           <a href="0022-dot-points.html">Your dot points</a>
           <span class="done-badge" data-badge-for="0022" hidden>Can say it</span>
-          <p>The 10 dot points you can bring in, a quiz across every lesson,
-            and what to rewrite in your own words.</p>
+          <p>The 10 dot points you can bring in, a quiz across every lesson, and what to rewrite in your own words.</p>
         </div>
       </li>
     </ol>

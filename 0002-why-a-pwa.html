@@ -45,8 +45,9 @@
 
     <header class="lesson-head">
       <a class="back" href="index.html">All lessons</a>
-      <h1>Why a PWA and not a native app or a standard website?</h1>
-      <p class="meta">Lesson 10. About 8 minutes, or 2 if you only read the numbered lines.</p>
+      <h1>Why a PWA</h1>
+      <p class="question"><span class="question-label">Concept, Planning &amp; Rationale</span> Why is a PWA an appropriate solution over a native app or standard website? <span class="question-code">(SE-12-03, SE-12-06)</span></p>
+      <p class="meta">Lesson 2. About 8 minutes, or 2 if you only read the numbered lines.</p>
     </header>
 
     <figure class="court">
@@ -147,8 +148,7 @@
 
     <section aria-labelledby="answer-heading">
       <h2 id="answer-heading">The answer</h2>
-      <p>The numbered lines are what you say in the viva. Open a step to see how
-        it works. Steps 2 to 4 compare your app with a native app, and steps 5
+      <p>Steps 2 to 4 compare your app with a native app, and steps 5
         and 6 compare it with a normal website.</p>
       <div class="toolbar">
         <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
@@ -184,10 +184,14 @@
 ...
 &lt;script src="<mark>/static/js/app.js</mark>"&gt;&lt;/script&gt;</code></pre>
 
-              <p>The first links the manifest. The second loads
+              <p>The first links the manifest, a small file with the app's
+                name, icons and colours. The second loads
                 <code>app.js</code>, which registers
                 <code>serviceworker.js</code>
-                (<a href="0002-service-worker-caching.html#step-1">lesson 2, step 1</a>).</p>
+                (<a href="0012-service-worker-caching.html#step-1">lesson 12, step 1</a>).
+                A service worker is a script the browser runs between your
+                pages and the internet, so it can save files and hand them
+                back when there's no signal.</p>
 
               <p>HTTPS has one exception: <code>localhost</code>, your own
                 computer, counts as secure for testing. That's why it all
@@ -226,7 +230,7 @@
     ...</code></pre>
 
               <p>How it fits small screens is
-                <a href="0013-small-screens-offline.html">lesson 13</a>.</p>
+                <a href="0005-small-screens-offline.html">lesson 5</a>.</p>
 
               <p>Be honest if they push: right now it only runs on your
                 laptop, because it isn't published. Put on a real HTTPS
@@ -270,7 +274,7 @@
 "start_url": "/",</code></pre>
 
               <p>Which properties matter for installing, and why, is
-                <a href="0008-manifest-install.html">lesson 8</a>.</p>
+                <a href="0011-manifest-install.html">lesson 11</a>.</p>
             </div>
           </details>
         </li>
@@ -280,6 +284,14 @@
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">Network first</p>
+                <p>A rule for the service worker: always try the server
+                  first, and only use the saved copy (the cache) when the
+                  network fails. So online you get the newest page, and
+                  offline you still get something.</p>
+              </aside>
+
               <p>Say you fix a player's rank in the database. The next time
                 someone opens the app online, the service worker asks the
                 server first and gets the new page:</p>
@@ -292,7 +304,7 @@
                 you change the CSS or JavaScript, you also change
                 <code>CACHE_NAME</code> (now <code>shuttle-stars-v6</code>), so
                 the offline copies get replaced too. That's in
-                <a href="0002-service-worker-caching.html#step-3">lesson 2, step 3</a>.</p>
+                <a href="0012-service-worker-caching.html#step-3">lesson 12, step 3</a>.</p>
 
               <aside class="idea">
                 <p class="idea-name">KB and MB</p>
@@ -342,7 +354,7 @@
                 screen, and <code>theme_color</code> colours the window's top
                 bar in your navy. A normal website can be bookmarked, but it
                 never gets its own window. The rest of the manifest is
-                <a href="0008-manifest-install.html">lesson 8</a>.</p>
+                <a href="0011-manifest-install.html">lesson 11</a>.</p>
             </div>
           </details>
         </li>
@@ -361,13 +373,15 @@
                 <li>A search you've never done shows your own "You are
                   offline..." message, not the browser's error page.</li>
                 <li>Sending the Add me form fails, because it's a POST and the
-                  service worker never caches those.</li>
+                  service worker never caches those. A POST sends data for the
+                  server to save, while a GET just asks for a page, and only
+                  GETs are saved.</li>
               </ul>
 
               <p>How the saving works is
-                <a href="0002-service-worker-caching.html#step-2">lesson 2</a>,
+                <a href="0012-service-worker-caching.html#step-2">lesson 12</a>,
                 and what happens when a fetch fails is
-                <a href="0006-fetch-fails-offline.html">lesson 6</a>.</p>
+                <a href="0015-fetch-fails-offline.html">lesson 15</a>.</p>
 
               <aside class="idea">
                 <p class="idea-name">Progressive</p>
@@ -418,7 +432,7 @@
                   and tested offline.</li>
                 <li>Bad caching can show old data. That's why you chose
                   network first
-                  (<a href="0002-service-worker-caching.html#step-6">lesson 2, step 6</a>).</li>
+                  (<a href="0012-service-worker-caching.html#step-6">lesson 12, step 6</a>).</li>
                 <li>It needs HTTPS once it's on a real server.</li>
               </ul>
 
@@ -447,7 +461,7 @@
         <dt>And what does a PWA cost compared with a normal website?</dt>
         <dd>
           <p class="say">More work: I had to write the manifest and the service worker and test offline. If caching is done badly it shows old data, which is why I chose network first. And it needs HTTPS, except on localhost.</p>
-          <p class="also-link"><a href="#step-7">See step 7</a>, and <a href="0002-service-worker-caching.html#step-6">lesson 2, step 6</a> for network first</p>
+          <p class="also-link"><a href="#step-7">See step 7</a>, and <a href="0012-service-worker-caching.html#step-6">lesson 12, step 6</a> for network first</p>
         </dd>
 
         <dt>When would you pick a native app instead?</dt>
@@ -483,7 +497,7 @@
         <label><input type="radio" name="q3" value="right"> Next time they're online, network first fetches it</label>
         <label><input type="radio" name="q3" value="wrong"> They download an update from the app store</label>
         <label><input type="radio" name="q3" value="wrong"> They have to delete and reinstall the app</label>
-        <p class="why">The service worker asks the server first whenever there's a network, so the new page arrives on the next visit, and <code>cache.put</code> saves it for offline. There's no store and nothing to reinstall.</p>
+        <p class="why">The service worker asks the server first whenever there's a network, so the new page arrives on the next visit, and a copy is saved for offline. There's no store and nothing to reinstall.</p>
       </fieldset>
 
       <fieldset>
@@ -495,21 +509,21 @@
       </fieldset>
 
       <fieldset>
-        <p class="from-earlier">From lesson 2</p>
-        <legend>You're offline and open the home page you visited yesterday. Where does it come from?</legend>
-        <label><input type="radio" name="q5" value="right"> The cache, found with caches.match</label>
-        <label><input type="radio" name="q5" value="wrong"> The server, through a slower connection</label>
-        <label><input type="radio" name="q5" value="wrong"> localStorage, saved there by favourites.js</label>
-        <p class="why"><code>fetch</code> fails, so <code>.catch</code> runs <code>caches.match(event.request)</code> and returns the saved copy. localStorage only holds your favourite players' ids.</p>
+        <p class="from-earlier">From lesson 1</p>
+        <legend>Who is Shuttle Stars mainly made for?</legend>
+        <label><input type="radio" name="q5" value="right"> Fans who follow the big tournaments</label>
+        <label><input type="radio" name="q5" value="wrong"> Coaches who want detailed match statistics</label>
+        <label><input type="radio" name="q5" value="wrong"> Players who are entering BWF tournaments</label>
+        <p class="why">It's for badminton fans, club players and students who want to look up the top players quickly. Coaches and players entering tournaments already have the official BWF site, and each card links there.</p>
       </fieldset>
 
       <fieldset>
-        <p class="from-earlier">From lesson 3</p>
-        <legend>Why can the service worker save every player photo?</legend>
-        <label><input type="radio" name="q6" value="right"> Each photo is a file with an address</label>
-        <label><input type="radio" name="q6" value="wrong"> The photos are stored inside the database file</label>
-        <label><input type="radio" name="q6" value="wrong"> The browser saves every image it ever sees</label>
-        <p class="why">The <code>image</code> column only holds a path like <code>static/images/players/akane-yamaguchi.jpg</code>. Each photo has its own address, so the install list can name all 20.</p>
+        <p class="from-earlier">From lesson 1</p>
+        <legend>What does the app's data cover?</legend>
+        <label><input type="radio" name="q6" value="right"> Top 10 singles players in each event</label>
+        <label><input type="radio" name="q6" value="wrong"> Every player in the BWF world rankings</label>
+        <label><input type="radio" name="q6" value="wrong"> Top 10 doubles pairs in each event</label>
+        <p class="why">It's 20 players, 10 men and 10 women, from the BWF rankings for the week of 10 November 2026. Doubles are left out because each entry is a pair, which doesn't fit one row of the player table.</p>
       </fieldset>
 
       <p class="quiz-score" aria-live="polite"></p>
@@ -525,7 +539,7 @@
         installed app in its own window. Your testing log (M7-10) says you
         haven't tried installing yet, so do it once before the viva.</p>
       <label class="check">
-        <input type="checkbox" data-done-lesson="0010">
+        <input type="checkbox" data-done-lesson="0002">
         I can say this answer without looking
       </label>
     </section>
@@ -537,8 +551,8 @@
         this lesson.</p>
       <p class="muted">Stuck on something? Ask Claude to explain it another way.</p>
       <nav class="pager" aria-label="Lessons">
-        <a href="0009-problem-and-users.html">Previous: The problem and who it's for</a>
-        <a href="0011-layout-and-tasks.html">Next: The layout and main tasks</a>
+        <a href="0001-problem-and-users.html">Previous: The problem and who it's for</a>
+        <a href="0003-layout-and-tasks.html">Next: The layout and main tasks</a>
       </nav>
     </footer>
 

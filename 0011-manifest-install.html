@@ -52,8 +52,9 @@
 
     <header class="lesson-head">
       <a class="back" href="index.html">All lessons</a>
-      <h1>Your manifest.json: which properties matter most for installing?</h1>
-      <p class="meta">Lesson 8. About 10 minutes, or 2 if you only read the numbered lines.</p>
+      <h1>The manifest and installing</h1>
+      <p class="question"><span class="question-label">Core PWA Considerations</span> Show your <code>manifest.json</code>. Which properties are most important for installability here? <span class="question-code">(SE-12-03, SE-12-06)</span></p>
+      <p class="meta">Lesson 11. About 10 minutes, or 2 if you only read the numbered lines.</p>
     </header>
 
     <figure class="court">
@@ -150,10 +151,9 @@
 
     <section aria-labelledby="answer-heading">
       <h2 id="answer-heading">The answer</h2>
-      <p>The numbered lines are what you say in the viva. Open a step to see how
-        it works. This lesson is about the file that makes the app installable.
-        Why you made a PWA at all is
-        <a href="0010-why-a-pwa.html">lesson 10</a>.</p>
+      <p>This lesson is about the file that makes the app installable.
+        Why you made a PWA at all was
+        <a href="0002-why-a-pwa.html">lesson 2</a>.</p>
       <div class="toolbar">
         <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
         <button class="button" type="button" data-practise aria-pressed="false">Practise: hide the answers</button>
@@ -194,11 +194,12 @@
                 <code>/static/manifest.json</code> gives status 200 and
                 <code>Content-Type: application/json</code>.</p>
 
-              <p>It doesn't need the trick the service worker needs (served
-                from the root, in
-                <a href="0002-service-worker-caching.html#step-1">lesson 2, step 1</a>),
-                because which pages belong to the app is written inside the
-                manifest, in <code>scope</code> (step 4).</p>
+              <p>The service worker file has to be sent from the root of the
+                site, for a reason
+                <a href="0012-service-worker-caching.html#step-1">lesson 12, step 1</a>
+                explains. The manifest doesn't, because which pages belong to
+                the app is written inside it, in <code>scope</code>
+                (step 4).</p>
 
               <p>The whole file is 37 lines. Steps 2 to 5 go through the
                 properties that matter.</p>
@@ -297,6 +298,10 @@
                 service worker's install list, so it opens offline too.</p>
 
               <p><code>scope</code> is every address that belongs to the app.
+                It's not the same as the app's scope in
+                <a href="0001-problem-and-users.html">lesson 1</a> (what the
+                app covers) or the service worker's scope in
+                <a href="0012-service-worker-caching.html#step-1">lesson 12</a>.
                 <code>/</code> covers <code>/add.html</code> and
                 <code>/about.html</code> as well, so moving between pages stays
                 in the app window. The BWF profile links go to
@@ -415,7 +420,7 @@
                 offer Install. Newer Chrome only checks the manifest and HTTPS,
                 but my app has one anyway, and it's what makes the installed app
                 work with no internet. <code>app.js</code> registers it, in
-                <a href="0002-service-worker-caching.html#step-1">lesson 2, step 1</a>,
+                <a href="0012-service-worker-caching.html#step-1">lesson 12, step 1</a>,
                 and <code>/static/manifest.json</code> and all four icons are on
                 its install list, so they're saved too.</p>
 
@@ -482,7 +487,7 @@
         <dt>Which two files turn the website into a PWA?</dt>
         <dd>
           <p class="say"><code>static/manifest.json</code> makes it installable, and <code>static/js/serviceworker.js</code> makes it work offline. A third file, <code>app.js</code>, registers the service worker, and the <code>&lt;link rel="manifest"&gt;</code> in <code>layout.html</code> connects the manifest to every page.</p>
-          <p class="also-link"><a href="#step-1">See step 1</a>, and <a href="0002-service-worker-caching.html#step-1">lesson 2, step 1</a> for registering the worker</p>
+          <p class="also-link"><a href="#step-1">See step 1</a>, and <a href="0012-service-worker-caching.html#step-1">lesson 12, step 1</a> for registering the worker</p>
         </dd>
 
         <dt>How would you check your manifest is right?</dt>
@@ -530,16 +535,16 @@
       </fieldset>
 
       <fieldset>
-        <p class="from-earlier">From lesson 2</p>
-        <legend>Why is the service worker served from <code>/serviceworker.js</code> and not <code>/static/js/</code>?</legend>
-        <label><input type="radio" name="q5" value="right"> So its scope covers all the app's pages</label>
-        <label><input type="radio" name="q5" value="wrong"> So the browser can find it more quickly</label>
-        <label><input type="radio" name="q5" value="wrong"> So Flask can change the file before sending</label>
-        <p class="why">A service worker only controls pages inside the folder it's served from. From <code>/static/js/</code> it would control none of your pages, so a Flask route sends it from the root.</p>
+        <p class="from-earlier">From lesson 10</p>
+        <legend>Which SQL command does the Add me form run?</legend>
+        <label><input type="radio" name="q5" value="right"> <code>INSERT</code>, to add one new row</label>
+        <label><input type="radio" name="q5" value="wrong"> <code>SELECT</code>, to read the player list</label>
+        <label><input type="radio" name="q5" value="wrong"> <code>UPDATE</code>, to change an existing row</label>
+        <p class="why">Add me writes one new row with <code>INSERT INTO contact_list (email, name) VALUES (?, ?)</code>. <code>SELECT</code> only reads, for the search and the drop-downs, and the app never uses <code>UPDATE</code>.</p>
       </fieldset>
 
       <fieldset>
-        <p class="from-earlier">From lesson 3</p>
+        <p class="from-earlier">From lesson 9</p>
         <legend>Why do your favourite stars save <code>player_id</code> and not the player's name?</legend>
         <label><input type="radio" name="q6" value="right"> The number is unique and never changes</label>
         <label><input type="radio" name="q6" value="wrong"> Numbers take up less room in localStorage</label>
@@ -559,7 +564,7 @@
         then in Chrome open DevTools, go to Application and click
         Manifest.</p>
       <label class="check">
-        <input type="checkbox" data-done-lesson="0008">
+        <input type="checkbox" data-done-lesson="0011">
         I can say this answer without looking
       </label>
     </section>
@@ -570,8 +575,8 @@
         shows the same link tag you use.</p>
       <p class="muted">Stuck on something? Ask Claude to explain it another way.</p>
       <nav class="pager" aria-label="Lessons">
-        <a href="0007-request-and-cache-data.html">Previous: Requesting and caching data</a>
-        <a href="0009-problem-and-users.html">Next: The problem and who it's for</a>
+        <a href="0010-two-query-methods.html">Previous: Two ways to query</a>
+        <a href="0012-service-worker-caching.html">Next: How the service worker caches</a>
       </nav>
     </footer>
 

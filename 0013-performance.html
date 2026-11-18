@@ -69,8 +69,9 @@
 
     <header class="lesson-head">
       <a class="back" href="index.html">All lessons</a>
-      <h1>What metrics or techniques did you use to improve performance?</h1>
-      <p class="meta">Lesson 16. About 10 minutes, or 2 if you only read the numbered lines.</p>
+      <h1>Making it fast</h1>
+      <p class="question"><span class="question-label">Core PWA Considerations</span> What metrics or techniques did you use to improve performance? <span class="question-code">(SE-12-03, SE-12-08)</span></p>
+      <p class="meta">Lesson 13. About 10 minutes, or 2 if you only read the numbered lines.</p>
     </header>
 
     <figure class="court">
@@ -147,8 +148,7 @@
 
     <section aria-labelledby="answer-heading">
       <h2 id="answer-heading">The answer</h2>
-      <p>The numbered lines are what you say in the viva. Open a step to see how
-        it works. Steps 1 and 2 are the metrics (what you measured), and steps
+      <p>Steps 1 and 2 are the metrics (what you measured), and steps
         3 to 7 are the techniques (what you did to keep it fast).</p>
       <div class="toolbar">
         <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
@@ -281,7 +281,7 @@ pixelHeight: <mark>400</mark></code></pre>
 
               <p>The photos are files, not stored inside the database. Why
                 that helps is in
-                <a href="0003-data-schema.html#step-7">lesson 3, step 7</a>.</p>
+                <a href="0009-data-schema.html#step-7">lesson 9, step 7</a>.</p>
             </div>
           </details>
         </li>
@@ -325,7 +325,7 @@ pixelHeight: <mark>400</mark></code></pre>
               <p>One honest catch: on the very first visit, after the page has
                 loaded, the service worker downloads all 20 photos anyway to
                 save them for offline
-                (<a href="0002-service-worker-caching.html#step-2">lesson 2, step 2</a>).
+                (<a href="0012-service-worker-caching.html#step-2">lesson 12, step 2</a>).
                 So lazy loading makes the first screen faster, but it doesn't
                 cut the total download on that first visit.</p>
             </div>
@@ -431,7 +431,7 @@ pixelHeight: <mark>400</mark></code></pre>
             <div class="how-body">
               <p>Server-side rendering means Flask and Jinja put the cards into
                 the HTML before it's sent. That's in
-                <a href="0001-search-click-to-screen.html#step-7">lesson 1, step 7</a>.
+                <a href="0006-search-click-to-screen.html#step-7">lesson 6, step 7</a>.
                 The browser can draw the cards as soon as the HTML and CSS
                 arrive, with no extra request for the data.</p>
 
@@ -463,7 +463,7 @@ pixelHeight: <mark>400</mark></code></pre>
               <p><code>app.js</code> waits for the <code>load</code> event
                 before registering the service worker, so that doesn't slow
                 the first page either
-                (<a href="0002-service-worker-caching.html#step-1">lesson 2, step 1</a>).</p>
+                (<a href="0012-service-worker-caching.html#step-1">lesson 12, step 1</a>).</p>
             </div>
           </details>
         </li>
@@ -483,7 +483,7 @@ pixelHeight: <mark>400</mark></code></pre>
         <dt>Does your service worker make the app faster?</dt>
         <dd>
           <p class="say">Not when you're online. It's network first, so it still asks the server every time, to get the newest rankings. What it adds is offline: pages I've visited open with no network at all. Cache first would be faster, so I'd use it for the photos, which never change.</p>
-          <p class="also-link"><a href="0002-service-worker-caching.html#step-6">See lesson 2, step 6</a></p>
+          <p class="also-link"><a href="0012-service-worker-caching.html#step-6">See lesson 12, step 6</a></p>
         </dd>
 
         <dt>What would you improve next?</dt>
@@ -531,7 +531,7 @@ pixelHeight: <mark>400</mark></code></pre>
       </fieldset>
 
       <fieldset>
-        <p class="from-earlier">From lesson 3</p>
+        <p class="from-earlier">From lesson 9</p>
         <legend>Why does the <code>image</code> column hold a file path, not the photo itself?</legend>
         <label><input type="radio" name="q5" value="right"> The database stays small and each photo gets an address</label>
         <label><input type="radio" name="q5" value="wrong"> SQLite has no way at all to save a picture</label>
@@ -540,7 +540,7 @@ pixelHeight: <mark>400</mark></code></pre>
       </fieldset>
 
       <fieldset>
-        <p class="from-earlier">From lesson 2</p>
+        <p class="from-earlier">From lesson 12</p>
         <legend>You're online and open a page you've visited before. Where does the service worker get it?</legend>
         <label><input type="radio" name="q6" value="right"> From the server, then it saves a copy</label>
         <label><input type="radio" name="q6" value="wrong"> From the cache, then it checks the server</label>
@@ -561,7 +561,7 @@ pixelHeight: <mark>400</mark></code></pre>
         Network tab, click Img, make the window phone-sized and reload: only
         a few photos are listed, and more appear as you scroll.</p>
       <label class="check">
-        <input type="checkbox" data-done-lesson="0016">
+        <input type="checkbox" data-done-lesson="0013">
         I can say this answer without looking
       </label>
     </section>
@@ -573,8 +573,8 @@ pixelHeight: <mark>400</mark></code></pre>
         are good.</p>
       <p class="muted">Stuck on something? Ask Claude to explain it another way.</p>
       <nav class="pager" aria-label="Lessons">
-        <a href="0015-tools-and-libraries.html">Previous: Tools and libraries</a>
-        <a href="0017-testing.html">Next: Testing and what it found</a>
+        <a href="0012-service-worker-caching.html">Previous: How the service worker caches</a>
+        <a href="0014-request-and-cache-data.html">Next: Requesting and caching data</a>
       </nav>
     </footer>
 

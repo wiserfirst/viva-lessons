@@ -70,8 +70,9 @@
 
     <header class="lesson-head">
       <a class="back" href="index.html">All lessons</a>
-      <h1>How did you ensure the UI remains usable on small screens and offline?</h1>
-      <p class="meta">Lesson 13. About 8 minutes, or 2 if you only read the numbered lines.</p>
+      <h1>Small screens and offline</h1>
+      <p class="question"><span class="question-label">Interface Design, Usability &amp; Accessibility</span> How did you ensure the UI remains usable on small screens and offline? <span class="question-code">(SE-12-03, SE-12-06)</span></p>
+      <p class="meta">Lesson 5. About 8 minutes, or 2 if you only read the numbered lines.</p>
     </header>
 
     <figure class="court">
@@ -179,8 +180,7 @@
 
     <section aria-labelledby="answer-heading">
       <h2 id="answer-heading">The answer</h2>
-      <p>The numbered lines are what you say in the viva. Open a step to see how
-        it works. Steps 1 to 5 are small screens, which is most of the answer.
+      <p>Steps 1 to 5 are small screens, which is most of the answer.
         Steps 6 and 7 are offline, and only cover what the user sees.</p>
       <div class="toolbar">
         <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
@@ -367,9 +367,10 @@
                 <code>padding: 0.5rem</code> and <code>font-size: 1rem</code>.
                 If someone sets bigger text in their browser, everything in
                 <code>rem</code> grows with it, including the card columns, so
-                fewer cards fit across and nothing gets squashed. Why that
-                matters for accessibility is in
-                <a href="0012-accessibility.html">lesson 12</a>.</p>
+                fewer cards fit across and nothing gets squashed. That helps
+                people with weak eyesight who turn the text up, so it goes
+                with the accessibility work in
+                <a href="0004-accessibility.html">lesson 4</a>.</p>
 
               <p>A long web address has no spaces, so normally it can't break
                 and would make the page wider than a phone:</p>
@@ -431,19 +432,19 @@
             <summary>How it works</summary>
             <div class="how-body">
               <p>How the service worker does this is
-                <a href="0002-service-worker-caching.html">lesson 2</a>. Here's
+                <a href="0012-service-worker-caching.html">lesson 12</a>. Here's
                 just what the user sees, with the network turned off:</p>
 
               <ul>
                 <li>Home, Add me and About all open, even if you never clicked
                   Add me or About. They're on the list saved at install
-                  (<a href="0002-service-worker-caching.html#step-2">lesson 2, step 2</a>).</li>
+                  (<a href="0012-service-worker-caching.html#step-2">lesson 12, step 2</a>).</li>
                 <li>A search you did online, like
                   <code>/?search=yu</code>, opens with its photos, as it was
                   last time.</li>
                 <li>A new search, like <code>/?search=xyz</code>, isn't saved,
                   so you get this message
-                  (<a href="0002-service-worker-caching.html#step-5">lesson 2, step 5</a>):</li>
+                  (<a href="0012-service-worker-caching.html#step-5">lesson 12, step 5</a>):</li>
               </ul>
 
               <pre><code>You are offline, and this page has not been visited before, so it is not saved on this device.</code></pre>
@@ -451,7 +452,7 @@
               <p>One thing doesn't work offline: sending the Add me form. It
                 fails and nothing is saved, so you have to send it again once
                 you're back online. What happens when a fetch fails is
-                <a href="0006-fetch-fails-offline.html">lesson 6</a>.</p>
+                <a href="0015-fetch-fails-offline.html">lesson 15</a>.</p>
             </div>
           </details>
         </li>
@@ -480,7 +481,7 @@
               <p>Favourites never touch the server.
                 <code>favourites.js</code> saves the starred
                 <code>player_id</code> numbers in <code>localStorage</code>
-                (<a href="0001-search-click-to-screen.html#step-7">lesson 1, step 7</a>),
+                (<a href="0006-search-click-to-screen.html#step-7">lesson 6, step 7</a>),
                 and the script itself is saved at install. So offline you can
                 still star a player and tick "Show favourites only".</p>
             </div>
@@ -496,13 +497,13 @@
         <dt>Why cards and not a table like the BWF website?</dt>
         <dd>
           <p class="say">Cards fit a phone one per row and still have room for a photo. A table with lots of columns would have to scroll sideways on a phone, which is exactly what my width tests check for.</p>
-          <p class="also-link"><a href="#step-2">See step 2</a>, and <a href="0011-layout-and-tasks.html">lesson 11</a> for the layout</p>
+          <p class="also-link"><a href="#step-2">See step 2</a>, and <a href="0003-layout-and-tasks.html">lesson 3</a> for the layout</p>
         </dd>
 
         <dt>What doesn't work offline?</dt>
         <dd>
           <p class="say">Sending the Add me form. It's a POST, and my service worker only saves GET requests, so offline the sign-up fails and nothing is saved. A search I've never done before doesn't work either, because there's no saved copy of it.</p>
-          <p class="also-link"><a href="#step-6">See step 6</a>, and <a href="0006-fetch-fails-offline.html">lesson 6</a></p>
+          <p class="also-link"><a href="#step-6">See step 6</a>, and <a href="0015-fetch-fails-offline.html">lesson 15</a></p>
         </dd>
       </dl>
     </section>
@@ -544,21 +545,21 @@
       </fieldset>
 
       <fieldset>
-        <p class="from-earlier">From lesson 2</p>
-        <legend>You change <code>CACHE_NAME</code> from <code>v5</code> to <code>v6</code>. What does the activate event do?</legend>
-        <label><input type="radio" name="q5" value="right"> Deletes every cache that isn't the current one</label>
-        <label><input type="radio" name="q5" value="wrong"> Copies the old files into the new cache</label>
-        <label><input type="radio" name="q5" value="wrong"> Keeps all the old caches as offline backups</label>
-        <p class="why">It goes through <code>caches.keys()</code> and deletes any cache whose name isn't <code>CACHE_NAME</code>, so <code>shuttle-stars-v5</code> is removed and only <code>v6</code> is left.</p>
+        <p class="from-earlier">From lesson 4</p>
+        <legend>Your menu links are at least 44px. What does WCAG AA ask for?</legend>
+        <label><input type="radio" name="q5" value="right"> At least 24px, so 44px is extra</label>
+        <label><input type="radio" name="q5" value="wrong"> At least 44px, exactly what I used</label>
+        <label><input type="radio" name="q5" value="wrong"> At least 64px, so mine still fail</label>
+        <p class="why">2.5.8 Target Size (Minimum) asks for 24px at level AA. 44px gives extra room for shaky hands or big fingers, which matters most on a phone.</p>
       </fieldset>
 
       <fieldset>
         <p class="from-earlier">From lesson 3</p>
-        <legend>Where are the player photos stored?</legend>
-        <label><input type="radio" name="q6" value="right"> As files, with only the path in the database</label>
-        <label><input type="radio" name="q6" value="wrong"> Inside the player table, stored as one big value</label>
-        <label><input type="radio" name="q6" value="wrong"> On the BWF website, downloaded again every single time</label>
-        <p class="why">The <code>image</code> column holds a path like <code>static/images/players/akane-yamaguchi.jpg</code>. Each photo is a normal file with its own address, which is also why the service worker can save it for offline.</p>
+        <legend>Why do the BWF profile buttons line up across a row of cards?</legend>
+        <label><input type="radio" name="q6" value="right"> The description grows to fill spare space</label>
+        <label><input type="radio" name="q6" value="wrong"> Every description is cut to one length</label>
+        <label><input type="radio" name="q6" value="wrong"> The buttons are placed with fixed pixels</label>
+        <p class="why">The descriptions are different lengths, so the description has <code>flex-grow: 1</code> and takes up the spare space. That pushes every BWF profile button to the bottom of its card.</p>
       </fieldset>
 
       <p class="quiz-score" aria-live="polite"></p>
@@ -574,7 +575,7 @@
         Responsive and drag the width wider, and watch the cards go from one
         column to two, then three.</p>
       <label class="check">
-        <input type="checkbox" data-done-lesson="0013">
+        <input type="checkbox" data-done-lesson="0005">
         I can say this answer without looking
       </label>
     </section>
@@ -585,8 +586,8 @@
         same three tools you used.</p>
       <p class="muted">Stuck on something? Ask Claude to explain it another way.</p>
       <nav class="pager" aria-label="Lessons">
-        <a href="0012-accessibility.html">Previous: Accessibility guidelines</a>
-        <a href="0014-code-structure.html">Next: How the code is organised</a>
+        <a href="0004-accessibility.html">Previous: Accessibility guidelines</a>
+        <a href="0006-search-click-to-screen.html">Next: One search, from click to screen</a>
       </nav>
     </footer>
 

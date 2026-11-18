@@ -188,4 +188,157 @@
       badge.hidden = !doneNow[badge.getAttribute("data-badge-for")];
     });
   }
+
+  // Lesson list: a sidebar on wide screens, and a drawer opened by a
+  // "Lessons" button on phones. Keep this list in step with index.html
+  // when a lesson is added or moved.
+  var LESSON_GROUPS = [
+    ["Concept, Planning & Rationale", [
+      ["0001-problem-and-users.html", "The problem and who it's for"],
+      ["0002-why-a-pwa.html", "Why a PWA"]
+    ]],
+    ["Interface Design, Usability & Accessibility", [
+      ["0003-layout-and-tasks.html", "The layout and main tasks"],
+      ["0004-accessibility.html", "Accessibility guidelines"],
+      ["0005-small-screens-offline.html", "Small screens and offline"]
+    ]],
+    ["Programming Structures & Code Organisation", [
+      ["0006-search-click-to-screen.html", "One search, from click to screen"],
+      ["0007-code-structure.html", "How the code is organised"],
+      ["0008-algorithm-choice.html", "Building the query step by step"]
+    ]],
+    ["Data Model, Database & Queries", [
+      ["0009-data-schema.html", "Your data schema"],
+      ["0010-two-query-methods.html", "Two ways to query"]
+    ]],
+    ["Core PWA Considerations", [
+      ["0011-manifest-install.html", "The manifest and installing"],
+      ["0012-service-worker-caching.html", "How the service worker caches"],
+      ["0013-performance.html", "Making it fast"]
+    ]],
+    ["Back-End Functionality & Data Connections", [
+      ["0014-request-and-cache-data.html", "Requesting and caching data"],
+      ["0015-fetch-fails-offline.html", "When a fetch fails offline"],
+      ["0016-tools-and-libraries.html", "Tools and libraries"]
+    ]],
+    ["Testing & Evaluation", [
+      ["0017-testing.html", "Testing and what it found"],
+      ["0018-refining-after-testing.html", "Changes after testing"],
+      ["0019-biggest-trade-off.html", "The biggest trade-off"]
+    ]],
+    ["Follow-up questions", [
+      ["0020-security.html", "Keeping it safe"],
+      ["0021-beyond-the-app.html", "Beyond the app"]
+    ]],
+    ["Before the viva", [
+      ["0022-dot-points.html", "Your dot points"]
+    ]]
+  ];
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) {
+      node.className = className;
+    }
+    if (text !== undefined) {
+      node.textContent = text;
+    }
+    return node;
+  }
+
+  // Only lesson pages get the list: they have an "All lessons" link at the
+  // top. The index page is the list itself.
+  var back = document.querySelector(".lesson-head .back");
+  if (back) {
+    var here = location.pathname.split("/").pop();
+    var doneLessons = loadDone();
+
+    var nav = el("nav", "lesson-nav");
+    nav.id = "lesson-nav";
+    nav.setAttribute("aria-label", "Lessons");
+
+    var navTop = el("div", "lesson-nav-top");
+    var home = el("a", "lesson-nav-home", "All lessons");
+    home.href = "index.html";
+    var closeButton = el("button", "lesson-nav-close", "×");
+    closeButton.type = "button";
+    closeButton.setAttribute("aria-label", "Close the lesson list");
+    navTop.appendChild(home);
+    navTop.appendChild(closeButton);
+    nav.appendChild(navTop);
+
+    var count = 0;
+    var current = null;
+    LESSON_GROUPS.forEach(function (group, groupIndex) {
+      var label = el("p", "lesson-nav-group", group[0]);
+      label.id = "lesson-nav-group-" + groupIndex;
+      var list = el("ol", "lesson-nav-list");
+      list.setAttribute("aria-labelledby", label.id);
+      group[1].forEach(function (lesson) {
+        count += 1;
+        var link = el("a");
+        link.href = lesson[0];
+        link.appendChild(el("span", "lesson-nav-num", String(count)));
+        link.appendChild(el("span", "lesson-nav-title", lesson[1]));
+        if (doneLessons[lesson[0].slice(0, 4)]) {
+          var mark = el("span", "lesson-nav-done");
+          mark.appendChild(el("span", "visually-hidden", "(ticked off)"));
+          link.appendChild(mark);
+        }
+        if (lesson[0] === here) {
+          link.setAttribute("aria-current", "page");
+          current = link;
+        }
+        var item = el("li");
+        item.appendChild(link);
+        list.appendChild(item);
+      });
+      nav.appendChild(label);
+      nav.appendChild(list);
+    });
+
+    var toggle = el("button", "lesson-nav-toggle", "Lessons");
+    toggle.type = "button";
+    toggle.setAttribute("aria-controls", "lesson-nav");
+    toggle.setAttribute("aria-expanded", "false");
+    back.insertAdjacentElement("afterend", toggle);
+
+    var backdrop = el("div", "lesson-nav-backdrop");
+    backdrop.hidden = true;
+
+    document.body.insertBefore(backdrop, document.body.firstChild);
+    document.body.insertBefore(nav, document.body.firstChild);
+    document.body.classList.add("has-lesson-nav");
+
+    // Start with the current lesson in the middle of the list.
+    if (current) {
+      nav.scrollTop = current.offsetTop - nav.clientHeight / 2;
+    }
+
+    var setOpen = function (open) {
+      document.body.classList.toggle("lesson-nav-open", open);
+      toggle.setAttribute("aria-expanded", String(open));
+      backdrop.hidden = !open;
+      if (open) {
+        (current || home).focus();
+      } else {
+        toggle.focus();
+      }
+    };
+
+    toggle.addEventListener("click", function () {
+      setOpen(true);
+    });
+    closeButton.addEventListener("click", function () {
+      setOpen(false);
+    });
+    backdrop.addEventListener("click", function () {
+      setOpen(false);
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && document.body.classList.contains("lesson-nav-open")) {
+        setOpen(false);
+      }
+    });
+  }
 })();

@@ -39,7 +39,8 @@
 
     <header class="lesson-head">
       <a class="back" href="index.html">All lessons</a>
-      <h1>How did you refine the app based on testing or feedback?</h1>
+      <h1>Changes after testing</h1>
+      <p class="question"><span class="question-label">Testing &amp; Evaluation</span> Describe how you implemented iterative refinement based on testing or user feedback. <span class="question-code">(SE-12-08)</span></p>
       <p class="meta">Lesson 18. About 10 minutes, or 2 if you only read the numbered lines.</p>
     </header>
 
@@ -115,8 +116,7 @@
 
     <section aria-labelledby="answer-heading">
       <h2 id="answer-heading">The answer</h2>
-      <p>The numbered lines are what you say in the viva. Open a step to see
-        what testing showed, the real code before and after, and how you
+      <p>Each step has what testing showed, the real code before and after, and how you
         checked it again. The tests themselves, and what they found, are in
         <a href="0017-testing.html">lesson 17</a>.</p>
       <div class="toolbar">
@@ -243,7 +243,7 @@ a33af1c feat: make the layout work on small screens and improve accessibility
                 About). In all 16, the page width equals the window width, so
                 nothing scrolls sideways. That's testing log row 1 and test 8-1.
                 The rest of the small screen design is in
-                <a href="0013-small-screens-offline.html">lesson 13</a>.</p>
+                <a href="0005-small-screens-offline.html">lesson 5</a>.</p>
             </div>
           </details>
         </li>
@@ -271,9 +271,9 @@ if (key <mark>!==</mark> CACHE_NAME) {
 }</code></pre>
 
               <p>Why that works is in
-                <a href="0002-service-worker-caching.html#step-1">lesson 2,
+                <a href="0012-service-worker-caching.html#step-1">lesson 12,
                 step 1</a> (scope) and
-                <a href="0002-service-worker-caching.html#step-3">step 3</a>
+                <a href="0012-service-worker-caching.html#step-3">step 3</a>
                 (activate).</p>
 
               <p>Testing log row 5 (scripted browser test): offline, a page
@@ -291,7 +291,7 @@ if (key <mark>!==</mark> CACHE_NAME) {
                 loads offline with its photos (M7-4), and
                 <code>/?search=xyz</code> offline gives that message with status
                 503 (M7-5). More on the message in
-                <a href="0006-fetch-fails-offline.html#step-3">lesson 6,
+                <a href="0015-fetch-fails-offline.html#step-3">lesson 15,
                 step 3</a>.</p>
 
               <p>One thing to know: these were fixed before I committed the PWA
@@ -341,7 +341,7 @@ button.setAttribute("aria-pressed", "<mark>true</mark>");</code></pre>
                 "BWF profile of Christo Popov". Like step 3, this was fixed
                 before the favourites commit, so Git only has the after. The
                 other accessibility work is in
-                <a href="0012-accessibility.html">lesson 12</a>.</p>
+                <a href="0004-accessibility.html">lesson 4</a>.</p>
             </div>
           </details>
         </li>
@@ -437,7 +437,7 @@ order_by = SORT_OPTIONS.get(sort, DEFAULT_ORDER)</code></pre>
 
               <p>Changing the column itself, and why the date is written
                 year-month-day, is in
-                <a href="0003-data-schema.html#step-5">lesson 3, step 5</a>. The
+                <a href="0009-data-schema.html#step-5">lesson 9, step 5</a>. The
                 About page used to list "only the birth year is stored" as a
                 limitation, so I took that line out too.</p>
 
@@ -532,7 +532,7 @@ const CACHE_NAME = "<mark>shuttle-stars-v6</mark>";</code></pre>
                   changes. A new name changes the file, so it saves fresh
                   copies, and activate deletes the old cache. Without it, an
                   offline user would keep seeing the old CSS and pages. See
-                  <a href="0002-service-worker-caching.html#step-3">lesson 2,
+                  <a href="0012-service-worker-caching.html#step-3">lesson 12,
                   step 3</a>.</p>
               </aside>
 
@@ -569,7 +569,7 @@ const CACHE_NAME = "<mark>shuttle-stars-v6</mark>";</code></pre>
         <dt>What would you refine next?</dt>
         <dd>
           <p class="say">The cache saves every search, so it grows forever, so I'd keep only the latest 20 pages. I'd add Background Sync, so Add me works offline. And I'd escape <code>%</code> and <code>_</code> in the search box, so they're searched for as normal characters.</p>
-          <p class="also-link">See <a href="0006-fetch-fails-offline.html#step-7">lesson 6, step 7</a>, and <a href="0019-biggest-trade-off.html">lesson 19</a></p>
+          <p class="also-link">See <a href="0015-fetch-fails-offline.html#step-7">lesson 15, step 7</a>, and <a href="0019-biggest-trade-off.html">lesson 19</a></p>
         </dd>
       </dl>
     </section>
@@ -611,7 +611,7 @@ const CACHE_NAME = "<mark>shuttle-stars-v6</mark>";</code></pre>
       </fieldset>
 
       <fieldset>
-        <p class="from-earlier">From lesson 2</p>
+        <p class="from-earlier">From lesson 12</p>
         <legend>When a new service worker activates, which caches does it delete?</legend>
         <label><input type="radio" name="q5" value="right"> Every cache whose name isn't the current CACHE_NAME</label>
         <label><input type="radio" name="q5" value="wrong"> Only the cache of pages you visited offline</label>
@@ -620,7 +620,7 @@ const CACHE_NAME = "<mark>shuttle-stars-v6</mark>";</code></pre>
       </fieldset>
 
       <fieldset>
-        <p class="from-earlier">From lesson 8</p>
+        <p class="from-earlier">From lesson 11</p>
         <legend>Why is the manifest's <code>orientation</code> set to <code>any</code>?</legend>
         <label><input type="radio" name="q6" value="right"> The tutorial's landscape setting forced phones sideways</label>
         <label><input type="radio" name="q6" value="wrong"> Chrome won't install an app without it</label>

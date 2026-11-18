@@ -40,8 +40,9 @@
 
     <header class="lesson-head">
       <a class="back" href="index.html">All lessons</a>
-      <h1>A fetch fails offline: what happens, and reconciling when online</h1>
-      <p class="meta">Lesson 6. About 10 minutes, or 2 if you only read the numbered lines.</p>
+      <h1>When a fetch fails offline</h1>
+      <p class="question"><span class="question-label">Back-End Functionality &amp; Data Connections</span> What happens if a fetch fails while offline, and how do you reconcile when back online? <span class="question-code">(SE-12-02)</span></p>
+      <p class="meta">Lesson 15. About 10 minutes, or 2 if you only read the numbered lines.</p>
     </header>
 
     <figure class="court">
@@ -140,9 +141,8 @@
 
     <section aria-labelledby="answer-heading">
       <h2 id="answer-heading">The answer</h2>
-      <p>The numbered lines are what you say in the viva. Open a step to see how
-        it works. How the service worker saves things is in
-        <a href="0002-service-worker-caching.html">lesson 2</a>. This lesson is
+      <p>How the service worker saves things is in
+        <a href="0012-service-worker-caching.html">lesson 12</a>. This lesson is
         about what the user sees when the net is down, and what happens when it
         comes back.</p>
       <div class="toolbar">
@@ -184,7 +184,7 @@
                 a saved page still looks complete.</p>
 
               <p>What <code>.catch</code> does next is in
-                <a href="0002-service-worker-caching.html#step-5">lesson 2, step 5</a>.
+                <a href="0012-service-worker-caching.html#step-5">lesson 12, step 5</a>.
                 Steps 2 and 3 here are what the user sees.</p>
             </div>
           </details>
@@ -350,7 +350,7 @@
               <pre><code>"GET /?search=yu&amp;country=&amp;event=&amp;sort= HTTP/1.1" <mark>200</mark></code></pre>
 
               <p>That 200 means the worker saved a new copy over the old one
-                (<a href="0002-service-worker-caching.html#step-4">lesson 2, step 4</a>).
+                (<a href="0012-service-worker-caching.html#step-4">lesson 12, step 4</a>).
                 Pages they don't open again keep their old copy until they
                 do.</p>
 
@@ -406,7 +406,7 @@
 
               <p>If a signup got sent twice, the <code>UNIQUE</code> rule on
                 <code>email</code> would stop a repeat row
-                (<a href="0003-data-schema.html#step-6">lesson 3, step 6</a>).
+                (<a href="0009-data-schema.html#step-6">lesson 9, step 6</a>).
                 For the banner, the browser fires <code>offline</code> and
                 <code>online</code> events on <code>window</code>, so
                 <code>app.js</code> could show and hide it.</p>
@@ -477,7 +477,7 @@
       </fieldset>
 
       <fieldset>
-        <p class="from-earlier">From lesson 2</p>
+        <p class="from-earlier">From lesson 12</p>
         <legend>Why did you choose network first instead of cache first?</legend>
         <label><input type="radio" name="q5" value="right"> Rankings change, so online users see new data</label>
         <label><input type="radio" name="q5" value="wrong"> Network first uses less storage on the phone</label>
@@ -486,7 +486,7 @@
       </fieldset>
 
       <fieldset>
-        <p class="from-earlier">From lesson 3</p>
+        <p class="from-earlier">From lesson 9</p>
         <legend>What does <code>favourites.js</code> save when you star a player?</legend>
         <label><input type="radio" name="q6" value="right"> The player's player_id, the primary key</label>
         <label><input type="radio" name="q6" value="wrong"> The player's name, from the card</label>
@@ -507,7 +507,7 @@
         address (it still loads). Then search <code>xyz</code> (you get the
         offline message). Untick Offline afterwards.</p>
       <label class="check">
-        <input type="checkbox" data-done-lesson="0006">
+        <input type="checkbox" data-done-lesson="0015">
         I can say this answer without looking
       </label>
     </section>
@@ -518,8 +518,8 @@
         Sync, with an example of a job sent once the connection is back.</p>
       <p class="muted">Stuck on something? Ask Claude to explain it another way.</p>
       <nav class="pager" aria-label="Lessons">
-        <a href="0005-algorithm-choice.html">Previous: Building the query step by step</a>
-        <a href="0007-request-and-cache-data.html">Next: Requesting and caching data</a>
+        <a href="0014-request-and-cache-data.html">Previous: Requesting and caching data</a>
+        <a href="0016-tools-and-libraries.html">Next: Tools and libraries</a>
       </nav>
     </footer>
 

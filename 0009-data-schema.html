@@ -46,8 +46,9 @@
 
     <header class="lesson-head">
       <a class="back" href="index.html">All lessons</a>
-      <h1>Explain your data schema and why it fits your catalogue</h1>
-      <p class="meta">Lesson 3. About 10 minutes, or 2 if you only read the numbered lines.</p>
+      <h1>Your data schema</h1>
+      <p class="question"><span class="question-label">Data Model, Database &amp; Queries</span> Explain your data schema (tables, fields, relationships) and why it fits your catalogue. <span class="question-code">(SE-12-06)</span></p>
+      <p class="meta">Lesson 9. About 10 minutes, or 2 if you only read the numbered lines.</p>
     </header>
 
     <figure class="court">
@@ -135,8 +136,7 @@
 
     <section aria-labelledby="answer-heading">
       <h2 id="answer-heading">The answer</h2>
-      <p>The numbered lines are what you say in the viva. Open a step to see how
-        it works. The example player is Akane Yamaguchi, the women's singles
+      <p>The example player is Akane Yamaguchi, the women's singles
         number 2 from Japan.</p>
       <div class="toolbar">
         <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
@@ -291,7 +291,7 @@ WHERE country_id = 8;
 
               <p>To show "Japan" on the card, the search query uses a JOIN to
                 look up the name from the number. You met it in
-                <a href="0001-search-click-to-screen.html#step-4">lesson 1, step 4</a>.</p>
+                <a href="0006-search-click-to-screen.html#step-4">lesson 6, step 4</a>.</p>
 
               <p>If they ask what stops a player having a country that
                 doesn't exist: the <code>FOREIGN KEY</code> rule, but SQLite
@@ -338,7 +338,7 @@ Nozomi Okuhara  | Japan</code></pre>
                 <code>Japan (4)</code> comes from, so the options always match
                 the data exactly. Adding a new country is just one new row.
                 The <code>GROUP BY</code> that does the counting is in
-                <a href="0004-two-query-methods.html">lesson 4</a>.</p>
+                <a href="0010-two-query-methods.html">lesson 10</a>.</p>
 
               <p><code>name</code> in the country table is also
                 <code>UNIQUE</code>, so the same country can't be added
@@ -426,7 +426,7 @@ Nozomi Okuhara  | Japan</code></pre>
 
               <p><code>main.py</code> catches that error and shows a friendly
                 message instead. How the insert works, and the message, is in
-                <a href="0004-two-query-methods.html">lesson 4</a>.</p>
+                <a href="0010-two-query-methods.html">lesson 10</a>.</p>
 
               <p>If I added a new column later, I'd have to give it a type
                 and rules too, and fill it in for all 20 players, so the data
@@ -458,7 +458,7 @@ Nozomi Okuhara  | Japan</code></pre>
 
               <p>Because each photo has its own address, the service worker
                 can list all 20 and save them when it installs. That's in
-                <a href="0002-service-worker-caching.html#step-2">lesson 2, step 2</a>.</p>
+                <a href="0012-service-worker-caching.html#step-2">lesson 12, step 2</a>.</p>
             </div>
           </details>
         </li>
@@ -472,7 +472,7 @@ Nozomi Okuhara  | Japan</code></pre>
         <dt>What does <code>UNIQUE</code> do on email?</dt>
         <dd>
           <p class="say">It makes the database refuse a second row with the same email, so the mailing list can't have duplicates. My Python only checks that the email looks right, so <code>UNIQUE</code> is the only thing that stops a repeat. <code>main.py</code> catches the error and shows "That email is already on the mailing list."</p>
-          <p class="also-link"><a href="#step-6">See step 6</a>, and <a href="0004-two-query-methods.html">lesson 4</a> for the insert.</p>
+          <p class="also-link"><a href="#step-6">See step 6</a>, and <a href="0010-two-query-methods.html">lesson 10</a> for the insert.</p>
         </dd>
       </dl>
     </section>
@@ -492,8 +492,8 @@ Nozomi Okuhara  | Japan</code></pre>
       <fieldset>
         <legend>What would go wrong if <code>world_rank</code> were stored as TEXT?</legend>
         <label><input type="radio" name="q2" value="right"> Rank 10 would sort before rank 2</label>
-        <label><input type="radio" name="q2" value="wrong"> Cards could not show the rank</label>
-        <label><input type="radio" name="q2" value="wrong"> SQLite would refuse to save them</label>
+        <label><input type="radio" name="q2" value="wrong"> The cards could not show the rank</label>
+        <label><input type="radio" name="q2" value="wrong"> SQLite would refuse to save the ranks</label>
         <p class="why">Text is sorted one character at a time, so "10" comes right after "1". As an INTEGER it sorts 1 to 10.</p>
       </fieldset>
 
@@ -514,7 +514,7 @@ Nozomi Okuhara  | Japan</code></pre>
       </fieldset>
 
       <fieldset>
-        <p class="from-earlier">From lesson 1</p>
+        <p class="from-earlier">From lesson 6</p>
         <legend>In the search query, what does the JOIN do?</legend>
         <label><input type="radio" name="q5" value="right"> Looks up each player's country name</label>
         <label><input type="radio" name="q5" value="wrong"> Sorts the players by their country</label>
@@ -523,12 +523,12 @@ Nozomi Okuhara  | Japan</code></pre>
       </fieldset>
 
       <fieldset>
-        <p class="from-earlier">From lesson 2</p>
-        <legend>Why do all 20 player photos work offline, even ones you never scrolled to?</legend>
-        <label><input type="radio" name="q6" value="right"> They're saved at install with cache.addAll</label>
-        <label><input type="radio" name="q6" value="wrong"> They're stored inside the database file</label>
-        <label><input type="radio" name="q6" value="wrong"> The browser keeps every image forever</label>
-        <p class="why">The service worker's install list has all 20 photo addresses, and <code>cache.addAll</code> saves them before you ever see them. That only works because each photo is a file with its own address.</p>
+        <p class="from-earlier">From lesson 8</p>
+        <legend>Why can't the sort go into the query as a <code>?</code> placeholder?</legend>
+        <label><input type="radio" name="q6" value="right"> Placeholders only stand for a value</label>
+        <label><input type="radio" name="q6" value="wrong"> Placeholders only work after the WHERE</label>
+        <label><input type="radio" name="q6" value="wrong"> SQLite doesn't allow sorting by text</label>
+        <p class="why">A <code>?</code> is always filled in as a plain value, so it can't be a column name or a word like <code>DESC</code>. That's why <code>SORT_OPTIONS</code> picks the <code>ORDER BY</code> text from a whitelist of choices I wrote.</p>
       </fieldset>
 
       <p class="quiz-score" aria-live="polite"></p>
@@ -543,7 +543,7 @@ Nozomi Okuhara  | Japan</code></pre>
         at section 1 (the <code>CREATE TABLE</code> lines) and section 6
         (<code>contact_list</code>).</p>
       <label class="check">
-        <input type="checkbox" data-done-lesson="0003">
+        <input type="checkbox" data-done-lesson="0009">
         I can say this answer without looking
       </label>
     </section>
@@ -554,8 +554,8 @@ Nozomi Okuhara  | Japan</code></pre>
         suggests text like 2002-03-08, which is exactly what you did.</p>
       <p class="muted">Stuck on something? Ask Claude to explain it another way.</p>
       <nav class="pager" aria-label="Lessons">
-        <a href="0002-service-worker-caching.html">Previous: How the service worker caches</a>
-        <a href="0004-two-query-methods.html">Next: Two ways to query</a>
+        <a href="0008-algorithm-choice.html">Previous: Building the query step by step</a>
+        <a href="0010-two-query-methods.html">Next: Two ways to query</a>
       </nav>
     </footer>
 

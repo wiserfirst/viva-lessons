@@ -37,8 +37,9 @@
 
     <header class="lesson-head">
       <a class="back" href="index.html">All lessons</a>
-      <h1>What problem does your PWA solve and for whom?</h1>
-      <p class="meta">Lesson 9. About 6 minutes, or 2 if you only read the numbered lines.</p>
+      <h1>The problem and who it's for</h1>
+      <p class="question"><span class="question-label">Concept, Planning &amp; Rationale</span> What problem does your PWA solve and for whom? <span class="question-code">(SE-12-06)</span></p>
+      <p class="meta">Lesson 1. About 6 minutes, or 2 if you only read the numbered lines.</p>
     </header>
 
     <figure class="court">
@@ -105,22 +106,34 @@
       <figcaption>Fans are on the left with what they want to do (2). Each one crosses the net to the part of my app that does it (3). The numbers match the steps.</figcaption>
     </figure>
 
-    <section aria-labelledby="answer-heading">
-      <h2 id="answer-heading">The answer</h2>
-      <p>The numbered lines are what you say in the viva. Open a step to see how
-        it works. Keep the features short: how the search works and how the
-        page is laid out are other questions.</p>
-      <div class="toolbar">
-        <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
-        <button class="button" type="button" data-practise aria-pressed="false">Practise: hide the answers</button>
-      </div>
+    <div class="toolbar">
+      <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
+      <button class="button" type="button" data-practise aria-pressed="false">Practise: hide the answers</button>
+    </div>
 
+    <section aria-labelledby="short-heading">
+      <h2 id="short-heading">Short answer</h2>
+      <div class="short-answer">
+        <p class="short-answer-label">About 30 seconds</p>
+        <p class="say">Shuttle Stars is for badminton fans who follow the big tournaments. The official BWF rankings are long tables, one for each event, so finding one player, or just the Japanese women, means a lot of scrolling, and nothing remembers who you follow. My app puts the top 10 men's and women's singles players on one page as cards you can search, filter, sort and star, and it still works on a phone with no signal.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="answer-heading">
+      <h2 id="answer-heading">Full answer</h2>
       <ol class="steps">
         <li class="step" id="step-1">
           <p class="say">Shuttle Stars is for badminton fans, club players and students who follow the big international tournaments. They want to look up the top players quickly: who's ranked where, which country they play for and a bit about them.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">PWA (progressive web app)</p>
+                <p>A website that can also be installed like an app and
+                  still works with no internet. Shuttle Stars is one. Why you
+                  chose a PWA is <a href="0002-why-a-pwa.html">lesson 2</a>.</p>
+              </aside>
+
               <aside class="idea">
                 <p class="idea-name">Target audience</p>
                 <p>The group of people an app is made for. Knowing them tells
@@ -189,7 +202,7 @@ and the 2025 Taipei Open (Super 300).
               <p>Japan has four players, but Kodai Naraoka plays men's
                 singles, so he's left out. Both filters have to match. How the
                 app builds that query is in
-                <a href="0001-search-click-to-screen.html#step-4">lesson 1, step 4</a>.</p>
+                <a href="0006-search-click-to-screen.html#step-4">lesson 6, step 4</a>.</p>
             </div>
           </details>
         </li>
@@ -230,12 +243,15 @@ and the 2025 Taipei Open (Super 300).
               </ul>
 
               <p>The About page and the manifest describe the app the same
-                way. This is the manifest's description:</p>
+                way. The manifest is a small file that gives the app its name,
+                icon and description when it's installed
+                (<a href="0011-manifest-install.html">lesson 11</a>). This is
+                its description:</p>
 
               <pre><code>"description": "A catalogue of the top ten men's and women's singles badminton players. <mark>Search, filter, sort and save your favourites.</mark>"</code></pre>
 
               <p>If they want more on the pages and buttons, that's
-                <a href="0011-layout-and-tasks.html">lesson 11</a>.</p>
+                <a href="0003-layout-and-tasks.html">lesson 3</a>.</p>
             </div>
           </details>
         </li>
@@ -253,29 +269,30 @@ and the 2025 Taipei Open (Super 300).
               </aside>
 
               <p>Each one comes from who the users are, and each has a
-                lesson of its own:</p>
+                lesson of its own. Lighthouse, in two of them, is a checker
+                built into Chrome that scores a page out of 100:</p>
 
               <ul>
                 <li>Works offline, because a packed stadium or a train often
                   has a weak signal, and that's exactly when a fan wants to
                   check a player. See
-                  <a href="0002-service-worker-caching.html#step-5">lesson 2, step 5</a>.</li>
+                  <a href="0012-service-worker-caching.html#step-5">lesson 12, step 5</a>.</li>
                 <li>Fits a phone, because fans look things up on their phones.
                   The testing log checked 320, 375, 768 and 1280px wide with
                   no sideways scrolling. See
-                  <a href="0013-small-screens-offline.html">lesson 13</a>.</li>
+                  <a href="0005-small-screens-offline.html">lesson 5</a>.</li>
                 <li>Accessible, so fans who use a keyboard or a screen reader
                   can use it too. Lighthouse Accessibility scored 100. See
-                  <a href="0012-accessibility.html">lesson 12</a>.</li>
+                  <a href="0004-accessibility.html">lesson 4</a>.</li>
                 <li>Fast: Lighthouse Performance scored 100 on mobile, with the
                   main content shown in 1.2 seconds. See
-                  <a href="0016-performance.html">lesson 16</a>.</li>
+                  <a href="0013-performance.html">lesson 13</a>.</li>
               </ul>
 
               <p>Be honest about the offline limit: a search you've never done
                 before can't work offline, so you get the "You are offline"
                 message instead. Why these needs made a PWA the right choice
-                is <a href="0010-why-a-pwa.html">lesson 10</a>.</p>
+                is <a href="0002-why-a-pwa.html">lesson 2</a>.</p>
             </div>
           </details>
         </li>
@@ -311,7 +328,7 @@ different table design.</code></pre>
                 one person with one name, one country and one photo. A doubles
                 pair is two people, sometimes from two different countries, so
                 it doesn't fit one row. The table is in
-                <a href="0003-data-schema.html#step-1">lesson 3, step 1</a>.</p>
+                <a href="0009-data-schema.html#step-1">lesson 9, step 1</a>.</p>
 
               <p>It's also a school prototype. The player photos belong to
                 BWF/Badmintonphoto, so the app isn't published, and the
@@ -383,24 +400,6 @@ different table design.</code></pre>
         <p class="why">Fans often check a player at a tournament or on the way there, where the signal is bad. Offline you get the saved copy, not the newest data, and only searches you've done before.</p>
       </fieldset>
 
-      <fieldset>
-        <p class="from-earlier">From lesson 3</p>
-        <legend>When a fan stars a player, what is saved, and where?</legend>
-        <label><input type="radio" name="q5" value="right"> The player_id number, in browser localStorage</label>
-        <label><input type="radio" name="q5" value="wrong"> The player's name, in the database</label>
-        <label><input type="radio" name="q5" value="wrong"> The whole card, in Cache Storage</label>
-        <p class="why"><code>favourites.js</code> saves the <code>player_id</code>, like <code>"12"</code> for Akane Yamaguchi, in the browser's localStorage. The number never changes, and the server never sees your favourites.</p>
-      </fieldset>
-
-      <fieldset>
-        <p class="from-earlier">From lesson 2</p>
-        <legend>At a venue with no signal, a fan opens a search they did yesterday. What happens?</legend>
-        <label><input type="radio" name="q6" value="right"> The saved copy loads from the cache</label>
-        <label><input type="radio" name="q6" value="wrong"> The newest results load from the server</label>
-        <label><input type="radio" name="q6" value="wrong"> The page shows the offline message instead</label>
-        <p class="why">The network fails, so the service worker's <code>.catch</code> runs and <code>caches.match</code> finds the copy saved yesterday. The offline message only shows for a search that was never done.</p>
-      </fieldset>
-
       <p class="quiz-score" aria-live="polite"></p>
       <button class="button" type="button" data-quiz-retry hidden>Try again</button>
     </section>
@@ -409,11 +408,13 @@ different table design.</code></pre>
       <h2 id="say-heading">Say it out loud</h2>
       <p>Press "Practise: hide the answers" at the top, then say each step
         out loud. Click a blurred line to check it.</p>
+      <p>Keep the features short: how the search works and how the page is
+        laid out are other questions.</p>
       <p>If they ask you to show it, open the home page, pick Japan and
         Women's singles, and click Search. Three cards make the point better
         than any sentence.</p>
       <label class="check">
-        <input type="checkbox" data-done-lesson="0009">
+        <input type="checkbox" data-done-lesson="0001">
         I can say this answer without looking
       </label>
     </section>
@@ -425,8 +426,8 @@ different table design.</code></pre>
         the feature.</p>
       <p class="muted">Stuck on something? Ask Claude to explain it another way.</p>
       <nav class="pager" aria-label="Lessons">
-        <a href="0008-manifest-install.html">Previous: The manifest and installing</a>
-        <a href="0010-why-a-pwa.html">Next: Why a PWA</a>
+        <a href="index.html">All lessons</a>
+        <a href="0002-why-a-pwa.html">Next: Why a PWA</a>
       </nav>
     </footer>
 

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Service worker caching</title>
+  <title>How the service worker caches</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
@@ -91,8 +91,13 @@
 
     <header class="lesson-head">
       <a class="back" href="index.html">All lessons</a>
-      <h1>How does your service worker handle caching?</h1>
-      <p class="meta">Lesson 2. About 10 minutes, or 2 if you only read the numbered lines.</p>
+      <h1>How the service worker caches</h1>
+      <p class="question"><span class="question-label">Core PWA Considerations</span> How does your service worker handle caching? <span class="question-code">(SE-12-02)</span></p>
+      <p class="meta">Lesson 12. About 10 minutes, or 2 if you only read the numbered lines.
+        You met the service worker in
+        <a href="0006-search-click-to-screen.html">lesson 6</a>: it catches
+        every request the page makes. This lesson is about what it saves, and
+        when.</p>
     </header>
 
     <figure class="court">
@@ -183,18 +188,21 @@
       <figcaption>The service worker stands at the net on your side. It always tries the net first (4) and only uses the cache when the net is down (5). The numbers match the steps below.</figcaption>
     </figure>
 
-    <section aria-labelledby="answer-heading">
-      <h2 id="answer-heading">The answer</h2>
-      <p>The numbered lines are what you say in the viva. Open a step to see how
-        it works. You met the service worker in
-        <a href="0001-search-click-to-screen.html">lesson 1</a>: it catches
-        every request the page makes. This lesson is about what it saves, and
-        when.</p>
-      <div class="toolbar">
-        <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
-        <button class="button" type="button" data-practise aria-pressed="false">Practise: hide the answers</button>
-      </div>
+    <div class="toolbar">
+      <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
+      <button class="button" type="button" data-practise aria-pressed="false">Practise: hide the answers</button>
+    </div>
 
+    <section aria-labelledby="short-heading">
+      <h2 id="short-heading">Short answer</h2>
+      <div class="short-answer">
+        <p class="short-answer-label">About 30 seconds</p>
+        <p class="say">When my service worker installs, it saves the main pages, CSS, scripts, icons and all 20 player photos, and when a new version activates it deletes the old cache. For every GET request it's network first: it asks the server and saves a copy of the answer. If the network fails, it uses the saved copy, or my own "You are offline" message. I chose network first because rankings change, so online users always see fresh data.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="answer-heading">
+      <h2 id="answer-heading">Full answer</h2>
       <ol class="steps">
         <li class="step" id="step-1">
           <p class="say"><code>app.js</code> registers the service worker after the page loads. Flask serves it from <code>/serviceworker.js</code> at the root, because a service worker only controls pages inside the folder it comes from.</p>
@@ -221,7 +229,10 @@
                   the folder its file is served from, and everything under it.
                   Served from <code>/static/js/</code>, it would only control
                   addresses starting with <code>/static/js/</code>, which is
-                  none of your pages.</p>
+                  none of your pages. It's not the same as the app's scope in
+                  <a href="0001-problem-and-users.html">lesson 1</a> or the
+                  manifest's <code>scope</code> in
+                  <a href="0011-manifest-install.html#step-4">lesson 11</a>.</p>
               </aside>
 
               <p>The file really lives in <code>static/js/</code>, so
@@ -368,7 +379,7 @@ self.addEventListener("install", function (event) {
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
-              <p>You search for <code>yu</code>. As you saw in lesson 1, the form sends
+              <p>You search for <code>yu</code>. As you saw in lesson 6, the form sends
                 <code>GET /?search=yu&amp;country=&amp;event=&amp;sort=</code>
                 (from here on, <code>/?search=yu</code> for short). The
                 worker's fetch event runs first:</p>
@@ -588,7 +599,7 @@ self.addEventListener("install", function (event) {
       </fieldset>
 
       <fieldset>
-        <p class="from-earlier">From lesson 1</p>
+        <p class="from-earlier">From lesson 6</p>
         <legend>Why does your search end up in the address bar?</legend>
         <label><input type="radio" name="q4" value="right"> The form uses GET, so values join the URL</label>
         <label><input type="radio" name="q4" value="wrong"> Flask copies the search text into the address bar</label>
@@ -597,7 +608,7 @@ self.addEventListener("install", function (event) {
       </fieldset>
 
       <fieldset>
-        <p class="from-earlier">From lesson 1</p>
+        <p class="from-earlier">From lesson 6</p>
         <legend>Why does the SQL use <code>?</code> placeholders instead of joining the search text in?</legend>
         <label><input type="radio" name="q5" value="right"> So the user's text can never change the SQL</label>
         <label><input type="radio" name="q5" value="wrong"> So Flask can fill them in from the form</label>
@@ -614,7 +625,7 @@ self.addEventListener("install", function (event) {
       <p>Press "Practise: hide the answers" at the top, then say each step
         out loud. Click a blurred line to check it.</p>
       <label class="check">
-        <input type="checkbox" data-done-lesson="0002">
+        <input type="checkbox" data-done-lesson="0012">
         I can say this answer without looking
       </label>
     </section>
@@ -625,8 +636,8 @@ self.addEventListener("install", function (event) {
         events, with a cache first example to compare with yours.</p>
       <p class="muted">Stuck on something? Ask Claude to explain it another way.</p>
       <nav class="pager" aria-label="Lessons">
-        <a href="0001-search-click-to-screen.html">Previous: One search, from click to screen</a>
-        <a href="0003-data-schema.html">Next: Your data schema</a>
+        <a href="0011-manifest-install.html">Previous: The manifest and installing</a>
+        <a href="0013-performance.html">Next: Making it fast</a>
       </nav>
     </footer>
 

@@ -45,8 +45,9 @@
 
     <header class="lesson-head">
       <a class="back" href="index.html">All lessons</a>
-      <h1>Demonstrate two different query methods and their SQL</h1>
-      <p class="meta">Lesson 4. About 10 minutes, or 2 if you only read the numbered lines.</p>
+      <h1>Two ways to query</h1>
+      <p class="question"><span class="question-label">Data Model, Database &amp; Queries</span> Demonstrate two different query methods and the SQL behind them. <span class="question-code">(SE-12-02, SE-12-08)</span></p>
+      <p class="meta">Lesson 10. About 10 minutes, or 2 if you only read the numbered lines.</p>
     </header>
 
     <figure class="court">
@@ -149,8 +150,7 @@
 
     <section aria-labelledby="answer-heading">
       <h2 id="answer-heading">The answer</h2>
-      <p>The numbered lines are what you say in the viva. Open a step to see how
-        it works. The examples are real: a search for <code>yu</code> with
+      <p>The examples are real: a search for <code>yu</code> with
         Country set to China, and Sam joining the mailing list as
         <code>fan@example.com</code>.</p>
       <div class="toolbar">
@@ -243,9 +243,9 @@ insertContact()  <mark>INSERT</mark>  the Add me form</code></pre>
               </ul>
 
               <p>Why the player table only has a number for the country is
-                in <a href="0003-data-schema.html#step-3">lesson 3, step 3</a>.
+                in <a href="0009-data-schema.html#step-3">lesson 9, step 3</a>.
                 You also met this query in
-                <a href="0001-search-click-to-screen.html#step-4">lesson 1, step 4</a>.</p>
+                <a href="0006-search-click-to-screen.html#step-4">lesson 6, step 4</a>.</p>
 
               <aside class="idea">
                 <p class="idea-name">ORDER BY</p>
@@ -267,7 +267,7 @@ Akane Yamaguchi    | Women's singles | <mark>2</mark></code></pre>
 
               <p>The other orders you can pick in Sort by, and how they get
                 into the query safely, are in
-                <a href="0005-algorithm-choice.html">lesson 5</a>.</p>
+                <a href="0008-algorithm-choice.html">lesson 8</a>.</p>
             </div>
           </details>
         </li>
@@ -320,7 +320,7 @@ WHERE event = 'Men''s singles'        <mark>10 rows</mark></code></pre>
 
               <p>Each filter is only added to the SQL when you pick one. How
                 <code>listPlayers()</code> builds the query piece by piece is
-                <a href="0005-algorithm-choice.html">lesson 5</a>.</p>
+                <a href="0008-algorithm-choice.html">lesson 8</a>.</p>
             </div>
           </details>
         </li>
@@ -425,7 +425,9 @@ Thailand       | 3</code></pre>
                   commit it. If the connection closes without
                   <code>con.commit()</code>, SQLite throws the new row away.
                   A <code>SELECT</code> doesn't change anything, so it never
-                  needs one.</p>
+                  needs one. This isn't the same as a Git commit
+                  (<a href="0007-code-structure.html#step-6">lesson 7, step 6</a>),
+                  which saves a snapshot of the code files.</p>
               </aside>
 
               <p><code>id</code> is <code>AUTOINCREMENT</code>, so the
@@ -448,7 +450,7 @@ Thailand       | 3</code></pre>
             <div class="how-body">
               <p>Sam joins again with <code>fan@example.com</code>. The
                 insert runs, but the email column is <code>UNIQUE</code> (see
-                <a href="0003-data-schema.html#step-6">lesson 3, step 6</a>),
+                <a href="0009-data-schema.html#step-6">lesson 9, step 6</a>),
                 so SQLite refuses the row:</p>
 
               <pre><code>sqlite3.IntegrityError: <mark>UNIQUE constraint failed: contact_list.email</mark></code></pre>
@@ -545,7 +547,7 @@ values = ["<mark>%' OR 1=1 --%</mark>"]</code></pre>
               <p>A <code>?</code> can only stand for a value, never a column
                 name or a word like <code>DESC</code>. That's why Sort by needs
                 a different trick, in
-                <a href="0005-algorithm-choice.html">lesson 5</a>.</p>
+                <a href="0008-algorithm-choice.html">lesson 8</a>.</p>
             </div>
           </details>
         </li>
@@ -582,7 +584,7 @@ values = ["<mark>%' OR 1=1 --%</mark>"]</code></pre>
 
       <fieldset>
         <legend>Why does the Event filter use <code>=</code> instead of <code>LIKE</code>?</legend>
-        <label><input type="radio" name="q1" value="right"> Women's singles also contains men's singles</label>
+        <label><input type="radio" name="q1" value="right"> Because Women's singles also contains men's singles</label>
         <label><input type="radio" name="q1" value="wrong"> LIKE cannot be used on text columns</label>
         <label><input type="radio" name="q1" value="wrong"> An equals sign makes the query faster</label>
         <p class="why"><code>LIKE</code> ignores capitals and <code>%</code> allows anything around the text, so <code>LIKE '%Men''s singles%'</code> finds all 20 players. <code>=</code> finds exactly the 10 men.</p>
@@ -613,7 +615,7 @@ values = ["<mark>%' OR 1=1 --%</mark>"]</code></pre>
       </fieldset>
 
       <fieldset>
-        <p class="from-earlier">From lesson 3</p>
+        <p class="from-earlier">From lesson 9</p>
         <legend>What does <code>player.country_id</code> hold?</legend>
         <label><input type="radio" name="q5" value="right"> A number that points to a country row</label>
         <label><input type="radio" name="q5" value="wrong"> The name of the player's country as text</label>
@@ -622,12 +624,12 @@ values = ["<mark>%' OR 1=1 --%</mark>"]</code></pre>
       </fieldset>
 
       <fieldset>
-        <p class="from-earlier">From lesson 2</p>
-        <legend>Why doesn't the service worker save the Add me form?</legend>
-        <label><input type="radio" name="q6" value="right"> It's a POST, and the worker skips non-GET requests</label>
-        <label><input type="radio" name="q6" value="wrong"> The email is private, so the worker refuses it</label>
-        <label><input type="radio" name="q6" value="wrong"> The cache is already full of the 20 photos</label>
-        <p class="why">The fetch handler starts with <code>if (event.request.method !== "GET") return;</code>. Add me writes data, so it's a POST, and the browser sends it normally. That's also why joining needs the network.</p>
+        <p class="from-earlier">From lesson 6</p>
+        <legend>What does <code>fetchall()</code> give back after the search query?</legend>
+        <label><input type="radio" name="q6" value="right"> A list with one row per player</label>
+        <label><input type="radio" name="q6" value="wrong"> One long string of the finished HTML</label>
+        <label><input type="radio" name="q6" value="wrong"> Just the number of players that matched</label>
+        <p class="why">It gives a list of tuples, one for each matching player, like Chen Yu Fei and Shi Yu Qi. The HTML is made later by <code>render_template</code>, and the "2 player(s) found" count comes from <code>content|length</code> in the template.</p>
       </fieldset>
 
       <p class="quiz-score" aria-live="polite"></p>
@@ -645,7 +647,7 @@ values = ["<mark>%' OR 1=1 --%</mark>"]</code></pre>
         <code>DELETE FROM contact_list;</code> to remove your test row,
         because it's personal data.</p>
       <label class="check">
-        <input type="checkbox" data-done-lesson="0004">
+        <input type="checkbox" data-done-lesson="0010">
         I can say this answer without looking
       </label>
     </section>
@@ -656,8 +658,8 @@ values = ["<mark>%' OR 1=1 --%</mark>"]</code></pre>
         <code>?</code> way, with <code>INSERT</code> examples like yours.</p>
       <p class="muted">Stuck on something? Ask Claude to explain it another way.</p>
       <nav class="pager" aria-label="Lessons">
-        <a href="0003-data-schema.html">Previous: Your data schema</a>
-        <a href="0005-algorithm-choice.html">Next: Building the query step by step</a>
+        <a href="0009-data-schema.html">Previous: Your data schema</a>
+        <a href="0011-manifest-install.html">Next: The manifest and installing</a>
       </nav>
     </footer>
 

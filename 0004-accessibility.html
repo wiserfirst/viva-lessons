@@ -85,8 +85,9 @@
 
     <header class="lesson-head">
       <a class="back" href="index.html">All lessons</a>
-      <h1>Which specific accessibility guidelines did you implement?</h1>
-      <p class="meta">Lesson 12. About 10 minutes, or 2 if you only read the numbered lines.</p>
+      <h1>Accessibility guidelines</h1>
+      <p class="question"><span class="question-label">Interface Design, Usability &amp; Accessibility</span> Which specific accessibility guidelines did you implement? <span class="question-code">(SE-12-07)</span></p>
+      <p class="meta">Lesson 4. About 10 minutes, or 2 if you only read the numbered lines.</p>
     </header>
 
     <figure class="court">
@@ -180,8 +181,7 @@
 
     <section aria-labelledby="answer-heading">
       <h2 id="answer-heading">The answer</h2>
-      <p>The numbered lines are what you say in the viva. Open a step to see how
-        it works. Each step names the WCAG rule and its number, then shows
+      <p>Each step names the WCAG rule and its number, then shows
         exactly where your app does it. The example player is An Se Young,
         the women's singles number 1.</p>
       <div class="toolbar">
@@ -626,7 +626,7 @@ button.setAttribute("aria-pressed", "<mark>true</mark>");</code></pre>
 
         <dt>How did you check it was accessible?</dt>
         <dd>
-          <p class="say">Lighthouse gave Accessibility 100 on the home, Add me and About pages. Lighthouse can only check part of accessibility, so I also tabbed through the home page without a mouse and checked what each Favourite button is called, which is how I found they were all just "Favourite".</p>
+          <p class="say">Lighthouse, the checker built into Chrome, gave Accessibility 100 out of 100 on the home, Add me and About pages. Lighthouse can only check part of accessibility, so I also tabbed through the home page without a mouse and checked what each Favourite button is called, which is how I found they were all just "Favourite".</p>
           <p class="also-link"><a href="0017-testing.html">See lesson 17</a></p>
         </dd>
 
@@ -683,21 +683,21 @@ button.setAttribute("aria-pressed", "<mark>true</mark>");</code></pre>
       </fieldset>
 
       <fieldset>
-        <p class="from-earlier">From lesson 1</p>
-        <legend>How does each photo get its own alt text, like "Photo of An Se Young"?</legend>
-        <label><input type="radio" name="q6" value="right"> Jinja fills in row[1] for each card</label>
-        <label><input type="radio" name="q6" value="wrong"> I typed each alt text by hand</label>
-        <label><input type="radio" name="q6" value="wrong"> favourites.js adds it after the page loads</label>
-        <p class="why">The template loops over the rows from the database, and <code>{{ row[1] }}</code> puts each player's name into <code>alt="Photo of ..."</code>. It happens on the server, before the page is sent.</p>
+        <p class="from-earlier">From lesson 3</p>
+        <legend>How does the Clear link put every box in the form back to its default?</legend>
+        <label><input type="radio" name="q6" value="right"> It opens the home page with no choices</label>
+        <label><input type="radio" name="q6" value="wrong"> JavaScript empties each box one at a time</label>
+        <label><input type="radio" name="q6" value="wrong"> The server deletes the search you saved before</label>
+        <p class="why">Clear is just a link to <code>/</code>, the home page with nothing in the address. The page is built fresh with nothing chosen, so every box is back to its default in one click.</p>
       </fieldset>
 
       <fieldset>
         <p class="from-earlier">From lesson 2</p>
-        <legend>You change a colour in <code>style.css</code>. What do you change so every saved copy is refreshed?</legend>
-        <label><input type="radio" name="q7" value="right"> Raise the version number in CACHE_NAME</label>
-        <label><input type="radio" name="q7" value="wrong"> Rename style.css so the browser notices</label>
-        <label><input type="radio" name="q7" value="wrong"> Clear the localStorage on every device</label>
-        <p class="why">Changing <code>CACHE_NAME</code> changes <code>serviceworker.js</code>, so install runs again and saves fresh copies of every file, and activate deletes the old cache. localStorage only holds your favourites.</p>
+        <legend>What does "progressive" mean in progressive web app?</legend>
+        <label><input type="radio" name="q7" value="right"> Extras are added only where they're supported</label>
+        <label><input type="radio" name="q7" value="wrong"> It gets faster each time you visit</label>
+        <label><input type="radio" name="q7" value="wrong"> It must be installed before it works</label>
+        <p class="why"><code>app.js</code> checks <code>"serviceWorker" in navigator</code> first. A browser without service workers skips that part and still gets a normal working website, just not offline.</p>
       </fieldset>
 
       <p class="quiz-score" aria-live="polite"></p>
@@ -713,7 +713,7 @@ button.setAttribute("aria-pressed", "<mark>true</mark>");</code></pre>
         form, then onto each card's Favourite button. Press Enter on one to
         star that player.</p>
       <label class="check">
-        <input type="checkbox" data-done-lesson="0012">
+        <input type="checkbox" data-done-lesson="0004">
         I can say this answer without looking
       </label>
     </section>
@@ -725,8 +725,8 @@ button.setAttribute("aria-pressed", "<mark>true</mark>");</code></pre>
         up.</p>
       <p class="muted">Stuck on something? Ask Claude to explain it another way.</p>
       <nav class="pager" aria-label="Lessons">
-        <a href="0011-layout-and-tasks.html">Previous: The layout and main tasks</a>
-        <a href="0013-small-screens-offline.html">Next: Small screens and offline</a>
+        <a href="0003-layout-and-tasks.html">Previous: The layout and main tasks</a>
+        <a href="0005-small-screens-offline.html">Next: Small screens and offline</a>
       </nav>
     </footer>
 
