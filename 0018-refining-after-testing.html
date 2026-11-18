@@ -41,7 +41,10 @@
       <a class="back" href="index.html">All lessons</a>
       <h1>Changes after testing</h1>
       <p class="question"><span class="question-label">Testing &amp; Evaluation</span> Describe how you implemented iterative refinement based on testing or user feedback. <span class="question-code">(SE-12-08)</span></p>
-      <p class="meta">Lesson 18. About 10 minutes, or 2 if you only read the numbered lines.</p>
+      <p class="meta">Lesson 18. About 10 minutes, or 2 if you only read the numbered lines.
+        Each step has what testing showed, the real code before and after, and
+        how you checked it again. The tests themselves, and what they found,
+        are in <a href="0017-testing.html">lesson 17</a>.</p>
     </header>
 
     <figure class="court">
@@ -114,16 +117,21 @@
       <figcaption>Each fix sits on the side of the net it changed. Most were in the browser: the CSS, the HTML and the service worker. Only the order and the dates of birth (6) were on the server. Every one went test, fix, test again, which is step 8. The numbers match the steps.</figcaption>
     </figure>
 
-    <section aria-labelledby="answer-heading">
-      <h2 id="answer-heading">The answer</h2>
-      <p>Each step has what testing showed, the real code before and after, and how you
-        checked it again. The tests themselves, and what they found, are in
-        <a href="0017-testing.html">lesson 17</a>.</p>
-      <div class="toolbar">
-        <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
-        <button class="button" type="button" data-practise aria-pressed="false">Practise: hide the answers</button>
-      </div>
+    <div class="toolbar">
+      <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
+      <button class="button" type="button" data-practise aria-pressed="false">Practise: hide the answers</button>
+    </div>
 
+    <section aria-labelledby="short-heading">
+      <h2 id="short-heading">Short answer</h2>
+      <div class="short-answer">
+        <p class="short-answer-label">About 30 seconds</p>
+        <p class="say">I built the app in milestones, testing each one and committing it to Git before the next. Testing found that the menu scrolled sideways on phones, so I made it wrap. The service worker controlled no pages, so I fixed it, and the Favourite buttons got each player's name. Feedback led to narrower cards with square photos, sorting by world rank with full dates of birth, and one home link for the logo and title. Every fix was test, fix, test again.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="answer-heading">
+      <h2 id="answer-heading">Full answer</h2>
       <ol class="steps">
         <li class="step" id="step-1">
           <p class="say">I built the app in small steps called milestones: skeleton, database, search, Add me, About, favourites, PWA, small screens, then testing. I tested each one and committed it to Git before starting the next. That's iterative development, and my commit history shows every step and every fix after it.</p>

@@ -33,12 +33,6 @@
     li > code {
       overflow-wrap: anywhere;
     }
-
-    /* The "which steps answer which question" list above the steps. */
-    .topics {
-      margin: 0 0 1.25rem;
-      padding-left: 1.25rem;
-    }
   </style>
 </head>
 <body>
@@ -48,7 +42,12 @@
       <a class="back" href="index.html">All lessons</a>
       <h1>Beyond the app</h1>
       <p class="question"><span class="question-label">Likely follow-ups, not among the 19</span> Privacy, growing bigger and version control: what did you think about beyond the code?</p>
-      <p class="meta">Lesson 21. About 10 minutes, or 3 if you only read the numbered lines.</p>
+      <p class="meta">Lesson 21. About 10 minutes, or 3 if you only read the numbered lines.
+        These usually come as three separate questions, so you only need the
+        steps for the one they ask: privacy and ethics is steps 1 to 4,
+        scaling to big data is steps 5 and 6, and version control is steps 7
+        and 8. Security (HTTPS, debug mode, logins) is a different topic, in
+        <a href="0020-security.html">lesson 20</a>.</p>
     </header>
 
     <figure class="court">
@@ -142,22 +141,29 @@
       <figcaption>Favourites stay on your side and never cross the net (2). The server only keeps a name and email from Add me (1). If the app grew, the server side would add the dashed parts (5, 6). The numbers match the steps.</figcaption>
     </figure>
 
-    <section aria-labelledby="answer-heading">
-      <h2 id="answer-heading">The answer</h2>
-      <p>These usually come as three separate questions, so you only
-        need the steps for the one they ask:</p>
-      <ul class="topics">
-        <li>"Privacy and ethics?" Steps 1 to 4.</li>
-        <li>"How would this scale to big data?" Steps 5 and 6.</li>
-        <li>"Why use version control?" Steps 7 and 8.</li>
-      </ul>
-      <p>Security (HTTPS, debug mode, logins) is a different topic, in
-        <a href="0020-security.html">lesson 20</a>.</p>
-      <div class="toolbar">
-        <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
-        <button class="button" type="button" data-practise aria-pressed="false">Practise: hide the answers</button>
-      </div>
+    <div class="toolbar">
+      <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
+      <button class="button" type="button" data-practise aria-pressed="false">Practise: hide the answers</button>
+    </div>
 
+    <section aria-labelledby="short-heading">
+      <h2 id="short-heading">Short answer</h2>
+      <div class="short-answer">
+        <p class="short-answer-label">Privacy and ethics, about 30 seconds</p>
+        <p class="say">My app only collects a name and an email, on the Add me page, just to send ranking updates, and the list is never shown on any page. It doesn't track anyone: no cookies, nothing loaded from other websites, and favourites never leave the device. The player photos are copyrighted, so I used them only for study under fair dealing and didn't publish the app. The About page also says the rankings are a snapshot that goes out of date.</p>
+      </div>
+      <div class="short-answer">
+        <p class="short-answer-label">Scaling, about 30 seconds</p>
+        <p class="say">If thousands of people used it, one computer running Flask couldn't keep up. I'd put the photos on a CDN, so each user gets them from a server nearby, and run several copies of my app behind a load balancer that shares out the requests. The harder part is the database: SQLite is one file on one computer and only allows one write at a time, so I'd move to a server database, or a distributed one for really huge data.</p>
+      </div>
+      <div class="short-answer">
+        <p class="short-answer-label">Version control, about 30 seconds</p>
+        <p class="say">I used Git for version control. A commit is a saved snapshot of the whole project with a message saying what changed, and my project has 17 commits, including one for each milestone, like search, the mailing list, favourites and the PWA. Git gives me a history of what changed and why, a backup on GitHub, branches for safe experiments, and evidence that I built and tested the app in steps.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="answer-heading">
+      <h2 id="answer-heading">Full answer</h2>
       <ol class="steps">
         <li class="step" id="step-1">
           <p class="say">The only personal data my app collects is a name and an email, on the Add me page, and only for one reason: to send an update when the rankings are refreshed. That's data minimisation. The mailing list is never shown on any page, and the About page has a privacy statement saying what I collect, why, who sees it and how to be removed.</p>

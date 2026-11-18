@@ -42,7 +42,13 @@
       <a class="back" href="index.html">All lessons</a>
       <h1>The biggest trade-off</h1>
       <p class="question"><span class="question-label">Testing &amp; Evaluation</span> What is the biggest trade-off you made, and what would you do differently? <span class="question-code">(SE-12-06)</span></p>
-      <p class="meta">Lesson 19. About 8 minutes, or 2 if you only read the numbered lines.</p>
+      <p class="meta">Lesson 19. About 8 minutes, or 2 if you only read the numbered lines.
+        Steps 1 to 5 are the trade-off: what you chose, what you got, what it
+        cost, and the other way. Steps 6 and 7 are what you'd do differently.
+        How searching and offline work is already in
+        <a href="0006-search-click-to-screen.html">lesson 6</a> and
+        <a href="0015-fetch-fails-offline.html">lesson 15</a>, so this lesson
+        only links to them.</p>
     </header>
 
     <figure class="court">
@@ -108,19 +114,21 @@
       <figcaption>Now (1), every search crosses the net and the server filters it in SQL (2), so with the net down a new search can't get over (3). The other way (4) sends all 20 players once and filters them in the browser. The numbers match the steps.</figcaption>
     </figure>
 
-    <section aria-labelledby="answer-heading">
-      <h2 id="answer-heading">The answer</h2>
-      <p>Steps 1 to 5 are the trade-off: what you chose, what you got,
-        what it cost, and the other way. Steps 6 and 7 are what you'd do
-        differently. How searching and offline work is already in
-        <a href="0006-search-click-to-screen.html">lesson 6</a> and
-        <a href="0015-fetch-fails-offline.html">lesson 15</a>, so this lesson
-        only links to them.</p>
-      <div class="toolbar">
-        <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
-        <button class="button" type="button" data-practise aria-pressed="false">Practise: hide the answers</button>
-      </div>
+    <div class="toolbar">
+      <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
+      <button class="button" type="button" data-practise aria-pressed="false">Practise: hide the answers</button>
+    </div>
 
+    <section aria-labelledby="short-heading">
+      <h2 id="short-heading">Short answer</h2>
+      <div class="short-answer">
+        <p class="short-answer-label">About 30 seconds</p>
+        <p class="say">My biggest trade-off was building every page on the server, with a network-first service worker, instead of searching in the browser with JavaScript. I gained fresh rankings, search code in one place, and searching without JavaScript. I gave up offline search: only searches done online first work. Sending all 20 players once would make every search work offline, but the search logic would exist twice. Next time I'd add a proper offline page, read rows by column name, use HTTPS and add Background Sync.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="answer-heading">
+      <h2 id="answer-heading">Full answer</h2>
       <ol class="steps">
         <li class="step" id="step-1">
           <p class="say">A trade-off is when you get one thing by giving up another. My biggest one was building every page on the server with Flask, with a network-first service worker, instead of doing the searching in the browser with JavaScript.</p>

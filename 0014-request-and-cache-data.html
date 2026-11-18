@@ -49,7 +49,12 @@
       <a class="back" href="index.html">All lessons</a>
       <h1>Requesting and caching data</h1>
       <p class="question"><span class="question-label">Back-End Functionality &amp; Data Connections</span> How does the front-end request and cache data? <span class="question-code">(SE-12-02, SE-12-06)</span></p>
-      <p class="meta">Lesson 14. About 6 minutes, or 2 if you only read the numbered lines.</p>
+      <p class="meta">Lesson 14. About 6 minutes, or 2 if you only read the numbered lines.
+        This lesson is the big picture.
+        <a href="0006-search-click-to-screen.html">Lesson 6</a> followed one
+        search in detail and <a href="0012-service-worker-caching.html">lesson 12</a>
+        covered the service worker, so this lesson links back to them instead
+        of repeating them.</p>
     </header>
 
     <figure class="court">
@@ -154,18 +159,21 @@
       <figcaption>The page asks over the net with GETs (1) and the Add me POST (2), which goes straight past the service worker. Finished HTML comes back (3), the worker keeps a copy in the cache (4), and favourites stay in <code>localStorage</code> on your side (5). The numbers match the steps.</figcaption>
     </figure>
 
-    <section aria-labelledby="answer-heading">
-      <h2 id="answer-heading">The answer</h2>
-      <p>This is the big picture.
-        <a href="0006-search-click-to-screen.html">Lesson 6</a> followed one
-        search in detail and <a href="0012-service-worker-caching.html">lesson 12</a>
-        covered the service worker, so this lesson links back to them instead
-        of repeating them.</p>
-      <div class="toolbar">
-        <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
-        <button class="button" type="button" data-practise aria-pressed="false">Practise: hide the answers</button>
-      </div>
+    <div class="toolbar">
+      <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
+      <button class="button" type="button" data-practise aria-pressed="false">Practise: hide the answers</button>
+    </div>
 
+    <section aria-labelledby="short-heading">
+      <h2 id="short-heading">Short answer</h2>
+      <div class="short-answer">
+        <p class="short-answer-label">About 30 seconds</p>
+        <p class="say">The front end asks for pages and searches with normal GET requests, so a search goes in the address. Add me is the one form that saves data, so it sends a POST with the details in the body. Flask answers with finished HTML, not JSON, then sends the CSS, scripts and photos. My service worker saves a copy of every successful GET, for when the server can't be reached. Favourites never reach the server: they're saved as text in the browser.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="answer-heading">
+      <h2 id="answer-heading">Full answer</h2>
       <ol class="steps">
         <li class="step" id="step-1">
           <p class="say">The front end asks for data with normal GET requests. A menu link asks for a page like <code>/about.html</code>, and the search form uses <code>method="get"</code>, so what I pick goes in the query string, like <code>/?search=yu&amp;<wbr>country=China&amp;<wbr>event=&amp;<wbr>sort=</code>. Flask reads it with <code>request.args</code>.</p>

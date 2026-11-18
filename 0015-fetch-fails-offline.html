@@ -42,7 +42,11 @@
       <a class="back" href="index.html">All lessons</a>
       <h1>When a fetch fails offline</h1>
       <p class="question"><span class="question-label">Back-End Functionality &amp; Data Connections</span> What happens if a fetch fails while offline, and how do you reconcile when back online? <span class="question-code">(SE-12-02)</span></p>
-      <p class="meta">Lesson 15. About 10 minutes, or 2 if you only read the numbered lines.</p>
+      <p class="meta">Lesson 15. About 10 minutes, or 2 if you only read the numbered lines.
+        How the service worker saves things is in
+        <a href="0012-service-worker-caching.html">lesson 12</a>. This lesson is
+        about what the user sees when the net is down, and what happens when it
+        comes back.</p>
     </header>
 
     <figure class="court">
@@ -139,17 +143,21 @@
       <figcaption>The net is down. The worker's fetch can't get over it (1), so the page gets a saved copy (2) or the 503 message (3). Add me can't get over either (5). When the net is back, the next request brings a fresh copy (6).</figcaption>
     </figure>
 
-    <section aria-labelledby="answer-heading">
-      <h2 id="answer-heading">The answer</h2>
-      <p>How the service worker saves things is in
-        <a href="0012-service-worker-caching.html">lesson 12</a>. This lesson is
-        about what the user sees when the net is down, and what happens when it
-        comes back.</p>
-      <div class="toolbar">
-        <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
-        <button class="button" type="button" data-practise aria-pressed="false">Practise: hide the answers</button>
-      </div>
+    <div class="toolbar">
+      <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
+      <button class="button" type="button" data-practise aria-pressed="false">Practise: hide the answers</button>
+    </div>
 
+    <section aria-labelledby="short-heading">
+      <h2 id="short-heading">Short answer</h2>
+      <div class="short-answer">
+        <p class="short-answer-label">About 30 seconds</p>
+        <p class="say">Offline, every request still goes to my service worker, but it can't reach the server. If that exact address was saved, the user sees the saved copy, and if not, my own "You are offline" message. Favourites still work because they're stored on the device. The Add me form just fails, and nothing is kept. There's no automatic syncing: back online, the next page gets fresh data and replaces the old copy, so nothing needs merging. Next I'd add Background Sync.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="answer-heading">
+      <h2 id="answer-heading">Full answer</h2>
       <ol class="steps">
         <li class="step" id="step-1">
           <p class="say">Offline, every request still goes to my service worker first. It tries <code>fetch</code> to reach the server, and that fails because there's no connection, so its <code>.catch</code> runs instead of <code>.then</code>.</p>

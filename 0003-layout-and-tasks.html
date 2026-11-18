@@ -210,16 +210,21 @@
       <figcaption>Your home page, top to bottom: the header and menu (1), the form (2), the result count (3), then the player cards (4) with a Favourite button on each (5). The menu leads to the other two pages on the server (6). The numbers match the steps.</figcaption>
     </figure>
 
-    <section aria-labelledby="answer-heading">
-      <h2 id="answer-heading">The answer</h2>
-      <p>Go from the top of the screen down, like you're showing
-        the app. If you can, have it open on
-        <code>http://127.0.0.1:5001</code> and point as you talk.</p>
-      <div class="toolbar">
-        <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
-        <button class="button" type="button" data-practise aria-pressed="false">Practise: hide the answers</button>
-      </div>
+    <div class="toolbar">
+      <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
+      <button class="button" type="button" data-practise aria-pressed="false">Practise: hide the answers</button>
+    </div>
 
+    <section aria-labelledby="short-heading">
+      <h2 id="short-heading">Short answer</h2>
+      <div class="short-answer">
+        <p class="short-answer-label">About 30 seconds</p>
+        <p class="say">Every page shares one header: the logo links home, and the menu has three links. The home page goes heading, form, then cards, and the form follows how people search: name first, then country and event, then sort. The app always shows how many players were found and keeps your choices. Each card has the rank and name near the top, a Favourite star and a BWF profile button. Add me and About are simple, and most tasks take one or two clicks.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="answer-heading">
+      <h2 id="answer-heading">Full answer</h2>
       <ol class="steps">
         <li class="step" id="step-1">
           <p class="say">Every page starts with the same header. The logo and the title Shuttle Stars are one link back to the home page, like on most websites. Next to it is the menu with just three links: Catalogue, Add me and About.</p>
@@ -654,6 +659,9 @@ Back to the catalogue</code></pre>
       <h2 id="say-heading">Say it out loud</h2>
       <p>Press "Practise: hide the answers" at the top, then say each step
         out loud. Click a blurred line to check it.</p>
+      <p>Go from the top of the screen down, like you're showing the app.
+        If you can, have it open on <code>http://127.0.0.1:5001</code> and
+        point as you talk.</p>
       <p>If they ask you to show it, open the home page and point from the
         top down: menu, form, count, cards. Star a player and tick "Show
         favourites only", then click Add me and About. After that, open

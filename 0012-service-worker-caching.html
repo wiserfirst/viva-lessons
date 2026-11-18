@@ -624,6 +624,11 @@ self.addEventListener("install", function (event) {
       <h2 id="say-heading">Say it out loud</h2>
       <p>Press "Practise: hide the answers" at the top, then say each step
         out loud. Click a blurred line to check it.</p>
+      <p>If they ask you to show it, open <code>static/js/serviceworker.js</code>
+        and scroll down through it: <code>CACHE_NAME</code> and the list of
+        files at the top, then the <code>install</code>, <code>activate</code>
+        and <code>fetch</code> listeners in that order, one for each part of
+        your answer.</p>
       <label class="check">
         <input type="checkbox" data-done-lesson="0012">
         I can say this answer without looking

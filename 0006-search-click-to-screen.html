@@ -34,7 +34,9 @@
       <a class="back" href="index.html">All lessons</a>
       <h1>One search, from click to screen</h1>
       <p class="question"><span class="question-label">Programming Structures &amp; Code Organisation</span> Walk me through a single user action (e.g., “search”) from click to pixels on screen. Which modules/functions run, in what order?</p>
-      <p class="meta">Lesson 6. About 10 minutes, or 2 if you only read the numbered lines.</p>
+      <p class="meta">Lesson 6. About 10 minutes, or 2 if you only read the numbered lines.
+        The example is a real search: <code>yu</code>, with Country set to
+        China.</p>
     </header>
 
     <figure class="court">
@@ -111,15 +113,21 @@
       <figcaption>Your search is a rally. The request goes over the net (the network) along the top, and the response comes back along the bottom. The numbers match the steps.</figcaption>
     </figure>
 
-    <section aria-labelledby="answer-heading">
-      <h2 id="answer-heading">The answer</h2>
-      <p>The example is a real search: <code>yu</code>, with
-        Country set to China.</p>
-      <div class="toolbar">
-        <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
-        <button class="button" type="button" data-practise aria-pressed="false">Practise: hide the answers</button>
-      </div>
+    <div class="toolbar">
+      <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
+      <button class="button" type="button" data-practise aria-pressed="false">Practise: hide the answers</button>
+    </div>
 
+    <section aria-labelledby="short-heading">
+      <h2 id="short-heading">Short answer</h2>
+      <div class="short-answer">
+        <p class="short-answer-label">About 30 seconds</p>
+        <p class="say">I type part of a name, pick China and click Search. The form uses GET, so the browser puts my choices in the address. My service worker is network first, so it passes the request to the server. Flask runs my home page function, which reads the values and asks the database for matching players. The template turns the two matching players into cards. The service worker saves a copy on the way back, then the browser fills in my stars and paints the cards.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="answer-heading">
+      <h2 id="answer-heading">Full answer</h2>
       <ol class="steps">
         <li class="step" id="step-1">
           <p class="say">I type <code>yu</code> in the search box, pick China and click Search. The form uses method="get", so the browser puts the values in the address and sends a GET request for <code>/?search=yu&amp;<wbr>country=China&amp;<wbr>event=&amp;<wbr>sort=</code>.</p>

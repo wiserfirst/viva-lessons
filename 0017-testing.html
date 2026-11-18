@@ -52,7 +52,11 @@
       <a class="back" href="index.html">All lessons</a>
       <h1>Testing and what it found</h1>
       <p class="question"><span class="question-label">Testing &amp; Evaluation</span> Describe the tests you performed. What issues did they uncover? <span class="question-code">(SE-12-08)</span></p>
-      <p class="meta">Lesson 17. About 10 minutes, or 2 if you only read the numbered lines.</p>
+      <p class="meta">Lesson 17. About 10 minutes, or 2 if you only read the numbered lines.
+        Each step shows the real rows from your testing log
+        (<code>working_documents/testing_log.md</code>). This lesson is about
+        the tests and what they found. How you fixed each problem is in
+        <a href="0018-refining-after-testing.html">lesson 18</a>.</p>
     </header>
 
     <figure class="court">
@@ -120,17 +124,21 @@
       <figcaption>Each kind of test sits on the side of the court it checks. Steps 1 to 3 test what the server sends back, step 4 tests what happens when the net is down, and steps 5 to 7 test what the browser shows. The numbers match the steps.</figcaption>
     </figure>
 
-    <section aria-labelledby="answer-heading">
-      <h2 id="answer-heading">The answer</h2>
-      <p>Each step shows the real rows from your testing log
-        (<code>working_documents/testing_log.md</code>). This lesson is about
-        the tests and what they found. How you fixed each problem is in
-        <a href="0018-refining-after-testing.html">lesson 18</a>.</p>
-      <div class="toolbar">
-        <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
-        <button class="button" type="button" data-practise aria-pressed="false">Practise: hide the answers</button>
-      </div>
+    <div class="toolbar">
+      <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
+      <button class="button" type="button" data-practise aria-pressed="false">Practise: hide the answers</button>
+    </div>
 
+    <section aria-labelledby="short-heading">
+      <h2 id="short-heading">Short answer</h2>
+      <div class="short-answer">
+        <p class="short-answer-label">About 30 seconds</p>
+        <p class="say">I planned my tests as tables in a testing log, with the expected and actual result for each. Functional tests on search, filters, sort and favourites all passed. The Add me form handled normal, boundary and invalid data, and SQL injection attempts failed. Offline testing found the worst bugs, in the service worker. At phone width the menu scrolled sideways. The validators found small HTML and CSS issues, and Lighthouse gave 100, but a keyboard check found every Favourite button had the same name.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="answer-heading">
+      <h2 id="answer-heading">Full answer</h2>
       <ol class="steps">
         <li class="step" id="step-1">
           <p class="say">I planned my tests as test tables in a testing log: what I'm testing, the input, what should happen, what really happened, and pass or fail. First I did functional tests on search, the filters, sort and favourites. For example, Japan with Women's singles should give 3 players, and it did.</p>
@@ -470,7 +478,7 @@ it scrolled sideways and "About" was cut off</code></pre>
         </li>
 
         <li class="step" id="step-7">
-          <p class="say">Lighthouse gave 100 for Performance, Accessibility and Best practices on the home, Add me and About pages. It can only check part of accessibility, so there was also a keyboard check: Tab through the whole home page and read what each button is called. That found every Favourite button was just called "Favourite", so a screen reader user couldn't tell them apart.</p>
+          <p class="say">Lighthouse gave 100 for Performance, Accessibility and Best practices on the home, Add me and About pages. It can only check part of accessibility, so there was also a keyboard check: tabbing through the whole home page and reading what each button is called. That found every Favourite button was just called "Favourite", so a screen reader user couldn't tell them apart.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">

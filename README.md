@@ -148,10 +148,9 @@ Structure:
 
 ## Status
 
-- Lessons 1 and 12 have the current layout (buttons, Short answer, Full
-  answer). Lessons 2 to 11 and 13 to 21 still have the older single "The
-  answer" section, sometimes with an intro line that talks to the student,
-  and no short answer yet.
+- Lessons 1 to 21 have the current layout (buttons, Short answer, Full
+  answer). Lessons 20 and 21 are follow-ups made of separate questions, so
+  their Short answer has one box per topic.
 - Lesson 22 (dot points) has its own layout and does not need a short
   answer.
 

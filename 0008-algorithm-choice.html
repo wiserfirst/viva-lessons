@@ -55,7 +55,12 @@
       <a class="back" href="index.html">All lessons</a>
       <h1>Building the query step by step</h1>
       <p class="question"><span class="question-label">Programming Structures &amp; Code Organisation</span> Give an example where you chose an algorithmic approach over a simpler one. Why? <span class="question-code">(SE-12-02)</span></p>
-      <p class="meta">Lesson 8. About 10 minutes, or 2 if you only read the numbered lines.</p>
+      <p class="meta">Lesson 8. About 10 minutes, or 2 if you only read the numbered lines.
+        You saw <code>listPlayers()</code> run once in
+        <a href="0006-search-click-to-screen.html#step-4">lesson 6, step 4</a>.
+        This lesson is about why it's built that way. The example is a real
+        filter: Country Japan, Event Women's singles, Sort by Youngest first,
+        with the name box left empty.</p>
     </header>
 
     <figure class="court">
@@ -134,18 +139,21 @@
       <figcaption>Each form box becomes its own piece of the query. The name search is always there, the dashed pieces are only added if you picked them (3), and the sort is looked up in <code>SORT_OPTIONS</code> (5). The numbers match the steps.</figcaption>
     </figure>
 
-    <section aria-labelledby="answer-heading">
-      <h2 id="answer-heading">The answer</h2>
-      <p>You saw <code>listPlayers()</code> run once in
-        <a href="0006-search-click-to-screen.html#step-4">lesson 6, step 4</a>.
-        This lesson is about why it's built that way. The example is a real
-        filter: Country Japan, Event Women's singles, Sort by Youngest first,
-        with the name box left empty.</p>
-      <div class="toolbar">
-        <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
-        <button class="button" type="button" data-practise aria-pressed="false">Practise: hide the answers</button>
-      </div>
+    <div class="toolbar">
+      <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
+      <button class="button" type="button" data-practise aria-pressed="false">Practise: hide the answers</button>
+    </div>
 
+    <section aria-labelledby="short-heading">
+      <h2 id="short-heading">Short answer</h2>
+      <div class="short-answer">
+        <p class="short-answer-label">About 30 seconds</p>
+        <p class="say">The simpler way was one fixed query, like the tutorial's. But partial matching breaks the filters: Men's singles also matches Women's singles, giving 20 players, not 10. So I build it step by step: the name search is always there, and an if statement adds each filter and its value only when it's picked. Sorting uses a dictionary that's also a whitelist, so typed text never becomes SQL. The cost is the full query isn't in one place, so I tested full versions separately.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="answer-heading">
+      <h2 id="answer-heading">Full answer</h2>
       <ol class="steps">
         <li class="step" id="step-1">
           <p class="say">The simpler way is what the tutorial taught: one fixed query that never changes. The tutorial's <code>listExtension()</code> just runs <code>SELECT * FROM extension</code>, and my first <code>listPlayers()</code> was the same, one query that always got all 20 players.</p>

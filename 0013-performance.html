@@ -146,15 +146,21 @@
       <figcaption>What crosses the net for the first screen on a phone: the page with the cards already in it (7), small CSS and scripts (6), and only 3 of the 20 photos (4). No font file crosses at all. The numbers match the steps.</figcaption>
     </figure>
 
-    <section aria-labelledby="answer-heading">
-      <h2 id="answer-heading">The answer</h2>
-      <p>Steps 1 and 2 are the metrics (what you measured), and steps
-        3 to 7 are the techniques (what you did to keep it fast).</p>
-      <div class="toolbar">
-        <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
-        <button class="button" type="button" data-practise aria-pressed="false">Practise: hide the answers</button>
-      </div>
+    <div class="toolbar">
+      <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
+      <button class="button" type="button" data-practise aria-pressed="false">Practise: hide the answers</button>
+    </div>
 
+    <section aria-labelledby="short-heading">
+      <h2 id="short-heading">Short answer</h2>
+      <div class="short-answer">
+        <p class="short-answer-label">About 30 seconds</p>
+        <p class="say">I measured with Lighthouse in Chrome, and my three pages all scored 100 for performance on a simulated phone. The biggest thing on screen appeared in 1.2 seconds, with no layout shift, and nothing froze the page. To keep it fast, the photos are small and only download when they're near the screen, and each one has a space saved, so nothing jumps. There's no framework or font file, and the server sends the cards ready-made, with my scripts at the end.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="answer-heading">
+      <h2 id="answer-heading">Full answer</h2>
       <ol class="steps">
         <li class="step" id="step-1">
           <p class="say">I measured performance with Lighthouse, which is built into Chrome DevTools. On a simulated phone, my Home, Add me and About pages all scored 100 for Performance, and Home scored 100 on desktop too.</p>
@@ -556,6 +562,9 @@ pixelHeight: <mark>400</mark></code></pre>
       <h2 id="say-heading">Say it out loud</h2>
       <p>Press "Practise: hide the answers" at the top, then say each step
         out loud. Click a blurred line to check it.</p>
+      <p>The question is about metrics and techniques, so cover them in that
+        order: steps 1 and 2 are the metrics (what you measured), and steps
+        3 to 7 are the techniques (what you did to keep it fast).</p>
       <p>If they ask you to show it, open DevTools, go to the Lighthouse tab,
         pick Mobile and click Analyze page load. For lazy loading, open the
         Network tab, click Img, make the window phone-sized and reload: only

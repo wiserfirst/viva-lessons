@@ -49,7 +49,11 @@
       <a class="back" href="index.html">All lessons</a>
       <h1>Keeping it safe</h1>
       <p class="question"><span class="question-label">Likely follow-up, not one of the 19</span> How does your app keep users and their data safe?</p>
-      <p class="meta">Lesson 20. About 10 minutes, or 2 if you only read the numbered lines.</p>
+      <p class="meta">Lesson 20. About 10 minutes, or 2 if you only read the numbered lines.
+        Steps 1 to 4 follow what someone types: checked on the way in, stored
+        safely, shown safely on the way back. Steps 5 to 8 are about running
+        it as a real website. Teachers often ask just one part, like "What
+        stops XSS?", so each line also works on its own.</p>
     </header>
 
     <figure class="court">
@@ -137,17 +141,25 @@
       <figcaption>Each defence sits where it does its job. What you type is checked on the server (1) and goes into the database through placeholders (2). On the way back, Jinja escapes it (3) and the browser's CSP only runs your own scripts (4). HTTPS (5) would lock the net itself. The numbers match the steps.</figcaption>
     </figure>
 
-    <section aria-labelledby="answer-heading">
-      <h2 id="answer-heading">The answer</h2>
-      <p>Steps 1 to 4 follow what someone types: checked on the way
-        in, stored safely, shown safely on the way back. Steps 5 to 8 are about
-        running it as a real website. Teachers often ask just one part, like
-        "What stops XSS?", so each line also works on its own.</p>
-      <div class="toolbar">
-        <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
-        <button class="button" type="button" data-practise aria-pressed="false">Practise: hide the answers</button>
-      </div>
+    <div class="toolbar">
+      <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
+      <button class="button" type="button" data-practise aria-pressed="false">Practise: hide the answers</button>
+    </div>
 
+    <section aria-labelledby="short-heading">
+      <h2 id="short-heading">Short answer</h2>
+      <div class="short-answer">
+        <p class="short-answer-label">What someone types, about 30 seconds</p>
+        <p class="say">When someone joins on Add me, my server checks the input itself: the name can't be empty or over 50 characters, and the email has to match a pattern. The browser checks too, but anyone can switch that off. Then the values go into the database through placeholders, which stops SQL injection. When a page shows something a user typed, Jinja escapes it, which stops XSS. As a second layer, my Content Security Policy only runs script files from my own site.</p>
+      </div>
+      <div class="short-answer">
+        <p class="short-answer-label">Running it as a real website, about 30 seconds</p>
+        <p class="say">A real website would need HTTPS. Asymmetric encryption is used just to share a secret key, then faster symmetric encryption takes over, and a certificate proves the server really is that site. My app has no logins because everything is public, but an owner login would store the password salted and hashed. Its cookie would need flags so it only goes over HTTPS and JavaScript can't read it. And I'd turn debug mode off, because it shows my code on error pages.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="answer-heading">
+      <h2 id="answer-heading">Full answer</h2>
       <ol class="steps">
         <li class="step" id="step-1">
           <p class="say">When someone joins on Add me, <code>add()</code> in <code>main.py</code> checks the input on the server. It strips spaces, the name can't be empty or over 50 characters, the email has to match a pattern, and it's turned into lower case. The browser checks too, but anyone can switch that off, so the server never trusts what it gets.</p>

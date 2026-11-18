@@ -49,7 +49,9 @@
       <a class="back" href="index.html">All lessons</a>
       <h1>How the code is organised</h1>
       <p class="question"><span class="question-label">Programming Structures &amp; Code Organisation</span> How have you structured your code to support maintainability? <span class="question-code">(SE-12-02)</span></p>
-      <p class="meta">Lesson 7. About 8 minutes, or 2 if you only read the numbered lines.</p>
+      <p class="meta">Lesson 7. About 8 minutes, or 2 if you only read the numbered lines.
+        Every step is one thing you did so the code is easier to fix or
+        change later.</p>
     </header>
 
     <figure class="court">
@@ -146,15 +148,21 @@
       <figcaption>Three parts, one job each (1). <code>database_manager.py</code> gets the data (3), <code>main.py</code> passes it to the templates, and the templates, all built on one layout, make the page (2). The numbers match the steps.</figcaption>
     </figure>
 
-    <section aria-labelledby="answer-heading">
-      <h2 id="answer-heading">The answer</h2>
-      <p>Every step is one thing you did so the code is easier to fix
-        or change later.</p>
-      <div class="toolbar">
-        <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
-        <button class="button" type="button" data-practise aria-pressed="false">Practise: hide the answers</button>
-      </div>
+    <div class="toolbar">
+      <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
+      <button class="button" type="button" data-practise aria-pressed="false">Practise: hide the answers</button>
+    </div>
 
+    <section aria-labelledby="short-heading">
+      <h2 id="short-heading">Short answer</h2>
+      <div class="short-answer">
+        <p class="short-answer-label">About 30 seconds</p>
+        <p class="say">I split the code into three parts using MVC, so each has one job: the model has the SQL, the templates are the view, and the controller connects them. Every page extends one layout, so the menu is written once. Each query is its own function, so I can fix one alone. Values that might change are set once at the top. My comments explain why, my names say what things do, and I kept a README, an SQL log and a Git history.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="answer-heading">
+      <h2 id="answer-heading">Full answer</h2>
       <ol class="steps">
         <li class="step" id="step-1">
           <p class="say">I split the code into three parts, using a pattern called MVC, so each part has one job. <code>database_manager.py</code> is the model and has all the SQL. The <code>templates</code> folder is the view, the HTML. <code>main.py</code> is the controller: its routes get the data from the model and pass it to the view. So to change a query I open one file, and to change how a page looks I open another.</p>

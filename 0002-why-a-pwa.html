@@ -47,7 +47,9 @@
       <a class="back" href="index.html">All lessons</a>
       <h1>Why a PWA</h1>
       <p class="question"><span class="question-label">Concept, Planning &amp; Rationale</span> Why is a PWA an appropriate solution over a native app or standard website? <span class="question-code">(SE-12-03, SE-12-06)</span></p>
-      <p class="meta">Lesson 2. About 8 minutes, or 2 if you only read the numbered lines.</p>
+      <p class="meta">Lesson 2. About 8 minutes, or 2 if you only read the numbered lines.
+        Steps 2 to 4 compare your app with a native app, and steps 5 and 6
+        compare it with a normal website.</p>
     </header>
 
     <figure class="court">
@@ -146,15 +148,21 @@
       <figcaption>Your app is a website with two extras. One code base reaches every device (2) with no app store (3), and updates come over the net (4). The manifest puts it on the home screen (5), and the service worker's cache keeps it working offline (6). The numbers match the steps.</figcaption>
     </figure>
 
-    <section aria-labelledby="answer-heading">
-      <h2 id="answer-heading">The answer</h2>
-      <p>Steps 2 to 4 compare your app with a native app, and steps 5
-        and 6 compare it with a normal website.</p>
-      <div class="toolbar">
-        <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
-        <button class="button" type="button" data-practise aria-pressed="false">Practise: hide the answers</button>
-      </div>
+    <div class="toolbar">
+      <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
+      <button class="button" type="button" data-practise aria-pressed="false">Practise: hide the answers</button>
+    </div>
 
+    <section aria-labelledby="short-heading">
+      <h2 id="short-heading">Short answer</h2>
+      <div class="short-answer">
+        <p class="short-answer-label">About 30 seconds</p>
+        <p class="say">A native app is built for one kind of phone and comes from an app store, while a normal website needs the internet every time. A PWA is a website with a manifest and a service worker, so it gets the best of both. I write it once for every device, with no store approval, and updates arrive on the next online visit. It also installs with its own icon and works offline. That suits a catalogue, which needs no camera or Bluetooth.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="answer-heading">
+      <h2 id="answer-heading">Full answer</h2>
       <ol class="steps">
         <li class="step" id="step-1">
           <p class="say">A native app is built for one kind of phone and installed from an app store. A normal website runs in the browser and needs the internet every time. A PWA is a website with two extra files, a manifest and a service worker, so it gets the good parts of both. That's what I built.</p>

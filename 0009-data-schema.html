@@ -48,7 +48,9 @@
       <a class="back" href="index.html">All lessons</a>
       <h1>Your data schema</h1>
       <p class="question"><span class="question-label">Data Model, Database &amp; Queries</span> Explain your data schema (tables, fields, relationships) and why it fits your catalogue. <span class="question-code">(SE-12-06)</span></p>
-      <p class="meta">Lesson 9. About 10 minutes, or 2 if you only read the numbered lines.</p>
+      <p class="meta">Lesson 9. About 10 minutes, or 2 if you only read the numbered lines.
+        The example player is Akane Yamaguchi, the women's singles number 2
+        from Japan.</p>
     </header>
 
     <figure class="court">
@@ -134,15 +136,21 @@
       <figcaption>Three tables live on the server. Each player row becomes a card (1), player links to country by <code>country_id</code> (3), and the country table fills the drop-down (4). The numbers match the steps.</figcaption>
     </figure>
 
-    <section aria-labelledby="answer-heading">
-      <h2 id="answer-heading">The answer</h2>
-      <p>The example player is Akane Yamaguchi, the women's singles
-        number 2 from Japan.</p>
-      <div class="toolbar">
-        <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
-        <button class="button" type="button" data-practise aria-pressed="false">Practise: hide the answers</button>
-      </div>
+    <div class="toolbar">
+      <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
+      <button class="button" type="button" data-practise aria-pressed="false">Practise: hide the answers</button>
+    </div>
 
+    <section aria-labelledby="short-heading">
+      <h2 id="short-heading">Short answer</h2>
+      <div class="short-answer">
+        <p class="short-answer-label">About 30 seconds</p>
+        <p class="say">My database has three tables: players, countries and the mailing list, and each player row becomes a card. Every table has a primary key, a number unique to each row, so my stars save that number. Each player links to one country with a foreign key, a one-to-many link, so each country's name is stored once. Ranks are whole numbers and birth dates are year-month-day text, so both sort properly. Rules stop empty fields and repeat emails, and photos are stored as file paths.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="answer-heading">
+      <h2 id="answer-heading">Full answer</h2>
       <ol class="steps">
         <li class="step" id="step-1">
           <p class="say">My database, <code>data_source.db</code>, has three tables. <code>player</code> has one row for each of the 20 players, and each row becomes one card on the home page. <code>country</code> has the 10 countries, and <code>contact_list</code> holds the people who join the mailing list on Add me.</p>

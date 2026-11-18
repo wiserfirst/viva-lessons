@@ -47,7 +47,10 @@
       <a class="back" href="index.html">All lessons</a>
       <h1>Two ways to query</h1>
       <p class="question"><span class="question-label">Data Model, Database &amp; Queries</span> Demonstrate two different query methods and the SQL behind them. <span class="question-code">(SE-12-02, SE-12-08)</span></p>
-      <p class="meta">Lesson 10. About 10 minutes, or 2 if you only read the numbered lines.</p>
+      <p class="meta">Lesson 10. About 10 minutes, or 2 if you only read the numbered lines.
+        The examples are real: a search for <code>yu</code> with Country set
+        to China, and Sam joining the mailing list as
+        <code>fan@example.com</code>.</p>
     </header>
 
     <figure class="court">
@@ -148,16 +151,21 @@
       <figcaption>Two kinds of query. The search reads rows from player and country (2), and the drop-down count comes from country (4). Add me writes a new row into contact_list (5). The numbers match the steps.</figcaption>
     </figure>
 
-    <section aria-labelledby="answer-heading">
-      <h2 id="answer-heading">The answer</h2>
-      <p>The examples are real: a search for <code>yu</code> with
-        Country set to China, and Sam joining the mailing list as
-        <code>fan@example.com</code>.</p>
-      <div class="toolbar">
-        <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
-        <button class="button" type="button" data-practise aria-pressed="false">Practise: hide the answers</button>
-      </div>
+    <div class="toolbar">
+      <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
+      <button class="button" type="button" data-practise aria-pressed="false">Practise: hide the answers</button>
+    </div>
 
+    <section aria-labelledby="short-heading">
+      <h2 id="short-heading">Short answer</h2>
+      <div class="short-answer">
+        <p class="short-answer-label">About 30 seconds</p>
+        <p class="say">My two query methods are a read and a write. The search reads players, adds each one's country name and sorts them by world ranking. It keeps names that contain the typed text, but the country and event filters must match exactly. The Country drop-down groups players by country and counts them, like Japan (4). Add me inserts a new row and saves it, and a repeated email is refused with a clear message. Every value goes in a placeholder, which stops SQL injection.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="answer-heading">
+      <h2 id="answer-heading">Full answer</h2>
       <ol class="steps">
         <li class="step" id="step-1">
           <p class="say">My two query methods are a <code>SELECT</code> and an <code>INSERT</code>. The search on the home page uses <code>SELECT</code> to read players from the database, and the Add me form uses <code>INSERT</code> to write a new row into the mailing list. All my SQL lives in <code>database_manager.py</code>.</p>

@@ -72,7 +72,9 @@
       <a class="back" href="index.html">All lessons</a>
       <h1>Small screens and offline</h1>
       <p class="question"><span class="question-label">Interface Design, Usability &amp; Accessibility</span> How did you ensure the UI remains usable on small screens and offline? <span class="question-code">(SE-12-03, SE-12-06)</span></p>
-      <p class="meta">Lesson 5. About 8 minutes, or 2 if you only read the numbered lines.</p>
+      <p class="meta">Lesson 5. About 8 minutes, or 2 if you only read the numbered lines.
+        Steps 1 to 5 are small screens, which is most of the answer. Steps 6
+        and 7 are offline, and only cover what the user sees.</p>
     </header>
 
     <figure class="court">
@@ -178,15 +180,21 @@
       <figcaption>The same <code>style.css</code> crosses the net to every screen. The laptop fits three columns of cards (2), the phone fits one with the menu stacked (3), and the cache keeps pages for when the net is down (6). The numbers match the steps.</figcaption>
     </figure>
 
-    <section aria-labelledby="answer-heading">
-      <h2 id="answer-heading">The answer</h2>
-      <p>Steps 1 to 5 are small screens, which is most of the answer.
-        Steps 6 and 7 are offline, and only cover what the user sees.</p>
-      <div class="toolbar">
-        <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
-        <button class="button" type="button" data-practise aria-pressed="false">Practise: hide the answers</button>
-      </div>
+    <div class="toolbar">
+      <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
+      <button class="button" type="button" data-practise aria-pressed="false">Practise: hide the answers</button>
+    </div>
 
+    <section aria-labelledby="short-heading">
+      <h2 id="short-heading">Short answer</h2>
+      <div class="short-answer">
+        <p class="short-answer-label">About 30 seconds</p>
+        <p class="say">Every page tells a phone to use its real screen width. The cards sit in a grid that fits as many columns as there's room for: three on a laptop, two on a tablet, one on a phone. At 600px or less, the menu and form stack into one column. Relative sizes keep photos square, and I tested four widths with no sideways scrolling. Offline, saved pages, past searches and favourites still work, and a new search shows my offline message.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="answer-heading">
+      <h2 id="answer-heading">Full answer</h2>
       <ol class="steps">
         <li class="step" id="step-1">
           <p class="say">Every page gets the viewport meta tag from <code>layout.html</code>. It tells a phone to make the page as wide as its screen. Without it, a phone pretends to be a desktop about 980px wide and shrinks the whole page, so the text is tiny.</p>
