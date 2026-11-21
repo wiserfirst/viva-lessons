@@ -178,12 +178,6 @@ mark {
 
 /* ---------- Lesson header ---------- */
 
-.back {
-  display: inline-block;
-  font-size: 0.95rem;
-  margin-bottom: 1.5rem;
-}
-
 .lesson-head .meta {
   color: var(--ink-soft);
   margin-top: 0.75rem;
@@ -727,22 +721,53 @@ h3 + .course-list {
   white-space: nowrap;
 }
 
+/* Sidebar icon, pinned to the top-left corner of the window so it stays
+   in reach while scrolling. On wider windows it sits in the empty margin
+   beside the text; on phones it can cover the start of a line, so it has
+   a solid background. The 44px box is the tap target. */
 .lesson-nav-toggle {
-  font: inherit;
-  font-size: 0.95rem;
-  font-weight: 700;
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 18;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
   color: var(--court-strong);
-  background: none;
-  border: 2px solid currentColor;
-  border-radius: 999px;
-  padding: 0.2rem 0.9rem;
-  min-height: 44px;
-  margin-left: 1rem;
+  background: var(--paper);
+  border: 0;
+  border-radius: var(--radius-small);
   cursor: pointer;
+}
+
+/* Clear the icon at the top of the page. */
+.has-lesson-nav .page {
+  padding-top: 3.5rem;
+}
+
+/* When the margin beside the text is wide enough, the icon sits at its
+   right edge, level with the lesson title. The text's left edge is half
+   the leftover width plus the page's 1rem padding. */
+@media (min-width: 57rem) {
+  .lesson-nav-toggle {
+    top: 2.1rem;
+    left: calc((100vw - var(--measure)) / 2 + 1rem - 44px - 1.25rem);
+  }
+
+  .has-lesson-nav .page {
+    padding-top: 2rem;
+  }
 }
 
 .lesson-nav-toggle:hover {
   background: var(--court-tint);
+}
+
+.lesson-nav-home::before {
+  content: "\2190\00a0" / "";
 }
 
 .lesson-nav {
@@ -897,8 +922,7 @@ h3 + .course-list {
 
   .lesson-nav-toggle,
   .lesson-nav-close,
-  .lesson-nav-backdrop,
-  .has-lesson-nav .lesson-head .back {
+  .lesson-nav-backdrop {
     display: none;
   }
 

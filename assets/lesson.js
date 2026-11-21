@@ -194,44 +194,44 @@
   // when a lesson is added or moved.
   var LESSON_GROUPS = [
     ["Concept, Planning & Rationale", [
-      ["0001-problem-and-users.html", "The problem and who it's for"],
-      ["0002-why-a-pwa.html", "Why a PWA"]
+      ["0001-problem-and-users.html", "What problem it solves, and for whom"],
+      ["0002-why-a-pwa.html", "Why a PWA over a native app or website"]
     ]],
     ["Interface Design, Usability & Accessibility", [
-      ["0003-layout-and-tasks.html", "The layout and main tasks"],
+      ["0003-layout-and-tasks.html", "UI layout and the main user tasks"],
       ["0004-accessibility.html", "Accessibility guidelines"],
-      ["0005-small-screens-offline.html", "Small screens and offline"]
+      ["0005-small-screens-offline.html", "Usable on small screens and offline"]
     ]],
     ["Programming Structures & Code Organisation", [
-      ["0006-search-click-to-screen.html", "One search, from click to screen"],
-      ["0007-code-structure.html", "How the code is organised"],
-      ["0008-algorithm-choice.html", "Building the query step by step"]
+      ["0006-search-click-to-screen.html", "One action (search) from click to pixels"],
+      ["0007-code-structure.html", "Code structure for maintainability"],
+      ["0008-algorithm-choice.html", "An algorithmic approach over a simpler one"]
     ]],
     ["Data Model, Database & Queries", [
-      ["0009-data-schema.html", "Your data schema"],
-      ["0010-two-query-methods.html", "Two ways to query"]
+      ["0009-data-schema.html", "Data schema: tables, fields, relationships"],
+      ["0010-two-query-methods.html", "Two query methods and their SQL"]
     ]],
     ["Core PWA Considerations", [
-      ["0011-manifest-install.html", "The manifest and installing"],
-      ["0012-service-worker-caching.html", "How the service worker caches"],
-      ["0013-performance.html", "Making it fast"]
+      ["0011-manifest-install.html", "manifest.json and installability"],
+      ["0012-service-worker-caching.html", "Service worker caching"],
+      ["0013-performance.html", "Performance metrics and techniques"]
     ]],
     ["Back-End Functionality & Data Connections", [
-      ["0014-request-and-cache-data.html", "Requesting and caching data"],
-      ["0015-fetch-fails-offline.html", "When a fetch fails offline"],
-      ["0016-tools-and-libraries.html", "Tools and libraries"]
+      ["0014-request-and-cache-data.html", "How the front-end requests and caches data"],
+      ["0015-fetch-fails-offline.html", "Fetch fails offline, reconcile when online"],
+      ["0016-tools-and-libraries.html", "Tools and libraries, and why over alternatives"]
     ]],
     ["Testing & Evaluation", [
-      ["0017-testing.html", "Testing and what it found"],
-      ["0018-refining-after-testing.html", "Changes after testing"],
-      ["0019-biggest-trade-off.html", "The biggest trade-off"]
+      ["0017-testing.html", "Tests performed and issues uncovered"],
+      ["0018-refining-after-testing.html", "Iterative refinement from testing and feedback"],
+      ["0019-biggest-trade-off.html", "Biggest trade-off, and what you'd do differently"]
     ]],
     ["Follow-up questions", [
-      ["0020-security.html", "Keeping it safe"],
-      ["0021-beyond-the-app.html", "Beyond the app"]
+      ["0020-security.html", "Keeping users and their data safe"],
+      ["0021-beyond-the-app.html", "Privacy, growing bigger, version control"]
     ]],
     ["Before the viva", [
-      ["0022-dot-points.html", "Your dot points"]
+      ["0022-dot-points.html", "Your 10 dot points"]
     ]]
   ];
 
@@ -246,11 +246,15 @@
     return node;
   }
 
-  // Only lesson pages get the list: they have an "All lessons" link at the
-  // top. The index page is the list itself.
-  var back = document.querySelector(".lesson-head .back");
-  if (back) {
-    var here = location.pathname.split("/").pop();
+  // Only lesson pages (files named in LESSON_GROUPS) get the list. The index
+  // page is the list itself.
+  var here = location.pathname.split("/").pop();
+  var isLesson = LESSON_GROUPS.some(function (group) {
+    return group[1].some(function (lesson) {
+      return lesson[0] === here;
+    });
+  });
+  if (isLesson) {
     var doneLessons = loadDone();
 
     var nav = el("nav", "lesson-nav");
@@ -258,7 +262,7 @@
     nav.setAttribute("aria-label", "Lessons");
 
     var navTop = el("div", "lesson-nav-top");
-    var home = el("a", "lesson-nav-home", "All lessons");
+    var home = el("a", "lesson-nav-home", "Back to index");
     home.href = "index.html";
     var closeButton = el("button", "lesson-nav-close", "×");
     closeButton.type = "button";
@@ -297,15 +301,22 @@
       nav.appendChild(list);
     });
 
-    var toggle = el("button", "lesson-nav-toggle", "Lessons");
+    // A sidebar icon: a window with its left panel filled in.
+    var toggle = el("button", "lesson-nav-toggle");
     toggle.type = "button";
+    toggle.setAttribute("aria-label", "Lesson list");
     toggle.setAttribute("aria-controls", "lesson-nav");
     toggle.setAttribute("aria-expanded", "false");
-    back.insertAdjacentElement("afterend", toggle);
-
+    toggle.innerHTML =
+      '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">' +
+      '<rect x="3" y="4" width="18" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/>' +
+      '<rect x="4" y="5" width="6" height="14" rx="1" fill="currentColor"/>' +
+      "</svg>";
     var backdrop = el("div", "lesson-nav-backdrop");
     backdrop.hidden = true;
 
+    // Body order: nav, backdrop, toggle, then the page.
+    document.body.insertBefore(toggle, document.body.firstChild);
     document.body.insertBefore(backdrop, document.body.firstChild);
     document.body.insertBefore(nav, document.body.firstChild);
     document.body.classList.add("has-lesson-nav");
