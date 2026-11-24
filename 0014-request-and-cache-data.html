@@ -48,17 +48,19 @@
     <header class="lesson-head">
       <h1>How the front-end requests and caches data</h1>
       <p class="question"><span class="question-label">Back-End Functionality &amp; Data Connections</span> How does the front-end request and cache data? <span class="question-code">(SE-12-02, SE-12-06)</span></p>
-      <p class="meta">Lesson 14. About 6 minutes, or 2 if you only read the numbered lines.
-        This lesson is the big picture.
-        <a href="0006-search-click-to-screen.html">Lesson 6</a> followed one
-        search in detail and <a href="0012-service-worker-caching.html">lesson 12</a>
-        covered the service worker, so this lesson links back to them instead
-        of repeating them.</p>
+      <p class="meta">Lesson 14. About 8 minutes, or 2 if you only read the numbered lines.
+        The example is the same search as
+        <a href="0010-two-query-methods.html">lesson 10</a>: <code>al</code>
+        with France picked. Steps 1 to 4 are the request and steps 5 to 7
+        are the caching.
+        <a href="0012-service-worker-caching.html">Lesson 12</a> covered the
+        whole service worker, so this lesson links back to it instead of
+        repeating it.</p>
     </header>
 
     <figure class="court">
       <svg viewBox="0 0 640 368" role="img" aria-labelledby="court-title">
-        <title id="court-title">A badminton court seen from above. The browser is on the left and the server on the right, with the net down the middle. The page sends GET requests through the service worker to Flask (1). The Add me POST goes over the top of the service worker, straight to Flask (2). Finished HTML comes back through the service worker to the page (3). The service worker saves a copy in the cache below it (4). Favourites are saved below the page, on the browser side, and never cross the net (5). Flask reads and writes the SQLite database below it.</title>
+        <title id="court-title">A badminton court seen from above. The browser is on the left and the server on the right, with the net down the middle. The page sends a GET request (1). It passes through the service worker and crosses the net to Flask, which matches it to a route (2). Flask reads the SQLite database below it (3) and sends a finished HTML page back (4). The cache sits below the service worker and is filled when the service worker installs (5). On the way back, the service worker saves a copy of the page in the cache (6). When the server can't be reached, the saved copy comes back up from the cache (7).</title>
         <defs>
           <marker id="rq-head" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
             <path d="M0 0 L10 5 L0 10 z" fill="#ffffff"/>
@@ -109,20 +111,20 @@
         <rect class="solid" x="440" y="88" width="160" height="124" rx="10" stroke="#ffffff" stroke-width="3"/>
         <text x="520" y="160" font-size="30" fill="#ffffff" text-anchor="middle">Flask</text>
 
-        <!-- The rally. 2: the POST goes over the top of the worker.
-             1: GETs go through it. 3: HTML comes back through it. -->
+        <!-- The rally. 1: the GET leaves the page. 2: it reaches Flask and
+             its route. 4: the finished page comes back through the
+             worker. -->
         <g fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round">
-          <path d="M156 102H432" marker-end="url(#rq-head)"/>
           <path d="M156 144H188" marker-end="url(#rq-head)"/>
           <path d="M306 144H432" marker-end="url(#rq-head)"/>
           <path d="M434 186H308" marker-end="url(#rq-head)"/>
           <path d="M192 186H160" marker-end="url(#rq-head)"/>
-          <!-- Flask and the database, both ways -->
+          <!-- 3: Flask and the database, both ways -->
           <path d="M520 222V250" marker-start="url(#rq-head)" marker-end="url(#rq-head)"/>
-          <!-- 4: the worker saves a copy in the cache -->
-          <path d="M248 220V250" marker-end="url(#rq-head)"/>
-          <!-- 5: the page reads and saves favourites -->
-          <path d="M95 222V250" marker-start="url(#rq-head)" marker-end="url(#rq-head)"/>
+          <!-- 6: the worker saves a copy in the cache -->
+          <path d="M222 220V250" marker-end="url(#rq-head)"/>
+          <!-- 7: the saved copy comes back when the server can't be reached -->
+          <path d="M264 252V224" marker-end="url(#rq-head)"/>
         </g>
 
         <!-- The database -->
@@ -135,27 +137,27 @@
         <ellipse class="solid" cx="248" cy="272" rx="50" ry="14" stroke="#ffffff" stroke-width="3"/>
         <text x="248" y="314" font-size="24" fill="#ffffff" text-anchor="middle">Cache</text>
 
-        <!-- Favourites, in localStorage -->
-        <rect class="solid" x="22" y="258" width="146" height="78" rx="10" stroke="#ffffff" stroke-width="3"/>
-        <text x="95" y="306" font-size="24" fill="#ffffff" text-anchor="middle">Favourites</text>
-
         <!-- Numbered markers, matching the steps below. -->
         <g fill="#ffd65c" stroke="#0b2545" stroke-width="2">
+          <circle cx="173" cy="118" r="17"/>
           <circle cx="370" cy="144" r="17"/>
-          <circle cx="370" cy="102" r="17"/>
+          <circle cx="556" cy="236" r="17"/>
           <circle cx="370" cy="186" r="17"/>
-          <circle cx="284" cy="236" r="17"/>
-          <circle cx="131" cy="236" r="17"/>
+          <circle cx="172" cy="296" r="17"/>
+          <circle cx="190" cy="236" r="17"/>
+          <circle cx="296" cy="236" r="17"/>
         </g>
         <g fill="#0b2545" font-size="22" text-anchor="middle">
-          <text x="370" y="152">1</text>
-          <text x="370" y="110">2</text>
-          <text x="370" y="194">3</text>
-          <text x="284" y="244">4</text>
-          <text x="131" y="244">5</text>
+          <text x="173" y="126">1</text>
+          <text x="370" y="152">2</text>
+          <text x="556" y="244">3</text>
+          <text x="370" y="194">4</text>
+          <text x="172" y="304">5</text>
+          <text x="190" y="244">6</text>
+          <text x="296" y="244">7</text>
         </g>
       </svg>
-      <figcaption>The page asks over the net with GETs (1) and the Add me POST (2), which goes straight past the service worker. Finished HTML comes back (3), the worker keeps a copy in the cache (4), and favourites stay in <code>localStorage</code> on your side (5). The numbers match the steps.</figcaption>
+      <figcaption>Clicking Search sends a GET request (1). Flask matches it to a route (2), gets the players from SQLite (3) and sends a finished page back (4). The service worker fills the cache when it installs (5) and saves a copy of each page on its way back (6). It only reads the cache when the server can't be reached (7). The numbers match the steps.</figcaption>
     </figure>
 
     <div class="toolbar">
@@ -167,7 +169,7 @@
       <h2 id="short-heading">Short answer</h2>
       <div class="short-answer">
         <p class="short-answer-label">About 30 seconds</p>
-        <p class="say">The front end asks for pages and searches with normal GET requests, so a search goes in the address. Add me is the one form that saves data, so it sends a POST with the details in the body. Flask answers with finished HTML, not JSON, then sends the CSS, scripts and photos. My service worker saves a copy of every successful GET, for when the server can't be reached. Favourites never reach the server: they're saved as text in the browser.</p>
+        <p class="say">When I search, the browser sends a GET request, with what I typed and picked in the address. Flask matches the path to my home page route and runs its function. That gets the players from the database and fills in the template with them and my search, so a finished page comes back. For caching, my service worker saves the static files when it installs, and a copy of every successful GET response, with the request as the key. Changes made offline aren't stored and sent later. The copies are only used when the server can't be reached.</p>
       </div>
     </section>
 
@@ -175,267 +177,333 @@
       <h2 id="answer-heading">Full answer</h2>
       <ol class="steps">
         <li class="step" id="step-1">
-          <p class="say">The front end asks for data with normal GET requests. A menu link asks for a page like <code>/about.html</code>, and the search form uses <code>method="get"</code>, so what I pick goes in the query string, like <code>/?search=yu&amp;<wbr>country=China&amp;<wbr>event=&amp;<wbr>sort=</code>. Flask reads it with <code>request.args</code>.</p>
+          <p class="say">The user sends a request from the browser. When I type <code>al</code> in the search box, pick France and click Search, the browser sends a GET request to the server, with what I typed and picked written into the address: <code>/?search=al&amp;<wbr>country=France&amp;<wbr>event=&amp;<wbr>sort=</code>.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
               <aside class="idea">
                 <p class="idea-name">Front end and back end</p>
                 <p>The front end is everything that runs in the browser: the
-                  HTML, CSS and JavaScript. The back end runs on the server:
-                  Flask, your Python and the database. The only way they talk
-                  is by the browser sending a request and the server sending
-                  back a response.</p>
+                  HTML page, the CSS, <code>app.js</code>,
+                  <code>favourites.js</code> and
+                  <code>serviceworker.js</code>. The back end runs on the
+                  server: <code>main.py</code>,
+                  <code>database_manager.py</code> and the database.</p>
               </aside>
-
-              <p>Every page has the same menu, from
-                <code>partials/menu.html</code>. Each link is just an address,
-                so clicking one sends a GET for that page:</p>
-
-              <pre><code>&lt;li&gt;&lt;a href="<mark>/</mark>"&gt;Catalogue&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="<mark>/add.html</mark>"&gt;Add me&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href="<mark>/about.html</mark>"&gt;About&lt;/a&gt;&lt;/li&gt;</code></pre>
-
-              <p>The search form is how the front end says which players it
-                wants. It's a GET too, so the browser adds the boxes to the
-                address after a <code>?</code>:</p>
-
-              <pre><code>&lt;form class="search-form" action="/" method="<mark>get</mark>"&gt;
-
-/?search=<mark>yu</mark>&amp;country=<mark>China</mark>&amp;event=&amp;sort=</code></pre>
-
-              <p>Even the Clear link is a plain GET for <code>/</code> with no
-                query string, so every filter goes back to empty. In
-                <code>main.py</code>, <code>index()</code> reads the four values
-                with <code>request.args.get</code>. The whole journey of one
-                search is in
-                <a href="0006-search-click-to-screen.html#step-1">lesson 6, steps 1 to 3</a>.</p>
 
               <aside class="idea">
-                <p class="idea-name">GET</p>
-                <p>A request that asks for something and doesn't change
-                  anything on the server. Its values go in the address, so a
-                  search can be bookmarked, shared or saved by the service
-                  worker.</p>
+                <p class="idea-name">Request, GET and POST</p>
+                <p>A request is the browser's message asking the server for
+                  something. A GET only reads, and the form's values go in
+                  the address. A POST is for saving, like your Add me form,
+                  and its values go inside the request, not in the
+                  address.</p>
               </aside>
+
+              <p>The search form in <code>templates/index.html</code>,
+                trimmed, then the address it makes:</p>
+
+              <pre><code>&lt;form class="search-form" action="/" method="<mark>get</mark>"&gt;
+  ...
+    &lt;input type="search" id="search" name="<mark>search</mark>" value="{{ search }}"&gt;
+  ...
+    &lt;select id="country" name="<mark>country</mark>"&gt;
+  ...
+&lt;/form&gt;
+
+/?<mark>search</mark>=al&amp;<mark>country</mark>=France&amp;event=&amp;sort=</code></pre>
+
+              <p>Before the <code>?</code> is the path, here just
+                <code>/</code>, the home page. After it, each box and
+                drop-down is written as its <code>name</code>,
+                <code>=</code> and its value. <code>event=</code> and
+                <code>sort=</code> are empty because you left those
+                drop-downs alone.</p>
+
+              <p>The tutorial's form already used GET. You swapped its
+                Language box for Country and added Event.</p>
             </div>
           </details>
         </li>
 
         <li class="step" id="step-2">
-          <p class="say">The Add me form is the one place that sends data to be saved, so it uses a POST. The name and email go in the body of the request, not the address. Flask reads them with <code>request.form</code>, checks them, and saves them with an <code>INSERT</code>.</p>
+          <p class="say">On the server, the back end finds the route that matches the path. My home page route is <code>@app.route("/")</code> with GET in its methods, so Flask runs the function underneath it, <code>index()</code>.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
-              <pre><code>&lt;form class="add-form" action="/add.html" method="<mark>POST</mark>"&gt;</code></pre>
-
               <aside class="idea">
-                <p class="idea-name">POST and the request body</p>
-                <p>A POST sends data for the server to save. The values travel
-                  in the body, the part of the request after the address and
-                  headers, so they never show in the address bar.</p>
+                <p class="idea-name">Route</p>
+                <p>A route joins a path to a Python function. When a request
+                  comes in, Flask looks for the route with that path and runs
+                  its function. Whatever the function returns is sent back to
+                  the browser.</p>
               </aside>
 
-              <p>Say Sam joins with <code>fan@example.com</code>. The address
-                stays <code>/add.html</code>, and the body is the form, coded
-                the same way as a query string (the <code>@</code> becomes
-                <code>%40</code>):</p>
+              <p>The home page route in <code>main.py</code>:</p>
 
-              <pre><code>name=<mark>Sam</mark>&amp;email=<mark>fan%40example.com</mark></code></pre>
+              <pre><code>@app.route("/index.html", methods=["GET"])
+@<mark>app.route("/", methods=["GET"])</mark>
+def <mark>index</mark>():
+    ...</code></pre>
 
-              <p>In DevTools, click the request in the Network tab and open
-                Payload to see it as Form Data. The same route handles both
-                methods, and the <code>if</code> picks the POST:</p>
+              <ul>
+                <li>The path of the search is <code>/</code>. The part after
+                  the <code>?</code> isn't used for matching, so every search
+                  lands on this same route.</li>
+                <li><code>methods=["GET"]</code> says which kinds of request
+                  the route takes. The search is a GET, so it's let in.</li>
+                <li>There are two <code>@app.route</code> lines, so
+                  <code>/index.html</code> opens the home page too.</li>
+              </ul>
 
-              <pre><code>@app.route("/add.html", methods=["GET", <mark>"POST"</mark>])
-def add():
-    if request.method == "POST":
-        name = <mark>request.form</mark>.get("name", "").strip()
-        email = <mark>request.form</mark>.get("email", "").strip().lower()
-        ...
-        dbHandler.insertContact(email, name)</code></pre>
+              <p>Your app has three more routes: <code>/add.html</code>,
+                <code>/about.html</code> and <code>/serviceworker.js</code>.
+                Only Add me takes POST as well as GET, because it's the only
+                page that saves anything.</p>
 
-              <p><code>insertContact</code> runs
-                <code>INSERT INTO contact_list (email, name) VALUES (?, ?)</code>.
-                The SQL and the error checks are in
-                <a href="0010-two-query-methods.html">lesson 10</a>. The answer
-                that comes back is HTML too: the Add me page with "Thanks, Sam!
-                You have been added to the mailing list."</p>
-
-              <p>If this form were a GET, the email would sit in the address
-                (<code>/add.html?name=Sam&amp;<wbr>email=fan%40example.com</code>),
-                in the browser history, and in the cache, because the service
-                worker saves every GET that comes back with 200.</p>
+              <p>The route and <code>index()</code> came with the tutorial.
+                Its <code>/</code> route listed POST too. Yours only lists
+                GET, and nothing in your app sends a POST to the home
+                page.</p>
             </div>
           </details>
         </li>
 
         <li class="step" id="step-3">
-          <p class="say">Flask answers with finished HTML, not JSON. It runs the SQL, Jinja puts the rows into the template, and it sends the whole page. That's server-side rendering, so my JavaScript never fetches data. Then the page asks for its CSS, scripts and photos, and Flask sends those straight from the <code>static</code> folder.</p>
+          <p class="say"><code>index()</code> reads what I searched for out of the address, and passes it to <code>listPlayers()</code> in my database manager. That runs a <code>SELECT</code> on the database and gives back the matching players. For <code>al</code> and France that's one row, Alex Lanier.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
-              <aside class="idea">
-                <p class="idea-name">Server-side rendering</p>
-                <p>The server builds the full page, with the data already in
-                  it, and sends it. With client-side rendering the server sends
-                  just the data, and JavaScript in the browser builds the
-                  page.</p>
-              </aside>
+              <p>The first half of <code>index()</code> in
+                <code>main.py</code>:</p>
 
-              <p>Every page route ends with <code>render_template</code>, so
-                the answer is always a page:</p>
+              <pre><code>search = <mark>request.args</mark>.get("search", "").strip()
+country = <mark>request.args</mark>.get("country", "")
+event = request.args.get("event", "")
+sort = request.args.get("sort", "")
+data = dbHandler.<mark>listPlayers</mark>(search, country, event, sort)
+countries = dbHandler.listCountries()
+events = dbHandler.listEvents()</code></pre>
 
-              <pre><code>return <mark>render_template</mark>(
-    "index.html",
-    content=data,
-    ...
-)</code></pre>
+              <ul>
+                <li><code>request.args</code> holds the values from the
+                  address, so <code>search</code> is <code>al</code> and
+                  <code>country</code> is <code>France</code>. The
+                  <code>""</code> is what you get when a box wasn't sent,
+                  like when you just open the home page.</li>
+                <li><code>dbHandler</code> is the short name
+                  <code>main.py</code> gives
+                  <code>database_manager.py</code>, the only file that talks
+                  to the database.</li>
+                <li><code>listPlayers</code> opens the database, runs one
+                  <code>SELECT</code> and returns the rows.
+                  <code>data</code> ends up with one row, Alex Lanier.</li>
+                <li>The last two lines get the lists for the Country and
+                  Event drop-downs.</li>
+              </ul>
 
-              <p>In the Network tab, click the page request and open Headers.
-                The response says
-                <code>Content-Type: <mark>text/html</mark>; charset=utf-8</code>.
-                View Page Source shows the cards are already in it.</p>
-
-              <aside class="idea">
-                <p class="idea-name">JSON</p>
-                <p>A text format for sending data, like
-                  <code>{"name": "Shi Yu Qi"}</code>. Apps that render on the
-                  client ask the server for JSON and turn it into HTML
-                  themselves.</p>
-              </aside>
-
-              <p>With client-side rendering, there would be a route like
-                <code>/api/players</code> that sends JSON, and JavaScript would
-                build each card. My app has no route like that, and
-                <code>app.js</code> and <code>favourites.js</code> never call
-                <code>fetch()</code>. The only <code>fetch()</code> is in the
-                service worker, passing the page's own requests on.</p>
-
-              <p>The finished HTML then makes the browser ask for more files.
-                Each one is its own GET, from <code>layout.html</code> and the
-                cards:</p>
-
-              <pre><code>&lt;link rel="stylesheet" href="<mark>/static/css/style.css</mark>"&gt;
-&lt;script src="<mark>/static/js/app.js</mark>"&gt;&lt;/script&gt;
-&lt;script src="<mark>/static/js/favourites.js</mark>"&gt;&lt;/script&gt;
-&lt;img class="card-image" src="/{{ row[8] }}" ...&gt;</code></pre>
-
-              <p>Flask sends anything under <code>/static/</code> as it is,
-                with no Python of yours running. So a search shows up in the
-                Network tab as the page first, then the CSS, the two scripts,
-                the logo and the photos. The one JSON file in the app,
-                <code>manifest.json</code>, describes the app for installing,
-                not player data (<a href="0011-manifest-install.html">lesson 11</a>).
-                How the browser draws it all is in
-                <a href="0006-search-click-to-screen.html#step-7">lesson 6, step 7</a>.</p>
+              <p>The SQL itself is in
+                <a href="0010-two-query-methods.html#step-2">lesson 10, steps 2 to 5</a>,
+                with this same search.</p>
             </div>
           </details>
         </li>
 
         <li class="step" id="step-4">
-          <p class="say">My service worker sees every request on the way. When it installs it saves 33 files in Cache Storage, and after that it saves a copy of every GET that comes back with 200: pages, searches, CSS and photos. It's network first, so the copies are only used when the server can't be reached. POSTs are never saved.</p>
+          <p class="say">Then <code>render_template</code> fills in <code>index.html</code> from my templates folder. <code>index()</code> sends it the players, and also the values I searched by. So the page that comes back shows Alex Lanier's card, and the form still says <code>al</code> and France.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
+              <p>The second half of <code>index()</code>:</p>
+
+              <pre><code>return <mark>render_template</mark>(
+    "index.html",
+    <mark>content=data</mark>,
+    countries=countries,
+    events=events,
+    <mark>search=search</mark>,
+    <mark>country=country</mark>,
+    event=event,
+    sort=sort,
+)</code></pre>
+
+              <ul>
+                <li><code>content=data</code> hands the player rows to the
+                  template, which makes one card for each row.</li>
+                <li><code>search=search</code> hands back what you typed. The
+                  template puts it in the box with
+                  <code>value="{{ search }}"</code>.
+                  <code>country=country</code> does the same for the
+                  drop-down.</li>
+                <li><code>return</code> sends the finished HTML to the
+                  browser.</li>
+              </ul>
+
               <aside class="idea">
-                <p class="idea-name">Cache Storage</p>
-                <p>A store in the browser that the service worker uses. It
-                  keeps pairs: an address and the response that came back for
-                  it. Yours is called <code>shuttle-stars-v6</code>.</p>
+                <p class="idea-name">Server-side rendering</p>
+                <p>The server builds the whole page, players included, before
+                  sending it. The other way is to send an almost empty page
+                  and have JavaScript ask for the players and build the
+                  cards. Your app doesn't do that: <code>app.js</code> and
+                  <code>favourites.js</code> never ask the server for
+                  player data.</p>
               </aside>
 
-              <p>Two parts of <code>serviceworker.js</code> fill it. At install,
-                <code>cache.addAll</code> saves the 33 addresses on its list:
-                the three pages, the CSS, both scripts, the manifest, the logo
-                and icons, and all 20 photos. Then every request goes through
-                the fetch handler:</p>
-
-              <pre><code>if (event.request.method !== "<mark>GET</mark>") {
-  return;
-}
-...
-if (response.status === <mark>200</mark>) {
-  const copy = response.clone();
-  caches.open(CACHE_NAME).then(function (cache) {
-    <mark>cache.put(event.request, copy)</mark>;
-  });
-}</code></pre>
-
-              <p>The Add me POST hits the <code>return</code>, so it goes to
-                the server untouched and nothing is saved. Every GET with a 200
-                is saved under its full address, so after the search in step 1
-                the cache also has:</p>
-
-              <pre><code>/?search=yu&amp;country=China&amp;event=&amp;sort=</code></pre>
-
-              <p>Saving the same address again replaces the old copy, so the
-                cache always has the newest version you've seen. Each part,
-                line by line, is in
-                <a href="0012-service-worker-caching.html#step-2">lesson 12, steps 2 to 4</a>.
-                What happens when the network fails is in
-                <a href="0015-fetch-fails-offline.html">lesson 15</a>.</p>
-
-              <p>See it in DevTools: Application, then Cache storage, then
-                <code>shuttle-stars-v6</code>. Don't use the Network tab's Size
-                column as proof: it says "(ServiceWorker)" for every response
-                the worker passes on, online too. To prove a copy is used, tick
-                Offline and reload.</p>
+              <p>Check it: right-click the results page and choose View Page
+                Source. Alex Lanier is already in the HTML, with the line
+                <code>1 player(s) found</code>.</p>
             </div>
           </details>
         </li>
 
         <li class="step" id="step-5">
-          <p class="say">Favourites never go to the server. <code>favourites.js</code> saves the starred player IDs in <code>localStorage</code> as JSON text, like <code>["12","7"]</code>, because localStorage only stores text. Clicking a star, or ticking Show favourites only, sends no request at all.</p>
+          <p class="say">For caching, I use a service worker, which is a script that runs in the browser. When it installs, it saves my static assets, like the CSS, the scripts, the icons and the player photos, along with the three main pages. That's what lets the app open offline.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
               <aside class="idea">
-                <p class="idea-name">localStorage</p>
-                <p>A small store of text in the browser, saved for each
-                  website, that stays after you close the tab. Unlike a cookie,
-                  it's never sent with requests, so the server can't see
-                  it.</p>
+                <p class="idea-name">Service worker</p>
+                <p>A script the browser keeps running beside your pages.
+                  Yours is <code>serviceworker.js</code>. Once it's
+                  installed, every request your pages make goes through it
+                  first, so it can save copies and hand them back
+                  later.</p>
               </aside>
 
-              <p>Text is all it can hold, so the list of IDs is turned into
-                JSON text to save it, and back into a list to read it:</p>
+              <aside class="idea">
+                <p class="idea-name">Cache</p>
+                <p>A store of saved copies, kept on the device by the
+                  browser. Each copy is a page or file the server sent
+                  back.</p>
+              </aside>
 
-              <pre><code>const STORAGE_KEY = "<mark>favourites</mark>";
+              <p>Static assets are the files in your <code>static</code>
+                folder. They're the same for every user, so they're safe to
+                save once. The list at the top of
+                <code>serviceworker.js</code>, trimmed:</p>
 
-function loadFavourites() {
-  const saved = localStorage.getItem(STORAGE_KEY);
-  if (saved === null) {
-    return [];
+              <pre><code>const assets = [
+  "/",
+  "/add.html",
+  "/about.html",
+  "/static/css/style.css",
+  "/static/js/app.js",
+  ...
+  "/static/images/players/alex-lanier.jpg",
+  ...
+];
+...
+return <mark>cache.addAll(assets)</mark>;</code></pre>
+
+              <p><code>cache.addAll</code> asks the server for everything on
+                the list and saves each answer. It runs once, when the
+                service worker installs
+                (<a href="0012-service-worker-caching.html#step-2">lesson 12, step 2</a>).</p>
+
+              <p>The tutorial's list had the home page, the CSS,
+                <code>app.js</code>, the logo and the icons. You added Add
+                me, About, <code>favourites.js</code>, the manifest and all
+                20 player photos.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-6">
+          <p class="say">The service worker also caches the response to every successful GET request, which means one with status 200. It uses the request as the key, and saves a copy of the response in the cache. So my search for <code>al</code> in France is saved under its own address.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">Key</p>
+                <p>The label a saved thing is filed under, so it can be
+                  found again. The cache files each response under its
+                  request, which really means its full address. A search for
+                  <code>al</code> alone is a different address, so it's a
+                  different key.</p>
+              </aside>
+
+              <p>The fetch handler is the part of the service worker that
+                runs every time a page asks for something. This part of it
+                runs when the server's answer comes back through the service
+                worker:</p>
+
+              <pre><code>.then(function (response) {
+  if (response.status === <mark>200</mark>) {
+    const copy = response.clone();
+    caches.open(CACHE_NAME).then(function (cache) {
+      <mark>cache.put(event.request, copy)</mark>;
+    });
   }
-  return <mark>JSON.parse(saved)</mark>;
-}
+  return response;
+})</code></pre>
 
-function saveFavourites(favourites) {
-  localStorage.setItem(STORAGE_KEY, <mark>JSON.stringify(favourites)</mark>);
-}</code></pre>
-
-              <p>Star Akane Yamaguchi (ID 12), then Shi Yu Qi (ID 7), and the
-                saved text is <code>["12","7"]</code>. The IDs are in quotes
-                because they're read from <code>data-player-id</code> in the
-                HTML, which is always text. Show favourites only just hides the
-                other cards with a CSS class, using the cards already on the
-                page.</p>
-
-              <p>See it in DevTools: Application, then Local storage, then
-                <code>http://127.0.0.1:5001</code>. The key is
-                <code>favourites</code>. Because nothing needs the network,
-                stars work offline too. The catch: they stay on that one
-                browser, and clearing the site's data wipes them.</p>
-
-              <p>Put together, the data lives in three places:</p>
               <ul>
-                <li>Players and the mailing list: the SQLite database on the
-                  server.</li>
-                <li>Copies of pages and files: Cache Storage in the
+                <li><code>response</code> is the finished page from
+                  <a href="#step-4">step 4</a>.</li>
+                <li><code>response.status === 200</code> checks it worked, so
+                  an error page is never saved.</li>
+                <li><code>response.clone()</code> makes a second copy,
+                  because a response can only be read once: one to show, one
+                  to save.</li>
+                <li><code>cache.put(event.request, copy)</code> does the
+                  saving. <code>event.request</code> is the key and
+                  <code>copy</code> is what's filed under it.</li>
+                <li><code>return response</code> passes the page on to the
                   browser.</li>
-                <li>Favourites: <code>localStorage</code> in the browser.</li>
               </ul>
+
+              <p>To see it, open DevTools, then Application, Cache storage,
+                <code>shuttle-stars-v6</code>. After the search there's a new
+                entry for
+                <code>/?search=al&amp;<wbr>country=France&amp;<wbr>event=&amp;<wbr>sort=</code>.</p>
+
+              <p>This part is yours. The tutorial's service worker only saved
+                its list at install, so a search could never be saved.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-7">
+          <p class="say">My app doesn't store changes made offline and send them later. The cache only holds copies of pages and files, and the service worker only uses them when the server can't be reached. So a search I've done before still opens offline, but the Add me form just fails and has to be sent again.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <p>Two more parts of the same fetch handler, trimmed:</p>
+
+              <pre><code>if (event.request.method !== <mark>"GET"</mark>) {
+  return;
+}
+...
+.<mark>catch</mark>(function () {
+  return <mark>caches.match(event.request)</mark>.then(function (cached) {
+    if (cached) {
+      return cached;
+    }
+    ...
+  });
+})</code></pre>
+
+              <ul>
+                <li>The <code>if</code> comes first. Add me is a POST, so the
+                  service worker leaves it alone. Offline it fails, and
+                  nothing keeps the name and email for later.</li>
+                <li><code>.catch</code> only runs when the server can't be
+                  reached. Online, the page always comes fresh from the
+                  server.</li>
+                <li><code>caches.match(event.request)</code> looks for a copy
+                  saved under this exact request, the key from
+                  <a href="#step-6">step 6</a>, and hands it back.</li>
+              </ul>
+
+              <p>You tested both. In your testing log, a search visited
+                online still loaded after going offline (M7-4). Sending Add
+                me offline failed, and <code>contact_list</code> stayed empty
+                (M7-7).</p>
+
+              <p>A search you never did has no copy, so the
+                <code>...</code> part sends your "You are offline" message.
+                That, and what happens when the internet comes back, is
+                <a href="0015-fetch-fails-offline.html">lesson 15</a>.</p>
             </div>
           </details>
         </li>
@@ -446,22 +514,46 @@ function saveFavourites(favourites) {
       <h2 id="also-heading">They might also ask</h2>
       <p>Different questions on the same topic. Same ideas, said another way.</p>
       <dl class="also-list">
-        <dt>Why does Add me use POST?</dt>
+        <dt>What is the front end in your app?</dt>
         <dd>
-          <p class="say">Because it saves something to the database. With POST the name and email go in the body, so they don't end up in the address bar, the history, or my service worker's cache, which only saves GETs.</p>
-          <p class="also-link"><a href="#step-2">See step 2</a></p>
+          <p class="say">It's everything that runs in the browser: the HTML page, my CSS file, my two scripts and the service worker. Those files are stored on the server, but the browser downloads them and runs them. The back end is Flask, my Python and the database, which run on the server. The templates never reach the browser: Flask fills them in and sends only the finished HTML.</p>
+          <p class="also-link"><a href="#step-1">See step 1</a></p>
         </dd>
 
-        <dt>Where is data stored in your app?</dt>
+        <dt>Why is the search a GET and not a POST?</dt>
         <dd>
-          <p class="say">Player data and the mailing list are in the SQLite database on the server. Copies of pages and files are in the browser's Cache Storage, and favourites are in <code>localStorage</code> on the user's own device.</p>
-          <p class="also-link"><a href="#step-4">See step 4</a> and <a href="#step-5">step 5</a>, and <a href="0009-data-schema.html#step-1">lesson 9</a> for the tables</p>
+          <p class="say">Because a search only reads players and changes nothing on the server. With GET, what I typed and picked is in the address, so I can bookmark or share a search, and my service worker can save the results page. It only saves GET requests.</p>
+          <p class="also-link"><a href="#step-1">See step 1</a> and <a href="#step-6">step 6</a></p>
         </dd>
 
-        <dt>How are favourites saved?</dt>
+        <dt>Does your JavaScript fetch the players from the server?</dt>
         <dd>
-          <p class="say">As JSON text in <code>localStorage</code>, under the key <code>favourites</code>. localStorage only stores text, so <code>JSON.stringify</code> turns the list of IDs into text to save it, and <code>JSON.parse</code> turns it back into a list when the page loads.</p>
-          <p class="also-link"><a href="#step-5">See step 5</a></p>
+          <p class="say">No. The server builds the whole page, with the player cards already in it, and sends finished HTML. My two scripts never ask the server for player data. The service worker downloads its list of files when it installs, and after that it passes on the requests my pages make.</p>
+          <p class="also-link"><a href="#step-4">See step 4</a></p>
+        </dd>
+
+        <dt>Is what you send with the Add me form cached?</dt>
+        <dd>
+          <p class="say">The Add me page itself is, because the service worker saves it when it installs. But sending the form is not. That's a POST, because it saves a name and an email in the database, and my service worker only handles GET requests. So it goes straight to the server and no copy is saved.</p>
+          <p class="also-link"><a href="#step-7">See step 7</a>, and <a href="0015-fetch-fails-offline.html#step-5">lesson 15, step 5</a> for what happens to it offline</p>
+        </dd>
+
+        <dt>Are favourites kept in the cache?</dt>
+        <dd>
+          <p class="say">No, they're in a different store. The cache holds copies of pages and files that came from the server. Favourites never go to the server at all: when I click a star, that player's ID is saved in <code>localStorage</code>, a small store in the browser that keeps text for this site, and no request is sent.</p>
+          <p class="also-link"><a href="#step-5">See step 5</a> for what the cache holds, and <a href="0006-search-click-to-screen.html#step-7">lesson 6, step 7</a> for favourites</p>
+        </dd>
+
+        <dt>If the cache has a copy, why ask the server at all?</dt>
+        <dd>
+          <p class="say">Because a saved copy could be out of date. Rankings change, so my service worker always asks the server first, and anyone online gets the newest page. The saved copy is only the backup for when the server can't be reached. That's called network first.</p>
+          <p class="also-link"><a href="#step-7">See step 7</a>, and <a href="0012-service-worker-caching.html#step-6">lesson 12, step 6</a> for more on it</p>
+        </dd>
+
+        <dt>Which parts of this did you write, and which came with the tutorial?</dt>
+        <dd>
+          <p class="say">The tutorial had the GET search form, the home page route, and a service worker that saved a short list of files when it installed. I changed the search to Country and Event and wrote the query behind it. In the service worker I added the other pages and the player photos to the list, and the part that saves a copy of every successful GET.</p>
+          <p class="also-link"><a href="#step-2">See step 2</a>, <a href="#step-5">step 5</a> and <a href="#step-6">step 6</a></p>
         </dd>
       </dl>
     </section>
@@ -471,53 +563,52 @@ function saveFavourites(favourites) {
       <p>One go at each. Your answer is marked straight away.</p>
 
       <fieldset>
-        <legend>You search for <code>yu</code>. What does Flask send back?</legend>
-        <label><input type="radio" name="q1" value="right"> A finished HTML page with the cards</label>
-        <label><input type="radio" name="q1" value="wrong"> JSON data that JavaScript turns into cards</label>
-        <label><input type="radio" name="q1" value="wrong"> Just the new cards, without the page</label>
-        <p class="why">That's server-side rendering. <code>index()</code> calls <code>render_template</code>, so the HTML arrives with the cards already in it, and no JSON is ever sent.</p>
+        <legend>You type <code>al</code>, pick France and click Search. Where do those two choices travel?</legend>
+        <label><input type="radio" name="q1" value="right"> Written into the web address you see</label>
+        <label><input type="radio" name="q1" value="wrong"> Inside the request, not in the address</label>
+        <label><input type="radio" name="q1" value="wrong"> Saved in the browser for later use</label>
+        <p class="why">The search form has <code>method="get"</code>, so the browser writes each box of the form into the address: <code>/?search=al&amp;<wbr>country=France&amp;<wbr>event=&amp;<wbr>sort=</code>. A POST, like the Add me form, puts its values inside the request, not in the address.</p>
       </fieldset>
 
       <fieldset>
-        <legend>Which request does your service worker never save in the cache?</legend>
-        <label><input type="radio" name="q2" value="right"> The Add me form when you press Join</label>
-        <label><input type="radio" name="q2" value="wrong"> A search results page you visited last week</label>
-        <label><input type="radio" name="q2" value="wrong"> A player photo that arrives with status 200</label>
-        <p class="why">Join sends a POST, and the fetch handler returns straight away for anything that isn't GET. Searches and photos are GETs that come back with 200, so they're saved.</p>
+        <legend>The request reaches Flask. What decides which Python function runs?</legend>
+        <label><input type="radio" name="q2" value="right"> The route that matches the path</label>
+        <label><input type="radio" name="q2" value="wrong"> The template with the same name</label>
+        <label><input type="radio" name="q2" value="wrong"> The service worker in the browser</label>
+        <p class="why">The path is <code>/</code>, and <code>@app.route("/", methods=["GET"])</code> sits on top of <code>index()</code>, so Flask runs <code>index()</code>. The template is only picked later, inside that function, by <code>render_template</code>.</p>
       </fieldset>
 
       <fieldset>
-        <legend>Where are your favourite stars saved?</legend>
-        <label><input type="radio" name="q3" value="right"> In localStorage on your own device</label>
-        <label><input type="radio" name="q3" value="wrong"> In the database on the server</label>
-        <label><input type="radio" name="q3" value="wrong"> In the cache with saved pages</label>
-        <p class="why"><code>favourites.js</code> saves the player IDs under the key <code>favourites</code> in localStorage. Clicking a star sends no request, so the server never knows.</p>
+        <legend>After the search, why does the form still show <code>al</code> and France?</legend>
+        <label><input type="radio" name="q3" value="right"> index() sends those values to the template</label>
+        <label><input type="radio" name="q3" value="wrong"> The browser remembers what you typed before</label>
+        <label><input type="radio" name="q3" value="wrong"> The service worker fills the form in</label>
+        <p class="why">The page that comes back is a brand new page. <code>render_template</code> gets <code>search=search</code> and <code>country=country</code> along with the players, and the template writes them back into the form.</p>
       </fieldset>
 
       <fieldset>
-        <legend>In DevTools, the Size column says <code>(ServiceWorker)</code>. What does that prove?</legend>
-        <label><input type="radio" name="q4" value="right"> Only that the worker passed it on</label>
-        <label><input type="radio" name="q4" value="wrong"> That the page came from the cache</label>
-        <label><input type="radio" name="q4" value="wrong"> That the server was not asked again</label>
-        <p class="why">Every request goes through the worker, so it says "(ServiceWorker)" online too, even when the server sent a fresh copy. To prove a cached copy is used, tick Offline and reload.</p>
+        <legend>In the service worker, when is the results page saved?</legend>
+        <label><input type="radio" name="q4" value="right"> When the server answers with status 200</label>
+        <label><input type="radio" name="q4" value="wrong"> When the server can no longer answer</label>
+        <label><input type="radio" name="q4" value="wrong"> Before the request goes to the server</label>
+        <p class="why">The copy is saved when the page comes back from the server, and 200 means it worked: <code>cache.put</code> sits inside <code>if (response.status === 200)</code>. When the server can't be reached, the service worker reads the cache. It doesn't add to it.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>You use the app offline for a while. What gets synced when you're back online?</legend>
+        <label><input type="radio" name="q5" value="right"> Nothing, because no changes are stored offline</label>
+        <label><input type="radio" name="q5" value="wrong"> The form, because the worker kept it</label>
+        <label><input type="radio" name="q5" value="wrong"> Favourites, because they go to the server</label>
+        <p class="why">The cache only holds copies of pages and files. The service worker skips the Add me POST, so offline it fails and nothing keeps it. Favourites stay in the browser and are never sent to the server.</p>
       </fieldset>
 
       <fieldset>
         <p class="from-earlier">From lesson 12</p>
         <legend>Why is the service worker served from <code>/serviceworker.js</code>, not from <code>/static/js/</code>?</legend>
-        <label><input type="radio" name="q5" value="right"> Its scope only covers its own folder</label>
-        <label><input type="radio" name="q5" value="wrong"> Flask can't send any files from static/js</label>
-        <label><input type="radio" name="q5" value="wrong"> Browsers only find workers at the root</label>
+        <label><input type="radio" name="q6" value="right"> Its scope only covers its own folder</label>
+        <label><input type="radio" name="q6" value="wrong"> Flask can't send any files from static/js</label>
+        <label><input type="radio" name="q6" value="wrong"> Browsers only find workers at the root</label>
         <p class="why">A service worker only controls pages inside the folder it's served from. From <code>/static/js/</code> it would control none of your pages, and from <code>/</code> it controls them all.</p>
-      </fieldset>
-
-      <fieldset>
-        <p class="from-earlier">From lesson 9</p>
-        <legend>Why does the star save <code>player_id</code> and not the player's name?</legend>
-        <label><input type="radio" name="q6" value="right"> The id is unique and never changes</label>
-        <label><input type="radio" name="q6" value="wrong"> Names are too long to save there</label>
-        <label><input type="radio" name="q6" value="wrong"> The server only understands the player numbers</label>
-        <p class="why"><code>player_id</code> is the primary key: one number for one player, for good. Two players could share a name, or a spelling could be fixed later, and a saved name would point at nothing.</p>
       </fieldset>
 
       <p class="quiz-score" aria-live="polite"></p>
@@ -528,9 +619,21 @@ function saveFavourites(favourites) {
       <h2 id="say-heading">Say it out loud</h2>
       <p>Press "Practise: hide the answers" at the top, then say each step
         out loud. Click a blurred line to check it.</p>
-      <p>If they ask you to show it, star a player or two, then open DevTools,
-        go to Application and open Cache storage (the saved pages and files)
-        and Local storage (your <code>favourites</code> key).</p>
+      <p>The answer has two halves, and the question names both. Say the
+        request half first (steps 1 to 4), take a breath, then the caching
+        half (steps 5 to 7). If you lose your place, go back to the search
+        for <code>al</code> in France and follow it.</p>
+      <p>If they ask you to show it, search for <code>al</code> with France
+        and point at the address bar: that's the GET. Then open DevTools, go
+        to Application, open Cache storage and <code>shuttle-stars-v6</code>,
+        and find that same address in the list. Last, open Service workers
+        in the same Application panel, tick Offline and reload. The page
+        still opens. Untick Offline afterwards.</p>
+      <p>If they ask to see the code, open <code>index()</code> in
+        <code>main.py</code> for the request half, then the fetch handler (the
+        part that runs every time a page asks for something) at the bottom
+        of <code>static/js/serviceworker.js</code> for the
+        caching half.</p>
       <label class="check">
         <input type="checkbox" data-done-lesson="0014">
         I can say this answer without looking
@@ -538,10 +641,9 @@ function saveFavourites(favourites) {
     </section>
 
     <footer class="lesson-foot">
-      <p>Read more: <a href="https://web.dev/articles/storage-for-the-web">Storage for the web, on web.dev</a>.
-        It explains which browser store to use for what: Cache Storage for the
-        files that load your app, and why localStorage only suits small bits
-        of text like your favourites list.</p>
+      <p>Read more: <a href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Sending_and_retrieving_form_data">Sending form data, on MDN</a>.
+        It shows the same form sent as a GET and as a POST, and what each
+        request looks like.</p>
       <p class="muted">Stuck on something? Ask Claude to explain it another way.</p>
       <nav class="pager" aria-label="Lessons">
         <a href="0013-performance.html">Previous: Performance metrics and techniques</a>

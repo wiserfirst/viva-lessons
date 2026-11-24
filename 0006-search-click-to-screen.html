@@ -21,9 +21,11 @@
       }
     }
 
-    /* The steps inside step 7 are a plain list, not the numbered rally. */
-    .how-body ol {
-      padding-left: 1.25rem;
+    /* Long names like database_manager.py may break in running text, so
+       phones never scroll sideways. */
+    p > code,
+    li > code {
+      overflow-wrap: anywhere;
     }
   </style>
 </head>
@@ -33,14 +35,15 @@
     <header class="lesson-head">
       <h1>One action (search) from click to pixels</h1>
       <p class="question"><span class="question-label">Programming Structures &amp; Code Organisation</span> Walk me through a single user action (e.g., “search”) from click to pixels on screen. Which modules/functions run, in what order?</p>
-      <p class="meta">Lesson 6. About 10 minutes, or 2 if you only read the numbered lines.
+      <p class="meta">Lesson 6. About 8 minutes, or 2 if you only read the numbered lines.
         The example is a real search: <code>yu</code>, with Country set to
-        China.</p>
+        China. Each step names the file and the function that runs, because
+        that's what the question asks for.</p>
     </header>
 
     <figure class="court">
       <svg viewBox="0 0 640 340" role="img" aria-labelledby="court-title" font-family="'Atkinson Hyperlegible', system-ui, sans-serif">
-        <title id="court-title">A badminton court seen from above. The browser is on the left, the server on the right, and the net in the middle is the network. The service worker stands at the net on the browser side. The request goes from Click (1) through the service worker (2) over the net to Route (3), Database (4) and Template (5). The response comes back through the service worker (6) to Pixels (7).</title>
+        <title id="court-title">A badminton court seen from above. The browser is on the left, the server on the right, and the net in the middle is the network. The service worker stands at the net on the browser side. The request goes from the click on Search (1) through the service worker (2) over the net to the route in main.py (3), the database function (4) and the template (5). The response comes back through the service worker (6) to the browser, which draws the pixels (7).</title>
         <defs>
           <marker id="head" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto">
             <path d="M0 0 L10 5 L0 10 z" fill="#ffffff"/>
@@ -109,7 +112,7 @@
           <text x="152" y="268">7</text>
         </g>
       </svg>
-      <figcaption>Your search is a rally. The request goes over the net (the network) along the top, and the response comes back along the bottom. The numbers match the steps.</figcaption>
+      <figcaption>One search is a rally. The request goes along the top: the click on Search (1), the service worker (2), then over the net to the route in main.py (3), the database function (4) and the template (5). The response comes back along the bottom, through the service worker (6) to the browser, which draws the page (7). The numbers match the steps.</figcaption>
     </figure>
 
     <div class="toolbar">
@@ -121,7 +124,7 @@
       <h2 id="short-heading">Short answer</h2>
       <div class="short-answer">
         <p class="short-answer-label">About 30 seconds</p>
-        <p class="say">I type part of a name, pick China and click Search. The form uses GET, so the browser puts my choices in the address. My service worker is network first, so it passes the request to the server. Flask runs my home page function, which reads the values and asks the database for matching players. The template turns the two matching players into cards. The service worker saves a copy on the way back, then the browser fills in my stars and paints the cards.</p>
+        <p class="say">I type yu, pick China and click Search. The form uses GET, so the browser sends a request with yu and China in the address. My service worker gets it first and passes it on to the server. There, the home page function reads yu and China from the address and gives them to my database function, which finds the two matching players. The template turns them into two cards. On the way back, the service worker saves a copy of the page. Then the browser draws it, and my favourites script fills in my saved stars.</p>
       </div>
     </section>
 
@@ -129,160 +132,172 @@
       <h2 id="answer-heading">Full answer</h2>
       <ol class="steps">
         <li class="step" id="step-1">
-          <p class="say">I type <code>yu</code> in the search box, pick China and click Search. The form uses method="get", so the browser puts the values in the address and sends a GET request for <code>/?search=yu&amp;<wbr>country=China&amp;<wbr>event=&amp;<wbr>sort=</code>.</p>
+          <p class="say">I type <code>yu</code> in the search box, pick China and click Search. The search form in <code>index.html</code> has <code>method="get"</code>, so the browser sends a GET request with <code>yu</code> and China in the address.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
-              <p>Search is a <code>type="submit"</code> button, so clicking it
-                sends the form. The form says where to send it and how:</p>
+              <aside class="idea">
+                <p class="idea-name">GET request</p>
+                <p>A request is the browser's message to the server, and the
+                  response is what the server sends back. A GET request asks
+                  for a page and changes nothing on the server. Anything the
+                  server needs to know goes in the address, after a
+                  <code>?</code>, as <code>name=value</code> pairs joined with
+                  <code>&amp;</code>.</p>
+              </aside>
 
-              <pre><code>&lt;form class="search-form" action="<mark>/</mark>" method="<mark>get</mark>"&gt;</code></pre>
+              <p>No Python and no JavaScript of mine runs in this step. The
+                browser does it all from two lines of HTML in
+                <code>index.html</code>:</p>
 
-              <p>The browser takes every box that has a <code>name</code>,
-                joins them with <code>&amp;</code>, and puts them after a
-                <code>?</code> on the end of the action. Event and Sort by are
-                empty because you didn't pick anything, but they are still
-                sent:</p>
+              <pre><code>&lt;form class="search-form" action="<mark>/</mark>" method="<mark>get</mark>"&gt;
+  &lt;input type="search" id="search" <mark>name="search"</mark> value="{{ search }}"&gt;
+  &lt;select id="country" <mark>name="country"</mark>&gt; ... &lt;/select&gt;
+  ...
+  &lt;button class="btn" type="<mark>submit</mark>"&gt;Search&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+
+              <p><code>type="submit"</code> means clicking Search sends the
+                form. <code>action="/"</code> says where to, and each
+                <code>name</code> becomes one pair in the address. Event and
+                Sort by were left alone, so they're sent empty:</p>
 
               <pre><code>/?search=<mark>yu</mark>&amp;country=<mark>China</mark>&amp;event=&amp;sort=</code></pre>
 
-              <aside class="idea">
-                <p class="idea-name">Request and response</p>
-                <p>The browser (the client) sends a request to the server, and
-                  the server sends back a response. Here the server is your
-                  Flask app. A GET request asks for something; a POST sends
-                  data to be saved.</p>
-              </aside>
-
-              <aside class="idea">
-                <p class="idea-name">Query string</p>
-                <p>Everything after the <code>?</code> is the query string:
-                  <code>name=value</code> pairs joined with <code>&amp;</code>.
-                  It's part of the address, so you can bookmark a search or
-                  send it to a friend.</p>
-              </aside>
+              <p>The tutorial's form already used GET. I swapped its
+                Language box for Country and added Event. There's more on
+                GET in
+                <a href="0014-request-and-cache-data.html#step-1">lesson 14, step 1</a>.</p>
             </div>
           </details>
         </li>
 
         <li class="step" id="step-2">
-          <p class="say">My service worker sees the request first. It's network first, so it passes the request straight on to the server.</p>
+          <p class="say">Before the request leaves the browser, it goes through the <code>fetch</code> listener in <code>serviceworker.js</code>. The request is a GET, so the listener sends it on to the server with <code>fetch(event.request)</code>.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
-              <p>Every request the page makes goes through
-                <code>serviceworker.js</code> before it reaches the network.
-                Its <code>fetch</code> event checks the method. This one is a
-                GET, so it doesn't skip it, and <code>fetch(event.request)</code>
-                sends it on to Flask:</p>
+              <aside class="idea">
+                <p class="idea-name">Service worker</p>
+                <p>A JavaScript file the browser runs in the background,
+                  between my pages and the network. Every request a page
+                  makes reaches it first, as a <code>fetch</code> event. It
+                  can pass the request on, answer it from a saved copy, or
+                  both.
+                  <a href="0012-service-worker-caching.html">Lesson 12</a>
+                  covers it properly.</p>
+              </aside>
 
-              <pre><code>self.addEventListener("fetch", function (event) {
+              <p>This is the start of the listener, the function that runs
+                for each <code>fetch</code> event:</p>
+
+              <pre><code>self.addEventListener("<mark>fetch</mark>", function (event) {
   if (event.request.method !== "<mark>GET</mark>") {
     return;
   }
   event.respondWith(
     <mark>fetch(event.request)</mark>
-      ...</code></pre>
+      .then(function (response) { ... })   // step 6
+      .catch(function () { ... })          // offline
+  );
+});</code></pre>
 
-              <aside class="idea">
-                <p class="idea-name">Service worker</p>
-                <p>A JavaScript file the browser keeps running in the
-                  background, between your page and the network. It can pass a
-                  request on, answer it from a saved copy, or both. Lesson 12
-                  covers it properly.</p>
-              </aside>
+              <p>The <code>if</code> skips anything that isn't a GET, like
+                the Add me form. The search is a GET, so it carries on to
+                <code>fetch(event.request)</code>, which sends the same
+                request to Flask. The worker tries the server first every
+                time. That's called network first, from
+                <a href="0002-why-a-pwa.html#step-3">lesson 2, step 3</a>.</p>
 
-              <aside class="idea">
-                <p class="idea-name">Network first</p>
-                <p>Try the server first, and only use the saved copy if that
-                  fails, for example when you're offline. So when you're
-                  online, you always get the newest data.</p>
-              </aside>
+              <p>Trying the server first was in the tutorial's service
+                worker. I added the GET check.</p>
             </div>
           </details>
         </li>
 
         <li class="step" id="step-3">
-          <p class="say">In main.py, Flask matches the path / to my index() function, and index() reads the four values from request.args.</p>
+          <p class="say">On the server, Flask looks in <code>main.py</code> for the route that matches <code>/</code> and runs its function, <code>index()</code>. The first thing <code>index()</code> does is read <code>yu</code> and China out of the address with <code>request.args.get</code>.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
-              <p>Flask only looks at the path, <code>/</code>, to pick a
-                function. The query string isn't part of the path, so
-                <code>/</code> with or without <code>?search=yu</code> runs
-                the same function.</p>
-
               <aside class="idea">
                 <p class="idea-name">Route</p>
-                <p>A route links a path to a Python function.
+                <p>A route links an address to a Python function.
                   <code>@app.route("/")</code> above <code>def index():</code>
-                  means: when someone asks for <code>/</code>, run
-                  <code>index()</code>.</p>
+                  means: when a request comes in for <code>/</code>, run
+                  <code>index()</code>. Flask only matches the part before
+                  the <code>?</code>, so every search runs the same
+                  function.</p>
               </aside>
+
+              <p>This is <code>index()</code> with the comments taken out
+                and the last line shortened. It's the function in charge of
+                the whole search, and it runs from top to bottom:</p>
 
               <pre><code>@app.route("<mark>/</mark>", methods=["GET"])
-def index():
-    search = request.args.get("<mark>search</mark>", "").strip()
-    country = request.args.get("<mark>country</mark>", "")
-    ...</code></pre>
+def <mark>index</mark>():
+    search = <mark>request.args.get</mark>("search", "").strip()
+    country = request.args.get("country", "")
+    event = request.args.get("event", "")
+    sort = request.args.get("sort", "")
+    data = dbHandler.listPlayers(search, country, event, sort)
+    countries = dbHandler.listCountries()
+    events = dbHandler.listEvents()
+    return render_template("index.html", content=data, ...)</code></pre>
 
-              <p>Event and sort are read the same way. So <code>search</code> is <code>"yu"</code>,
+              <p><code>request.args</code> is Flask's copy of the pairs in
+                the address. <code>.get("search", "")</code> gives the value
+                for <code>search</code>, or <code>""</code> if it wasn't
+                sent. So now <code>search</code> is <code>"yu"</code>,
                 <code>country</code> is <code>"China"</code>, and
-                <code>event</code> and <code>sort</code> are empty
-                (<code>""</code>).</p>
+                <code>event</code> and <code>sort</code> are
+                <code>""</code>.</p>
 
-              <aside class="idea">
-                <p class="idea-name">request.args</p>
-                <p>Flask's copy of the query string. It works like a
-                  dictionary, so <code>.get("search", "")</code> gives the
-                  value, or <code>""</code> if it wasn't sent.</p>
-              </aside>
+              <p>The next three lines call
+                <code>database_manager.py</code> (step 4), and the last line
+                fills in the template (step 5).</p>
 
-              <p>Only <code>search</code> gets <code>.strip()</code>, which
-                removes spaces at the start and end. It's the only box you
-                type in, so it's the only one that can have a stray space.
-                The drop-downs can only send options the app wrote.</p>
+              <p>The tutorial's <code>index()</code> has the same shape. I
+                changed what it reads and which functions it calls.</p>
             </div>
           </details>
         </li>
 
         <li class="step" id="step-4">
-          <p class="say">index() calls listPlayers() in database_manager.py. It joins the player and country tables, matches the name with LIKE and a ? placeholder, and adds the country filter only because I picked one. It returns two rows: Chen Yu Fei and Shi Yu Qi.</p>
+          <p class="say">Next, <code>index()</code> calls <code>listPlayers()</code> in <code>database_manager.py</code> and passes it <code>yu</code> and China. <code>listPlayers()</code> builds one SQL query for players in China with <code>yu</code> in their name, runs it on the database, and returns two rows: Chen Yu Fei and Shi Yu Qi.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
-              <p>The players are kept in an SQLite database, in tables. A
-                table is like a spreadsheet: one row per player and one column
-                for each fact, like name or country. SQL is the language you
-                use to ask the database for rows.
-                <a href="0009-data-schema.html">Lesson 9</a> shows the tables
-                and <a href="0010-two-query-methods.html">lesson 10</a>
-                explains the queries.</p>
-
-              <p><code>listPlayers("yu", "China", "", "")</code> starts the SQL
-                with <code>WHERE player.name LIKE ?</code> and keeps the
-                values in a separate list. <code>WHERE</code> keeps only the
-                rows that match, and <code>LIKE</code> matches part of the
-                text instead of the whole thing.
-                The <code>%</code> on both sides means "any characters before
-                or after", so <code>yu</code> can be anywhere in a name.</p>
-
-              <pre><code>values = ["%" + search + "%"]
-if country != "":
-    sql_text = sql_text + " AND country.name = <mark>?</mark>"
-    values.append(country)</code></pre>
-
               <aside class="idea">
-                <p class="idea-name">Placeholder</p>
-                <p>A <code>?</code> in the SQL marks where a value goes.
-                  sqlite3 fills it in from the values list as plain data, so
-                  whatever someone types can never change the SQL. This is
-                  what stops SQL injection.</p>
+                <p class="idea-name">SQL query</p>
+                <p>My players are stored in an SQLite database, in tables
+                  with one row per player. SQL is the language for asking a
+                  database for rows, and one SQL command is a query. A
+                  <code>?</code> in the query is a placeholder: a gap that a
+                  value is put into when the query runs.</p>
               </aside>
 
-              <p>Country isn't empty, so its filter is added. Event is empty,
-                so its filter is skipped. Sort is empty, so the default order
-                is used: world ranking. The finished query is:</p>
+              <p><code>listPlayers("yu", "China", "", "")</code> starts with
+                a query that matches the name, then adds a filter for each
+                drop-down that was used:</p>
+
+              <pre><code>values = ["%" + search + "%"]
+<mark>if country != "":</mark>
+    sql_text = sql_text + " AND country.name = ?"
+    values.append(country)
+<mark>if event != "":</mark>
+    sql_text = sql_text + " AND player.event = ?"
+    values.append(event)
+order_by = SORT_OPTIONS.get(sort, DEFAULT_ORDER)
+sql_text = sql_text + " ORDER BY " + order_by
+data = cur.execute(sql_text, values).<mark>fetchall()</mark>
+con.close()
+return data</code></pre>
+
+              <p>Country is China, so the first <code>if</code> adds its
+                filter. Event is empty, so the second <code>if</code> is
+                skipped. Sort is empty, so the order is the default, world
+                ranking. The finished query is:</p>
 
               <pre><code>SELECT player.player_id, player.name, country.name, ...
 FROM player
@@ -292,14 +307,11 @@ ORDER BY player.world_rank, player.event
 
 values = ["<mark>%yu%</mark>", "<mark>China</mark>"]</code></pre>
 
-              <aside class="idea">
-                <p class="idea-name">JOIN</p>
-                <p>The player table only stores a country number,
-                  <code>country_id</code>. JOIN looks up the matching row in
-                  the country table, so each result has the country's name.</p>
-              </aside>
-
-              <p><code>fetchall()</code> gives back a list with one row per
+              <p>The player table only stores a country number, so
+                <code>JOIN</code> looks up the country's name in the country
+                table. <a href="0010-two-query-methods.html">Lesson 10</a>
+                goes through this query one word at a time.
+                <code>fetchall()</code> gives back a list with one row per
                 player:</p>
 
               <pre><code>[
@@ -307,129 +319,162 @@ values = ["<mark>%yu%</mark>", "<mark>China</mark>"]</code></pre>
     (7, "<mark>Shi Yu Qi</mark>", "China", "Men's singles", 7, ...),
 ]</code></pre>
 
-              <p><code>index()</code> also calls <code>listCountries()</code>
-                and <code>listEvents()</code>. They get every option for the
-                drop-downs, whatever you searched for.</p>
+              <p>Back in <code>index()</code>, two more functions from
+                <code>database_manager.py</code> run:
+                <code>listCountries()</code> and <code>listEvents()</code>
+                get the options for the two drop-downs.</p>
+
+              <p>The two <code>if</code> statements, the
+                <code>values</code> list and <code>listCountries()</code> are
+                mine. One function per query and <code>SORT_OPTIONS</code>
+                were already in the tutorial. Why I build the query this way
+                is in
+                <a href="0008-algorithm-choice.html">lesson 8</a>.</p>
             </div>
           </details>
         </li>
 
         <li class="step" id="step-5">
-          <p class="say">render_template fills in the index.html template: one card per row, the line "2 player(s) found", and the form keeps <code>yu</code> and China so I can see what I searched.</p>
+          <p class="say">The last line of <code>index()</code> calls <code>render_template</code> with <code>index.html</code>. It sends the template the two player rows, and also <code>yu</code> and China, so the finished page has a card for each player and the form still shows what I searched for.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
               <aside class="idea">
                 <p class="idea-name">Template</p>
-                <p>An HTML file with gaps. Jinja, Flask's template language,
-                  fills them in: <code>{{ }}</code> puts in a value, and
+                <p>An HTML file with gaps, kept in the
+                  <code>templates</code> folder.
+                  <code>render_template</code> fills the gaps with the values
+                  it's given and returns finished HTML.
+                  <code>{{ }}</code> puts a value in, and
                   <code>{% %}</code> runs logic like a <code>for</code>
-                  loop.</p>
+                  loop. The template language is called Jinja.</p>
               </aside>
 
-              <pre><code>&lt;p class="result-count"&gt;{{ <mark>content|length</mark> }} player(s) found&lt;/p&gt;
+              <p>In <code>index()</code>, the rows from
+                <code>listPlayers()</code> are sent as <code>content</code>,
+                and what was searched for as <code>search</code> and
+                <code>country</code>. These are the lines of
+                <code>index.html</code> that use them:</p>
+
+              <pre><code>&lt;input type="search" ... value="{{ <mark>search</mark> }}"&gt;
 ...
-{% for row in content %}
+&lt;p class="result-count"&gt;{{ <mark>content|length</mark> }} player(s) found&lt;/p&gt;
+...
+{% <mark>for row in content</mark> %}
 &lt;article class="card"&gt;
-  ...
   &lt;h3 class="card-name"&gt;{{ <mark>row[1]</mark> }}&lt;/h3&gt;
   ...
+&lt;/article&gt;
 {% else %}
 &lt;p&gt;No players match your search.&lt;/p&gt;
 {% endfor %}</code></pre>
 
-              <aside class="idea">
-                <p class="idea-name">Tuple</p>
-                <p>Each row is a tuple: a fixed group of values you read by
-                  position, starting at 0. So <code>row[1]</code> is the name
-                  and <code>row[2]</code> is the country.</p>
-              </aside>
-
-              <p>The list has two rows, so you get two cards and
-                <code>2 player(s) found</code>. <code>value="{{ search }}"</code>
-                puts <code>yu</code> back in the box, and the China option
-                gets <code>selected</code>.</p>
+              <p><code>content</code> has two rows, so the loop runs twice
+                and makes two cards, and the count line says
+                <code>2 player(s) found</code>. Each row is read by position,
+                so <code>row[1]</code> is the player's name.
+                <code>value="{{ search }}"</code> puts <code>yu</code> back
+                in the box, and the China option gets
+                <code>selected</code>.</p>
 
               <p><code>index.html</code> starts with
-                <code>{% extends 'layout.html' %}</code>, so the header, menu,
-                CSS link and scripts come from the layout. Every
-                <code>{{ }}</code> value is escaped, so a search for
-                <code>&lt;script&gt;</code> shows as text and never runs. The
-                result is one long string of finished HTML.</p>
+                <code>{% extends 'layout.html' %}</code>, so the header, the
+                menu and the links to the CSS and scripts come from
+                <code>layout.html</code>
+                (<a href="0003-layout-and-tasks.html#step-1">lesson 3, step 1</a>).
+                Building the whole page on the server like this is called
+                server-side rendering.</p>
             </div>
           </details>
         </li>
 
         <li class="step" id="step-6">
-          <p class="say">Flask sends the HTML back with status 200. On the way back, the service worker saves a copy in the cache under this exact address, then passes the page on to the browser.</p>
+          <p class="say">Flask sends that HTML back as the response. It comes back through the same <code>fetch</code> listener in <code>serviceworker.js</code>, which saves a copy of the page in the cache with <code>cache.put</code> and then passes the page on to the browser.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
               <aside class="idea">
                 <p class="idea-name">Status code</p>
                 <p>A number on every response that says how it went. 200
-                  means OK and 404 means not found.</p>
+                  means it worked, and 404 means there's no page at that
+                  address.</p>
               </aside>
 
-              <p>The response comes back through the service worker. It's a
-                200, so it gets saved. A response can only be read once, so
-                the service worker saves a <code>clone()</code> and returns
-                the original to the page:</p>
+              <p>This is the <code>.then</code> part of the listener from
+                <a href="#step-2">step 2</a>. It runs when the server's
+                response arrives:</p>
 
               <pre><code>.then(function (response) {
   if (response.status === <mark>200</mark>) {
-    const copy = response.<mark>clone()</mark>;
-    ...
-      cache.put(<mark>event.request</mark>, copy);
+    const copy = response.clone();
+    caches.open(CACHE_NAME).then(function (cache) {
+      <mark>cache.put(event.request, copy)</mark>;
+    });
   }
-  return response;
+  <mark>return response</mark>;
 })</code></pre>
 
-              <p>It's saved under the full address, query string included,
-                so this exact search opens offline later. Lesson 12 has the
-                rest.</p>
+              <p>The search worked, so the status is 200 and the
+                <code>if</code> runs. <code>cache.put</code> saves the copy
+                under the request, which means under the full address,
+                <code>yu</code> and China included. Then
+                <code>return response</code> hands the page to the
+                browser.</p>
+
+              <p>Saving a copy of each page as it's visited is my
+                addition. The tutorial's worker only saved a list of files
+                when it installed. What the cache is for is in
+                <a href="0014-request-and-cache-data.html#step-6">lesson 14, step 6</a>.</p>
             </div>
           </details>
         </li>
 
         <li class="step" id="step-7">
-          <p class="say">The browser reads the HTML, loads the CSS, photos and scripts, and favourites.js fills in my saved stars from localStorage. Then it works out the layout and paints the two cards on screen.</p>
+          <p class="say">The browser draws the two cards from that HTML and <code>style.css</code>. Then <code>favourites.js</code> runs: its <code>setUp()</code> function shows a star button on each card, and <code>updatePage()</code> fills in the stars I saved before, which it reads from <code>localStorage</code>.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
-              <p>The cards are already in the HTML, because the server built
-                the whole page. This is called server-side rendering. The
-                browser just has to draw it:</p>
-
-              <ol>
-                <li>It reads the HTML into the DOM.</li>
-                <li>It finds <code>&lt;link rel="stylesheet"&gt;</code> and
-                  downloads <code>style.css</code>.</li>
-                <li>It downloads the photos. They have
-                  <code>loading="lazy"</code>, so photos further down wait
-                  until you scroll near them.</li>
-                <li>It runs the two scripts at the end of the page.
-                  <code>app.js</code> registers the service worker (already
-                  done, so nothing changes). <code>favourites.js</code> reads
-                  the players you starred from localStorage, shows the star
-                  buttons and fills in a star for each one you saved.</li>
-                <li>It works out the layout (the CSS grid decides how many
-                  card columns fit your screen), then paints the pixels.</li>
-              </ol>
-
-              <aside class="idea">
-                <p class="idea-name">DOM</p>
-                <p>The browser's tree of every element on the page, built from
-                  the HTML. CSS and JavaScript work on the DOM, not on the raw
-                  text.</p>
-              </aside>
+              <p>The cards are already in the HTML, so the browser needs no
+                code of mine to draw them. It reads the HTML, asks for
+                <code>style.css</code>, the photos and the scripts (more GET
+                requests, which go through the service worker like the page
+                did), and draws the page. The two script tags are at the end
+                of <code>layout.html</code>, so the scripts run after the
+                cards exist: first <code>app.js</code>, which is there to
+                register the service worker, then
+                <code>favourites.js</code>.</p>
 
               <aside class="idea">
                 <p class="idea-name">localStorage</p>
-                <p>A small store of text in the browser that stays after you
-                  close the tab. It's only on your device, so the server never
-                  sees your favourites.</p>
+                <p>A small store of text inside the browser, kept for each
+                  website. It stays after the tab is closed, and it's only
+                  on that device: nothing in it is sent to the server. My
+                  app keeps one thing there, under the key
+                  <code>favourites</code>: the list of starred player ids,
+                  like <code>["14"]</code>.</p>
               </aside>
+
+              <p>The last line of <code>favourites.js</code> calls
+                <code>setUp()</code>, and <code>setUp()</code> ends by calling
+                <code>updatePage()</code>:</p>
+
+              <pre><code>function updatePage() {
+  const favourites = <mark>loadFavourites()</mark>;
+  ...
+  document.querySelectorAll(".card").forEach(function (card) {
+    const button = card.querySelector(".fav-btn");
+    const isFavourite = favourites.indexOf(<mark>button.dataset.playerId</mark>) !== -1;
+    <mark>showButton(button, isFavourite)</mark>;
+    ...
+  });
+}</code></pre>
+
+              <p><code>loadFavourites()</code> reads the list from
+                <code>localStorage</code>. Then for each card,
+                <code>updatePage()</code> checks whether that card's player id
+                is in the list, and <code>showButton()</code> draws a filled
+                star if it is. So if I starred Chen Yu Fei last week, her
+                star is filled in now, and no request was sent to do it.</p>
             </div>
           </details>
         </li>
@@ -442,20 +487,32 @@ values = ["<mark>%yu%</mark>", "<mark>China</mark>"]</code></pre>
       <dl class="also-list">
         <dt>Is your app server-side or client-side rendering?</dt>
         <dd>
-          <p class="say">Server-side. Flask and Jinja build the whole page, cards and all, before it's sent, so View Page Source already shows the cards. Client-side rendering, like React, sends just the data and builds the page in the browser with JavaScript.</p>
-          <p class="also-link"><a href="#step-5">See step 5</a> and <a href="#step-7">step 7</a></p>
+          <p class="say">Server-side. <code>render_template</code> builds the whole page on the server, cards included, before it's sent, so View Page Source already shows the two cards. With client-side rendering, the server sends just the data and JavaScript in the browser builds the cards.</p>
+          <p class="also-link"><a href="#step-5">See step 5</a></p>
+        </dd>
+
+        <dt>Can you list just the files and functions, in order?</dt>
+        <dd>
+          <p class="say">The search form in <code>index.html</code>, then the <code>fetch</code> listener in <code>serviceworker.js</code>. On the server, <code>index()</code> in <code>main.py</code>, which calls <code>listPlayers()</code>, <code>listCountries()</code> and <code>listEvents()</code> in <code>database_manager.py</code>, then <code>render_template</code> with <code>index.html</code>. Back in the browser, the <code>fetch</code> listener again, then <code>app.js</code>, then <code>setUp()</code> and <code>updatePage()</code> in <code>favourites.js</code>.</p>
+          <p class="also-link"><a href="#step-1">See steps 1 to 7</a></p>
+        </dd>
+
+        <dt>Which parts of that did you write, and which came with the tutorial?</dt>
+        <dd>
+          <p class="say">The tutorial already had the GET search form, an <code>index()</code> that reads the address and calls <code>render_template</code>, the shared layout, and a service worker that tries the server first. I wrote <code>listPlayers()</code> with its <code>if</code> statements, and <code>listCountries()</code> for the Country drop-down. In the service worker I added the GET check and the <code>cache.put</code> that saves each page. <code>favourites.js</code> is all mine.</p>
+          <p class="also-link"><a href="#step-4">See step 4</a> and <a href="#step-6">step 6</a></p>
         </dd>
 
         <dt>What happens before the request reaches Flask?</dt>
         <dd>
-          <p class="say">On a real website, DNS first turns the name, like example.com, into an IP address, the number that finds the server's computer. Then the request travels in small pieces called packets, using TCP/IP. My app runs at <code>127.0.0.1</code> port 5001, which is my own laptop and already a number, so there's no DNS lookup and the request never leaves my computer.</p>
-          <p class="also-link"><a href="#step-2">It happens after step 2</a></p>
+          <p class="say">On a real website, DNS first turns the name, like example.com, into an IP address, the number that finds the server's computer. My app runs at <code>127.0.0.1</code> port 5001, which is my own laptop and already a number, so there's no DNS lookup and the request never leaves my computer.</p>
+          <p class="also-link"><a href="#step-2">It happens between step 2 and step 3</a></p>
         </dd>
 
-        <dt>Can you show a 200, a 404 and a cached response?</dt>
+        <dt>What if I'm offline when I click Search?</dt>
         <dd>
-          <p class="say">In the DevTools Network tab my search page comes back as 200, and <code>/players</code> gives 404 because no route matches it. For a cached one I search for <code>yu</code>, tick Offline and reload the same address, and the page still loads because the service worker answered from the cache.</p>
-          <p class="also-link"><a href="#step-6">See step 6</a>, and <a href="0012-service-worker-caching.html#step-5">lesson 12, step 5</a></p>
+          <p class="say">Then the <code>fetch</code> in the service worker fails and nothing on the server runs. The worker looks in the cache for a copy saved under that same address. If I've done that search before I see the saved page, and if not I get my offline message.</p>
+          <p class="also-link"><a href="#step-2">See step 2</a>, and <a href="0015-fetch-fails-offline.html">lesson 15</a></p>
         </dd>
       </dl>
     </section>
@@ -465,27 +522,27 @@ values = ["<mark>%yu%</mark>", "<mark>China</mark>"]</code></pre>
       <p>One go at each. Your answer is marked straight away.</p>
 
       <fieldset>
-        <legend>If you pick no country, what does listPlayers add to the SQL?</legend>
+        <legend>If you pick no country, what does <code>listPlayers()</code> add to the SQL?</legend>
         <label><input type="radio" name="q1" value="right"> Nothing, it skips the country filter</label>
         <label><input type="radio" name="q1" value="wrong"> A filter matching an empty country</label>
         <label><input type="radio" name="q1" value="wrong"> An error, because country is missing</label>
-        <p class="why">"All countries" sends an empty value, and listPlayers only adds <code>AND country.name = ?</code> when <code>country != ""</code>. So the filter is left out and every country is included.</p>
+        <p class="why">"All countries" sends an empty value, and <code>listPlayers()</code> only adds <code>AND country.name = ?</code> when <code>country != ""</code>. So the filter is left out and every country is included.</p>
       </fieldset>
 
       <fieldset>
-        <legend>Why does search get .strip() but country doesn't?</legend>
-        <label><input type="radio" name="q2" value="right"> Only search is typed by the user</label>
-        <label><input type="radio" name="q2" value="wrong"> Country is already stripped by Flask itself</label>
-        <label><input type="radio" name="q2" value="wrong"> Strip only works on the first value</label>
-        <p class="why"><code>.strip()</code> removes spaces you might type by accident. Country comes from a drop-down, so it can only be one of the options the app wrote.</p>
+        <legend>After you click Search, which of your code runs first?</legend>
+        <label><input type="radio" name="q2" value="right"> The fetch listener in serviceworker.js</label>
+        <label><input type="radio" name="q2" value="wrong"> The index() function in main.py</label>
+        <label><input type="radio" name="q2" value="wrong"> The listPlayers() function in database_manager.py</label>
+        <p class="why">The request has to leave the browser before Flask sees it, and the service worker sits between the page and the network. So the order is <code>serviceworker.js</code>, then <code>index()</code>, then <code>listPlayers()</code>.</p>
       </fieldset>
 
       <fieldset>
-        <legend>Why can the search be bookmarked but the Add me email can't?</legend>
-        <label><input type="radio" name="q3" value="right"> Search uses GET, so values are in the address</label>
-        <label><input type="radio" name="q3" value="wrong"> The email is private, so Flask blocks all bookmarks</label>
-        <label><input type="radio" name="q3" value="wrong"> Bookmarks only work for pages the service worker saved</label>
-        <p class="why">A bookmark saves the address. The search form uses <code>method="get"</code>, so <code>yu</code> and China are in the address. The Add me form uses POST, which sends the values inside the request instead.</p>
+        <legend>Besides the two player rows, what does <code>index()</code> send to the template?</legend>
+        <label><input type="radio" name="q3" value="right"> The search values and the drop-down lists</label>
+        <label><input type="radio" name="q3" value="wrong"> The finished player cards as HTML text</label>
+        <label><input type="radio" name="q3" value="wrong"> The stars saved in the user's browser</label>
+        <p class="why"><code>render_template</code> gets <code>search</code>, <code>country</code>, <code>event</code> and <code>sort</code>, so the form can show <code>yu</code> and China again, plus <code>countries</code> and <code>events</code> for the drop-downs. The cards are made by the template, and the stars never reach the server.</p>
       </fieldset>
 
       <fieldset>
@@ -493,7 +550,7 @@ values = ["<mark>%yu%</mark>", "<mark>China</mark>"]</code></pre>
         <label><input type="radio" name="q4" value="right"> In Flask, before the page is sent</label>
         <label><input type="radio" name="q4" value="wrong"> In favourites.js, after the page has loaded</label>
         <label><input type="radio" name="q4" value="wrong"> In the service worker, while saving it</label>
-        <p class="why">render_template fills in index.html on the server, so the cards are already in the HTML that arrives (View Page Source shows them). favourites.js only fills in the stars, and the service worker only passes the page on and saves a copy.</p>
+        <p class="why"><code>render_template</code> fills in <code>index.html</code> on the server, so the cards are already in the HTML that arrives (View Page Source shows them). <code>favourites.js</code> only fills in the stars, and the service worker only passes the page on and saves a copy.</p>
       </fieldset>
 
       <fieldset>
@@ -522,8 +579,10 @@ values = ["<mark>%yu%</mark>", "<mark>China</mark>"]</code></pre>
       <h2 id="say-heading">Say it out loud</h2>
       <p>Press "Practise: hide the answers" at the top, then say each step
         out loud. Click a blurred line to check it.</p>
-      <p>If they ask you to show it, open DevTools, go to the Network tab and
-        search. The first row is the page request with status 200, then the
+      <p>Say the file and the function in every step: that's what "which
+        modules/functions run" is asking for. If they ask you to show it,
+        open DevTools, go to the Network tab and search <code>yu</code> with
+        China. The first row is the page request with status 200, then the
         CSS, scripts and photos.</p>
       <label class="check">
         <input type="checkbox" data-done-lesson="0006">

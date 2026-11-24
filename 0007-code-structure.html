@@ -37,7 +37,8 @@
     /* Long names like database_manager.py may break in running text, so
        phones never scroll sideways. */
     p > code,
-    dt > code {
+    dt > code,
+    li > code {
       overflow-wrap: anywhere;
     }
   </style>
@@ -49,13 +50,16 @@
       <h1>Code structure for maintainability</h1>
       <p class="question"><span class="question-label">Programming Structures &amp; Code Organisation</span> How have you structured your code to support maintainability? <span class="question-code">(SE-12-02)</span></p>
       <p class="meta">Lesson 7. About 8 minutes, or 2 if you only read the numbered lines.
-        Every step is one thing you did so the code is easier to fix or
-        change later.</p>
+        The answer covers two things: the shared layout and the query
+        functions. Both came with the class tutorial; the About page and
+        <code>listCountries</code> are what you added. If templates still
+        feel confusing, step 2 shows how <code>extends</code> and
+        <code>block</code> fit together.</p>
     </header>
 
     <figure class="court">
       <svg viewBox="0 0 640 470" role="img" aria-labelledby="court-title">
-        <title id="court-title">A badminton court seen from above. The browser is on the left and the server on the right, with the net down the middle. On the server side are three parts stacked up: templates (the view) at the top, main.py (the controller) in the middle, and database_manager.py (the model) at the bottom, joined to the database file data_source.db. Data goes up from the model to main.py, up to the templates, and across the net to the page on the browser side. Marker 1 is on main.py, marker 2 on the arrow from the templates to the page, and marker 3 on database_manager.py.</title>
+        <title id="court-title">A badminton court seen from above. The browser is on the left and the server on the right, with the net down the middle. On the server side are three boxes stacked up. The top box is layout.html, with a dashed gap inside it labelled one page. The middle box is main.py, which calls the query functions by name. The bottom box is database_manager.py, with one function for each query, joined to the database file data_source.db. Data goes up from database_manager.py to main.py, up to the layout, and across the net to the finished page on the browser side, which has the shared menu along its top. Marker 1 is on layout.html, marker 2 on the gap a page fills, marker 3 on the line from the layout to the page's menu, marker 5 on main.py and marker 6 on database_manager.py.</title>
         <defs>
           <marker id="code-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto">
             <path d="M0,0 L10,5 L0,10 z" fill="#ffffff"/>
@@ -105,46 +109,53 @@
         </g>
         <text x="145" y="346" font-size="26" fill="#ffffff" text-anchor="middle">Page</text>
 
-        <!-- Server side: view, controller and model, then the database -->
+        <!-- Server side: the layout with its gap, the routes, the query
+             functions, then the database. -->
         <g stroke="#ffffff" stroke-width="3">
-          <rect class="solid" x="352" y="92" width="256" height="66" rx="10"/>
+          <rect class="solid" x="352" y="84" width="256" height="82" rx="10"/>
           <rect class="solid" x="352" y="196" width="256" height="66" rx="10"/>
           <rect class="solid" x="352" y="300" width="256" height="66" rx="10"/>
           <path class="solid" d="M380 398v36a100 10 0 0 0 200 0v-36"/>
           <ellipse class="solid" cx="480" cy="398" rx="100" ry="10"/>
         </g>
+        <!-- The gap in the layout that one page fills -->
+        <rect x="410" y="122" width="160" height="34" rx="6" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="6 5"/>
         <g fill="#ffffff" text-anchor="middle">
-          <text x="480" y="122" font-size="28">templates/</text>
-          <text x="480" y="148" font-size="24" fill-opacity="0.85">View</text>
-          <text x="480" y="230" font-size="28">main.py</text>
-          <text x="480" y="254" font-size="24" fill-opacity="0.85">Controller</text>
-          <text x="480" y="333" font-size="22">database_manager.py</text>
-          <text x="480" y="359" font-size="24" fill-opacity="0.85">Model</text>
+          <text x="480" y="112" font-size="26">layout.html</text>
+          <text x="490" y="147" font-size="22" fill-opacity="0.85">one page</text>
+          <text x="480" y="226" font-size="28">main.py</text>
+          <text x="480" y="252" font-size="22" fill-opacity="0.85">calls by name</text>
+          <text x="480" y="328" font-size="22">database_manager.py</text>
+          <text x="480" y="354" font-size="22" fill-opacity="0.85">one query each</text>
           <text x="480" y="433" font-size="22">data_source.db</text>
         </g>
 
-        <!-- Data goes up from the model, through the controller, to the
-             view, then over the net to the page. -->
+        <!-- Data goes up from the query functions, through main.py, into
+             the layout, then over the net to the page. -->
         <line x1="480" y1="366" x2="480" y2="388" stroke="#ffffff" stroke-width="4"/>
         <g fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round">
           <path d="M480 296V268" marker-end="url(#code-head)"/>
-          <path d="M480 192V164" marker-end="url(#code-head)"/>
+          <path d="M480 192V174" marker-end="url(#code-head)"/>
           <path d="M346 125H236" marker-end="url(#code-head)"/>
         </g>
 
         <!-- Step markers -->
         <g fill="#ffd65c" stroke="#0b2545" stroke-width="2">
-          <circle cx="352" cy="196" r="17"/>
+          <circle cx="352" cy="84" r="17"/>
+          <circle cx="410" cy="139" r="17"/>
           <circle cx="282" cy="125" r="17"/>
-          <circle cx="352" cy="298" r="17"/>
+          <circle cx="352" cy="196" r="17"/>
+          <circle cx="352" cy="300" r="17"/>
         </g>
         <g fill="#0b2545" font-size="22" text-anchor="middle">
-          <text x="352" y="204">1</text>
-          <text x="282" y="133">2</text>
-          <text x="352" y="306">3</text>
+          <text x="352" y="92">1</text>
+          <text x="410" y="147">2</text>
+          <text x="282" y="133">3</text>
+          <text x="352" y="204">5</text>
+          <text x="352" y="308">6</text>
         </g>
       </svg>
-      <figcaption>Three parts, one job each (1). <code>database_manager.py</code> gets the data (3), <code>main.py</code> passes it to the templates, and the templates, all built on one layout, make the page (2). The numbers match the steps.</figcaption>
+      <figcaption>The shared part of every page is written once, in <code>layout.html</code> (1). Each page only fills in the gap (2), and every page gets the same menu (3). <code>main.py</code> calls each query by name (5), and each query is one function in <code>database_manager.py</code> (6). The numbers match the steps. Steps 4 and 7 have no marker, because they describe the code I would have without these two things.</figcaption>
     </figure>
 
     <div class="toolbar">
@@ -156,7 +167,7 @@
       <h2 id="short-heading">Short answer</h2>
       <div class="short-answer">
         <p class="short-answer-label">About 30 seconds</p>
-        <p class="say">I split the code into three parts using MVC, so each has one job: the model has the SQL, the templates are the view, and the controller connects them. Every page extends one layout, so the menu is written once. Each query is its own function, so I can fix one alone. Values that might change are set once at the top. My comments explain why, my names say what things do, and I kept a README, an SQL log and a Git history.</p>
+        <p class="say">The first thing is my pages. My app has three pages: the catalogue, Add me and About. The layout is the base template. It holds what every page shares, like the menu, and leaves an empty block that each page fills with its own content. Each page template starts with extending the layout, and then fills in its own content block. The menu itself is one small file, <code>partials/menu.html</code>, which the layout includes. If each page were a complete HTML file, the menu would be copied three times, so one change to the menu would mean three edits. The second thing is my database code. Each query is its own function in a separate file, and the routes just call them. If all the SQL sat inside one route, a wrong query would be hard to find.</p>
       </div>
     </section>
 
@@ -164,301 +175,318 @@
       <h2 id="answer-heading">Full answer</h2>
       <ol class="steps">
         <li class="step" id="step-1">
-          <p class="say">I split the code into three parts, using a pattern called MVC, so each part has one job. <code>database_manager.py</code> is the model and has all the SQL. The <code>templates</code> folder is the view, the HTML. <code>main.py</code> is the controller: its routes get the data from the model and pass it to the view. So to change a query I open one file, and to change how a page looks I open another.</p>
+          <p class="say">The first thing is my pages. My app has three pages: the catalogue, Add me and About. The layout, <code>layout.html</code>, is the base template. It holds what every page shares, like the menu, and leaves an empty block that each page fills with its own content.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
               <aside class="idea">
                 <p class="idea-name">Maintainability</p>
-                <p>How easy the code is to fix or change later, by me or by
-                  someone who has never seen it. Every step in this lesson is
-                  one thing I did to make that easier.</p>
+                <p>How easy the code is to change or fix later. Two plain
+                  questions test it. When one thing has to change, how many
+                  places do I edit? When one thing is broken, how quickly can I
+                  find the code that does it? Good answers are "one place" and
+                  "straight away".</p>
               </aside>
+
+              <p>This is the body of your real <code>layout.html</code> (the
+                head is above it in the same file, and one comment is left
+                out):</p>
+
+              <pre><code>&lt;body&gt;
+  &lt;header&gt;{% include "partials/menu.html" %}&lt;/header&gt;
+  &lt;main&gt;<mark>{% block content %}{% endblock %}</mark>&lt;/main&gt;
+  &lt;script src="/static/js/app.js"&gt;&lt;/script&gt;
+  &lt;script src="/static/js/favourites.js"&gt;&lt;/script&gt;
+&lt;/body&gt;</code></pre>
 
               <aside class="idea">
-                <p class="idea-name">Separation of concerns and MVC</p>
-                <p>Separation of concerns means each part of the code has one
-                  job. MVC (model, view, controller) is a common way to do that
-                  in a web app: the model handles the data, the view is what the
-                  user sees, and the controller connects them.</p>
+                <p class="idea-name">Base template and block</p>
+                <p>A template
+                  (<a href="0006-search-click-to-screen.html#step-5">lesson 6, step 5</a>)
+                  is an HTML file with gaps. The base template is the one that
+                  holds the outside of every page. A block is a named gap in
+                  it: <code>{% block content %}</code> opens the gap and
+                  <code>{% endblock %}</code> closes it. There's nothing in
+                  between, so the gap stays empty until a page fills it
+                  in.</p>
               </aside>
 
-              <p>You can see the split in the project folder:</p>
-
-              <pre><code>main.py              <mark>controller</mark>
-database_manager.py  <mark>model</mark>
-templates/           <mark>view</mark>
-  layout.html
-  index.html
-  add.html
-  about.html
-  partials/menu.html
-static/              CSS, JS
-database/            SQLite</code></pre>
-
-              <p>The home page route shows the controller's whole job. It
-                reads the form, asks the model for the data, and hands it to
-                the view. There's no SQL and no HTML in it:</p>
-
-              <pre><code>import database_manager as dbHandler
-...
-def index():
-    search = request.args.get("search", "").strip()
-    ...
-    data = <mark>dbHandler.listPlayers</mark>(search, country, event, sort)
-    countries = dbHandler.listCountries()
-    events = dbHandler.listEvents()
-    return <mark>render_template</mark>("index.html", content=data, ...)</code></pre>
-
-              <p>The browser's files are split the same way, in
-                <code>static</code>: <code>style.css</code> only does the look,
-                <code>app.js</code> only registers the service worker, and
-                <code>favourites.js</code> only handles the stars.</p>
-
-              <p>The full trip of one search through these parts is in
-                <a href="0006-search-click-to-screen.html#step-3">lesson 6, steps 3 to 5</a>.</p>
+              <p>The layout and its block came with the tutorial. What changed
+                in your version: the menu moved out of <code>&lt;main&gt;</code>
+                into its own <code>&lt;header&gt;</code>, the
+                <code>favourites.js</code> script was added, and the head got
+                your title and theme colour. Each of those was one edit, and
+                every page got it.</p>
             </div>
           </details>
         </li>
 
         <li class="step" id="step-2">
-          <p class="say">I don't repeat the parts every page shares. <code>layout.html</code> has the head, the CSS link, the menu and the scripts, and my three pages, <code>index.html</code>, <code>add.html</code> and <code>about.html</code>, all extend it and only fill in their own content. The menu is its own file, <code>partials/menu.html</code>, so if I change the menu once, every page gets it.</p>
+          <p class="say">Each page template starts with extending the layout, and then fills in its own content block. So each page file only has its own part: no head, no menu and no scripts.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
-              <aside class="idea">
-                <p class="idea-name">DRY</p>
-                <p>Don't repeat yourself: write something once and reuse it, so
-                  a change only happens in one place and copies can never
-                  disagree.</p>
-              </aside>
+              <p>This is how your real <code>index.html</code> starts and
+                ends:</p>
 
-              <p>This is the body of <code>layout.html</code>. The menu is
-                pasted in, and the gap in <code>&lt;main&gt;</code> is where
-                each page's own content goes:</p>
-
-              <pre><code>&lt;body&gt;
-  &lt;header&gt;{% <mark>include "partials/menu.html"</mark> %}&lt;/header&gt;
-  &lt;main&gt;{% <mark>block content</mark> %}{% endblock %}&lt;/main&gt;
-  &lt;script src="/static/js/app.js"&gt;&lt;/script&gt;
-  &lt;script src="/static/js/favourites.js"&gt;&lt;/script&gt;
-&lt;/body&gt;</code></pre>
-
-              <p>And every page starts like <code>add.html</code> does:</p>
-
-              <pre><code>{% <mark>extends 'layout.html'</mark> %}
+              <pre><code><mark>{% extends 'layout.html' %}</mark>
 {% block content %}
-  ... only the Add me form ...
+&lt;section class="intro"&gt;
+  &lt;h2&gt;The world's top badminton singles players&lt;/h2&gt;
+  ...
+&lt;/section&gt;
+... the search form and the player cards ...
 {% endblock %}</code></pre>
 
+              <p>What happens when someone opens the home page:</p>
+
+              <ol>
+                <li><code>index()</code> ends with
+                  <code>render_template("index.html", ...)</code>. That only
+                  tells Flask where to start.</li>
+                <li>Flask opens <code>index.html</code>. Its first line,
+                  <code>extends</code>, says "I'm not a full page. Use
+                  <code>layout.html</code> as my frame."</li>
+                <li>So Flask builds the page from <code>layout.html</code>,
+                  top to bottom: first the head, then the menu.</li>
+                <li>Inside <code>&lt;main&gt;</code> it reaches the block
+                  called <code>content</code>. It checks: did
+                  <code>index.html</code> fill in a block called
+                  <code>content</code>? It did, so that HTML goes in the
+                  gap.</li>
+                <li>Flask carries on to the end of the layout (the two
+                  scripts), and the finished page goes to the browser.</li>
+              </ol>
+
+              <p>So <code>index.html</code> doesn't push itself into the
+                layout. The layout is the page that gets built, and
+                <code>index.html</code> supplies what fills its gap.</p>
+
               <aside class="idea">
-                <p class="idea-name">extends, block and include</p>
-                <p>These are Jinja's ways of reusing HTML.
-                  <code>extends</code> means "start from the layout".
-                  <code>block</code> marks a gap a page fills in.
-                  <code>include</code> pastes in another file, here the
-                  menu.</p>
+                <p class="idea-name">extends</p>
+                <p>Think of a fill-in-the-blanks worksheet on paper (not a
+                  web form). The layout is the worksheet: the same printed
+                  text on every copy, with labelled blanks.
+                  <code>index.html</code> is the answer written in the blank
+                  labelled "content". <code>{% extends 'layout.html' %}</code>
+                  means "use that worksheet". Every page gets the same
+                  worksheet with different answers.</p>
               </aside>
 
-              <p>Without the layout, each of the three pages would have its own
-                copy of the menu, the CSS link and the scripts. Adding a menu
-                link would mean three edits, and missing one would make the
-                pages disagree. Now it's one edit in
-                <code>partials/menu.html</code>.</p>
+              <p>The block line looks the same in both files, but it does a
+                different job in each:</p>
 
-              <p>The head in <code>layout.html</code> also holds the security
-                policy, the manifest link and the theme colour, so every page
-                gets those too, without me remembering to add them.</p>
+              <ul>
+                <li>In <code>layout.html</code>,
+                  <code>{% block content %}{% endblock %}</code> means "there's
+                  a gap here called content". It makes the gap, names it and
+                  puts it in place.</li>
+                <li>In <code>index.html</code>,
+                  <code>{% block content %} ... {% endblock %}</code> means
+                  "here's what goes in the gap called content".</li>
+              </ul>
+
+              <p>The <code>extends</code> line is what tells them apart: a
+                file that starts with it is filling in gaps, not making them.
+                The matching name, <code>content</code>, links the two. (It
+                has nothing to do with <code>content=data</code> in
+                <code>index()</code>, which is the player rows and just uses
+                the same word.)</p>
             </div>
           </details>
         </li>
 
         <li class="step" id="step-3">
-          <p class="say">There's one function per query in <code>database_manager.py</code>: <code>listPlayers</code>, <code>listCountries</code>, <code>listEvents</code> and <code>insertContact</code>. Each one opens the database, runs its query and closes it. So I can fix or test one query without touching the others, and <code>main.py</code> just calls it by name.</p>
+          <p class="say">The menu itself is one small file, <code>partials/menu.html</code>, which the layout includes. When I renamed the Home link to Catalogue, I changed one line in that file and every page showed the new name.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
               <aside class="idea">
-                <p class="idea-name">Function and modularity</p>
-                <p>A function is a named block of code you can run whenever you
-                  need it. Modularity means building a program from small parts
-                  like this, so each part can be changed, tested or reused on
-                  its own.</p>
+                <p class="idea-name">include</p>
+                <p><code>{% include "partials/menu.html" %}</code> means "paste
+                  that small file in here". It goes the other way from
+                  <code>extends</code>. With <code>include</code>, the layout
+                  pulls the menu in. With <code>extends</code>, a page says
+                  "put me inside that bigger file". A small file that only
+                  exists to be pasted into others is called a partial.</p>
               </aside>
 
-              <p>These are the four functions, one for each job:</p>
+              <p>These are the links in your real
+                <code>partials/menu.html</code>. In the tutorial the first one
+                said Home:</p>
 
-              <pre><code>def <mark>listPlayers</mark>(search="", country="", event="", sort=""):
-def <mark>listCountries</mark>():
-def <mark>listEvents</mark>():
-def <mark>insertContact</mark>(email, name):</code></pre>
+              <pre><code>&lt;ul class="topnav"&gt;
+  &lt;li&gt;&lt;a href="/"&gt;<mark>Catalogue</mark>&lt;/a&gt;&lt;/li&gt;
+  &lt;li&gt;&lt;a href="/add.html"&gt;Add me&lt;/a&gt;&lt;/li&gt;
+  &lt;li&gt;&lt;a href="/about.html"&gt;About&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;</code></pre>
 
-              <p><code>main.py</code> never sees the SQL. When someone joins the
-                mailing list, <code>add()</code> just calls
-                <code>dbHandler.insertContact(email, name)</code>.</p>
+              <p>Follow the chain. The menu file is pasted into the layout, and
+                every page extends the layout. So one edit here reaches all
+                three pages, and you never open any of them.</p>
 
-              <p>Because each function stands alone, I can test it straight
-                from Python in the project folder, without Flask or a browser.
-                These are the real results:</p>
-
-              <pre><code>&gt;&gt;&gt; import database_manager
-&gt;&gt;&gt; len(database_manager.listPlayers("yu"))
-<mark>2</mark>
-&gt;&gt;&gt; database_manager.listEvents()
-<mark>[("Men's singles",), ("Women's singles",)]</mark></code></pre>
-
-              <p>How <code>listPlayers</code> builds its query step by step is
-                in <a href="0008-algorithm-choice.html">lesson 8</a>, and the
-                two kinds of query (reading and saving) are in
-                <a href="0010-two-query-methods.html">lesson 10</a>.</p>
+              <p>The menu partial and the <code>include</code> line also came
+                with the tutorial. The new link names and addresses are
+                yours.</p>
             </div>
           </details>
         </li>
 
         <li class="step" id="step-4">
-          <p class="say">Values that might change are set once, at the top of their file, with a name in capitals. <code>SORT_OPTIONS</code> is at the top of <code>database_manager.py</code>, <code>EMAIL_PATTERN</code> is at the top of <code>main.py</code>, and <code>CACHE_NAME</code> is at the top of <code>serviceworker.js</code>. So there's only one place to change each one.</p>
+          <p class="say">If each page were a complete HTML file, the menu would be copied three times, so one change to the menu would mean three edits.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
-              <aside class="idea">
-                <p class="idea-name">Constant</p>
-                <p>A value that's set once and doesn't change while the
-                  program runs. Writing its name in capitals is a convention
-                  (a habit programmers agree on) that says "don't change this
-                  here, change it at the top".</p>
-              </aside>
+              <p>This is not in your app. It's what <code>about.html</code>
+                would look like as a complete page by itself. Only the marked
+                line belongs to the About page:</p>
 
-              <p>In <code>database_manager.py</code>, the sort choices:</p>
+              <pre><code>&lt;head&gt;
+  ... the viewport, the manifest, the CSS link, the title ...
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;header&gt;
+    ... the logo and the three menu links ...
+  &lt;/header&gt;
+  &lt;main&gt;
+    <mark>&lt;h2&gt;About Shuttle Stars&lt;/h2&gt;</mark>
+  &lt;/main&gt;
+  &lt;script src="/static/js/app.js"&gt;&lt;/script&gt;
+  &lt;script src="/static/js/favourites.js"&gt;&lt;/script&gt;
+&lt;/body&gt;</code></pre>
 
-              <pre><code><mark>SORT_OPTIONS</mark> = {
-    "name": "player.name ASC",
-    "name_desc": "player.name DESC",
-    "youngest": "player.date_of_birth DESC, player.name ASC",
-}</code></pre>
+              <p><code>index.html</code> and <code>add.html</code> would need
+                all the unmarked lines too. To change one menu link you'd open
+                three files and make the same edit three times. Forget one and
+                nothing warns you: the app still runs, but that page shows the
+                old menu. With the layout there are no copies, so there's
+                nothing to forget.</p>
 
-              <p>In <code>main.py</code>, the shape an email must have:</p>
-
-              <pre><code><mark>EMAIL_PATTERN</mark> = r"^[^@\s]+@[^@\s]+\.[^@\s]+$"</code></pre>
-
-              <p>In <code>static/js/serviceworker.js</code>, the cache
-                version:</p>
-
-              <pre><code>const <mark>CACHE_NAME</mark> = "shuttle-stars-v6";</code></pre>
-
-              <p><code>CACHE_NAME</code> is used three times, in install,
-                activate and fetch. When the files change I write
-                <code>v7</code> once and all three use it. Why the version
-                matters is in
-                <a href="0012-service-worker-caching.html#step-3">lesson 12, step 3</a>.</p>
-
-              <p>Adding a new sort order is one line in
-                <code>SORT_OPTIONS</code> plus one <code>&lt;option&gt;</code>
-                in the Sort by list in <code>index.html</code>. The search code
-                doesn't change. <code>DEFAULT_ORDER</code> in
-                <code>database_manager.py</code> and <code>STORAGE_KEY</code>
-                in <code>favourites.js</code> are constants too.</p>
-
-              <p>One I missed: the database path
-                <code>"database/data_source.db"</code> is typed out in all four
-                functions. If I moved the file, I'd have to change four lines,
-                so it should be a constant too, like <code>DB_PATH</code>.
-                That's a good answer if they ask what I'd improve.</p>
+              <p>It's also why adding the About page was quick. The tutorial
+                only had <code>index.html</code> and <code>add.html</code>.
+                You wrote <code>about.html</code> with just its own content,
+                and a small route in <code>main.py</code> called
+                <code>about()</code> that returns
+                <code>render_template("about.html")</code>. No head or menu
+                needed.</p>
             </div>
           </details>
         </li>
 
         <li class="step" id="step-5">
-          <p class="say">My comments explain why I did something, not just what the code does. For example, one says I use port 5001 because macOS already uses 5000 for AirPlay. And my names say what things do, like <code>listCountries</code> and <code>insertContact</code>, so the code mostly explains itself.</p>
+          <p class="say">The second thing is my database code. It's split into two files. <code>main.py</code> has the routes and no SQL. <code>database_manager.py</code> has the SQL, with one function for each query, and <code>index()</code> just calls those functions by name.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
+              <p>These are the real lines in <code>main.py</code>. The first
+                is near the top of the file, and the other three are inside
+                <code>index()</code>, the home page route
+                (<a href="0006-search-click-to-screen.html#step-3">lesson 6, step 3</a>):</p>
+
+              <pre><code>import database_manager as <mark>dbHandler</mark>
+
+data = dbHandler.<mark>listPlayers</mark>(search, country, event, sort)
+countries = dbHandler.<mark>listCountries</mark>()
+events = dbHandler.<mark>listEvents</mark>()</code></pre>
+
               <aside class="idea">
-                <p class="idea-name">What and why comments</p>
-                <p>A "what" comment repeats the code in words, like "add 1 to
-                  count". A "why" comment gives the reason, which the code
-                  can't show. The reason is what the next person needs.</p>
+                <p class="idea-name">dbHandler</p>
+                <p>Just a nickname. <code>import database_manager as
+                  dbHandler</code> means "let me use the code in
+                  <code>database_manager.py</code>, and I'll call that file
+                  <code>dbHandler</code> here". So
+                  <code>dbHandler.listEvents()</code> runs the
+                  <code>listEvents</code> function in that file and gives back
+                  its rows.</p>
               </aside>
 
-              <p>The port, at the bottom of <code>main.py</code>. Without the
-                comment, 5001 looks like a random number someone might "fix"
-                back to Flask's usual 5000:</p>
+              <p>Each line means "run that function and keep what it returns".
+                The route reads the form values, makes these three calls and
+                sends the page. <code>database_manager.py</code> has four
+                functions: these three, and <code>insertContact</code> for the
+                Add me form. The names say what each one does, so the file
+                reads like a contents page for everything the app asks the
+                database.</p>
 
-              <pre><code>if __name__ == "__main__":
-    <mark># Port 5001 because macOS uses port 5000 for AirPlay Receiver.</mark>
-    app.run(debug=True, host="0.0.0.0", port=5001)</code></pre>
-
-              <p>In <code>add()</code>, why the server checks the form even
-                though the browser already does:</p>
-
-              <pre><code># The browser also checks the form (required, type="email"), but
-# those checks can be switched off or skipped by anyone, so the
-# <mark>server must never trust the input</mark>. The first problem found wins.</code></pre>
-
-              <p>Above <code>listPlayers</code>, a list of what's in each
-                position of a row. That's how the templates' <code>row[1]</code>
-                and <code>row[8]</code> make sense:</p>
-
-              <pre><code># Each row is a tuple, and the templates read it by position:
-#   row[0] = player_id
-#   <mark>row[1] = player name</mark>
-#   row[2] = country name
-#   ...
-#   <mark>row[8] = image path</mark>
-#   row[9] = BWF profile URL</code></pre>
-
-              <p>The templates have comments too, written
-                <code>{# ... #}</code>. Jinja removes them, so they never reach
-                the browser. The one in <code>partials/menu.html</code> explains
-                why the logo has <code>alt=""</code>.</p>
+              <p>The tutorial already worked this way, with three functions
+                for its own data. What <code>listPlayers</code> does inside is
+                your work, and it's in
+                <a href="0008-algorithm-choice.html">lesson 8</a>.</p>
             </div>
           </details>
         </li>
 
         <li class="step" id="step-6">
-          <p class="say">I also kept records. The README says how to run the app and what each folder holds, and <code>my_queries.sql</code> keeps every SQL statement I used to build and test the database. I used Git and made a commit after each feature, so there's a history of every change.</p>
+          <p class="say">When I added the Country drop-down, I wrote its query as a new function, <code>listCountries()</code>, and <code>index()</code> calls it in one line. So if a country ever shows the wrong number of players, there's one small function to look in.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
-              <p><code>README.md</code> starts with how to run the app, from the
-                project folder:</p>
+              <p>This is your real <code>listCountries</code>, without its
+                comments. It opens the database, runs one query, closes the
+                database and returns the rows. That's all it does:</p>
 
-              <pre><code>pip3 install -r requirements.txt
-python3 main.py</code></pre>
+              <pre><code><mark>def listCountries():</mark>
+    con = sql.connect("database/data_source.db")
+    cur = con.cursor()
+    data = cur.execute(
+        "SELECT country.name, COUNT(player.player_id) "
+        "FROM country "
+        "JOIN player ON player.country_id = country.country_id "
+        "GROUP BY country.name "
+        "ORDER BY country.name"
+    ).fetchall()
+    con.close()
+    <mark>return data</mark></code></pre>
 
-              <p>Then it says to open <code>http://127.0.0.1:5001</code> in
-                Chrome, explains how to check the install and offline parts in
-                DevTools, and has a map of the folders.</p>
+              <p>Say the Country drop-down showed <code>Japan (3)</code>
+                instead of <code>Japan (4)</code>. Finding it: the name tells
+                you which function to open. Fixing it: you change the SQL in
+                this one function, and the route and the other three functions
+                aren't touched. Checking it: you can call the function by
+                itself. In a terminal in the project folder, type
+                <code>python3</code>, then:</p>
 
-              <p><code>database/my_queries.sql</code> is a log in numbered
-                sections:</p>
+              <pre><code>&gt;&gt;&gt; import database_manager
+&gt;&gt;&gt; database_manager.listCountries()
+[('Canada', 1), ('China', 3), ... <mark>('Japan', 4)</mark>, ('Korea', 1), ('Thailand', 3)]</code></pre>
 
-              <pre><code>-- 1. Create the tables
--- 2. Insert the countries
--- 3. Insert the players
--- 4. Test queries (these can be run again)
--- 5. Search, filter and sort (Milestone 3)
--- 6. Mailing list (Milestone 4)
--- <mark>7. Change: full date of birth (after Milestone 9)</mark></code></pre>
+              <p>That's the real result from your database, with the middle
+                left out. No Flask and no browser.</p>
+            </div>
+          </details>
+        </li>
 
-              <p>Statements that were already run are commented out with
-                <code>--</code>, so they aren't run twice by accident. If the
-                database file was lost, I could rebuild it from sections 1, 2, 3
-                and 6. Section 7 records a change I made later, so anyone can
-                see what changed and why.</p>
+        <li class="step" id="step-7">
+          <p class="say">If all the SQL were written inside <code>index()</code>, that one function would read the form, run all three queries and send the page, so a wrong query would be hard to find.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <p>This is not in your app either. It's what
+                <code>index()</code> would look like with the SQL written
+                straight into it. The marked lines are the countries
+                query:</p>
 
-              <aside class="idea">
-                <p class="idea-name">Git and commits</p>
-                <p>Git is a tool that keeps a history of a project's files. A
-                  commit is one saved snapshot of all the files, with a short
-                  message saying what changed, so you can look back at or go
-                  back to any earlier version.</p>
-              </aside>
+              <pre><code>def index():
+    search = request.args.get("search", "").strip()
+    ... the other three form values ...
+    <mark>con = sql.connect("database/data_source.db")</mark>
+    <mark>cur = con.cursor()</mark>
+    <mark>countries = cur.execute(</mark>
+    <mark>    "SELECT country.name, COUNT(player.player_id) "</mark>
+    <mark>    "FROM country JOIN player ... GROUP BY country.name ..."</mark>
+    <mark>).fetchall()</mark>
+    <mark>con.close()</mark>
+    ... the same again for the events ...
+    ... the same again for the players, which is the longest ...
+    return render_template("index.html", ...)</code></pre>
 
-              <p>Each feature in Git is its own commit, like
-                <code>feat: add favourites saved in localStorage</code>. Git
-                comes up again in <a href="0016-tools-and-libraries.html">lesson 16</a>,
-                and why version control matters is in
-                <a href="0021-beyond-the-app.html">lesson 21</a>.</p>
+              <p>The function would have two jobs: handling the page and
+                talking to the database. Go back to the wrong Japan count from
+                <a href="#step-6">step 6</a>. Nothing here is labelled, so
+                you'd read down the whole function looking for the SQL that
+                counts players. And that SQL only runs as part of the route,
+                so to check it you'd have to start the app and load the
+                page.</p>
             </div>
           </details>
         </li>
@@ -469,34 +497,46 @@ python3 main.py</code></pre>
       <h2 id="also-heading">They might also ask</h2>
       <p>Different questions on the same topic. Same ideas, said another way.</p>
       <dl class="also-list">
-        <dt>How would you add a new feature, like doubles players?</dt>
+        <dt>What do you mean by maintainability?</dt>
         <dd>
-          <p class="say">If I just added doubles players as rows with the event "Men's doubles", no Python would change: the Event and Country drop-downs are read from the database, so the new event shows up in them by itself. But a doubles entry is a pair ranked together, so to do it properly I'd add a table for pairs, which is why my About page says doubles need a different table design. I'd also add the new photos to the service worker's list and change <code>CACHE_NAME</code>.</p>
-          <p class="also-link"><a href="#step-3">See step 3</a> and <a href="#step-4">step 4</a>, and <a href="0009-data-schema.html#step-1">lesson 9</a> for the tables</p>
+          <p class="say">How easy the code is to change or fix later, by me or by someone who's never seen it. I think of it as two questions. When something has to change, how many places do I edit? And when something's wrong, how quickly can I find the code that does it? My layout is about the first one, and my query functions are about the second.</p>
+          <p class="also-link"><a href="#step-1">See step 1</a></p>
         </dd>
 
-        <dt>How would someone new find their way around your code?</dt>
+        <dt>How does Flask know to put <code>index.html</code> inside the layout?</dt>
         <dd>
-          <p class="say">The README says how to run it and maps the folders, and the file names say what's in them. Each part has one job, so they'd know a query is in <code>database_manager.py</code> and a page is in <code>templates</code>. The comment above each function says what it gives back, down to what's in each row.</p>
-          <p class="also-link"><a href="#step-1">See step 1</a>, <a href="#step-5">step 5</a> and <a href="#step-6">step 6</a></p>
-        </dd>
-
-        <dt>Why is the SQL in <code>database_manager.py</code> and not in <code>main.py</code>?</dt>
-        <dd>
-          <p class="say">Separation of concerns. <code>main.py</code> only decides what to show for each address, and all the database code is in one file, so it's easier to find, test and change. I can even test a query from Python without running Flask.</p>
-          <p class="also-link"><a href="#step-1">See step 1</a> and <a href="#step-3">step 3</a></p>
-        </dd>
-
-        <dt>Without templates, how many files would change to edit the menu?</dt>
-        <dd>
-          <p class="say">Three, one for each page: <code>index.html</code>, <code>add.html</code> and <code>about.html</code>, because each would have its own copy. With Jinja it's one file, <code>partials/menu.html</code>, which <code>layout.html</code> includes and all three pages extend.</p>
+          <p class="say"><code>render_template</code> only tells Flask to start at <code>index.html</code>. Its first line extends the layout, so Flask builds the page from <code>layout.html</code>, top to bottom. When it reaches the block called <code>content</code>, it puts in what <code>index.html</code> filled in for that block.</p>
           <p class="also-link"><a href="#step-2">See step 2</a></p>
         </dd>
 
-        <dt>What are the three layers of your app's architecture?</dt>
+        <dt>What's the difference between include and extends?</dt>
         <dd>
-          <p class="say">Presentation is what the user sees and uses: the templates, CSS, JavaScript, manifest and service worker. Application is Flask and <code>main.py</code>, which handle each request. Data is the SQLite database and <code>database_manager.py</code>, which reads and writes it.</p>
-          <p class="also-link"><a href="#step-1">See step 1</a>: it's the same idea as MVC</p>
+          <p class="say">They go opposite ways. <code>include</code> means "paste that small file in here": my layout pulls in the menu file. <code>extends</code> means "put me inside that bigger file": each page goes inside the layout.</p>
+          <p class="also-link"><a href="#step-3">See step 3</a></p>
+        </dd>
+
+        <dt>Which parts of this structure did you write yourself?</dt>
+        <dd>
+          <p class="say">The structure came with the class tutorial: the layout, the menu file and one function for each query. I kept it because it already made changes easy. What I added in the same shape is the About page, with its route, and the <code>listCountries</code> function. I also rewrote the players query inside <code>listPlayers</code>.</p>
+          <p class="also-link"><a href="#step-4">See step 4</a> and <a href="#step-6">step 6</a></p>
+        </dd>
+
+        <dt>Does your app follow MVC?</dt>
+        <dd>
+          <p class="say">Roughly, yes. MVC splits an app into three jobs. The model deals with the data: that's <code>database_manager.py</code>. The view makes what the user sees: that's my templates. The controller takes each request and connects the other two: that's the routes in <code>main.py</code>. So the SQL, the HTML and the code that joins them are in three different places.</p>
+          <p class="also-link"><a href="#step-5">See step 5</a>, and <a href="0006-search-click-to-screen.html#step-3">lesson 6, steps 3 to 5</a> for one request going through all three</p>
+        </dd>
+
+        <dt>Is anything in your code still repeated?</dt>
+        <dd>
+          <p class="say">Yes. The path to the database file is typed out in all four query functions, so if I renamed the file I'd have to change four lines. It's the same problem as copying the menu. I'd fix it the same way: write the path once, as a named value at the top of the file, and have the four functions use the name.</p>
+          <p class="also-link"><a href="#step-6">See step 6</a>, and <a href="#step-4">step 4</a> for why copies are a problem</p>
+        </dd>
+
+        <dt>How would you test one query by itself?</dt>
+        <dd>
+          <p class="say">Each query is its own function, so I can import <code>database_manager</code> in Python and call just that one, like <code>listCountries()</code>, and look at the rows it returns. I don't need to start Flask or open a browser.</p>
+          <p class="also-link"><a href="#step-6">See step 6</a></p>
         </dd>
       </dl>
     </section>
@@ -506,53 +546,52 @@ python3 main.py</code></pre>
       <p>One go at each. Your answer is marked straight away.</p>
 
       <fieldset>
-        <legend>You want to add a new link to the menu. How many files do you edit?</legend>
-        <label><input type="radio" name="q1" value="right"> One, partials/menu.html, shared by every page</label>
-        <label><input type="radio" name="q1" value="wrong"> Three, one copy for each page</label>
-        <label><input type="radio" name="q1" value="wrong"> Four: the three pages and layout.html</label>
-        <p class="why"><code>layout.html</code> includes the menu file, and all three pages extend the layout. So the menu exists in one place only, and every page picks up the change.</p>
+        <legend>You want to rename a link in the menu. What do you edit?</legend>
+        <label><input type="radio" name="q1" value="right"> Only partials/menu.html, which the layout includes</label>
+        <label><input type="radio" name="q1" value="wrong"> All three pages, one copy each</label>
+        <label><input type="radio" name="q1" value="wrong"> Only layout.html, where the links are</label>
+        <p class="why">The links are in <code>partials/menu.html</code>. <code>layout.html</code> pastes that file in with <code>include</code>, and all three pages extend the layout, so one edit reaches every page. The layout doesn't hold the links itself.</p>
       </fieldset>
 
       <fieldset>
-        <legend>The Country drop-down shows the wrong player count for Japan. Where do you look?</legend>
-        <label><input type="radio" name="q2" value="right"> In listCountries, inside database_manager.py</label>
-        <label><input type="radio" name="q2" value="wrong"> In index, inside main.py</label>
-        <label><input type="radio" name="q2" value="wrong"> In index.html, inside templates</label>
-        <p class="why">The count comes from the SQL in <code>listCountries</code>, and all the SQL lives in the model. <code>main.py</code> only passes the rows on, and the template only shows <code>row[1]</code>.</p>
+        <legend>What does <code>{% block content %}{% endblock %}</code> do in <code>layout.html</code>?</legend>
+        <label><input type="radio" name="q2" value="right"> Marks the gap each page fills</label>
+        <label><input type="radio" name="q2" value="wrong"> Pastes the menu file in there</label>
+        <label><input type="radio" name="q2" value="wrong"> Hides the content from the browser</label>
+        <p class="why">In the layout, a block makes a named gap. In a page that extends the layout, the same block line means "here's what goes in that gap", so the page fills it in. Pasting a file in is what <code>include</code> does.</p>
       </fieldset>
 
       <fieldset>
-        <legend>Why is <code>CACHE_NAME</code> set once, at the top of <code>serviceworker.js</code>?</legend>
-        <label><input type="radio" name="q3" value="right"> It's used three times but changed in one place</label>
-        <label><input type="radio" name="q3" value="wrong"> JavaScript only lets you put constants at the top</label>
-        <label><input type="radio" name="q3" value="wrong"> The browser reads the top of the file first</label>
-        <p class="why">Install, activate and fetch all use it. To start a new cache version you change one line, and all three follow.</p>
+        <legend><code>index()</code> calls <code>render_template("index.html")</code>. How does Flask build the page?</legend>
+        <label><input type="radio" name="q3" value="right"> From layout.html, filling its gap from index.html</label>
+        <label><input type="radio" name="q3" value="wrong"> From index.html, then pastes it into layout.html</label>
+        <label><input type="radio" name="q3" value="wrong"> From menu.html, then adds index.html below it</label>
+        <p class="why"><code>index.html</code> starts with <code>extends 'layout.html'</code>, so Flask builds the page from the layout, top to bottom. When it reaches the gap called <code>content</code>, it puts in what <code>index.html</code> filled in. The page doesn't push itself into the layout.</p>
       </fieldset>
 
       <fieldset>
-        <legend>Which kind of comment helps the next person most?</legend>
-        <label><input type="radio" name="q4" value="right"> It says why the code was written this way</label>
-        <label><input type="radio" name="q4" value="wrong"> It repeats in words what every single line does</label>
-        <label><input type="radio" name="q4" value="wrong"> It is as long as possible with every detail</label>
-        <p class="why">The code already shows what it does. The reason, like "port 5001 because macOS uses 5000 for AirPlay", is the part nobody could guess.</p>
+        <legend>The Country drop-down shows the wrong player count for Japan. Where do you look first?</legend>
+        <label><input type="radio" name="q4" value="right"> In listCountries, inside database_manager.py</label>
+        <label><input type="radio" name="q4" value="wrong"> In index, inside main.py</label>
+        <label><input type="radio" name="q4" value="wrong"> In index.html, inside templates</label>
+        <p class="why">The count comes from the SQL in <code>listCountries</code>. <code>index()</code> only calls that function and passes the rows on, and the template only shows the numbers it's given.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Why can you check <code>listCountries</code> without opening a browser?</legend>
+        <label><input type="radio" name="q5" value="right"> It's a function Python can call directly</label>
+        <label><input type="radio" name="q5" value="wrong"> It's saved inside the database file itself</label>
+        <label><input type="radio" name="q5" value="wrong"> It runs by itself when Flask starts</label>
+        <p class="why">It's a function of its own, so you can import <code>database_manager</code> in Python and call it. If the same SQL were written inside the route, it would only run when a browser asked for the page.</p>
       </fieldset>
 
       <fieldset>
         <p class="from-earlier">From lesson 5</p>
         <legend>Where is the viewport meta tag written?</legend>
-        <label><input type="radio" name="q5" value="right"> Once, in layout.html, for every page</label>
-        <label><input type="radio" name="q5" value="wrong"> Separately in index, add and about</label>
-        <label><input type="radio" name="q5" value="wrong"> In style.css, inside the media query</label>
-        <p class="why">It's in the head of <code>layout.html</code>. Every page extends the layout, so all three pages get it from one line, the same way they share the menu in step 2. It tells a phone to make the page as wide as its screen.</p>
-      </fieldset>
-
-      <fieldset>
-        <p class="from-earlier">From lesson 6</p>
-        <legend>Why does the service worker save a <code>clone()</code> of the response?</legend>
-        <label><input type="radio" name="q6" value="right"> A response can only be read once</label>
-        <label><input type="radio" name="q6" value="wrong"> The clone is smaller than the original</label>
-        <label><input type="radio" name="q6" value="wrong"> The browser deletes the original after showing</label>
-        <p class="why">A response can only be read once. The service worker puts the copy in the cache and gives the original to the page, so both get the whole page.</p>
+        <label><input type="radio" name="q6" value="right"> Once, in layout.html, for every page</label>
+        <label><input type="radio" name="q6" value="wrong"> Separately in index, add and about</label>
+        <label><input type="radio" name="q6" value="wrong"> In style.css, inside the media query</label>
+        <p class="why">It's in the head of <code>layout.html</code>. Every page extends the layout, so all three pages get it from one line, the same way they share the menu in step 3. It tells a phone to make the page as wide as its screen.</p>
       </fieldset>
 
       <p class="quiz-score" aria-live="polite"></p>
@@ -563,10 +602,17 @@ python3 main.py</code></pre>
       <h2 id="say-heading">Say it out loud</h2>
       <p>Press "Practise: hide the answers" at the top, then say each step
         out loud. Click a blurred line to check it.</p>
-      <p>If they ask you to show it, open <code>main.py</code>,
-        <code>database_manager.py</code> and the <code>templates</code> folder
-        side by side, and point at <code>{% extends 'layout.html' %}</code> at
-        the top of a page.</p>
+      <p>The answer has two halves with the same shape: what you have, how it
+        works, then what the code would look like without it. Both halves
+        end with "if". Take a breath before step 5, where the second half
+        starts.</p>
+      <p>If they ask you to show it, open <code>templates/layout.html</code>
+        next to <code>templates/index.html</code> and point at
+        <code>{% block content %}</code> in one and
+        <code>{% extends 'layout.html' %}</code> in the other. Then open
+        <code>database_manager.py</code> next to <code>main.py</code> and
+        point at <code>def listCountries():</code> in one and
+        <code>dbHandler.listCountries()</code> in the other.</p>
       <label class="check">
         <input type="checkbox" data-done-lesson="0007">
         I can say this answer without looking
@@ -574,9 +620,9 @@ python3 main.py</code></pre>
     </section>
 
     <footer class="lesson-foot">
-      <p>Read more: <a href="https://developer.mozilla.org/en-US/docs/Glossary/MVC">MVC, on MDN</a>.
-        A short page on model, view and controller, with a section on how
-        they map onto a web app like yours.</p>
+      <p>Read more: <a href="https://flask.palletsprojects.com/en/stable/patterns/templateinheritance/">Template inheritance, in the Flask documentation</a>.
+        A short page that builds a layout with blocks and a page that
+        extends it, the same way your app does.</p>
       <p class="muted">Stuck on something? Ask Claude to explain it another way.</p>
       <nav class="pager" aria-label="Lessons">
         <a href="0006-search-click-to-screen.html">Previous: One action (search) from click to pixels</a>

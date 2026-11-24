@@ -196,7 +196,7 @@
       <h2 id="short-heading">Short answer</h2>
       <div class="short-answer">
         <p class="short-answer-label">About 30 seconds</p>
-        <p class="say">When my service worker installs, it saves the main pages, CSS, scripts, icons and all 20 player photos, and when a new version activates it deletes the old cache. For every GET request it's network first: it asks the server and saves a copy of the answer. If the network fails, it uses the saved copy, or my own "You are offline" message. I chose network first because rankings change, so online users always see fresh data.</p>
+        <p class="say">A service worker is a script the browser runs in the background, between my pages and the server. Mine saves copies of my pages and files on the device, so the app still works offline. It has three events, in order. Install saves my three pages, the CSS, scripts, icons and all 20 player photos. Activate deletes the old cache when I bring out a new version. Fetch runs on every request: it asks the server first and saves a copy of the answer. If the network fails, it shows the saved copy, or my own offline message.</p>
       </div>
     </section>
 
@@ -204,13 +204,25 @@
       <h2 id="answer-heading">Full answer</h2>
       <ol class="steps">
         <li class="step" id="step-1">
-          <p class="say"><code>app.js</code> registers the service worker after the page loads. Flask serves it from <code>/serviceworker.js</code> at the root, because a service worker only controls pages inside the folder it comes from.</p>
+          <p class="say">A service worker is a script the browser runs in the background, between my pages and the server. Mine saves copies of my pages and files on the device, so the app can still show them when there's no internet. It does that in three events, in this order: install, activate, then fetch.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
-              <p>Every page loads <code>app.js</code> from
-                <code>layout.html</code>. Once the page has finished loading,
-                it tells the browser where the worker file is:</p>
+              <aside class="idea">
+                <p class="idea-name">The cache</p>
+                <p>A storage area in the browser, on the device itself. Each
+                  thing in it is a pair: an address, and the saved copy of
+                  what the server sent back for it. Get this the right way
+                  round: the cache is for when you're offline. Online, pages
+                  still come from the server as normal. It's also separate
+                  from <code>localStorage</code>, where your favourites
+                  live.</p>
+              </aside>
+
+              <p>Your worker is one file,
+                <code>static/js/serviceworker.js</code>. The browser only runs
+                it because <code>app.js</code>, which every page loads, asks
+                it to:</p>
 
               <pre><code>if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
@@ -219,37 +231,15 @@
 
               <p>The <code>if</code> means an old browser with no service
                 workers skips this, and the app still works as a normal
-                website. Waiting for <code>load</code> means registering
-                doesn't slow the first page down.</p>
+                website. Flask sends the file from the root address
+                <code>/serviceworker.js</code>, so it looks after every page
+                (see <a href="#also-heading">"They might also ask"</a>).</p>
 
-              <aside class="idea">
-                <p class="idea-name">Scope</p>
-                <p>The scope is the set of pages a service worker controls:
-                  the folder its file is served from, and everything under it.
-                  Served from <code>/static/js/</code>, it would only control
-                  addresses starting with <code>/static/js/</code>, which is
-                  none of your pages. It's not the same as the app's scope in
-                  <a href="0001-problem-and-users.html">lesson 1</a> or the
-                  manifest's <code>scope</code> in
-                  <a href="0011-manifest-install.html#step-4">lesson 11</a>.</p>
-              </aside>
-
-              <p>The file really lives in <code>static/js/</code>, so
-                <code>main.py</code> has a route that sends it from the root
-                address instead. Served from <code>/</code>, its scope is
-                <code>/</code>, so it controls every page.</p>
-
-              <pre><code>@app.route(<mark>"/serviceworker.js"</mark>)
-def serviceworker():
-    return app.send_static_file("js/serviceworker.js")</code></pre>
-
-              <aside class="idea">
-                <p class="idea-name">The lifecycle</p>
-                <p>A service worker goes through stages, and each one is an
-                  event the file listens for: install (once for each new
-                  version), activate (the new version takes over), then fetch
-                  (every request). Steps 2 to 5 follow that order.</p>
-              </aside>
+              <p>The three events are the three
+                <code>addEventListener</code> blocks in the file, from top to
+                bottom. Install runs once for each new version. Activate runs
+                when that version takes over. Fetch runs on every request
+                after that. Steps 2 to 5 go through them in that order.</p>
 
               <p>See it in DevTools: Application, then Service workers. You'll
                 see <code>serviceworker.js</code> with the status "activated
@@ -259,183 +249,154 @@ def serviceworker():
         </li>
 
         <li class="step" id="step-2">
-          <p class="say">On install it opens a cache called <code>shuttle-stars-v6</code> and saves the main pages, CSS, scripts, icons and all 20 player photos with <code>cache.addAll</code>. Then it calls <code>skipWaiting</code>, so the new version takes over straight away.</p>
+          <p class="say">Install comes first. It runs once for each new version of the file. It opens a cache named after the app, with a version number on the end, and saves a list of files into it: my three pages, the CSS, the scripts, the icons and all 20 player photos.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
-              <p>The first time the browser gets the worker file, it fires the
-                install event. The file has a list called <code>assets</code>
-                with 33 addresses: the three pages (<code>/</code>,
-                <code>/add.html</code>, <code>/about.html</code>), the CSS, two
-                scripts, the manifest, the logo, favicon and icons, and the 20
-                player photos.</p>
+              <p>The list is called <code>assets</code>, near the top of the
+                file. It has the three pages (<code>/</code>,
+                <code>/add.html</code> and <code>/about.html</code>),
+                <code>style.css</code>, <code>app.js</code> and
+                <code>favourites.js</code>, the manifest, the logo and icons,
+                and one line for each player photo. Install saves the whole
+                list:</p>
 
-              <aside class="idea">
-                <p class="idea-name">Cache Storage</p>
-                <p>A storage area in the browser for the service worker. Each
-                  cache has a name and holds pairs: a request (the address)
-                  and the response that came back (the file). It's separate
-                  from <code>localStorage</code>, where your favourites
-                  live.</p>
-              </aside>
-
-              <pre><code>const CACHE_NAME = "<mark>shuttle-stars-v6</mark>";
-
-self.addEventListener("install", function (event) {
+              <pre><code>self.addEventListener("install", function (event) {
   event.waitUntil(
     caches
-      .open(CACHE_NAME)
+      .open(<mark>CACHE_NAME</mark>)
       .then(function (cache) {
         return <mark>cache.addAll(assets)</mark>;
       })
       .then(function () {
-        return <mark>self.skipWaiting()</mark>;
+        return self.skipWaiting();
       })
   );
 });</code></pre>
 
-              <p><code>addAll</code> downloads every address on the list and
-                saves it. If one file fails, the whole install fails, so you
-                never get half a cache.</p>
+              <p><code>CACHE_NAME</code> is set on the first line of the file
+                to <code>"shuttle-stars-v6"</code>.
+                <code>cache.addAll</code> downloads everything on the list
+                and saves it. This all happens on the first visit, so the
+                home page, Add me and About open offline even if you never
+                clicked them, and every photo is there too.</p>
 
-              <aside class="idea">
-                <p class="idea-name">Promises and waitUntil</p>
-                <p>Downloading takes time, so <code>open</code> and
-                  <code>addAll</code> give back a promise: "the answer will
-                  come later". <code>.then</code> runs the next part once it
-                  arrives. <code>event.waitUntil</code> tells the browser not
-                  to finish installing until the promise is done.</p>
-              </aside>
-
-              <p>Normally a new version then waits until every tab using the
-                old version is closed. <code>skipWaiting</code> skips that
-                wait, so it activates at once. (<code>self</code> means the
-                worker itself.)</p>
+              <p>What's yours: the tutorial's list only had the home page,
+                the CSS, <code>app.js</code>, the logo and the icons. You
+                added the other two pages, <code>favourites.js</code>, the
+                manifest and the 20 photos.</p>
 
               <p>See it in DevTools: Application, then Cache storage. Open
-                <code>shuttle-stars-v6</code> and you'll see all 33
-                addresses.</p>
+                <code>shuttle-stars-v6</code> and the saved addresses are
+                listed there.</p>
             </div>
           </details>
         </li>
 
         <li class="step" id="step-3">
-          <p class="say">On activate it deletes every cache whose name isn't the current <code>CACHE_NAME</code>. I change the version number whenever the files change, so the old cache gets cleared out. Then <code>clients.claim</code> makes the pages already open use the new worker.</p>
+          <p class="say">Activate comes second, when the new version takes over. It deletes every cache whose name isn't the current one. So whenever I change my files, I also change the version number in the cache name, and the old cache gets cleaned out.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
-              <p>Say you change some files and change <code>CACHE_NAME</code>
-                from <code>v5</code> to <code>v6</code>. Next time someone
-                opens the app, the browser sees that
-                <code>serviceworker.js</code> has changed and installs the new
-                version, which fills a new <code>shuttle-stars-v6</code> cache.
-                Then activate runs:</p>
+              <p>Your last change went from <code>shuttle-stars-v5</code> to
+                <code>shuttle-stars-v6</code>. Install filled the new
+                <code>v6</code> cache (step 2), so for a moment the browser
+                had both. Then activate went through the cache names one at a
+                time. In the code, <code>key</code> is one cache name:</p>
 
-              <pre><code>self.addEventListener("activate", function (event) {
-  event.waitUntil(
-    caches
-      .keys()
-      .then(function (keys) {
-        return Promise.all(
-          keys.map(function (key) {
-            if (<mark>key !== CACHE_NAME</mark>) {
-              return caches.delete(key);
-            }
-          })
-        );
-      })
-      .then(function () {
-        return <mark>self.clients.claim()</mark>;
-      })
-  );
-});</code></pre>
+              <pre><code>keys.map(function (key) {
+  if (<mark>key !== CACHE_NAME</mark>) {
+    return caches.delete(key);
+  }
+})</code></pre>
 
-              <p><code>caches.keys()</code> gives the name of every cache, for
-                example <code>["shuttle-stars-v5", "shuttle-stars-v6"]</code>.
-                <code>v5</code> isn't the current name, so it's deleted and
-                only <code>v6</code> is left. (<code>Promise.all</code> just
-                waits for all the deletes to finish.)</p>
+              <p><code>!==</code> means "is not". <code>shuttle-stars-v5</code>
+                is not the current name, so it's deleted.
+                <code>shuttle-stars-v6</code> is, so it stays.</p>
 
               <aside class="idea">
                 <p class="idea-name">Why the version number</p>
                 <p>The browser only installs a new worker when
-                  <code>serviceworker.js</code> itself changes. Changing
-                  <code>CACHE_NAME</code> changes the file, so install runs
-                  again with fresh copies of all 33 files, and activate
-                  removes the old ones.</p>
+                  <code>serviceworker.js</code> itself has changed. Changing
+                  the name from <code>v5</code> to <code>v6</code> changes the
+                  file. So install runs again and saves fresh copies of
+                  everything on the list, and activate removes the old
+                  ones. Without it, a page you haven't opened since the
+                  change, like About, would still show the old version
+                  offline.</p>
               </aside>
 
-              <p><code>clients.claim()</code> matters on the very first visit.
-                That page loaded before the worker existed, so without it the
-                page would only be controlled after a reload. Clients just
-                means the open pages.</p>
+              <p>What's yours: the tutorial had <code>===</code> here, so its
+                activate deleted the cache with the current name, the one
+                install had just filled. Testing offline showed that, and
+                you changed it to <code>!==</code>
+                (<a href="0018-refining-after-testing.html#step-3">lesson 18, step 3</a>).
+                The version number in the name is yours too.</p>
             </div>
           </details>
         </li>
 
         <li class="step" id="step-4">
-          <p class="say">On every request it ignores anything that isn't GET, like the Add me form. For a GET it's network first: it asks the server, and if it gets a 200 it saves a clone of the response with <code>cache.put</code>, because a response can only be read once.</p>
+          <p class="say">Fetch comes third, and it runs on every request my pages make. It asks the server first. If the answer comes back OK, with status 200, it saves a copy in the cache.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
-              <p>You search for <code>yu</code>. As you saw in lesson 6, the form sends
-                <code>GET /?search=yu&amp;country=&amp;event=&amp;sort=</code>
-                (from here on, <code>/?search=yu</code> for short). The
-                worker's fetch event runs first:</p>
-
-              <pre><code>self.addEventListener("fetch", function (event) {
-  if (event.request.method !== <mark>"GET"</mark>) {
-    return;
-  }
-
-  event.respondWith(
-    <mark>fetch(event.request)</mark>
-      .then(function (response) {
-        if (response.status === <mark>200</mark>) {
-          const copy = <mark>response.clone()</mark>;
-          caches.open(CACHE_NAME).then(function (cache) {
-            <mark>cache.put(event.request, copy)</mark>;
-          });
-        }
-        return response;
-      })</code></pre>
-
-              <p>The Add me form is a POST, so the function returns straight
-                away. The browser sends it normally and nothing is saved, which
-                also means Add me can't work offline.</p>
-
               <aside class="idea">
-                <p class="idea-name">respondWith</p>
-                <p><code>event.respondWith</code> says "I'll give the page its
-                  response myself". Here that's whatever
-                  <code>fetch(event.request)</code> gets back from the
-                  server.</p>
+                <p class="idea-name">Network first</p>
+                <p>A caching strategy is the rule for when to use the network
+                  and when to use the cache. Yours is called network first:
+                  always ask the server, and keep the cache as the backup.
+                  It's the same rule for every GET request, whether it's a
+                  page, the CSS or a photo.</p>
               </aside>
+
+              <p>The Add me form is different. It sends data to be saved, so
+                the service worker leaves it alone and sends it straight to
+                the server.</p>
+
+              <p>Say you search for <code>yu</code>. The search form is a GET
+                (<a href="0006-search-click-to-screen.html">lesson 6</a>), so
+                the worker handles it:</p>
+
+              <pre><code>event.respondWith(
+  <mark>fetch(event.request)</mark>
+    .then(function (response) {
+      if (response.status === <mark>200</mark>) {
+        const copy = response.clone();
+        caches.open(CACHE_NAME).then(function (cache) {
+          <mark>cache.put(event.request, copy)</mark>;
+        });
+      }
+      return response;
+    })</code></pre>
+
+              <p><code>fetch</code> asks the server. If
+                the status is 200, <code>clone</code> makes a second copy of
+                the answer and <code>cache.put</code> saves it, filed under
+                the request's address. The last line gives the page the
+                original. So one copy goes to the page and one to the
+                cache.</p>
 
               <p>Only a 200 is saved, so an error page like a 404 never
-                replaces a good copy. Saving under the same address replaces
-                the old copy, so the cache always has the newest version you've
-                seen. This is how searches get into the cache: nothing on the
-                install list covers them.</p>
+                replaces a good copy. Saving the same address again replaces
+                the old copy, so the cache holds the newest one you've
+                seen.</p>
 
-              <aside class="idea">
-                <p class="idea-name">Why clone</p>
-                <p>A response's body arrives as a stream, and reading it uses
-                  it up. The page and the cache both need to read it, so
-                  <code>clone()</code> makes a second copy, one for each.</p>
-              </aside>
+              <p>This is how a search gets saved, though it isn't on the
+                install list. The saving is yours: the tutorial's fetch never
+                saved anything.</p>
             </div>
           </details>
         </li>
 
         <li class="step" id="step-5">
-          <p class="say">If the network fails, it looks for a saved copy with <code>caches.match</code>. If there isn't one, it sends my own "You are offline" message with status 503, instead of the browser's error page.</p>
+          <p class="say">If the server can't be reached, because I'm offline, fetch looks in the cache for a saved copy of that request and shows it. If there's no saved copy, it shows my own message saying I'm offline and the page hasn't been visited before, instead of the browser's error page.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
-              <p><code>fetch</code> fails when it can't reach the server at
-                all: you're offline, or Flask isn't running. Then
-                <code>.catch</code> runs:</p>
+              <p>This is the second half of the same fetch listener. When
+                <code>fetch</code> gets no answer at all, <code>.catch</code>
+                runs:</p>
 
               <pre><code>.catch(function () {
   return <mark>caches.match(event.request)</mark>.then(function (cached) {
@@ -449,13 +410,14 @@ self.addEventListener("install", function (event) {
   });
 })</code></pre>
 
-              <p>503 is the status code for "service unavailable". Put
-                together, one request can end three ways:</p>
+              <p><code>caches.match</code> looks for a saved copy of this
+                request. Put steps 4 and 5 together, and a search can end
+                three ways:</p>
 
               <div class="outcomes">
                 <div class="outcome">
                   <p class="outcome-name">Online</p>
-                  <p class="outcome-url"><code>/?search=yu</code></p>
+                  <p class="outcome-url">Search <code>yu</code></p>
                   <dl>
                     <dt>Network</dt>
                     <dd>Works, status 200</dd>
@@ -466,8 +428,8 @@ self.addEventListener("install", function (event) {
                   </dl>
                 </div>
                 <div class="outcome cached">
-                  <p class="outcome-name">Offline, visited before</p>
-                  <p class="outcome-url"><code>/?search=yu</code></p>
+                  <p class="outcome-name">Offline, searched before</p>
+                  <p class="outcome-url">Search <code>yu</code> again</p>
                   <dl>
                     <dt>Network</dt>
                     <dd>Fails, so <code>.catch</code> runs</dd>
@@ -478,67 +440,62 @@ self.addEventListener("install", function (event) {
                   </dl>
                 </div>
                 <div class="outcome missing">
-                  <p class="outcome-name">Offline, never visited</p>
-                  <p class="outcome-url"><code>/?search=xyz</code></p>
+                  <p class="outcome-name">Offline, never searched</p>
+                  <p class="outcome-url">Search <code>xyz</code></p>
                   <dl>
                     <dt>Network</dt>
                     <dd>Fails, so <code>.catch</code> runs</dd>
                     <dt>Cache</dt>
                     <dd><code>caches.match</code> finds nothing</dd>
                     <dt>You see</dt>
-                    <dd>The offline message, status 503</dd>
+                    <dd>Your offline message</dd>
                   </dl>
                 </div>
               </div>
 
-              <aside class="idea">
-                <p class="idea-name">The address is the key</p>
-                <p><code>caches.match</code> looks for the exact address, query
-                  string included. So <code>/?search=yu</code> and
-                  <code>/?search=xyz</code> are different entries, and a search
-                  only works offline if you've done that exact search
-                  online.</p>
-              </aside>
-
-              <p>Try it: search for <code>yu</code>, then in DevTools open the Network tab
-                and tick Offline. Reload without changing the address. The page
-                still appears with no network, so the worker must have answered
-                from its cache. (The Size column says "(ServiceWorker)" even
-                online, because every request goes through the worker, so that
-                alone doesn't prove anything.) Now search for
-                <code>xyz</code>: you get the offline message.</p>
+              <p>The search words are part of the address, so each search is
+                saved as its own entry. A search only opens offline if you
+                did that same search online first. The offline message is
+                yours: with the tutorial's worker, a page with no saved copy
+                just showed the browser's error page.</p>
             </div>
           </details>
         </li>
 
         <li class="step" id="step-6">
-          <p class="say">I chose network first because rankings change, so online users always see the newest data, and pages they've visited still work offline. The downside is that on a slow connection you wait for the network to fail before you get the saved copy.</p>
+          <p class="say">Asking the server first is called network first. The tutorial's service worker already worked that way, and I kept it, because rankings change, so anyone online always sees the newest data. What I added is saving a copy of every page that loads, so pages I've visited still open offline.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
-              <aside class="idea">
-                <p class="idea-name">Caching strategy</p>
-                <p>The rule for when to use the cache and when to use the
-                  network. These are the common ones.</p>
-              </aside>
+              <p>The other common strategy is the opposite way round:</p>
 
               <ul>
-                <li>Network first (yours): the newest data when online, the
-                  saved copy when not. A slow connection makes you wait.</li>
-                <li>Cache first: the saved copy straight away, and the network
-                  only if it isn't saved. Fast, but you could see old rankings
-                  for a long time.</li>
-                <li>Stale while revalidate: the saved copy straight away, and
-                  it updates the cache in the background, so you see the new
-                  data on your next visit.</li>
+                <li>Network first (yours): the newest data when you're
+                  online, the saved copy when you're not.</li>
+                <li>Cache first: the saved copy straight away, and the server
+                  only if nothing is saved. It's faster, but you could keep
+                  seeing old rankings.</li>
               </ul>
 
-              <p>For a rankings catalogue, being right matters more than being
-                a moment faster, so network first fits. Your code also has no
-                time limit on <code>fetch</code>: on a weak signal it can hang
-                for a long time before it fails, and only then does the worker
-                try the cache. If asked what you'd improve, cache first would
-                suit files that never change, like the player photos.</p>
+              <p>For a rankings app, being right matters more than being a
+                moment faster, so network first fits.</p>
+
+              <p>Be honest about what's yours. The tutorial's fetch already
+                tried the server first and looked in the cache when that
+                failed. You kept that order and added four things:</p>
+
+              <ul>
+                <li>Saving a copy of every GET that comes back with a 200
+                  (<a href="#step-4">step 4</a>).</li>
+                <li>Leaving anything that isn't a GET alone.</li>
+                <li>The offline message (<a href="#step-5">step 5</a>).</li>
+                <li>A longer install list, and an activate that only deletes
+                  old caches (<a href="#step-2">steps 2</a> and
+                  <a href="#step-3">3</a>).</li>
+              </ul>
+
+              <p>The downside of network first is in "They might also ask"
+                below.</p>
             </div>
           </details>
         </li>
@@ -551,14 +508,26 @@ self.addEventListener("install", function (event) {
       <dl class="also-list">
         <dt>What other caching strategies are there?</dt>
         <dd>
-          <p class="say">Besides network first there's cache first, stale while revalidate, and the two simple ones, network only and cache only, which use just one with no backup. Cache first is the fastest but can show old data, so it suits files that never change, like the icons and player photos.</p>
+          <p class="say">The main other one is cache first: use the saved copy straight away, and only ask the server if nothing is saved. It's the fastest but can show old data, so it suits files that never change, like the icons and player photos. Another one shows the saved copy straight away, then gets a fresh copy from the server for next time.</p>
           <p class="also-link"><a href="#step-6">See step 6</a></p>
         </dd>
 
         <dt>What's the downside of network first?</dt>
         <dd>
-          <p class="say">On a slow or patchy connection you have to wait for the network to fail before you get the saved copy. My <code>fetch</code> has no time limit, so that wait can be long.</p>
+          <p class="say">On a slow or patchy connection you have to wait for the network to fail before you get the saved copy. My <code>fetch</code> has no time limit, so that wait can be long. If I improved it, I'd use cache first for the player photos, because they never change.</p>
           <p class="also-link"><a href="#step-6">See step 6</a></p>
+        </dd>
+
+        <dt>Why is the service worker served from the root address?</dt>
+        <dd>
+          <p class="say">A service worker only controls pages inside the folder its file comes from. That's called its scope. My file lives in <code>static/js</code>, so from there it would control none of my pages. I added a route in <code>main.py</code> that sends it from <code>/serviceworker.js</code>, at the root, so it controls every page.</p>
+          <p class="also-link"><a href="#step-1">See step 1</a>, and <a href="0018-refining-after-testing.html#step-3">lesson 18, step 3</a> for how testing found it</p>
+        </dd>
+
+        <dt>What do <code>skipWaiting</code> and <code>clients.claim</code> do?</dt>
+        <dd>
+          <p class="say">Normally a new version waits until every tab using the old one is closed. <code>skipWaiting</code>, at the end of install, skips that wait. <code>clients.claim</code>, at the end of activate, makes the pages that are already open use the new worker without a reload. Both were in the tutorial's worker, and I kept them.</p>
+          <p class="also-link"><a href="#step-2">See step 2</a> and <a href="#step-3">step 3</a></p>
         </dd>
 
         <dt>Why does a service worker need HTTPS?</dt>
@@ -574,44 +543,52 @@ self.addEventListener("install", function (event) {
       <p>One go at each. Your answer is marked straight away.</p>
 
       <fieldset>
-        <legend>You change <code>style.css</code> but forget to change <code>CACHE_NAME</code>. You're online. What do you see?</legend>
-        <label><input type="radio" name="q1" value="right"> The new style, because the network comes first</label>
-        <label><input type="radio" name="q1" value="wrong"> The old style, because the cache never changes</label>
-        <label><input type="radio" name="q1" value="wrong"> An error, because the cache and file disagree</label>
-        <p class="why">Network first asks the server every time you're online, so you get the new file, and <code>cache.put</code> replaces the old copy. The version number matters for offline: it makes install download all 33 files again, so files you haven't opened since are fresh too.</p>
+        <legend>What is the service worker's cache for?</legend>
+        <label><input type="radio" name="q1" value="right"> Showing saved pages when there's no internet</label>
+        <label><input type="radio" name="q1" value="wrong"> Making every search faster when you're online</label>
+        <label><input type="radio" name="q1" value="wrong"> Keeping your favourite players on the server</label>
+        <p class="why">The cache is the backup for when you're offline. Online, the worker still asks the server every time, so the cache doesn't make anything faster. Favourites live in <code>localStorage</code>, not in the cache.</p>
       </fieldset>
 
       <fieldset>
-        <legend>Why does the fetch handler clone the response before saving it?</legend>
-        <label><input type="radio" name="q2" value="right"> A response body can only be read once</label>
-        <label><input type="radio" name="q2" value="wrong"> The cache only accepts copies, never the original</label>
-        <label><input type="radio" name="q2" value="wrong"> Cloning makes the saved copy smaller and faster</label>
-        <p class="why">The body is a stream, and reading it uses it up. The page reads one copy and <code>cache.put</code> reads the other.</p>
+        <legend>In what order do the service worker's three events run?</legend>
+        <label><input type="radio" name="q2" value="right"> Install, then activate, then fetch</label>
+        <label><input type="radio" name="q2" value="wrong"> Install, then fetch, then activate</label>
+        <label><input type="radio" name="q2" value="wrong"> Fetch, then install, then activate</label>
+        <p class="why">Install saves the files, activate cleans out the old cache when the new version takes over, and only then does fetch start handling requests. It's also the order they're written in the file.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>You change <code>style.css</code> but forget to change <code>CACHE_NAME</code>. You're online. What do you see?</legend>
+        <label><input type="radio" name="q3" value="right"> The new style, because the network comes first</label>
+        <label><input type="radio" name="q3" value="wrong"> The old style, because the cache never changes</label>
+        <label><input type="radio" name="q3" value="wrong"> An error, because the cache and file disagree</label>
+        <p class="why">Network first asks the server every time you're online, so you get the new file, and <code>cache.put</code> replaces the old copy. The version number matters for offline: it makes install save the whole list again, so files you haven't opened since are fresh too.</p>
       </fieldset>
 
       <fieldset>
         <legend>You're offline and search for a name you've never searched before. What do you see?</legend>
-        <label><input type="radio" name="q3" value="right"> The offline message the service worker makes itself</label>
-        <label><input type="radio" name="q3" value="wrong"> The results page from your last search instead</label>
-        <label><input type="radio" name="q3" value="wrong"> The browser's own error page with a dinosaur</label>
-        <p class="why">The search is part of the address, so <code>caches.match</code> finds nothing. Instead of the browser's error page, the worker builds its own response: "You are offline, and this page has not been visited before..." with status 503.</p>
+        <label><input type="radio" name="q4" value="right"> The offline message the service worker makes itself</label>
+        <label><input type="radio" name="q4" value="wrong"> The results page from your last search instead</label>
+        <label><input type="radio" name="q4" value="wrong"> The browser's own error page with a dinosaur</label>
+        <p class="why">The search is part of the address, so <code>caches.match</code> finds nothing. Instead of the browser's error page, the worker makes its own answer: "You are offline, and this page has not been visited before..."</p>
       </fieldset>
 
       <fieldset>
         <p class="from-earlier">From lesson 6</p>
         <legend>Why does your search end up in the address bar?</legend>
-        <label><input type="radio" name="q4" value="right"> The form uses GET, so values join the URL</label>
-        <label><input type="radio" name="q4" value="wrong"> Flask copies the search text into the address bar</label>
-        <label><input type="radio" name="q4" value="wrong"> The service worker adds it after saving the page</label>
+        <label><input type="radio" name="q5" value="right"> The form uses GET, so values join the URL</label>
+        <label><input type="radio" name="q5" value="wrong"> Flask copies the search text into the address bar</label>
+        <label><input type="radio" name="q5" value="wrong"> The service worker adds it after saving the page</label>
         <p class="why">With <code>method="get"</code> the browser puts every named box into the query string after the <code>?</code>. That's also why each different search gets its own entry in the cache.</p>
       </fieldset>
 
       <fieldset>
         <p class="from-earlier">From lesson 6</p>
         <legend>Why does the SQL use <code>?</code> placeholders instead of joining the search text in?</legend>
-        <label><input type="radio" name="q5" value="right"> So the user's text can never change the SQL</label>
-        <label><input type="radio" name="q5" value="wrong"> So Flask can fill them in from the form</label>
-        <label><input type="radio" name="q5" value="wrong"> So the search can ignore capital and small letters</label>
+        <label><input type="radio" name="q6" value="right"> So the user's text can never change the SQL</label>
+        <label><input type="radio" name="q6" value="wrong"> So Flask can fill them in from the form</label>
+        <label><input type="radio" name="q6" value="wrong"> So the search can ignore capital and small letters</label>
         <p class="why">SQLite puts the values in as plain data, never as part of the command, so typed text can't change what the query does. That stops SQL injection.</p>
       </fieldset>
 

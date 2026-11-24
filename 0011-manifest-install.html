@@ -201,9 +201,8 @@
                 <code>Content-Type: application/json</code>.</p>
 
               <p>The service worker file has to be sent from the root of the
-                site, for a reason
-                <a href="0012-service-worker-caching.html#step-1">lesson 12, step 1</a>
-                explains. The manifest doesn't, because which pages belong to
+                site, for a reason explained under "They might also ask" in
+                <a href="0012-service-worker-caching.html#also-heading">lesson 12</a>. The manifest doesn't, because which pages belong to
                 the app is written inside it, in <code>scope</code>
                 (step 4).</p>
 
@@ -307,7 +306,7 @@
                 It's not the same as the app's scope in
                 <a href="0001-problem-and-users.html">lesson 1</a> (what the
                 app covers) or the service worker's scope in
-                <a href="0012-service-worker-caching.html#step-1">lesson 12</a>.
+                <a href="0012-service-worker-caching.html#also-heading">lesson 12</a>.
                 <code>/</code> covers <code>/add.html</code> and
                 <code>/about.html</code> as well, so moving between pages stays
                 in the app window. The BWF profile links go to

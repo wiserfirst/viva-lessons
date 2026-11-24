@@ -34,32 +34,9 @@
       overflow-wrap: anywhere;
     }
 
-    /* The contrast table in step 3: a sample of each colour pair, where it
-       is used, and its ratio. */
-    .contrast {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.95rem;
-      line-height: 1.4;
-      margin: 0 0 1rem;
-    }
-
-    .contrast th,
-    .contrast td {
-      text-align: left;
-      vertical-align: middle;
-      padding: 0.45rem 0.4rem;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .contrast th:last-child,
-    .contrast td:last-child {
-      text-align: right;
-      white-space: nowrap;
-    }
-
-    .contrast code {
-      font-size: 0.8em;
+    /* The list of WCAG names in step 1 is a plain list. */
+    .how-body ul {
+      padding-left: 1.25rem;
     }
 
     .swatch {
@@ -69,15 +46,6 @@
       border: 1px solid var(--line);
       border-radius: 4px;
     }
-
-    /* The four POUR groups in step 1. */
-    .pour {
-      padding-left: 1.25rem;
-    }
-
-    .pour li {
-      margin-bottom: 0.5rem;
-    }
   </style>
 </head>
 <body>
@@ -86,15 +54,15 @@
     <header class="lesson-head">
       <h1>Accessibility guidelines</h1>
       <p class="question"><span class="question-label">Interface Design, Usability &amp; Accessibility</span> Which specific accessibility guidelines did you implement? <span class="question-code">(SE-12-07)</span></p>
-      <p class="meta">Lesson 4. About 10 minutes, or 2 if you only read the numbered lines.
-        Each step names the WCAG rule and its number, then shows exactly where
-        your app does it. The example player is An Se Young, the women's
-        singles number 1.</p>
+      <p class="meta">Lesson 4. About 8 minutes, or 2 if you only read the numbered lines.
+        Three guidelines. The first one, colour contrast, takes steps 1 to 4,
+        because it's the one from your own notes. The example player is An Se
+        Young, the women's singles number 1.</p>
     </header>
 
     <figure class="court">
       <svg viewBox="0 0 640 440" role="img" aria-labelledby="court-title">
-        <title id="court-title">A badminton court seen from above. The browser is on the left and the server on the right, with the net down the middle. The server's templates send HTML over the net. On the browser side is the home page: the header and menu (6), the Country box with its label (5), and a player card with its photo (2), its text (3) and its Favourite button (7). The button has a thick outline because it has keyboard focus (4).</title>
+        <title id="court-title">A badminton court seen from above. The browser is on the left and the server on the right, with the net down the middle. The server's templates send HTML over the net. On the browser side is the home page: the menu links in the header (2), a player card with its text (3), and a Favourite button with a filled star (4). The button has a thick outline because it has keyboard focus (5), and its own name for a screen reader (6).</title>
         <defs>
           <marker id="a11y-head" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto">
             <path d="M0 0 L10 5 L0 10 z" fill="#ffffff"/>
@@ -121,7 +89,7 @@
         <!-- Browser side: the home page -->
         <rect class="solid" x="36" y="80" width="250" height="324" rx="10" stroke="#ffffff" stroke-width="3"/>
 
-        <!-- 6: header and menu (landmarks) -->
+        <!-- 3: header and menu links -->
         <rect x="37.5" y="81.5" width="247" height="44" rx="8.5" fill="#ffffff" fill-opacity="0.2"/>
         <rect x="50" y="91" width="26" height="26" rx="5" fill="#ffd65c"/>
         <rect x="84" y="99" width="62" height="10" rx="5" fill="#ffffff" fill-opacity="0.85"/>
@@ -131,25 +99,26 @@
           <rect x="234" y="99" width="26" height="10" rx="5"/>
         </g>
 
-        <!-- 5: a label and its drop-down -->
+        <!-- A label and its drop-down -->
         <text x="52" y="171" font-size="24" fill="#ffffff">Country</text>
         <rect class="solid" x="166" y="142" width="98" height="40" rx="6" stroke="#ffffff" stroke-width="3"/>
         <path d="M238 156 L254 156 L246 167 z" fill="#ffffff"/>
 
         <!-- A player card -->
         <rect class="solid" x="50" y="196" width="214" height="196" rx="8" stroke="#ffffff" stroke-width="3"/>
-        <!-- 2: the photo -->
+        <!-- The photo -->
         <rect x="64" y="208" width="64" height="64" rx="6" fill="#ffffff" fill-opacity="0.75"/>
         <circle class="solid" cx="96" cy="231" r="11"/>
         <path class="solid" d="M74 272 a22 18 0 0 1 44 0 z"/>
         <rect x="140" y="218" width="108" height="10" rx="5" fill="#ffffff" fill-opacity="0.85"/>
         <rect x="140" y="238" width="80" height="10" rx="5" fill="#ffffff" fill-opacity="0.7"/>
-        <!-- 3: the text -->
+        <!-- 2: the text -->
         <rect x="64" y="286" width="180" height="9" rx="4.5" fill="#ffffff" fill-opacity="0.7"/>
         <rect x="64" y="302" width="130" height="9" rx="4.5" fill="#ffffff" fill-opacity="0.7"/>
-        <!-- 7: the Favourite button, and 4: its focus outline -->
+        <!-- The Favourite button: 4 its filled star, 5 its focus outline,
+             6 its name -->
         <rect x="72" y="330" width="148" height="42" rx="6" fill="#ffffff"/>
-        <text x="146" y="359" font-size="24" fill="#0b2545" text-anchor="middle">Favourite</text>
+        <text x="146" y="358" font-size="22" fill="#0b2545" text-anchor="middle">★ Favourite</text>
         <rect x="63" y="321" width="166" height="60" rx="10" fill="none" stroke="#ffd65c" stroke-width="5"/>
 
         <!-- Server side: the templates send the HTML over the net -->
@@ -162,23 +131,21 @@
 
         <!-- Step markers -->
         <g fill="#ffd65c" stroke="#0b2545" stroke-width="2">
-          <circle cx="288" cy="103" r="17"/>
-          <circle cx="288" cy="162" r="17"/>
-          <circle cx="288" cy="240" r="17"/>
           <circle cx="288" cy="298" r="17"/>
+          <circle cx="288" cy="103" r="17"/>
+          <circle cx="63" cy="381" r="17"/>
           <circle cx="229" cy="321" r="17"/>
           <circle cx="288" cy="351" r="17"/>
         </g>
         <g fill="#0b2545" font-size="22" text-anchor="middle">
-          <text x="288" y="111">6</text>
-          <text x="288" y="170">5</text>
-          <text x="288" y="248">2</text>
           <text x="288" y="306">3</text>
-          <text x="229" y="329">4</text>
-          <text x="288" y="359">7</text>
+          <text x="288" y="111">2</text>
+          <text x="63" y="389">4</text>
+          <text x="229" y="329">5</text>
+          <text x="288" y="359">6</text>
         </g>
       </svg>
-      <figcaption>Almost all of it is built into the HTML that your templates send over the net. The numbers show where each step shows up on the home page.</figcaption>
+      <figcaption>Where each step shows up on the home page: the menu link colours (2), dark text on a light card, which Lighthouse checks (3), the filled star (4), the focus outline (5) and the button's name for a screen reader (6). Step 1 is the rule they all follow.</figcaption>
     </figure>
 
     <div class="toolbar">
@@ -190,7 +157,7 @@
       <h2 id="short-heading">Short answer</h2>
       <div class="short-answer">
         <p class="short-answer-label">About 30 seconds</p>
-        <p class="say">I followed WCAG 2 at level AA, whose rules fall under four POUR principles. Photos have alt text, and the logo's alt is empty because the title names the link. My lowest text contrast is 5.28 to 1, above AA's 4.5, and colour is never the only signal. Everything works by keyboard, with a visible focus outline. Form boxes have labels, errors say how to fix them, landmarks and headings give structure, and each Favourite button tells a screen reader its player and state.</p>
+        <p class="say">The main guideline I followed is colour contrast: text has to stand out clearly from its background. For example, the tutorial's menu links turned bright aqua on hover, which is hard to read on a white page, so I used dark green. Lighthouse checks every text colour, and all three pages scored 100. Colour is never the only signal either: an error starts with the word "Error", and a favourite gets a filled star. Second, a green outline shows keyboard focus. Third, each Favourite button tells a screen reader its player's name.</p>
       </div>
     </section>
 
@@ -198,7 +165,7 @@
       <h2 id="answer-heading">Full answer</h2>
       <ol class="steps">
         <li class="step" id="step-1">
-          <p class="say">I followed WCAG 2, the Web Content Accessibility Guidelines, and aimed for level AA, which is the usual target. Its rules are grouped under four principles called POUR: perceivable, operable, understandable and robust.</p>
+          <p class="say">The main guideline I followed is colour contrast, from WCAG, the Web Content Accessibility Guidelines. Text has to stand out clearly from its background, so people with weak eyesight, or anyone reading a phone in bright sun, can still read it.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
@@ -206,225 +173,164 @@
                 <p class="idea-name">WCAG</p>
                 <p>The international rules for making websites usable by
                   people with disabilities, written by the W3C (the group that
-                  writes web standards). The newest version is 2.2. Each rule
-                  is called a success criterion and has a number, like 1.4.3.
-                  The first digit is the principle it belongs to.</p>
+                  writes web standards). Each rule has a name, a number and a
+                  level: A is the bare minimum, AA is what most websites aim
+                  for, and AAA is the strictest. The contrast rule is 1.4.3
+                  Contrast (Minimum), at level AA.</p>
               </aside>
 
               <aside class="idea">
-                <p class="idea-name">Levels A, AA and AAA</p>
-                <p>Every rule has a level. A is the bare minimum, AA is what
-                  most websites (and many laws) aim for, and AAA is the
-                  strictest. Aiming for AA means meeting every A and AA
-                  rule.</p>
+                <p class="idea-name">Contrast</p>
+                <p>How much text stands out from its background. Dark grey on
+                  white is high contrast, pale yellow on white is low:</p>
+                <p><span class="swatch" style="color: #1f2933; background: #ffffff;">Easy to read</span>
+                  <span class="swatch" style="color: #f2e394; background: #ffffff;">Hard to read</span></p>
               </aside>
 
-              <p>POUR is just the four principles. Here is each one, with the
-                rules your app meets and the step that shows it:</p>
+              <p>Your colour scheme is dark text on a light page: dark grey
+                for normal text and navy for the title and menu, on an almost
+                white background. Be honest about what's yours: the almost
+                white background was already in the tutorial's CSS, and you
+                kept it. The dark grey, navy, green and gold are your
+                scheme.</p>
 
-              <ul class="pour">
-                <li>Perceivable, meaning everyone can see or hear the content:
-                  1.1.1 Non-text Content (<a href="#step-2">step 2</a>), 1.4.3
-                  Contrast and 1.4.1 Use of Color (<a href="#step-3">step 3</a>),
-                  1.3.1 Info and Relationships (<a href="#step-5">step 5</a> and
-                  <a href="#step-6">step 6</a>).</li>
-                <li>Operable, meaning everyone can use the controls: 2.1.1
-                  Keyboard and 2.4.7 Focus Visible
-                  (<a href="#step-4">step 4</a>).</li>
-                <li>Understandable, meaning the content and forms make sense:
-                  3.3.2 Labels or Instructions and 3.3.3 Error Suggestion
-                  (<a href="#step-5">step 5</a>), 3.1.1 Language of Page
-                  (<a href="#step-6">step 6</a>).</li>
-                <li>Robust, meaning it works with different browsers and screen
-                  readers: 4.1.2 Name, Role, Value
-                  (<a href="#step-7">step 7</a>). The HTML also passes the W3C
-                  validator with 0 errors.</li>
+              <p>This answer has three guidelines. If they ask for the WCAG
+                names:</p>
+              <ul>
+                <li>Contrast (Minimum) and Use of Color:
+                  <a href="#step-2">steps 2</a> to <a href="#step-4">4</a>.</li>
+                <li>Focus Visible: <a href="#step-5">step 5</a>.</li>
+                <li>Name, Role, Value: <a href="#step-6">step 6</a>.</li>
               </ul>
-
-              <p>You don't need every number. Knowing four or five well, like
-                1.1.1, 1.4.3, 2.1.1, 2.4.7 and 4.1.2, already sounds
-                specific.</p>
             </div>
           </details>
         </li>
 
         <li class="step" id="step-2">
-          <p class="say">Every player photo has alt text, like "Photo of An Se Young", so a screen reader says who it is. That's 1.1.1 Non-text Content. The logo has an empty alt on purpose, because the title right next to it already names the link.</p>
+          <p class="say">The tutorial's menu links turned bright aqua when you hovered over them, which is hard to read on an almost white page. I used a dark green instead.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
-              <aside class="idea">
-                <p class="idea-name">Screen reader</p>
-                <p>Software that reads the page out loud, like VoiceOver on a
-                  Mac or iPhone. It reads the HTML, not the picture on the
-                  screen, so it can only say what the HTML tells it.</p>
-              </aside>
+              <p>Here is the About link on hover, on the real page
+                background, in each colour:</p>
 
-              <p>The card loop in <code>index.html</code> builds the alt text
-                from the player's name in the database row, so all 20 photos
-                get their own:</p>
+              <p><span class="swatch" style="color: #14e6dd; background: #fdfdfd;">About</span>
+                the tutorial's aqua
+                <br><span class="swatch" style="color: #13795b; background: #fdfdfd;">About</span>
+                your dark green</p>
 
-              <pre><code>&lt;img class="card-image" src="/{{ row[8] }}" alt="<mark>Photo of {{ row[1] }}</mark>" loading="lazy"&gt;</code></pre>
+              <p>The aqua almost disappears just when you point at the link.
+                It's the same rule in <code>static/css/style.css</code>, with
+                only the colour changed:</p>
 
-              <p>For An Se Young's card the browser gets
-                <code>alt="Photo of An Se Young"</code>. If the photo can't
-                load, the browser shows that text in its place.</p>
+              <pre><code>/* the tutorial */
+nav ul li a:hover {
+  color: #14e6dd;
+}
 
-              <aside class="idea">
-                <p class="idea-name">Alt text</p>
-                <p>A written stand-in for a picture, in the
-                  <code>alt</code> attribute. It should say what the picture
-                  tells you. A picture that adds nothing gets an empty
-                  <code>alt=""</code>, which tells a screen reader to skip
-                  it.</p>
-              </aside>
+/* yours */
+nav ul li a:hover {
+  color: <mark>#13795b</mark>;
+}</code></pre>
 
-              <p>The logo is that second kind. In <code>menu.html</code> it
-                sits inside one link with the title:</p>
-
-              <pre><code>&lt;a class="brand" href="/"&gt;
-  &lt;img src="/static/images/logo.png" alt="<mark></mark>" width="56" height="56"&gt;
-  &lt;h1&gt;Shuttle Stars&lt;/h1&gt;
-&lt;/a&gt;</code></pre>
-
-              <p>The title already names the link. With
-                <code>alt="Shuttle Stars logo"</code>, a screen reader would
-                read the link as "Shuttle Stars logo Shuttle Stars". Empty is
-                not the same as missing, though: with no <code>alt</code> at
-                all, some screen readers read out the file name,
-                "logo.png".</p>
+              <p>The same dark green is the Search button's background and
+                the focus outline in <a href="#step-5">step 5</a>.</p>
             </div>
           </details>
         </li>
 
         <li class="step" id="step-3">
-          <p class="say">Text has enough contrast with its background. WCAG AA, 1.4.3 Contrast Minimum, needs 4.5 to 1 for normal text, and my lowest is 5.28 to 1, a green menu link when you hover over it. Colour is never the only signal either (1.4.1 Use of Color): errors start with the word "Error:", and a favourite gets a filled star, not just a gold button.</p>
+          <p class="say">I didn't work this out by hand. Lighthouse in Chrome checks every text colour on the page against the WCAG minimum, and my home, Add me and About pages all scored 100 for accessibility.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
               <aside class="idea">
-                <p class="idea-name">Contrast ratio</p>
-                <p>How much lighter one colour is than the other, worked out
-                  from their brightness. It goes from 1 to 1 (the same colour)
-                  up to 21 to 1 (black on white). Low contrast is hard to read
-                  for people with weak eyesight, or anyone in bright
-                  sun.</p>
+                <p class="idea-name">Lighthouse</p>
+                <p>A checker built into Chrome. Open DevTools, choose the
+                  Lighthouse tab, tick Accessibility and click Analyze page
+                  load. One of its checks is "Background and foreground colors
+                  have a sufficient contrast ratio". If any text failed, it
+                  would list that piece of text.</p>
               </aside>
 
-              <p>These are the real colour pairs from
-                <code>static/css/style.css</code>, from highest to lowest:</p>
+              <p>WCAG writes the minimum as a ratio: 4.5 to 1 for normal
+                text. You never need to work it out. Lighthouse does it from
+                the colour codes in your CSS, and Chrome's colour picker shows
+                it for one piece of text (see "Say it out loud").</p>
 
-              <table class="contrast">
-                <thead>
-                  <tr>
-                    <th scope="col">Looks like</th>
-                    <th scope="col">Where</th>
-                    <th scope="col">Ratio</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td><span class="swatch" style="color: #0b2545; background: #fdfdfd;">Aa</span></td>
-                    <td>Title, menu, player names<br><code>#0b2545</code> on <code>#fdfdfd</code></td>
-                    <td>15.13 to 1</td>
-                  </tr>
-                  <tr>
-                    <td><span class="swatch" style="color: #1f2933; background: #fdfdfd;">Aa</span></td>
-                    <td>Normal text<br><code>#1f2933</code> on <code>#fdfdfd</code></td>
-                    <td>14.51 to 1</td>
-                  </tr>
-                  <tr>
-                    <td><span class="swatch" style="color: #0b2545; background: #ffd65c;">Aa</span></td>
-                    <td>Favourite, switched on<br><code>#0b2545</code> on <code>#ffd65c</code></td>
-                    <td>11.01 to 1</td>
-                  </tr>
-                  <tr>
-                    <td><span class="swatch" style="color: #3e4c59; background: #ffffff;">Aa</span></td>
-                    <td>Country, born, hand<br><code>#3e4c59</code> on <code>#ffffff</code></td>
-                    <td>8.81 to 1</td>
-                  </tr>
-                  <tr>
-                    <td><span class="swatch" style="color: #0b4d37; background: #d9f2e6;">Aa</span></td>
-                    <td>"Thanks" message<br><code>#0b4d37</code> on <code>#d9f2e6</code></td>
-                    <td>8.35 to 1</td>
-                  </tr>
-                  <tr>
-                    <td><span class="swatch" style="color: #8a1c1c; background: #fbe4e4;">Aa</span></td>
-                    <td>Error message<br><code>#8a1c1c</code> on <code>#fbe4e4</code></td>
-                    <td>7.65 to 1</td>
-                  </tr>
-                  <tr>
-                    <td><span class="swatch" style="color: #0e6a4e; background: #ffffff;">Aa</span></td>
-                    <td>Rank and event<br><code>#0e6a4e</code> on <code>#ffffff</code></td>
-                    <td>6.58 to 1</td>
-                  </tr>
-                  <tr>
-                    <td><span class="swatch" style="color: #ffffff; background: #13795b;">Aa</span></td>
-                    <td>Search and BWF buttons<br><code>#ffffff</code> on <code>#13795b</code></td>
-                    <td>5.37 to 1</td>
-                  </tr>
-                  <tr>
-                    <td><span class="swatch" style="color: #13795b; background: #fdfdfd;">Aa</span></td>
-                    <td>Menu link on hover<br><code>#13795b</code> on <code>#fdfdfd</code></td>
-                    <td><mark>5.28 to 1</mark></td>
-                  </tr>
-                </tbody>
-              </table>
+              <p>The results are rows 14, 16 and 17 of the testing log:
+                Accessibility 100 on the home page, Add me and About.</p>
 
-              <p>Every one is over 4.5 to 1, so they all pass AA. Borders you
-                need to see have a lower bar, 3 to 1 (1.4.11 Non-text
-                Contrast): the grey input borders, <code>#767676</code>, are
-                4.47 to 1, and the green focus outline is 5.28 to 1.</p>
-
-              <p>To check one yourself in Chrome: right-click some text,
-                Inspect, then click the little colour square next to
-                <code>color</code> in Styles. The colour picker shows the
-                contrast ratio.</p>
-
-              <aside class="idea">
-                <p class="idea-name">Why not colour alone</p>
-                <p>About 1 in 12 men are colour-blind, often red and green.
-                  If red were the only sign of an error, they could miss it,
-                  and so would a screen reader, which doesn't say
-                  colours.</p>
-              </aside>
-
-              <p>So the error message on Add me says it in words too:</p>
-
-              <pre><code>&lt;p class="message error"&gt;<mark>Error:</mark> {{ error }}&lt;/p&gt;</code></pre>
-
-              <p>And when you star a player, <code>favourites.js</code> changes
-                the symbol as well as the colour, from ☆ to ★:</p>
-
-              <pre><code>if (isFavourite) {
-  button.textContent = "<mark>★</mark> Favourite";
-  ...
-} else {
-  button.textContent = "<mark>☆</mark> Favourite";</code></pre>
+              <p>Row 19, Lighthouse run by you yourself, is still TODO.
+                Run it once before the viva, so you can say "I ran
+                it" and describe what you saw.</p>
             </div>
           </details>
         </li>
 
         <li class="step" id="step-4">
-          <p class="say">Everything works with just the keyboard (2.1.1 Keyboard), because I used real links, buttons and form boxes, which the browser already lets you Tab to and press. Tab goes through in reading order, and a thick 3px green outline always shows where you are (2.4.7 Focus Visible).</p>
+          <p class="say">Colour is never the only signal either. An error on the Add me page is red, but it also starts with the word "Error:". A favourite gets a gold button, but its star also changes from empty to filled.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">Why not colour alone</p>
+                <p>About 1 in 12 men are colour-blind, most often with red
+                  and green. If red were the only sign of an error, they
+                  could miss it. So would a blind user, whose screen reader
+                  (<a href="#step-6">step 6</a>) reads the page out loud and
+                  doesn't say colours. WCAG calls this rule Use of
+                  Color (1.4.1): anything shown by colour must be shown a
+                  second way too.</p>
+              </aside>
+
+              <p>The tutorial's error line in <code>add.html</code> was red
+                and nothing else. Yours adds one word in front, so the
+                message says what it is:</p>
+
+              <pre><code>&lt;p class="message error"&gt;{{ error }}&lt;/p&gt;
+
+&lt;p class="message error"&gt;<mark>Error:</mark> {{ error }}&lt;/p&gt;</code></pre>
+
+              <p>The favourites work the same way. When you star a player,
+                <code>favourites.js</code> adds the class that turns the
+                button gold, and it also swaps the symbol in the text:</p>
+
+              <pre><code>if (isFavourite) {
+  button.textContent = "<mark>★</mark> Favourite";
+  ...
+} else {
+  button.textContent = "<mark>☆</mark> Favourite";
+  ...
+}</code></pre>
+
+              <p>Seen in grey, a starred button still reads "★ Favourite"
+                and an unstarred one "☆ Favourite".</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-5">
+          <p class="say">The second guideline is a visible keyboard focus. One CSS rule draws a 3px green outline around whichever link, button or form box I've tabbed to, so someone who can't use a mouse always sees where they are on the page.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
               <aside class="idea">
                 <p class="idea-name">Focus</p>
                 <p>The one thing on the page that gets your key presses. Tab
-                  moves focus to the next link, button or box, Shift + Tab goes
-                  back, and Enter or Space presses it.</p>
+                  moves focus to the next link, button or form box, Shift +
+                  Tab goes back, and Enter or Space presses it. Real
+                  <code>&lt;a&gt;</code>, <code>&lt;button&gt;</code>,
+                  <code>&lt;input&gt;</code> and <code>&lt;select&gt;</code>
+                  tags get this from the browser for free. WCAG's rule is
+                  Focus Visible (2.4.7): you must be able to see where focus
+                  is.</p>
               </aside>
 
-              <p>Every Favourite button is a <code>&lt;button&gt;</code> and
-                every BWF profile is an <code>&lt;a&gt;</code>, so the browser
-                makes them work with the keyboard for free. A
-                <code>&lt;div&gt;</code> with a click handler would look the
-                same but you could never Tab to it.</p>
-
-              <p>One rule in <code>style.css</code> draws the outline on
-                anything that has focus:</p>
+              <p>The tutorial only drew an outline on the Add me boxes: 2px,
+                in the same aqua as <a href="#step-2">step 2</a>. Your rule
+                in <code>style.css</code> lists every kind of control, so
+                they all match:</p>
 
               <pre><code>a:focus,
 button:focus,
@@ -434,169 +340,64 @@ select:focus {
   outline-offset: 2px;
 }</code></pre>
 
-              <p>The outline is never turned off with
-                <code>outline: none</code>, which is a common mistake. Tabbing
-                through the home page goes: logo link, Catalogue, Add me,
-                About, search box, Country, Event, Sort by, Search, Clear,
-                Show favourites only, then Favourite and BWF profile on each
-                card. That's the order you read the page in, because you never
-                changed it with <code>tabindex</code> (2.4.3 Focus
-                Order).</p>
+              <p><code>outline-offset: 2px</code> leaves a small gap, so the
+                outline doesn't sit on top of the button's own border.</p>
 
-              <p>The menu links are also easy to tap, which is 2.5.8 Target
-                Size (Minimum). The padding makes each one at least 44px tall
-                and wide:</p>
-
-              <pre><code>nav ul li a {
-  display: inline-block;
-  min-width: <mark>44px</mark>;
-  min-height: <mark>44px</mark>;
-  ...</code></pre>
-
-              <p>AA only asks for 24px, so 44px is extra room for shaky hands
-                or big fingers.</p>
-            </div>
-          </details>
-        </li>
-
-        <li class="step" id="step-5">
-          <p class="say">Every form box has a label joined to it with <code>for</code> and <code>id</code>, so a screen reader says what the box is for, and clicking the word selects the box (3.3.2 Labels or Instructions). On Add me, an error says what's wrong and how to fix it, and the form keeps what I typed (3.3.3 Error Suggestion).</p>
-          <details class="how">
-            <summary>How it works</summary>
-            <div class="how-body">
-              <aside class="idea">
-                <p class="idea-name">Label</p>
-                <p>The visible words that name a form box. The label's
-                  <code>for</code> has to match the box's <code>id</code>.
-                  Then the browser knows they belong together, which is
-                  1.3.1 Info and Relationships.</p>
-              </aside>
-
-              <pre><code>&lt;label for="<mark>country</mark>"&gt;Country&lt;/label&gt;
-&lt;select id="<mark>country</mark>" name="country"&gt;</code></pre>
-
-              <p>So when you Tab to the drop-down, a screen reader says
-                something like "Country, All countries, pop-up button" instead
-                of just "pop-up button". The search box, Event, Sort by and
-                the Show favourites only tick box all work the same way.</p>
-
-              <p>The Add me boxes also have <code>autocomplete</code>, which
-                tells the browser what goes in them so it can fill them in for
-                you. That helps anyone who finds typing hard (1.3.5 Identify
-                Input Purpose):</p>
-
-              <pre><code>&lt;input type="email" id="email" name="email" value="<mark>{{ email }}</mark>" required autocomplete="<mark>email</mark>" placeholder="name@example.com"&gt;</code></pre>
-
-              <p>If something's wrong, <code>main.py</code> picks a message
-                that says how to fix it, then sends the page back:</p>
-
-              <pre><code>error = "Please enter a valid email address, <mark>for example name@example.com</mark>."
-...
-return render_template("add.html", error=error, name=name, email=email)</code></pre>
-
-              <p>Because <code>name</code> and <code>email</code> go back too,
-                <code>value="{{ email }}"</code> puts what you typed back in
-                the box, so you only fix the mistake and don't start again.
-                The other messages are "Please enter your name." and "Your
-                name must be 50 characters or fewer."</p>
+              <p>The keyboard test in the testing log pressed Tab through the
+                home page with no mouse. The order was: logo link, Catalogue,
+                Add me, About, search box, Country, Event, Sort by, Search,
+                Clear, Show favourites only, then Favourite and BWF profile
+                on each card. It checked 17 stops, and the outline showed on
+                every one.</p>
             </div>
           </details>
         </li>
 
         <li class="step" id="step-6">
-          <p class="say">I used landmarks, <code>header</code>, <code>nav</code> and <code>main</code>, so a screen reader user can jump straight to the content and skip the menu. Headings go in order, h1 then h2 then h3, and every page has <code>lang="en"</code>, so the screen reader uses an English voice (3.1.1 Language of Page).</p>
+          <p class="say">The third is that every button has its own name for a screen reader. Each Favourite button has an <code>aria-label</code> with the player's name in it, like "Favourite An Se Young", because my testing found that all 20 buttons were just called "Favourite".</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
               <aside class="idea">
-                <p class="idea-name">Semantic HTML</p>
-                <p>Using each tag for what it means, not how it looks.
-                  <code>&lt;nav&gt;</code> for the menu,
-                  <code>&lt;button&gt;</code> for a button,
-                  <code>&lt;h2&gt;</code> for a heading. A screen reader uses
-                  the tags to tell the listener what each part is.</p>
+                <p class="idea-name">Screen reader</p>
+                <p>Software that reads the page out loud for someone who
+                  can't see it, like VoiceOver on a Mac or iPhone. It reads
+                  the HTML, not the picture on the screen. A user can jump
+                  from button to button, and then all they hear is each
+                  button's name.</p>
               </aside>
 
-              <p>Every page is built from <code>layout.html</code>, so they all
-                get the same structure:</p>
+              <p>Without the label, a button's name is the text inside it.
+                Every card has the same text, so you'd hear "Favourite"
+                20 times and not know which player each one is for. The
+                button in <code>index.html</code> (one line in the real
+                file):</p>
 
-              <pre><code>&lt;html lang="<mark>en</mark>"&gt;
-...
-&lt;<mark>header</mark>&gt;{% include "partials/menu.html" %}&lt;/header&gt;
-&lt;<mark>main</mark>&gt;{% block content %}{% endblock %}&lt;/main&gt;</code></pre>
-
-              <p>The <code>&lt;nav&gt;</code> is inside
-                <code>menu.html</code>, and the three links are a
-                <code>&lt;ul&gt;</code> list, so a screen reader says "list,
-                3 items" before reading them.</p>
-
-              <aside class="idea">
-                <p class="idea-name">Landmark</p>
-                <p>A big region of the page, like the header, the menu or the
-                  main content. A screen reader can list them and jump to one,
-                  the way you'd skip to a chapter in a book.</p>
-              </aside>
-
-              <p>The headings on the home page make an outline, which screen
-                reader users can also jump through:</p>
-
-              <pre><code>h1  Shuttle Stars
-  h2  The world's top badminton singles players
-    h3  Christo Popov
-    h3  Kunlavut Vitidsarn
-    ...</code></pre>
-
-              <p>Landmarks, headings and lists all count as 1.3.1 Info and
-                Relationships: the structure you can see is also in the HTML.
-                Without <code>lang="en"</code>, a screen reader set to another
-                language might read the English words with the wrong
-                accent.</p>
-            </div>
-          </details>
-        </li>
-
-        <li class="step" id="step-7">
-          <p class="say">Each Favourite button has <code>aria-label</code>, like "Favourite An Se Young", and <code>aria-pressed</code>, which says whether it's switched on. So a screen reader says which player it's for and whether it's pressed, not just "Favourite" 20 times. That's 4.1.2 Name, Role, Value.</p>
-          <details class="how">
-            <summary>How it works</summary>
-            <div class="how-body">
-              <aside class="idea">
-                <p class="idea-name">Name, role, value</p>
-                <p>Every control must tell a screen reader three things: its
-                  name (what it's called), its role (what kind of thing it is,
-                  like a button) and its value or state (like on or off).</p>
-              </aside>
-
-              <p>The role comes free, because it's a real
-                <code>&lt;button&gt;</code>. The name and the state come from
-                two ARIA attributes in <code>index.html</code>:</p>
-
-              <pre><code>&lt;button class="fav-btn" type="button" data-player-id="{{ row[0] }}" aria-label="<mark>Favourite {{ row[1] }}</mark>" aria-pressed="<mark>false</mark>" hidden&gt;&amp;#9734; Favourite&lt;/button&gt;</code></pre>
+              <pre><code>&lt;button class="fav-btn" type="button"
+  data-player-id="{{ row[0] }}"
+  aria-label="<mark>Favourite {{ row[1] }}</mark>"
+  aria-pressed="<mark>false</mark>" hidden&gt;
+  &amp;#9734; Favourite
+&lt;/button&gt;</code></pre>
 
               <aside class="idea">
                 <p class="idea-name">ARIA</p>
                 <p>Extra attributes that tell a screen reader things plain
-                  HTML can't, like whether a button is pressed. They change
-                  nothing you can see. The rule of thumb is to use plain HTML
-                  first and ARIA only for the gaps.</p>
+                  HTML can't. They change nothing you can see.
+                  <code>aria-label</code> gives a control a name to read out
+                  in place of its text. <code>aria-pressed</code> says
+                  whether an on/off button is on. WCAG's rule is Name, Role,
+                  Value (4.1.2).</p>
               </aside>
 
-              <p>When you click, <code>favourites.js</code> switches the state
-                as well as the star:</p>
-
-              <pre><code>button.textContent = "★ Favourite";
-button.setAttribute("aria-pressed", "<mark>true</mark>");</code></pre>
-
-              <p>So a screen reader says something like "Favourite An Se
-                Young, toggle button, pressed". The BWF links work the same
-                way, with <code>aria-label="BWF profile of {{ row[1] }}"</code>.
-                Before this, testing found every button was just called
-                "Favourite", so you couldn't tell them apart. That fix is in
+              <p><code>row[1]</code> is the player's name from the database
+                row, so each card gets its own label. When you star a player,
+                <code>favourites.js</code> sets <code>aria-pressed</code> to
+                <code>"true"</code>, so the state is read out as well. The
+                BWF profile links got the same fix:
+                <code>aria-label="BWF profile of {{ row[1] }}"</code>. The
+                test itself is in
                 <a href="0017-testing.html">lesson 17</a>.</p>
-
-              <p>The name starts with the word you can see, Favourite, so
-                someone using voice control can still say "click Favourite"
-                (2.5.3 Label in Name).</p>
             </div>
           </details>
         </li>
@@ -609,38 +410,38 @@ button.setAttribute("aria-pressed", "<mark>true</mark>");</code></pre>
       <dl class="also-list">
         <dt>Who do these features help?</dt>
         <dd>
-          <p class="say">Blind or low-vision users (alt text, labels, contrast), people who can't use a mouse (the keyboard), people with shaky hands or big fingers (44px links), and colour-blind users (not relying on colour). Really it helps everyone, like someone reading their phone in bright sun.</p>
-          <p class="also-link"><a href="#step-2">See steps 2</a>, <a href="#step-3">3</a> and <a href="#step-4">4</a></p>
+          <p class="say">Good contrast helps people with weak eyesight, and anyone reading a phone in bright sun. Not relying on colour helps colour-blind users. The focus outline helps people who can't use a mouse. The button names help blind users, who hear the page through a screen reader.</p>
+          <p class="also-link"><a href="#step-1">See step 1</a>, <a href="#step-4">step 4</a>, <a href="#step-5">step 5</a> and <a href="#step-6">step 6</a></p>
         </dd>
 
-        <dt>What is a screen reader?</dt>
+        <dt>What does level AA mean?</dt>
         <dd>
-          <p class="say">Software that reads the page out loud, like VoiceOver on a Mac or iPhone. It reads the HTML, not what the page looks like, which is why alt text, labels and headings matter.</p>
-          <p class="also-link"><a href="#step-2">See step 2</a></p>
+          <p class="say">Every WCAG rule has a level. A is the bare minimum, AA is what most websites aim for, and AAA is the strictest. For contrast, AA needs 4.5 to 1 for normal text and AAA needs 7 to 1. My normal text, dark grey on almost white, passes both.</p>
+          <p class="also-link"><a href="#step-1">See step 1</a> and <a href="#step-2">step 2</a></p>
         </dd>
 
-        <dt>What is ARIA?</dt>
+        <dt>Can you show me the contrast of one piece of text?</dt>
         <dd>
-          <p class="say">Extra attributes that tell a screen reader what the HTML alone can't, like whether a button is pressed. I only used it where plain HTML wasn't enough: <code>aria-pressed</code> on the Favourite buttons, and <code>aria-label</code> to add the player's name.</p>
-          <p class="also-link"><a href="#step-7">See step 7</a></p>
+          <p class="say">Yes. In Chrome I right-click the text, choose Inspect, and click the colour square next to <code>color</code> in Styles. The colour picker shows its contrast ratio against the background, and whether it passes.</p>
+          <p class="also-link"><a href="#step-3">See step 3</a>, and <a href="0017-testing.html">lesson 17</a></p>
+        </dd>
+
+        <dt>What else did you do for accessibility?</dt>
+        <dd>
+          <p class="say">Every player photo has alt text with the player's name, and every form box has a label joined to it. The tutorial already did both, so I kept that pattern for my photos and my Country and Event boxes. What I added is a <code>header</code> landmark around the menu, and menu links at least 44px tall and wide, so they're easy to tap.</p>
+          <p class="also-link"><a href="0005-small-screens-offline.html">See lesson 5</a> for small screens</p>
         </dd>
 
         <dt>Why does the logo have an empty <code>alt=""</code>?</dt>
         <dd>
           <p class="say">The logo and the title are inside one link, and the title already says "Shuttle Stars". Alt text on the logo would make a screen reader say "Shuttle Stars logo Shuttle Stars", so the empty alt tells it to skip a picture that adds nothing. The player photos do carry information, so they have alt text.</p>
-          <p class="also-link"><a href="#step-2">See step 2</a></p>
-        </dd>
-
-        <dt>How did you check it was accessible?</dt>
-        <dd>
-          <p class="say">Lighthouse, the checker built into Chrome, gave Accessibility 100 out of 100 on the home, Add me and About pages. Lighthouse can only check part of accessibility, so I also tabbed through the home page without a mouse and checked what each Favourite button is called, which is how I found they were all just "Favourite".</p>
-          <p class="also-link"><a href="0017-testing.html">See lesson 17</a></p>
+          <p class="also-link"><a href="#step-6">See step 6</a> for screen readers</p>
         </dd>
 
         <dt>What would you still improve?</dt>
         <dd>
-          <p class="say">Every page has the same title, "Shuttle Stars", so in a row of tabs you can't tell Add me from About, and 2.4.2 Page Titled wants each title to describe its page. I'd also test it with VoiceOver and a real user, because an automatic score can't tell you if it's easy to use.</p>
-          <p class="also-link"><a href="#step-6">See step 6</a>, and <a href="0017-testing.html">lesson 17</a></p>
+          <p class="say">Every page has the same title, "Shuttle Stars", so in a row of browser tabs you can't tell Add me from About. I'd give each page its own title. I'd also test with VoiceOver and a real user, because an automatic score of 100 can't tell you if the app is easy to use.</p>
+          <p class="also-link"><a href="0017-testing.html">See lesson 17</a></p>
         </dd>
       </dl>
     </section>
@@ -650,60 +451,51 @@ button.setAttribute("aria-pressed", "<mark>true</mark>");</code></pre>
       <p>One go at each. Your answer is marked straight away.</p>
 
       <fieldset>
-        <legend>Why does the logo have <code>alt=""</code> when the player photos have alt text?</legend>
-        <label><input type="radio" name="q1" value="right"> The title next to it names the link</label>
-        <label><input type="radio" name="q1" value="wrong"> Logos never need alt text on any website</label>
-        <label><input type="radio" name="q1" value="wrong"> The logo file is too small to describe</label>
-        <p class="why">The logo and the title are one link, and the title says "Shuttle Stars". An empty alt tells a screen reader to skip the picture, so the link isn't read as "Shuttle Stars logo Shuttle Stars".</p>
+        <legend>How do you know your text colours pass the contrast rule?</legend>
+        <label><input type="radio" name="q1" value="right"> Lighthouse checks every text colour for me</label>
+        <label><input type="radio" name="q1" value="wrong"> I worked out each ratio by hand</label>
+        <label><input type="radio" name="q1" value="wrong"> Any dark colour passes the rule automatically</label>
+        <p class="why">Lighthouse works out the contrast of every piece of text from the colour codes and flags any that fail. All three pages scored 100 for accessibility.</p>
       </fieldset>
 
       <fieldset>
-        <legend>Your lowest contrast is 5.28 to 1. Does it pass WCAG AA for normal text?</legend>
-        <label><input type="radio" name="q2" value="right"> Yes, AA needs at least 4.5 to 1</label>
-        <label><input type="radio" name="q2" value="wrong"> No, AA needs at least 7 to 1</label>
-        <label><input type="radio" name="q2" value="wrong"> Yes, AA needs at least 3 to 1</label>
-        <p class="why">AA needs 4.5 to 1 for normal text. 7 to 1 is the stricter AAA level, and 3 to 1 is only for large text and for borders like the focus outline.</p>
+        <legend>Why use dark green instead of the tutorial's aqua for the menu hover colour?</legend>
+        <label><input type="radio" name="q2" value="right"> Aqua barely stands out on white</label>
+        <label><input type="radio" name="q2" value="wrong"> Aqua can't be shown on phones</label>
+        <label><input type="radio" name="q2" value="wrong"> Hover colours must always be green</label>
+        <p class="why">Bright aqua on an almost white page barely stands out, so the link nearly vanished when you pointed at it. Dark green stands out clearly.</p>
       </fieldset>
 
       <fieldset>
-        <legend>Why can a keyboard user reach every control without extra code?</legend>
-        <label><input type="radio" name="q3" value="right"> I used real links, buttons and inputs</label>
-        <label><input type="radio" name="q3" value="wrong"> I gave every element its own tabindex</label>
-        <label><input type="radio" name="q3" value="wrong"> The service worker handles the key presses</label>
-        <p class="why"><code>&lt;a&gt;</code>, <code>&lt;button&gt;</code>, <code>&lt;input&gt;</code> and <code>&lt;select&gt;</code> can all be reached with Tab and pressed with Enter or Space, built into the browser. The order is the reading order, because there's no <code>tabindex</code>.</p>
+        <legend>The Add me error is already red. Why does it also start with "Error:"?</legend>
+        <label><input type="radio" name="q3" value="right"> So colour isn't the only signal</label>
+        <label><input type="radio" name="q3" value="wrong"> So the server can log it</label>
+        <label><input type="radio" name="q3" value="wrong"> So the red passes the ratio</label>
+        <p class="why">A colour-blind user might not see that the box is red, and a screen reader doesn't say colours. The word tells everyone it's an error. The dark red text is easy to read anyway.</p>
       </fieldset>
 
       <fieldset>
-        <legend>What joins the word "Country" to its drop-down for a screen reader?</legend>
-        <label><input type="radio" name="q4" value="right"> The label's for matches the select's id</label>
-        <label><input type="radio" name="q4" value="wrong"> The label is placed just before it</label>
-        <label><input type="radio" name="q4" value="wrong"> The CSS gives them the same colour</label>
-        <p class="why"><code>&lt;label for="country"&gt;</code> and <code>&lt;select id="country"&gt;</code> are linked in the HTML. Sitting next to each other on screen means nothing to a screen reader.</p>
+        <legend>What does the 3px green outline show?</legend>
+        <label><input type="radio" name="q4" value="right"> Which control gets your key presses</label>
+        <label><input type="radio" name="q4" value="wrong"> Which control the mouse is over</label>
+        <label><input type="radio" name="q4" value="wrong"> Which control has an error message</label>
+        <p class="why">It marks the control that has focus, the one Enter or Space will press. One rule in <code>style.css</code> covers <code>a</code>, <code>button</code>, <code>input</code> and <code>select</code>, so it looks the same everywhere.</p>
       </fieldset>
 
       <fieldset>
-        <legend>What does <code>aria-pressed="true"</code> tell a screen reader?</legend>
-        <label><input type="radio" name="q5" value="right"> The player is saved as a favourite</label>
-        <label><input type="radio" name="q5" value="wrong"> The button has just been clicked once</label>
-        <label><input type="radio" name="q5" value="wrong"> The button can be reached with Tab</label>
-        <p class="why">It's the button's state: switched on. <code>favourites.js</code> sets it to <code>"true"</code> when you star a player and back to <code>"false"</code> when you un-star them, so it always matches the filled or empty star.</p>
-      </fieldset>
-
-      <fieldset>
-        <p class="from-earlier">From lesson 3</p>
-        <legend>How does the Clear link put every box in the form back to its default?</legend>
-        <label><input type="radio" name="q6" value="right"> It opens the home page with no choices</label>
-        <label><input type="radio" name="q6" value="wrong"> JavaScript empties each box one at a time</label>
-        <label><input type="radio" name="q6" value="wrong"> The server deletes the search you saved before</label>
-        <p class="why">Clear is just a link to <code>/</code>, the home page with nothing in the address. The page is built fresh with nothing chosen, so every box is back to its default in one click.</p>
+        <legend>What did testing find about the Favourite buttons?</legend>
+        <label><input type="radio" name="q5" value="right"> They all had the same name</label>
+        <label><input type="radio" name="q5" value="wrong"> They couldn't be reached by keyboard</label>
+        <label><input type="radio" name="q5" value="wrong"> Their gold colour failed the ratio</label>
+        <p class="why">A screen reader called every one just "Favourite". Now each has <code>aria-label</code> with the player's name, like "Favourite An Se Young". Navy on gold was never the problem: it's easy to read.</p>
       </fieldset>
 
       <fieldset>
         <p class="from-earlier">From lesson 2</p>
         <legend>What does "progressive" mean in progressive web app?</legend>
-        <label><input type="radio" name="q7" value="right"> Extras are added only where they're supported</label>
-        <label><input type="radio" name="q7" value="wrong"> It gets faster each time you visit</label>
-        <label><input type="radio" name="q7" value="wrong"> It must be installed before it works</label>
+        <label><input type="radio" name="q6" value="right"> Extras are added only where they're supported</label>
+        <label><input type="radio" name="q6" value="wrong"> It gets faster each time you visit</label>
+        <label><input type="radio" name="q6" value="wrong"> It must be installed before it works</label>
         <p class="why"><code>app.js</code> checks <code>"serviceWorker" in navigator</code> first. A browser without service workers skips that part and still gets a normal working website, just not offline.</p>
       </fieldset>
 
@@ -715,10 +507,12 @@ button.setAttribute("aria-pressed", "<mark>true</mark>");</code></pre>
       <h2 id="say-heading">Say it out loud</h2>
       <p>Press "Practise: hide the answers" at the top, then say each step
         out loud. Click a blurred line to check it.</p>
-      <p>If they ask you to show it, open the home page and press Tab a few
-        times. The green outline moves from the logo to the menu, through the
-        form, then onto each card's Favourite button. Press Enter on one to
-        star that player.</p>
+      <p>If they ask you to show it: on the home page, right-click the
+        sentence under the big heading, choose Inspect, and click the colour square
+        next to <code>color</code> to show the contrast ratio. Then press Tab
+        a few times. The green outline moves from the logo to the menu,
+        through the form, then onto a card's Favourite button. Press Enter
+        there and the star fills in.</p>
       <label class="check">
         <input type="checkbox" data-done-lesson="0004">
         I can say this answer without looking
@@ -726,10 +520,10 @@ button.setAttribute("aria-pressed", "<mark>true</mark>");</code></pre>
     </section>
 
     <footer class="lesson-foot">
-      <p>Read more: <a href="https://webaim.org/standards/wcag/checklist">WebAIM's WCAG 2 Checklist</a>.
-        It lists every success criterion by number and level, each explained
-        in one or two plain sentences, so it's the quickest way to look one
-        up.</p>
+      <p>Read more: <a href="https://webaim.org/resources/contrastchecker/">WebAIM's Contrast Checker</a>.
+        Type in two colour codes from your CSS, like <code>#1f2933</code> and
+        <code>#fdfdfd</code>, and it gives the ratio and says whether it
+        passes AA.</p>
       <p class="muted">Stuck on something? Ask Claude to explain it another way.</p>
       <nav class="pager" aria-label="Lessons">
         <a href="0003-layout-and-tasks.html">Previous: UI layout and the main user tasks</a>
