@@ -1,0 +1,5 @@
+# Static site, no build tools. The command copies only what the pages need
+# into dist/, so README.md, CLAUDE.md and the lesson template stay out.
+[build]
+  publish = "dist"
+  command = "rm -rf dist && mkdir dist && cp *.html dist/ && cp -R assets dist/ && rm dist/assets/lesson-template.html"

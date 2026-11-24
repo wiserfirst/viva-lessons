@@ -29,8 +29,10 @@ words. The pages speak to that student directly, which is why they say
 Open `index.html` in a browser. No install or server is needed. Progress
 ticks and your own dot points are saved in your browser.
 
-To put it online, turn on GitHub Pages for this repository (Settings,
-Pages, deploy from the main branch).
+The site is hosted on Netlify, linked to this repository: every push to
+`main` deploys it. `netlify.toml` copies only the HTML pages and `assets/`
+into `dist/`, so the Markdown files and the lesson template are not
+published.
 
 ## How a lesson works
 
