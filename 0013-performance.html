@@ -40,15 +40,15 @@
     <header class="lesson-head">
       <h1>Performance metrics and techniques</h1>
       <p class="question"><span class="question-label">Core PWA Considerations</span> What metrics or techniques did you use to improve performance? <span class="question-code">(SE-12-03, SE-12-08)</span></p>
-      <p class="meta">Lesson 13. About 7 minutes, or 2 if you only read the numbered lines.
-        Three things keep the app fast: the photos (steps 2 and 3), the font
-        (step 4) and keeping it simple (step 5). There are no numbers to
-        learn by heart.</p>
+      <p class="meta">Lesson 13. About 8 minutes, or 2 if you only read the numbered lines.
+        Steps 2 to 4 are the metrics: how you checked that it's fast. Steps
+        5 to 7 are the techniques: the photos, the font and keeping it
+        simple. There are no numbers to learn by heart.</p>
     </header>
 
     <figure class="court">
       <svg viewBox="0 0 640 380" role="img" aria-labelledby="court-title">
-        <title id="court-title">A badminton court seen from above. The browser, drawn as a phone, is on the left and the server on the right, with the net down the middle. Two things cross the net to the phone: a simple page with no big libraries (5), and small photos (2). Only the first few photos are on the phone. The rest wait below it until you scroll (3). A font file is crossed out at the net, because none is ever sent (4).</title>
+        <title id="court-title">A badminton court seen from above. The browser, drawn as a phone, is on the left and the server on the right, with the net down the middle. Two things cross the net to the phone: a simple page with no big libraries (7), and small photos (5). Only the first few photos are on the phone. The rest wait below it until you scroll. A font file is crossed out at the net, because none is ever sent (6).</title>
         <defs>
           <marker id="fast-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto">
             <path d="M0,0 L10,5 L0,10 z" fill="#ffffff"/>
@@ -81,7 +81,7 @@
           <rect x="122" y="244" width="44" height="44" rx="4"/>
         </g>
 
-        <!-- 3: the other photos wait below the screen until you scroll -->
+        <!-- 5: the other photos wait below the screen until you scroll -->
         <rect x="122" y="312" width="44" height="40" rx="4" fill="none" stroke="#ffffff" stroke-width="3" stroke-dasharray="6 5"/>
         <text x="178" y="342" font-size="24" fill="#ffffff">Rest wait</text>
 
@@ -97,7 +97,7 @@
           <text x="362" y="280">No font file</text>
         </g>
 
-        <!-- 4: no font file ever crosses: a dashed line stopped at the net -->
+        <!-- 6: no font file ever crosses: a dashed line stopped at the net -->
         <path d="M350 270H334" stroke="#ffffff" stroke-width="4" stroke-dasharray="6 6" stroke-linecap="round"/>
         <path d="M306 256 L334 284 M334 256 L306 284" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
 
@@ -106,16 +106,14 @@
           <circle cx="266" cy="140" r="18"/>
           <circle cx="266" cy="200" r="18"/>
           <circle cx="266" cy="270" r="18"/>
-          <circle cx="104" cy="332" r="18"/>
         </g>
         <g fill="#0b2545" font-size="22" text-anchor="middle">
-          <text x="266" y="148">5</text>
-          <text x="266" y="208">2</text>
-          <text x="266" y="278">4</text>
-          <text x="104" y="340">3</text>
+          <text x="266" y="148">7</text>
+          <text x="266" y="208">5</text>
+          <text x="266" y="278">6</text>
         </g>
       </svg>
-      <figcaption>What crosses the net when the home page opens on a phone: a simple page with no big libraries (5) and small photos (2). Only the first few photos load, and the rest wait until you scroll (3). No font file crosses at all (4). The numbers match the steps. Step 1 is the check that it's fast.</figcaption>
+      <figcaption>What crosses the net when the home page opens on a phone: a simple page with no big libraries (7) and small photos (5). Only the first few photos load, and the rest wait until you scroll. No font file crosses at all (6). The numbers match the steps. Steps 1 to 4 are how you checked that it's fast.</figcaption>
     </figure>
 
     <div class="toolbar">
@@ -125,17 +123,116 @@
 
     <section aria-labelledby="short-heading">
       <h2 id="short-heading">Short answer</h2>
-      <div class="short-answer">
-        <p class="short-answer-label">About 30 seconds</p>
-        <p class="say">My site already loaded very fast, so there wasn't much to fix. I checked with Lighthouse in Chrome, and it gave all my pages full marks for performance. A few things keep it fast. The player photos are small, and only the ones near the screen load at first. The rest load as you scroll. I had Google Fonts at first and took it out during testing, so there's no font to download. And I kept the app simple: plain HTML, CSS and a little JavaScript, with no big libraries.</p>
-      </div>
+      <details class="short-answer">
+        <summary class="short-answer-label">About 45 seconds</summary>
+        <p class="say">My site already loads very fast, so there wasn't much I needed to improve. To check, I used Chrome's Inspect tools. The Network tab shows every file the page downloads and how long each one takes. The Performance tab records the page loading, so I can see what's slow. I also ran Lighthouse, which gave my pages full marks for performance. A few things keep it fast. The player photos are small, and they use lazy loading, so only the ones near the screen load first. The rest load as you scroll. I took Google Fonts out during testing, so there's no font to download. I kept the app simple, with plain HTML, CSS and a bit of JavaScript, and no big libraries.</p>
+      </details>
     </section>
 
     <section aria-labelledby="answer-heading">
       <h2 id="answer-heading">Full answer</h2>
       <ol class="steps">
         <li class="step" id="step-1">
-          <p class="say">My site already loaded very fast, so there wasn't much I needed to fix. I checked with Lighthouse, which is in Chrome's Inspect tools. It gave my Home, Add me and About pages full marks for performance, and the home page showed up in about a second, even on its slow phone test.</p>
+          <p class="say">My site already loads very fast, so there wasn't much I needed to improve.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">Performance</p>
+                <p>How quickly a page shows up, and how quickly it reacts
+                  when you tap or type. Good performance means people aren't
+                  left looking at a blank screen.</p>
+              </aside>
+
+              <p>Your app is fast to start with. It's small: three pages and
+                20 players. And while you test it, the server runs on your own
+                laptop, so the request never has to travel far.</p>
+
+              <p>So it's honest to say you mostly checked, rather than fixed.
+                The answer has two halves, which match the question:</p>
+
+              <ul>
+                <li>The metrics: how you checked that it's fast. That's the
+                  Network tab (<a href="#step-2">step 2</a>), the Performance
+                  tab (<a href="#step-3">step 3</a>) and Lighthouse
+                  (<a href="#step-4">step 4</a>).</li>
+                <li>The techniques: what keeps it fast. That's the photos
+                  (<a href="#step-5">step 5</a>), the font
+                  (<a href="#step-6">step 6</a>) and keeping the app simple
+                  (<a href="#step-7">step 7</a>).</li>
+              </ul>
+
+              <p>The one thing you did change, the font, was something the
+                checking found.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-2">
+          <p class="say">To check, I used Chrome's Inspect tools. The Network tab shows every file the page downloads and how long each one takes.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">Inspect tools</p>
+                <p>Tools built into Chrome for looking inside a page.
+                  Right-click the page and choose Inspect. A panel opens with
+                  tabs along the top, like Elements, Console, Network,
+                  Performance and Lighthouse. Developers often call them
+                  DevTools.</p>
+              </aside>
+
+              <p>To use the Network tab, open it and then reload the page. It
+                fills with one line per file the browser downloads: the page
+                itself, <code>style.css</code>, <code>app.js</code>,
+                <code>favourites.js</code>, the logo and the player photos.
+                Each line shows how big the file is and how long it took.</p>
+
+              <p>On your home page every file is small. The biggest are the
+                photos, at about 20 KB each.</p>
+
+              <p>This is the tab that found the font problem. Your testing log
+                says the Network tab showed Google Fonts being downloaded from
+                Google's server, not from your app. That's what led to
+                <a href="#step-6">step 6</a>.</p>
+
+              <p>You can also click Img at the top of the list to see only
+                the photos. That's how to watch lazy loading work
+                (<a href="#step-5">step 5</a>).</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-3">
+          <p class="say">The Performance tab records the page loading, so I can see what's slow.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">Performance tab</p>
+                <p>Another tab in the Inspect tools. It records everything
+                  the browser does while the page loads, then draws it as a
+                  timeline from left to right. A long bar means something took
+                  a long time.</p>
+              </aside>
+
+              <p>To use it: open the Performance tab and click the round
+                arrow button, which reloads the page and records it. When it
+                stops, you see small pictures of the page as it appeared, and
+                coloured bars underneath for the work the browser did.</p>
+
+              <p>The Network tab tells you about files. The Performance tab
+                tells you about time: what the browser was busy doing, and
+                when the page first showed up.</p>
+
+              <p>For your app the timeline is short, with no long bars, so
+                there was nothing slow to fix.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-4">
+          <p class="say">I also ran Lighthouse, which gave my pages full marks for performance.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
@@ -156,60 +253,15 @@
 
               <p>The testing log has the home page on a phone and on a
                 desktop, and Add me and About on a phone. Every one got 100
-                out of 100. The home page was a little slower than the other
-                two, probably because it has the photos.</p>
-
-              <p>Your own notes also mention the Network tab. That's the
-                list of every file the page downloads. It's where you can see
-                the photos arriving
-                (<a href="#step-3">step 3</a>) and that no font is downloaded
-                (<a href="#step-4">step 4</a>).</p>
-
+                out of 100. Even on the slow phone test, the home page showed
+                up in about a second. It was a little slower than the other
+                two pages, probably because it has the photos.</p>
             </div>
           </details>
         </li>
 
-        <li class="step" id="step-2">
-          <p class="say">The first thing that keeps it fast is that the player photos are small. I used the thumbnail photos from the BWF website, not full-size ones, so each one downloads quickly. The trade-off is that a few look slightly blurry on the cards.</p>
-          <details class="how">
-            <summary>How it works</summary>
-            <div class="how-body">
-              <aside class="idea">
-                <p class="idea-name">Why photos matter most</p>
-                <p>On most web pages the photos are the biggest things to
-                  download, much bigger than the text or the code. A photo
-                  straight off a phone camera can be a hundred times bigger
-                  than one of these thumbnails. With 20 photos on the home
-                  page, small ones make the biggest difference to how fast it
-                  feels.</p>
-              </aside>
-
-              <p>A thumbnail is a small copy of a photo, made for showing in a
-                list. The 20 photos are in
-                <code>static/images/players</code>, one file per player, and
-                each is about as wide as a card, so the browser isn't
-                downloading a huge picture just to shrink it.</p>
-
-              <p>You were honest about the trade-off in the app itself. The
-                limitations list in <code>templates/about.html</code>
-                says:</p>
-
-              <pre><code>&lt;li&gt;
-  Some photos are <mark>small on the BWF website</mark>, so they look slightly
-  blurry on the cards.
-&lt;/li&gt;</code></pre>
-
-              <p>So don't say you shrank the photos yourself. You picked
-                small ones and accepted a little blur. The photos are also
-                normal files, not stored inside the database. Why that helps
-                is in <a href="0009-data-schema.html">lesson 9</a>, under
-                "They might also ask".</p>
-            </div>
-          </details>
-        </li>
-
-        <li class="step" id="step-3">
-          <p class="say">Only the photos near the screen load at first. I added <code>loading="lazy"</code> to every card photo, so on a phone just the first few download when the page opens, and the rest come as I scroll down. The tutorial's cards didn't have this, so it's my own addition.</p>
+        <li class="step" id="step-5">
+          <p class="say">A few things keep it fast. The player photos are small, and they use lazy loading, so only the ones near the screen load first. The rest load as you scroll.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
@@ -222,7 +274,15 @@
                   in.</p>
               </aside>
 
-              <p>It's one attribute on the photo in
+              <p>Photos are usually the biggest files on a page. Yours are
+                small copies from the BWF website, about 20 KB each, in
+                <code>static/images/players</code>. A photo straight off a
+                phone camera can be a hundred times bigger. The trade-off is
+                that a few look slightly blurry on the cards, and your About
+                page says so. You picked small ones; you didn't shrink them
+                yourself.</p>
+
+              <p>Lazy loading is one attribute on the photo in
                 <code>templates/index.html</code>, with your comment above
                 the loop saying why:</p>
 
@@ -231,54 +291,54 @@
 ...
 &lt;img class="card-image" src="/{{ row[8] }}" alt="Photo of {{ row[1] }}" <mark>loading="lazy"</mark>&gt;</code></pre>
 
-              <p>There's no JavaScript for this. The browser does all the
-                work: it knows where each photo sits on the page and how far
-                you've scrolled.</p>
+              <p>There's no JavaScript for this. The browser knows where each
+                photo sits on the page and how far you've scrolled. A phone
+                shows one card across, so only the first few photos load. A
+                laptop fits several across, so more load straight away.
+                Either way it's fewer than all 20.</p>
 
-              <p>How many load at first depends on the screen. A phone shows
-                one card across, so only the first few photos are near the
-                screen. A laptop fits three cards across, so more load
-                straight away. Either way it's fewer than all 20.</p>
-
-              <p>To see it, open Inspect, go to the Network tab and click
-                Img. Make the window narrow like a phone and reload: only a
-                few photos are listed. Scroll down and more appear in the
-                list.</p>
+              <p>To see it, open the Network tab and click Img. Make the
+                window narrow like a phone and reload: only a few photos are
+                listed. Scroll down and more appear.</p>
             </div>
           </details>
         </li>
 
-        <li class="step" id="step-4">
-          <p class="say">The second thing is the font. I had Google Fonts at first, from the tutorial, and took it out during testing. The font had to be downloaded from Google's website, which was slower and broke the look offline. Now the app uses the device's own font, so there's nothing to download.</p>
+        <li class="step" id="step-6">
+          <p class="say">I took Google Fonts out during testing, so there's no font to download.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
               <aside class="idea">
-                <p class="idea-name">Web font</p>
-                <p>A font file the page has to download before it can draw
-                  text in that font, often from Google Fonts. The system font
-                  is the one already on the phone or laptop, so there's
-                  nothing to fetch and nothing to wait for.</p>
+                <p class="idea-name">System font</p>
+                <p>The font that's already on the phone or laptop, the one its
+                  own menus use. San Francisco on a Mac or iPhone, Segoe UI on
+                  Windows, Roboto on Android. It's already there, so there's
+                  nothing to download and nothing to wait for.</p>
               </aside>
 
-              <p>The tutorial's <code>style.css</code> started by fetching a
-                font called Nunito from Google. Yours names the device's own
-                font:</p>
+              <p>The tutorial's <code>style.css</code> started by downloading
+                a font called Nunito from Google. Yours names the system font
+                instead:</p>
 
               <pre><code>/* the tutorial */
 <mark>@import url("https://fonts.googleapis.com/css?family=Nunito:400,700&amp;display=swap");</mark>
 font-family: "Nunito", sans-serif;
 
-/* yours */
+/* yours, in static/css/style.css */
 font-family: <mark>system-ui</mark>, "Segoe UI", Roboto, sans-serif;</code></pre>
 
               <p><code>system-ui</code> means "whatever font this device
-                normally uses", so the app looks at home on a Mac, an iPhone
-                or a Windows laptop.</p>
+                normally uses". The other names are backups, tried in order,
+                for older browsers that don't know <code>system-ui</code>.</p>
 
-              <p>The testing log gives three reasons for the change. Fetching
-                the font from another website was slower. Offline, the font
-                couldn't be fetched, so the styling broke. And every visit
+              <p>If they ask what font it uses now, say: "Now it uses the
+                system font, the one already on the device, like San Francisco
+                on my Mac."</p>
+
+              <p>The testing log gives three reasons for the change. The font
+                came from Google's server, which was slower. Offline, it
+                couldn't be downloaded, so the styling broke. And every visit
                 told Google the user's IP address, which is a privacy
                 problem. One change fixed all three, and your About page
                 tells users about it.</p>
@@ -286,8 +346,8 @@ font-family: <mark>system-ui</mark>, "Segoe UI", Roboto, sans-serif;</code></pre
           </details>
         </li>
 
-        <li class="step" id="step-5">
-          <p class="say">The third thing is that I kept the app simple. It's plain HTML, CSS and a little JavaScript, with no big libraries for the phone to download. That's how the tutorial is built, and I kept it that way.</p>
+        <li class="step" id="step-7">
+          <p class="say">I kept the app simple, with plain HTML, CSS and a bit of JavaScript, and no big libraries.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
@@ -332,37 +392,43 @@ font-family: <mark>system-ui</mark>, "Segoe UI", Roboto, sans-serif;</code></pre
         <dt>Why does performance matter?</dt>
         <dd>
           <p class="say">Slow pages make people give up and leave. On a phone with weak signal or a small data plan, every download counts. So I use small photos, I only load them when they're needed, and I don't make the phone download a font.</p>
-          <p class="also-link"><a href="#step-2">See step 2</a>, <a href="#step-3">step 3</a> and <a href="#step-4">step 4</a></p>
+          <p class="also-link"><a href="#step-5">See step 5</a> and <a href="#step-6">step 6</a></p>
         </dd>
 
         <dt>What does Lighthouse actually measure?</dt>
         <dd>
           <p class="say">It loads the page like a slow phone would and checks three things: how soon the main part shows up, whether anything jumps around, and whether the page freezes. Mine showed up in about a second and passed the other two.</p>
-          <p class="also-link"><a href="#step-1">See step 1</a></p>
+          <p class="also-link"><a href="#step-4">See step 4</a></p>
+        </dd>
+
+        <dt>What font does your app use now?</dt>
+        <dd>
+          <p class="say">Now it uses the system font, the one already on the device, like San Francisco on my Mac. Google Fonts had to be downloaded from Google's server, which was slower and didn't work offline.</p>
+          <p class="also-link"><a href="#step-6">See step 6</a></p>
         </dd>
 
         <dt>Does anything jump around while the page loads?</dt>
         <dd>
           <p class="say">No. My CSS makes every card photo a square that fills the card, so the browser saves that space before the photo arrives. I did that to make the cards look even, but it also means the text doesn't get pushed down when a photo loads late.</p>
-          <p class="also-link"><a href="#step-3">See step 3</a>, and <a href="0018-refining-after-testing.html">lesson 18</a> for the square photos</p>
+          <p class="also-link"><a href="#step-5">See step 5</a>, and <a href="0018-refining-after-testing.html#also-heading">lesson 18</a> for the square photos</p>
         </dd>
 
         <dt>Does lazy loading mean less is downloaded in total?</dt>
         <dd>
           <p class="say">Not on the first visit. Once the page has loaded, my service worker downloads all 20 photos anyway, to save them for offline. So lazy loading makes the first screen show up sooner, but the saving is in time, not in data.</p>
-          <p class="also-link"><a href="#step-3">See step 3</a>, and <a href="0012-service-worker-caching.html#step-2">lesson 12, step 2</a></p>
+          <p class="also-link"><a href="#step-5">See step 5</a>, and <a href="0012-service-worker-caching.html#step-3">lesson 12, step 3</a></p>
         </dd>
 
         <dt>Does your service worker make the app faster?</dt>
         <dd>
           <p class="say">Not when you're online. It's network first, so it still asks the server every time, to get the newest rankings. What it adds is offline: pages I've visited open with no network at all. Cache first would be faster, so I'd use it for the photos, which never change.</p>
-          <p class="also-link"><a href="0012-service-worker-caching.html#step-6">See lesson 12, step 6</a></p>
+          <p class="also-link"><a href="0012-service-worker-caching.html#step-5">See lesson 12, step 5</a></p>
         </dd>
 
         <dt>What would you improve next?</dt>
         <dd>
           <p class="say">The logo picture is much bigger than the size it's shown at, so I'd make a smaller copy. Lighthouse also suggested minifying the CSS, which means stripping out the spaces and comments to make the file smaller. Neither one lowered my mark, so they're small wins.</p>
-          <p class="also-link"><a href="#step-1">See step 1</a> and <a href="#step-2">step 2</a></p>
+          <p class="also-link"><a href="#step-4">See step 4</a> and <a href="#step-5">step 5</a></p>
         </dd>
       </dl>
     </section>
@@ -372,19 +438,19 @@ font-family: <mark>system-ui</mark>, "Segoe UI", Roboto, sans-serif;</code></pre
       <p>One go at each. Your answer is marked straight away.</p>
 
       <fieldset>
-        <legend>How did you check that the app is fast?</legend>
-        <label><input type="radio" name="q1" value="right"> Lighthouse in Chrome gave full marks</label>
-        <label><input type="radio" name="q1" value="wrong"> I timed it with a stopwatch</label>
-        <label><input type="radio" name="q1" value="wrong"> Flask prints the speed at startup</label>
-        <p class="why">Lighthouse loads the page on a pretend slow phone and gives a mark out of 100. Home, Add me and About all got full marks for performance.</p>
+        <legend>Which Inspect tab lists every file the page downloads?</legend>
+        <label><input type="radio" name="q1" value="right"> The Network tab</label>
+        <label><input type="radio" name="q1" value="wrong"> The Elements tab</label>
+        <label><input type="radio" name="q1" value="wrong"> The Console tab</label>
+        <p class="why">The Network tab has one line per file, with its size and how long it took. It's also where you spotted Google Fonts being downloaded from Google's server.</p>
       </fieldset>
 
       <fieldset>
-        <legend>What's the trade-off of using small thumbnail photos?</legend>
-        <label><input type="radio" name="q2" value="right"> Some look slightly blurry on cards</label>
-        <label><input type="radio" name="q2" value="wrong"> They take much longer to download</label>
-        <label><input type="radio" name="q2" value="wrong"> They can't be saved for offline</label>
-        <p class="why">Small photos download quickly, but a few are a little blurry when shown at card size. Your About page says so in its limitations list.</p>
+        <legend>What did Lighthouse give your pages for performance?</legend>
+        <label><input type="radio" name="q2" value="right"> Full marks on every page</label>
+        <label><input type="radio" name="q2" value="wrong"> A low mark for photos</label>
+        <label><input type="radio" name="q2" value="wrong"> No mark because it crashed</label>
+        <p class="why">Lighthouse loads the page on a pretend slow phone and gives a mark out of 100. Home, Add me and About all got full marks for performance.</p>
       </fieldset>
 
       <fieldset>
@@ -392,7 +458,7 @@ font-family: <mark>system-ui</mark>, "Segoe UI", Roboto, sans-serif;</code></pre
         <label><input type="radio" name="q3" value="right"> The others are lazy and still off screen</label>
         <label><input type="radio" name="q3" value="wrong"> The server sends only a few each time</label>
         <label><input type="radio" name="q3" value="wrong"> The service worker blocks all the other photos</label>
-        <p class="why">Each card photo has <code>loading="lazy"</code>, so the browser waits until you scroll near it. That's your own addition: the tutorial's cards didn't have it.</p>
+        <p class="why">Each card photo has <code>loading="lazy"</code>, so the browser waits until you scroll near it before downloading it.</p>
       </fieldset>
 
       <fieldset>
@@ -400,16 +466,16 @@ font-family: <mark>system-ui</mark>, "Segoe UI", Roboto, sans-serif;</code></pre
         <label><input type="radio" name="q4" value="right"> It was slower and broke offline</label>
         <label><input type="radio" name="q4" value="wrong"> Google charges money for every font</label>
         <label><input type="radio" name="q4" value="wrong"> The validator called it an error</label>
-        <p class="why">The font had to be fetched from Google's website: slower, missing offline, and it sent the user's IP address to Google. <code>system-ui</code> uses the font already on the device, so there's nothing to download.</p>
+        <p class="why">The font had to be downloaded from Google's server: slower, missing offline, and it sent the user's IP address to Google. Now the app uses the system font, the one already on the device, so there's nothing to download.</p>
       </fieldset>
 
       <fieldset>
         <p class="from-earlier">From lesson 9</p>
         <legend>Why does the <code>image</code> column hold a file path, not the photo itself?</legend>
-        <label><input type="radio" name="q5" value="right"> The database stays small and each photo gets an address</label>
+        <label><input type="radio" name="q5" value="right"> The database stays small and each photo gets a URL</label>
         <label><input type="radio" name="q5" value="wrong"> SQLite has no way at all to save a picture</label>
         <label><input type="radio" name="q5" value="wrong"> Paths load faster than photos because they are shorter text</label>
-        <p class="why">The database stays tiny, and each photo is a normal file with its own address, so Flask can send it and the service worker can save it for offline.</p>
+        <p class="why">The database stays tiny, and each photo is a normal file with its own URL, so Flask can send it and the service worker can save it for offline.</p>
       </fieldset>
 
       <fieldset>
@@ -430,13 +496,14 @@ font-family: <mark>system-ui</mark>, "Segoe UI", Roboto, sans-serif;</code></pre
       <p>Press "Practise: hide the answers" at the top, then say each step
         out loud. Click a blurred line to check it.</p>
       <p>The question asks for metrics and techniques, so say them in that
-        order. Step 1 is the metric: how you checked and what mark you got.
-        Steps 2 to 5 are the techniques: photos, font, keeping it simple.
-        Don't try to quote numbers. "Full marks" and "about a second" are
-        enough.</p>
-      <p>It's fine to start with "it was already fast, so there wasn't much
-        to fix". That's true, and the rest of the answer explains why it's
-        fast.</p>
+        order. Steps 2 to 4 are the metrics: the Network tab, the
+        Performance tab and Lighthouse. Steps 5 to 7 are the techniques:
+        photos, font, keeping it simple. "A few things keep it fast" is the
+        line that moves you from one half to the other. Don't try to quote
+        numbers. "Full marks" and "about a second" are enough.</p>
+      <p>It's fine to start with "it already loads very fast, so there
+        wasn't much I needed to improve". That's true, and the rest of the
+        answer explains how you know and why it's fast.</p>
       <p>If they ask you to show it, right-click the page, choose Inspect,
         go to the Lighthouse tab, pick Mobile and click Analyze page load.
         For lazy loading, open the Network tab, click Img, make the window

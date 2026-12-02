@@ -38,7 +38,10 @@
     <header class="lesson-head">
       <h1>What problem it solves, and for whom</h1>
       <p class="question"><span class="question-label">Concept, Planning &amp; Rationale</span> What problem does your PWA solve and for whom? <span class="question-code">(SE-12-06)</span></p>
-      <p class="meta">Lesson 1. About 6 minutes, or 2 if you only read the numbered lines.</p>
+      <p class="meta">Lesson 1. About 5 minutes, or 1 if you only read the numbered lines.
+        Step 1 is who the app is for, step 2 is the problem, and step 3 is
+        what your app does about it. Doubles, the date of the data and the
+        offline limit are under They might also ask.</p>
     </header>
 
     <figure class="court">
@@ -93,16 +96,14 @@
           <circle cx="72" cy="81" r="19"/>
           <circle cx="58" cy="243" r="19"/>
           <circle cx="572" cy="81" r="19"/>
-          <circle cx="490" cy="333" r="19"/>
         </g>
         <g fill="#0b2545" font-size="22" text-anchor="middle">
           <text x="72" y="89">1</text>
           <text x="58" y="251">2</text>
           <text x="572" y="89">3</text>
-          <text x="490" y="341">4</text>
         </g>
       </svg>
-      <figcaption>Fans are on the left with what they want to do (2). Each one crosses the net to the part of my app that does it (3). The numbers match the steps.</figcaption>
+      <figcaption>Fans (1) are on the left with what they want to do (2). Each one crosses the net to the part of my app that does it (3). The numbers match the steps.</figcaption>
     </figure>
 
     <div class="toolbar">
@@ -112,17 +113,17 @@
 
     <section aria-labelledby="short-heading">
       <h2 id="short-heading">Short answer</h2>
-      <div class="short-answer">
-        <p class="short-answer-label">About 30 seconds</p>
-        <p class="say">Shuttle Stars is for badminton fans who follow the big tournaments. The official BWF rankings are long tables, one for each event, so finding one player, or just the Japanese women, means a lot of scrolling, and nothing remembers who you follow. My app puts the top 10 men's and women's singles players on one page as cards you can search, filter, sort and star, and it still works on a phone with no signal.</p>
-      </div>
+      <details class="short-answer">
+        <summary class="short-answer-label">About 30 seconds</summary>
+        <p class="say">Shuttle Stars is for badminton fans who follow the world's top players. The official BWF rankings are long tables, one for each event, so finding one player, or just players from a given country, needs a lot of scrolling, and nothing remembers who you follow. My app puts the top 10 men's and women's singles players on one page, so that fans can search, filter, sort and star, and it continues to work on a phone with no signal.</p>
+      </details>
     </section>
 
     <section aria-labelledby="answer-heading">
       <h2 id="answer-heading">Full answer</h2>
       <ol class="steps">
         <li class="step" id="step-1">
-          <p class="say">Shuttle Stars is for badminton fans, club players and students who follow the big international tournaments. They want to look up the top players quickly: who's ranked where, which country they play for and a bit about them.</p>
+          <p class="say">Shuttle Stars is for badminton fans who follow the world's top players.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
@@ -140,14 +141,16 @@
                   device they'll use it on.</p>
               </aside>
 
-              <p>The app says who it's for on the first screen. The home page
-                starts with:</p>
+              <p>Your users are badminton fans: club players, students and
+                anyone who follows the big international tournaments. They
+                want to look up a top player quickly: where they're ranked,
+                which country they play for and a bit about them.</p>
 
-              <pre><code>&lt;h2&gt;The world's top badminton singles players&lt;/h2&gt;
-&lt;p&gt;Browse the <mark>top ten men's and women's singles players</mark> in the BWF World Rankings.&lt;/p&gt;</code></pre>
-
-              <p>BWF is the Badminton World Federation, which runs the big
-                tournaments and publishes the world rankings every week.</p>
+              <p>The home page says who it's for straight away. Its heading is
+                "The world's top badminton singles players". The players come
+                from the BWF World Rankings for the week of 10 November 2026.
+                BWF is the Badminton World Federation, which runs the big
+                tournaments and updates the rankings every week.</p>
 
               <p>Picture a typical moment: you're about to watch a match and
                 you want to know who Tomoka Miyazaki is. Her card answers that
@@ -162,14 +165,13 @@ and the 2025 Taipei Open (Super 300).
 
               <p>It isn't meant for coaches who want match statistics, or for
                 players entering tournaments. The official BWF site already
-                does that, and each card links there for anyone who wants
-                more.</p>
+                does that, and each card's BWF profile button links there.</p>
             </div>
           </details>
         </li>
 
         <li class="step" id="step-2">
-          <p class="say">The official BWF rankings are long tables, one for each event, so the men and the women are on separate pages. If you just want one player, or only the Japanese women, you have to scroll and read row after row, and nothing remembers the players you follow.</p>
+          <p class="say">The official BWF rankings are long tables, one for each event, so finding one player, or just players from a given country, needs a lot of scrolling, and nothing remembers who you follow.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
@@ -181,18 +183,14 @@ and the 2025 Taipei Open (Super 300).
                   other way round.</p>
               </aside>
 
-              <p>Take that question as the example. On the official site you
-                open the women's singles table, scan down the list and check
-                each player's country yourself.</p>
+              <p>Take that need as the example. On the BWF site the men and
+                the women are on separate tables. You open the women's singles
+                table, scan down the rows and check each player's country
+                yourself.</p>
 
-              <p>In Shuttle Stars you pick Japan and Women's singles and click
-                Search. The form sends:</p>
-
-              <pre><code>/?search=&amp;country=<mark>Japan</mark>&amp;event=<mark>Women%27s+singles</mark>&amp;sort=</code></pre>
-
-              <p>(<code>%27</code> is the apostrophe and <code>+</code> is a
-                space. The browser writes them that way so they're safe in an
-                address.) You get <code>3 player(s) found</code>:</p>
+              <p>In Shuttle Stars you pick Japan in Country, Women's singles
+                in Event, and click Search. You get
+                <code>3 player(s) found</code>:</p>
 
               <pre><code>#2  Akane Yamaguchi
 #7  Tomoka Miyazaki
@@ -200,139 +198,62 @@ and the 2025 Taipei Open (Super 300).
 
               <p>Japan has four players, but Kodai Naraoka plays men's
                 singles, so he's left out. Both filters have to match. How the
-                app builds that query is in
-                <a href="0006-search-click-to-screen.html#step-4">lesson 6, step 4</a>.</p>
+                app does the search is
+                <a href="0006-search-click-to-screen.html">lesson 6</a>.</p>
+
+              <p>"Nothing remembers who you follow" means the BWF tables have
+                no way to mark your favourite players, so you have to find
+                them again every time. In your app that's the star, in
+                step 3.</p>
             </div>
           </details>
         </li>
 
         <li class="step" id="step-3">
-          <p class="say">My app puts the top 10 men's and top 10 women's singles players on one page as cards. You can search by name, filter by country and event, sort by ranking, name or age, and star your favourites. Each card links to the player's official BWF profile.</p>
+          <p class="say">My app puts the top 10 men's and women's singles players on one page, so that fans can search, filter, sort and star, and it continues to work on a phone with no signal.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
               <aside class="idea">
-                <p class="idea-name">Functional requirements</p>
-                <p>What the app must do: the jobs a user can get done with it,
-                  like search, filter and save favourites.</p>
+                <p class="idea-name">Functional and non-functional requirements</p>
+                <p>Functional requirements are what the app does: search,
+                  filter, sort and star. Non-functional requirements are how
+                  well it does them: it works offline, fits a phone screen,
+                  loads fast and is easy for everyone to use.</p>
               </aside>
 
-              <p>Each need from step 2 has a feature that answers it. The
-                examples are real results from the app:</p>
+              <p>Each need from step 2 has a feature that answers it. These
+                are real results from the app:</p>
 
               <ul>
-                <li>See the best players together: the default order is world
-                  ranking, so both number 1s come first (Christo Popov and An
-                  Se Young), then both number 2s, down to the number 10s. All
-                  20 players fit on one page.</li>
-                <li>Find one player: type part of a name. <code>yu</code>
-                  finds Chen Yu Fei and Shi Yu Qi.</li>
-                <li>Narrow it down: the Country list shows how many players
-                  each country has, like <code>Japan (4)</code>, and Event
-                  splits men's and women's singles.</li>
-                <li>Compare: Sort by has World ranking, Name A to Z, Name Z to
-                  A and Youngest first.</li>
-                <li>Keep track: the Favourite star on each card, and "Show
+                <li>One page: all 20 players, in world ranking order, so both
+                  number 1s come first (Christo Popov and An Se Young), then
+                  both number 2s.</li>
+                <li>Search: type part of a name. <code>yu</code> finds Chen
+                  Yu Fei and Shi Yu Qi.</li>
+                <li>Filter: Country shows how many players each country has,
+                  like <code>Japan (4)</code>, and Event splits men's and
+                  women's singles.</li>
+                <li>Sort: World ranking, Name A to Z, Name Z to A and
+                  Youngest first.</li>
+                <li>Star: the Favourite button on each card, and "Show
                   favourites only". The stars are saved in your own browser,
                   not on the server.</li>
-                <li>Find out more: the BWF profile button, for example
-                  <code>https://bwfbadminton.com/player/96312/akane-yamaguchi/</code>.</li>
-                <li>Hear about updates: the Add me page puts you on a mailing
-                  list for when the rankings are refreshed.</li>
+                <li>No signal: fans often check a player at a venue or on a
+                  train. The first time the app opens, it saves the main
+                  pages and all 20 photos on the phone, and every page you
+                  open after that is saved too. See
+                  <a href="0012-service-worker-caching.html">lesson 12</a>.</li>
               </ul>
 
-              <p>The About page and the manifest describe the app the same
-                way. The manifest is a small file that gives the app its name,
-                icon and description when it's installed
-                (<a href="0011-manifest-install.html">lesson 11</a>). This is
-                its description:</p>
+              <p>The manifest, the small file that names the app when it's
+                installed (<a href="0011-manifest-install.html">lesson 11</a>),
+                sums it up the same way:</p>
 
               <pre><code>"description": "A catalogue of the top ten men's and women's singles badminton players. <mark>Search, filter, sort and save your favourites.</mark>"</code></pre>
 
               <p>If they want more on the pages and buttons, that's
                 <a href="0003-layout-and-tasks.html">lesson 3</a>.</p>
-            </div>
-          </details>
-        </li>
-
-        <li class="step" id="step-4">
-          <p class="say">It also has to work well: on a phone, with no internet, and for everyone. Fans often look a player up at a tournament venue or on a train, where the signal is bad, so pages they've opened before and all 20 photos still work offline.</p>
-          <details class="how">
-            <summary>How it works</summary>
-            <div class="how-body">
-              <aside class="idea">
-                <p class="idea-name">Non-functional requirements</p>
-                <p>How well the app does its jobs, not what the jobs are: fast,
-                  works offline, fits a phone screen, easy for everyone to
-                  use.</p>
-              </aside>
-
-              <p>Each one comes from who the users are, and each has a
-                lesson of its own. Lighthouse, in two of them, is a checker
-                built into Chrome that scores a page out of 100:</p>
-
-              <ul>
-                <li>Works offline, because a packed stadium or a train often
-                  has a weak signal, and that's exactly when a fan wants to
-                  check a player. See
-                  <a href="0012-service-worker-caching.html#step-5">lesson 12, step 5</a>.</li>
-                <li>Fits a phone, because fans look things up on their phones.
-                  The testing log checked 320, 375, 768 and 1280px wide with
-                  no sideways scrolling. See
-                  <a href="0005-small-screens-offline.html">lesson 5</a>.</li>
-                <li>Accessible, so fans who use a keyboard or a screen reader
-                  can use it too. Lighthouse Accessibility scored 100. See
-                  <a href="0004-accessibility.html">lesson 4</a>.</li>
-                <li>Fast: Lighthouse gave it full marks for performance, and
-                  the home page shows up in about a second on a phone. See
-                  <a href="0013-performance.html">lesson 13</a>.</li>
-              </ul>
-
-              <p>Be honest about the offline limit: a search you've never done
-                before can't work offline, so you get the "You are offline"
-                message instead. Why these needs made a PWA the right choice
-                is <a href="0002-why-a-pwa.html">lesson 2</a>.</p>
-            </div>
-          </details>
-        </li>
-
-        <li class="step" id="step-5">
-          <p class="say">I kept it small on purpose: just the top 10 singles players in each event, from the BWF rankings for the week of 10 November 2026. Doubles are left out because each doubles entry is a pair, which needs a different table design. The rankings change every week, so the About page says the data is a snapshot.</p>
-          <details class="how">
-            <summary>How it works</summary>
-            <div class="how-body">
-              <aside class="idea">
-                <p class="idea-name">Scope</p>
-                <p>What the app covers, and what it leaves out on purpose. A
-                  clear scope keeps a project small enough to finish and
-                  test properly.</p>
-              </aside>
-
-              <p>In numbers: 20 players (10 men, 10 women) from 10 countries.
-                Japan has the most with 4, then China, Indonesia and Thailand
-                with 3 each.</p>
-
-              <p>The About page has a "Limitations of the data" section, so
-                users know what they're looking at. Two of its points:</p>
-
-              <pre><code>The rankings are a snapshot of one week (<mark>10 November 2026</mark>).
-BWF updates the rankings every week, so the order here goes
-out of date.
-
-Only singles players are included. Doubles players are left
-out because <mark>each doubles entry is a pair</mark>, which needs a
-different table design.</code></pre>
-
-              <p>Why a pair breaks the design: in the player table each row is
-                one person with one name, one country and one photo. A doubles
-                pair is two people, sometimes from two different countries, so
-                it doesn't fit one row. The table is in
-                <a href="0009-data-schema.html#step-1">lesson 9, step 1</a>.</p>
-
-              <p>It's also a school prototype. The player photos belong to
-                BWF/Badmintonphoto, so the app isn't published, and the
-                mailing list saves your details but doesn't send emails
-                yet.</p>
             </div>
           </details>
         </li>
@@ -345,20 +266,32 @@ different table design.</code></pre>
       <dl class="also-list">
         <dt>What are your functional and non-functional requirements?</dt>
         <dd>
-          <p class="say">Functional means what it does: search by name, filter by country and event, sort, save favourites and join the mailing list. Non-functional means how well: it works offline, fits a phone screen, loads fast and is accessible.</p>
-          <p class="also-link"><a href="#step-3">See step 3</a> and <a href="#step-4">step 4</a></p>
+          <p class="say">Functional means what it does: search by name, filter by country and event, sort, star favourites and join the mailing list on the Add me page. Non-functional means how well: it works offline, fits a phone screen, loads fast and is accessible.</p>
+          <p class="also-link"><a href="#step-3">See step 3</a>, and lessons <a href="0004-accessibility.html">4</a>, <a href="0005-small-screens-offline.html">5</a> and <a href="0013-performance.html">13</a></p>
+        </dd>
+
+        <dt>Does it really work with no signal?</dt>
+        <dd>
+          <p class="say">Mostly. The main pages and all 20 photos are saved the first time the app opens, and so is every page I've opened before. A search I've never done before has no saved page, so it shows my offline message instead.</p>
+          <p class="also-link"><a href="#step-3">See step 3</a>, and <a href="0012-service-worker-caching.html">lesson 12</a></p>
         </dd>
 
         <dt>Why didn't you include doubles players?</dt>
         <dd>
-          <p class="say">Each doubles entry is a pair, sometimes from two countries, and my player table has one person per row. Adding doubles would need a new table to link players into pairs, so I kept to singles to keep it simple.</p>
-          <p class="also-link"><a href="#step-5">See step 5</a></p>
+          <p class="say">I kept it small on purpose. Each doubles entry is a pair, sometimes from two countries, and my player table has one person per row. So doubles would need a different table design, and I kept to singles.</p>
+          <p class="also-link"><a href="0009-data-schema.html">See lesson 9</a> for the player table</p>
+        </dd>
+
+        <dt>How up to date is your data?</dt>
+        <dd>
+          <p class="say">It's the BWF rankings for the week of 10 November 2026. BWF updates them every week, so the order goes out of date. The About page says the data is a snapshot.</p>
+          <p class="also-link"><a href="#step-1">See step 1</a></p>
         </dd>
 
         <dt>How did you find out what your users needed?</dt>
         <dd>
           <p class="say">I started from what a fan wants to do before a match: find a player, narrow the list down and keep track of favourites. Then people tried the app, and their feedback changed it. For example, the default order put all the men before the women, so I changed it to show both number 1s first.</p>
-          <p class="also-link"><a href="#step-2">See step 2</a>, and <a href="0018-refining-after-testing.html">lesson 18</a> for the changes</p>
+          <p class="also-link"><a href="#step-2">See step 2</a>, and <a href="0018-refining-after-testing.html#also-heading">lesson 18</a> for the changes</p>
         </dd>
       </dl>
     </section>
@@ -396,7 +329,7 @@ different table design.</code></pre>
         <label><input type="radio" name="q4" value="right"> Venues and trains often have weak signal</label>
         <label><input type="radio" name="q4" value="wrong"> Offline mode always shows the newest rankings</label>
         <label><input type="radio" name="q4" value="wrong"> Saved pages make every search work offline</label>
-        <p class="why">Fans often check a player at a tournament or on the way there, where the signal is bad. Offline you get the saved copy, not the newest data, and only searches you've done before.</p>
+        <p class="why">Fans often check a player at a tournament or on the way there, where the signal is bad. Offline you get the saved page, not the newest data, and only searches you've done before.</p>
       </fieldset>
 
       <p class="quiz-score" aria-live="polite"></p>

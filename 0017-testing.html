@@ -15,7 +15,7 @@
       font-weight: 700;
     }
 
-    /* Chips filled with the court colour, so court lines don't show
+    /* Shapes filled with the court colour, so court lines don't show
        through them. */
     .court .solid {
       fill: var(--court);
@@ -27,21 +27,15 @@
       }
     }
 
-    /* Long values like /?sort=player.name;DROP TABLE player may break in
-       running text, so phones never scroll sideways. */
+    /* Code in running text may break, so phones never scroll sideways. */
     p > code,
     li > code {
       overflow-wrap: anywhere;
     }
 
-    /* The lists of log rows inside a step are plain lists, not the
-       numbered rally. */
+    /* The lists inside the panels. */
     .how-body ul {
       padding-left: 1.25rem;
-    }
-
-    .how-body li {
-      margin-bottom: 0.4rem;
     }
   </style>
 </head>
@@ -51,19 +45,26 @@
     <header class="lesson-head">
       <h1>Tests performed and issues uncovered</h1>
       <p class="question"><span class="question-label">Testing &amp; Evaluation</span> Describe the tests you performed. What issues did they uncover? <span class="question-code">(SE-12-08)</span></p>
-      <p class="meta">Lesson 17. About 10 minutes, or 2 if you only read the numbered lines.
-        Each step shows the real rows from your testing log
-        (<code>working_documents/testing_log.md</code>). This lesson is about
-        the tests and what they found. How you fixed each problem is in
+      <p class="meta">Lesson 17. About 8 minutes, or 1 if you only read the numbered lines.
+        Steps 1 to 3 are the HTML validator and the mistake it found on your
+        About page, step 4 is the CSS validator and step 5 is Lighthouse. Your
+        other tests (search, Add me, attacks, offline, small screens and
+        screen readers) are under "They might also ask". How you fixed things
+        after testing is in
         <a href="0018-refining-after-testing.html">lesson 18</a>.</p>
     </header>
 
     <figure class="court">
       <svg viewBox="0 0 640 380" role="img" aria-labelledby="court-title">
-        <title id="court-title">A badminton court seen from above. The browser is on the left, the server on the right, and the net in the middle is the network. On the server side are the tests of what the server sends back: Search (1), Add me (2) and Attacks (3). Offline (4) sits on the net. On the browser side are the tests of what the browser shows: Widths (5), Validators (6) and Lighthouse (7).</title>
+        <title id="court-title">A badminton court seen from above. The browser is on the left, the server on the right, and the net in the middle is the network. The server sends the finished About page over the net. In the browser, View Page Source shows it (1), and one list item has a closing li tag but no opening one (2). On the server, the opening li tag is added back in the about.html template (3). Below, style.css on the server goes into the CSS validator (4), and Lighthouse checks the pages in the browser (5).</title>
+        <defs>
+          <marker id="test-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="#ffffff"/>
+          </marker>
+        </defs>
 
         <!-- Court lines: outer boundary, singles sidelines, long and short
-             service lines, centre lines. Faint, so the tests stand out. -->
+             service lines, centre lines. Faint, so the drawing stands out. -->
         <g fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2">
           <rect x="16" y="16" width="608" height="348"/>
           <path d="M16 39H624 M16 341H624 M50 16V364 M590 16V364 M230 16V364 M410 16V364 M16 190H230 M410 190H624"/>
@@ -75,52 +76,63 @@
         <circle cx="320" cy="372" r="6" fill="#ffffff"/>
 
         <g fill="#ffffff" font-size="30">
-          <text x="40" y="80">Browser</text>
-          <text x="600" y="80" text-anchor="end">Server</text>
+          <text x="40" y="74">Browser</text>
+          <text x="600" y="74" text-anchor="end">Server</text>
         </g>
 
-        <!-- One chip for each kind of test, on the side it checks. -->
+        <!-- Browser side: the page source, with the broken list item -->
+        <rect class="solid" x="48" y="94" width="232" height="168" rx="10" stroke="#ffffff" stroke-width="3"/>
+        <line x1="48" y1="126" x2="280" y2="126" stroke="#ffffff" stroke-width="3"/>
+        <text x="74" y="117" font-size="20" fill="#ffffff">Page source</text>
+        <rect x="62" y="194" width="150" height="28" rx="6" fill="none" stroke="#ffd65c" stroke-width="3" stroke-dasharray="6 4"/>
+        <g fill="#ffffff" font-size="20">
+          <text x="70" y="154">&lt;ul&gt;</text>
+          <text x="70" y="184">&lt;li&gt;...&lt;/li&gt;</text>
+          <text x="70" y="214">...&lt;/li&gt;</text>
+          <text x="70" y="248">&lt;li&gt;...&lt;/li&gt;</text>
+        </g>
+
+        <!-- Server side: the about.html template, with the li added back -->
+        <rect class="solid" x="372" y="94" width="218" height="168" rx="10" stroke="#ffffff" stroke-width="3"/>
+        <line x1="372" y1="126" x2="590" y2="126" stroke="#ffffff" stroke-width="3"/>
+        <text x="392" y="117" font-size="20" fill="#ffffff">about.html</text>
+        <g fill="#ffffff" font-size="20">
+          <text x="392" y="154">&lt;ul&gt;</text>
+          <text x="392" y="184">&lt;li&gt;...&lt;/li&gt;</text>
+          <text x="392" y="214"><tspan fill="#ffd65c">&lt;li&gt;</tspan>...&lt;/li&gt;</text>
+          <text x="392" y="248">&lt;li&gt;...&lt;/li&gt;</text>
+        </g>
+
+        <!-- The server sends the finished page over the net -->
+        <path d="M366 168H290" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" marker-end="url(#test-head)"/>
+
+        <!-- Bottom chips: style.css on the server, Lighthouse in the browser -->
         <g stroke="#ffffff" stroke-width="3">
-          <rect class="solid" x="60" y="109" width="178" height="46" rx="23"/>
-          <rect class="solid" x="60" y="173" width="178" height="46" rx="23"/>
-          <rect class="solid" x="60" y="237" width="178" height="46" rx="23"/>
-          <rect class="solid" x="372" y="109" width="170" height="46" rx="23"/>
-          <rect class="solid" x="372" y="173" width="170" height="46" rx="23"/>
-          <rect class="solid" x="372" y="237" width="170" height="46" rx="23"/>
-          <rect class="solid" x="262" y="299" width="140" height="46" rx="23"/>
+          <rect class="solid" x="60" y="284" width="196" height="46" rx="23"/>
+          <rect class="solid" x="390" y="284" width="190" height="46" rx="23"/>
         </g>
-
         <g fill="#ffffff" font-size="25">
-          <text x="90" y="141">Widths</text>
-          <text x="90" y="205">Validators</text>
-          <text x="90" y="269">Lighthouse</text>
-          <text x="402" y="141">Search</text>
-          <text x="402" y="205">Add me</text>
-          <text x="402" y="269">Attacks</text>
-          <text x="292" y="331">Offline</text>
+          <text x="92" y="315">Lighthouse</text>
+          <text x="422" y="315">style.css</text>
         </g>
 
-        <!-- Step markers, on the left end of each chip. -->
+        <!-- Step markers -->
         <g fill="#ffd65c" stroke="#0b2545" stroke-width="2">
-          <circle cx="372" cy="132" r="18"/>
-          <circle cx="372" cy="196" r="18"/>
-          <circle cx="372" cy="260" r="18"/>
-          <circle cx="262" cy="322" r="18"/>
-          <circle cx="60" cy="132" r="18"/>
-          <circle cx="60" cy="196" r="18"/>
-          <circle cx="60" cy="260" r="18"/>
+          <circle cx="48" cy="110" r="17"/>
+          <circle cx="236" cy="208" r="16"/>
+          <circle cx="560" cy="208" r="16"/>
+          <circle cx="390" cy="307" r="17"/>
+          <circle cx="60" cy="307" r="17"/>
         </g>
         <g fill="#0b2545" font-size="22" text-anchor="middle">
-          <text x="372" y="140">1</text>
-          <text x="372" y="204">2</text>
-          <text x="372" y="268">3</text>
-          <text x="262" y="330">4</text>
-          <text x="60" y="140">5</text>
-          <text x="60" y="204">6</text>
-          <text x="60" y="268">7</text>
+          <text x="48" y="118">1</text>
+          <text x="236" y="216">2</text>
+          <text x="560" y="216">3</text>
+          <text x="390" y="315">4</text>
+          <text x="60" y="315">5</text>
         </g>
       </svg>
-      <figcaption>Each kind of test sits on the side of the court it checks. Steps 1 to 3 test what the server sends back, step 4 tests what happens when the net is down, and steps 5 to 7 test what the browser shows. The numbers match the steps.</figcaption>
+      <figcaption>The server sends the finished page over the net, and View Page Source shows it (1). On the About page, one list item had a closing tag but no opening one (2). The fix went in the template on the server (3). <code>style.css</code> went into the CSS validator (4), and Lighthouse checked the pages in the browser (5). The numbers match the steps.</figcaption>
     </figure>
 
     <div class="toolbar">
@@ -130,294 +142,17 @@
 
     <section aria-labelledby="short-heading">
       <h2 id="short-heading">Short answer</h2>
-      <div class="short-answer">
-        <p class="short-answer-label">About 30 seconds</p>
-        <p class="say">I planned my tests as tables in a testing log, with the expected and actual result for each. Functional tests on search, filters, sort and favourites all passed. The Add me form handled normal, boundary and invalid data, and SQL injection attempts failed. Offline testing found the worst bugs, in the service worker. At phone width the menu scrolled sideways. The validators found small HTML and CSS issues, and Lighthouse gave 100, but a keyboard check found every Favourite button had the same name.</p>
-      </div>
+      <details class="short-answer">
+        <summary class="short-answer-label">About 30 seconds</summary>
+        <p class="say">From my website, I opened each of my 3 pages, opened View Page Source, and copied and pasted the page source into the HTML validator. Some errors occurred when I tested my About page. This was due to a missing <code>&lt;li&gt;</code> tag causing all the tags after it to not be paired properly. So I went back, found the item missing its opening tag and added it, then tested it again, and the errors were gone. I also put <code>style.css</code> into the CSS validator. It gave one warning, about <code>-apple-system</code>, so I removed it, and then it had 0 errors and 0 warnings. I ran Lighthouse for accessibility and performance, and all three pages got 100 for both.</p>
+      </details>
     </section>
 
     <section aria-labelledby="answer-heading">
       <h2 id="answer-heading">Full answer</h2>
       <ol class="steps">
         <li class="step" id="step-1">
-          <p class="say">I planned my tests as test tables in a testing log: what I'm testing, the input, what should happen, what really happened, and pass or fail. First I did functional tests on search, the filters, sort and favourites. For example, Japan with Women's singles should give 3 players, and it did.</p>
-          <details class="how">
-            <summary>How it works</summary>
-            <div class="how-body">
-              <aside class="idea">
-                <p class="idea-name">Functional testing</p>
-                <p>Checking that each feature does what it's meant to. You
-                  give it an input and compare what happens with what should
-                  happen. If they match, it's a pass.</p>
-              </aside>
-
-              <aside class="idea">
-                <p class="idea-name">Test table</p>
-                <p>A table with one row per test: what you're testing, the
-                  input, the expected result, the actual result, and pass or
-                  fail. You write the expected result before you try it, so
-                  you can't fool yourself.</p>
-              </aside>
-
-              <p>This is a real row from section 2 of the log, one column
-                per line:</p>
-
-              <pre><code>#         M3-5
-Test      Japan and Women's singles
-Expected  3 players: Yamaguchi, Miyazaki, Okuhara
-Result    <mark>Pass: those 3 players</mark></code></pre>
-
-              <p>Some of the others:</p>
-
-              <ul>
-                <li>M3-1, no filters: 20 cards in world ranking order. Pass:
-                  Christo Popov, An Se Young, Kunlavut Vitidsarn and Akane
-                  Yamaguchi first, Nozomi Okuhara last.</li>
-                <li>M3-2, search <code>yu</code>: Shi Yu Qi and Chen Yu Fei.
-                  Pass.</li>
-                <li>M3-3, Country Japan: 4 players. Pass: Kodai Naraoka, Akane
-                  Yamaguchi, Tomoka Miyazaki, Nozomi Okuhara.</li>
-                <li>M3-6, Sort Name Z to A: Wang Zhi Yi first. Pass.</li>
-                <li>M3-7, Youngest first: Tomoka Miyazaki first. Pass.</li>
-              </ul>
-
-              <p>These server tests used Flask's test client, which sends
-                requests to the app from Python code instead of from a
-                browser, against the real database.</p>
-
-              <p>Favourites were tested in a real Chrome window (M6-1 to
-                M6-8): star two players, refresh, search, tick "Show
-                favourites only", then un-star one. The count went from "(2
-                favourites saved)" to "(1 favourite saved)", and Local Storage
-                held <code>["1","4"]</code>, then <code>["4"]</code>. All
-                passed.</p>
-
-              <p>What it found: every row in this group passed. The search
-                problems came from people using it instead. The default order
-                put all 10 men before the women (row 21), and with only a
-                birth year, two players born in 2005 couldn't be put in age
-                order (row 22). After fixing them I ran M3-1, M3-2 and M3-7
-                again, and they passed.</p>
-            </div>
-          </details>
-        </li>
-
-        <li class="step" id="step-2">
-          <p class="say">Then I tried normal, boundary and invalid data on the Add me form. An empty name, an email with no @, and a 51-character name, one over my limit of 50, each showed an error and saved nothing. The same email twice showed "That email is already on the mailing list." instead of crashing.</p>
-          <details class="how">
-            <summary>How it works</summary>
-            <div class="how-body">
-              <aside class="idea">
-                <p class="idea-name">Normal, boundary and invalid data</p>
-                <p>Normal data is ordinary input that should work. Boundary
-                  data sits right on the edge of a rule, like a name one
-                  character too long. Invalid data should be refused, like an
-                  empty name. Bugs often hide at the edges, for example
-                  <code>&gt;</code> where you meant <code>&gt;=</code>.</p>
-              </aside>
-
-              <p>The rows from the log (M4-1 to M4-7):</p>
-
-              <ul>
-                <li>Normal: name <code>Sam</code> and a valid email. Pass:
-                  "Thanks, Sam! You have been added to the mailing list."
-                  and the row <code>sam@example.com, Sam</code> was
-                  saved.</li>
-                <li>Normal: <code>Ann</code> with two spaces on each side.
-                  Pass: "Thanks, Ann!" and the name was saved as
-                  <code>Ann</code>.</li>
-                <li>Invalid: empty name. Pass: "Error: Please enter your
-                  name." and <code>contact_list</code> still empty.</li>
-                <li>Invalid: <code>sam.example.com</code> (no @). Pass:
-                  "Error: Please enter a valid email address..." and nothing
-                  saved.</li>
-                <li>Invalid: the same email again. Pass: "Error: That email
-                  is already on the mailing list.", status 200, no error
-                  page.</li>
-                <li>Invalid: the same email in capital letters. Pass: still
-                  the duplicate message.</li>
-                <li>Boundary: a name of 51 characters. Pass: "Error: Your
-                  name must be 50 characters or fewer."</li>
-              </ul>
-
-              <p>These are the checks in <code>main.py</code> that each test
-                hits:</p>
-
-              <pre><code>if name == "":
-    error = "Please enter your name."
-elif <mark>len(name) &gt; 50</mark>:
-    error = "Your name must be 50 characters or fewer."
-elif re.match(EMAIL_PATTERN, email) is None:
-    error = "Please enter a valid email address, ..."</code></pre>
-
-              <p>The form itself has <code>required</code> and
-                <code>maxlength="50"</code>, so in a browser you can't even
-                send an empty name or type a 51st character. The tests went
-                straight to the server on purpose, because anyone can skip the
-                browser's checks. They show the server catches it on its
-                own.</p>
-
-              <p>The duplicate is caught by the <code>UNIQUE</code> rule on
-                email, not by these checks. That's in
-                <a href="0010-two-query-methods.html#step-6">lesson 10, step 6</a>.</p>
-
-              <p>What it found: every row passed. One gap: a full boundary
-                test checks both sides of the line. The log tries 51 (should
-                be refused) but not exactly 50 (should be saved), so that's
-                a test I'd add.</p>
-            </div>
-          </details>
-        </li>
-
-        <li class="step" id="step-3">
-          <p class="say">I also tried to break it on purpose. Searching for <code>' OR 1=1 --</code> found 0 players, so it was treated as a name, not as SQL. A made-up sort in the address with DROP TABLE in it just gave the normal order, and the table still had all 20 rows. The one thing it found is that <code>%</code> on its own matches everyone.</p>
-          <details class="how">
-            <summary>How it works</summary>
-            <div class="how-body">
-              <aside class="idea">
-                <p class="idea-name">SQL injection</p>
-                <p>An attack where someone types SQL into a box, hoping it
-                  becomes part of the command. In <code>' OR 1=1 --</code>, the
-                  quote tries to end the text, <code>OR 1=1</code> is always
-                  true so every row would match, and <code>--</code> turns the
-                  rest of the query into a comment.</p>
-              </aside>
-
-              <p>The three rows from the log:</p>
-
-              <ul>
-                <li>M3-8, search <code>' OR 1=1 --</code>. Pass: 0 cards and
-                  "No players match your search.", so the text was searched
-                  for as a name.</li>
-                <li>M3-9, the address
-                  <code>/?sort=player.name;DROP TABLE player</code>. Pass: 20
-                  cards in the default order, and the player table still has
-                  20 rows.</li>
-                <li>M3-10, search <code>%</code> on its own. 20 cards. The
-                  log calls it a known quirk: <code>%</code> and
-                  <code>_</code> typed by the user act as wildcards.</li>
-              </ul>
-
-              <p>The search is safe because the text goes in a
-                <code>?</code> placeholder, which sqlite3 only treats as data
-                (<a href="0010-two-query-methods.html#step-7">lesson 10, step 7</a>).
-                The sort can't use a placeholder, so it's looked up in a list
-                I wrote, and anything not on the list gets the default:</p>
-
-              <pre><code>order_by = SORT_OPTIONS.get(<mark>sort</mark>, <mark>DEFAULT_ORDER</mark>)</code></pre>
-
-              <p>In <code>LIKE</code>, <code>%</code> means "any characters",
-                so a search for <code>%</code> becomes <code>%%%</code> and
-                matches every name. It's harmless, because it can still only
-                find players, never change the SQL. It's listed under known
-                limitations in the log, and escaping those two characters
-                would fix it.</p>
-
-              <p>How the query is built step by step is in
-                <a href="0008-algorithm-choice.html">lesson 8</a>, and the
-                rest of security is in
-                <a href="0020-security.html">lesson 20</a>.</p>
-            </div>
-          </details>
-        </li>
-
-        <li class="step" id="step-4">
-          <p class="say">For offline I used the DevTools Application tab and the Offline tick box. That found the worst bugs: the tutorial's service worker controlled no pages and deleted its own cache, and a page I'd never visited showed the browser's error page. After fixing them, a search I'd done loaded offline with its photos, and the home page even loaded with the Flask server stopped.</p>
-          <details class="how">
-            <summary>How it works</summary>
-            <div class="how-body">
-              <aside class="idea">
-                <p class="idea-name">Offline in DevTools</p>
-                <p>The Network tab has an Offline option that cuts just this
-                  tab off from the network, like airplane mode, without
-                  touching your Wi-Fi. The Application tab shows the service
-                  worker and everything saved in the cache.</p>
-              </aside>
-
-              <p>The problems it found, one line each:</p>
-
-              <ul>
-                <li>Row 4: the tutorial registered the worker from
-                  <code>/static/js/</code>, so its scope covered no page, and
-                  its activate event deleted the current cache.</li>
-                <li>Row 5: offline, a page that was never visited gave a
-                  browser error page.</li>
-                <li>Row 7 (Network tab): the font came from Google Fonts,
-                  another website. It was slower, the styling broke offline,
-                  and the user's IP address was sent to Google.</li>
-                <li>Row 18: after editing the templates and CSS, a browser
-                  with the old cache would keep showing the old files.</li>
-              </ul>
-
-              <p>After the fixes, the tests M7-2 to M7-9 all passed:</p>
-
-              <ul>
-                <li>The worker is activated with scope
-                  <code>http://127.0.0.1:5001/</code> and controls the
-                  page.</li>
-                <li>Offline, <code>/?search=yu</code> showed 2 cards, all 3
-                  images and the CSS.</li>
-                <li>Offline, <code>/?search=xyz</code> gave status 503 and
-                  "You are offline, and this page has not been visited
-                  before..."</li>
-                <li>Offline, About and Add me both opened. Sending the Add me
-                  form failed ("Failed to fetch") and nothing was saved,
-                  which is expected.</li>
-                <li>With the Flask server stopped, <code>/</code> still loaded
-                  with 20 cards.</li>
-                <li>17 of 17 requests on the home page went through the
-                  worker.</li>
-              </ul>
-
-              <p>Not run yet: M7-10, installing the app from the address bar,
-                because it needs a real Chrome window. How the worker saves
-                pages is in
-                <a href="0012-service-worker-caching.html#step-1">lesson 12</a>,
-                and what the user sees offline is in
-                <a href="0015-fetch-fails-offline.html#step-4">lesson 15, step 4</a>.</p>
-            </div>
-          </details>
-        </li>
-
-        <li class="step" id="step-5">
-          <p class="say">I checked every page at 320, 375, 768 and 1280 pixels wide with the DevTools device toolbar. At 375 the menu was wider than the screen, so the page scrolled sideways and About was cut off, and the search labels came apart from their boxes. After the fixes, all 16 combinations of page and width fit.</p>
-          <details class="how">
-            <summary>How it works</summary>
-            <div class="how-body">
-              <aside class="idea">
-                <p class="idea-name">Device toolbar</p>
-                <p>The phone and tablet button at the top left of DevTools. It
-                  shows the page at a width you pick, like a phone's, so you
-                  can test small screens without owning every phone.</p>
-              </aside>
-
-              <p>Row 1 of the log, at 375px:</p>
-
-              <pre><code>The menu was wider than the screen: the page was <mark>420px</mark> wide,
-it scrolled sideways and "About" was cut off</code></pre>
-
-              <p>Row 2: when the search form wrapped onto more lines, the
-                labels ended up apart from their boxes.</p>
-
-              <p>Test 8-1 then tried four pages (Home, Home with
-                <code>?country=Japan</code>, Add me and About) at four widths,
-                which is 16 combinations. Each time a script compared the
-                page's width with the window's width. If the page is wider,
-                it scrolls sideways. Pass: they were equal in all 16.</p>
-
-              <p>Feedback found one more: with only one or two results, each
-                card stretched across the page and the photos changed shape
-                (row 20).</p>
-
-              <p>One gap: the log only uses Chrome on a Mac, so Safari and
-                Firefox are still to test. How the layout fits small screens
-                is in <a href="0005-small-screens-offline.html">lesson 5</a>.</p>
-            </div>
-          </details>
-        </li>
-
-        <li class="step" id="step-6">
-          <p class="say">I ran every page through the W3C HTML validator, and my CSS through the W3C CSS validator. The HTML had 0 errors, but lots of notes about the slash on the end of tags like <code>&lt;img ... /&gt;</code>, which HTML doesn't need, so I took them out. The CSS had one warning, about <code>-apple-system</code>, and after removing it, it was 0 errors and 0 warnings.</p>
+          <p class="say">From my website, I opened each of my 3 pages, opened View Page Source, and copied and pasted the page source into the HTML validator.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
@@ -428,107 +163,184 @@ it scrolled sideways and "About" was cut off</code></pre>
                   but risky, and an info message is just a note.</p>
               </aside>
 
-              <p>The HTML rows (8 to 11). Each page had 0 errors, plus these
-                info messages, "Trailing slash on void elements has no
-                effect":</p>
+              <p>Your 3 pages are Catalogue (<code>/</code>), Add me
+                (<code>/add.html</code>) and About
+                (<code>/about.html</code>).</p>
 
-              <ul>
-                <li>Home: 30</li>
-                <li><code>/?search=yu&amp;country=China</code>: 12</li>
-                <li>Add me: 10</li>
-                <li>About: 8, and the Add me error page (a POST with an empty
-                  name): 10</li>
-              </ul>
+              <p>Why the page source and not the template? A template isn't
+                finished HTML yet. Flask fills in the layout and the menu
+                first, then sends the finished page. View Page Source shows
+                exactly what the server sent:</p>
 
-              <p>A void element is a tag that can't have anything inside it,
-                so it has no closing tag: <code>&lt;meta&gt;</code>,
-                <code>&lt;link&gt;</code>, <code>&lt;img&gt;</code> and
-                <code>&lt;input&gt;</code>. The <code>/</code> at the end does
-                nothing. After removing them: 0 errors, 0 warnings.</p>
+              <pre><code>about.html, the template:
+<mark>{% extends 'layout.html' %}</mark>
+{% block content %}
+&lt;section class="intro"&gt;
 
-              <p>Every page also kept 2 messages about the Content Security
-                Policy (row 12), which are a false alarm:</p>
+View Page Source, what the server sent:
+<mark>&lt;!doctype html&gt;</mark>
+&lt;html lang="en"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;</code></pre>
 
-              <aside class="idea">
-                <p class="idea-name">Content Security Policy (CSP)</p>
-                <p>A rule in the page that says where scripts may come from.
-                  Mine allows only <code>'self'</code>, my own site, so a
-                  script someone sneaks in from elsewhere won't run.</p>
-              </aside>
+              <p>The validator only knows HTML, so it needs the second
+                one.</p>
 
-              <pre><code>&lt;meta http-equiv="Content-Security-Policy" content="<mark>script-src 'self';</mark>"&gt;</code></pre>
-
-              <p>Why it's a false alarm is in "They might also ask" below.</p>
-
-              <p>The CSS (row 13) was valid with 1 warning:
-                <code>-apple-system</code> in the font list is a vendor
-                extension, a name only one browser maker uses.
-                <code>system-ui</code> already covers Safari on Mac and
-                iPhone, so I removed it.</p>
-
-              <p>Reading the HTML against the validator's rules also caught
-                a problem before it happened (row 3): the tutorial put a
-                <code>&lt;button&gt;</code> inside an <code>&lt;a&gt;</code>,
-                which is invalid, so the BWF profile link is an
-                <code>&lt;a class="btn"&gt;</code> styled like a button
-                instead.</p>
+              <p>In Chrome: right-click the page and choose View Page Source
+                (or Cmd + Option + U). Select all and copy, then go to
+                <code>validator.w3.org/nu</code>, pick text input and paste it
+                in.</p>
             </div>
           </details>
         </li>
 
-        <li class="step" id="step-7">
-          <p class="say">Lighthouse gave 100 for Performance, Accessibility and Best practices on the home, Add me and About pages. It can only check part of accessibility, so there was also a keyboard check: tabbing through the whole home page and reading what each button is called. That found every Favourite button was just called "Favourite", so a screen reader user couldn't tell them apart.</p>
+        <li class="step" id="step-2">
+          <p class="say">Some errors occurred when I tested my About page. This was due to a missing <code>&lt;li&gt;</code> tag causing all the tags after it to not be paired properly.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">Opening and closing tags</p>
+                <p>Most HTML tags come in pairs: an opening tag like
+                  <code>&lt;li&gt;</code> and a closing tag like
+                  <code>&lt;/li&gt;</code>, with the content in between.
+                  <code>&lt;ul&gt;</code> is a list, and each
+                  <code>&lt;li&gt;</code> is one item in it.</p>
+              </aside>
+
+              <p>The About page has lists like "Where the data and images
+                come from". The mistake looked something like this. It's not
+                your exact line, just the same kind of mistake:</p>
+
+              <pre><code>&lt;ul&gt;
+  &lt;li&gt;
+    &lt;strong&gt;Playing hand:&lt;/strong&gt; BWF player profiles.
+  &lt;/li&gt;
+    &lt;strong&gt;Player descriptions:&lt;/strong&gt; written for this app.
+  <mark>&lt;/li&gt;</mark>
+  &lt;li&gt;
+    &lt;strong&gt;Player photos:&lt;/strong&gt; ...
+  &lt;/li&gt;</code></pre>
+
+              <p>The validator pairs tags up like brackets: each
+                <code>&lt;/li&gt;</code> closes the <code>&lt;li&gt;</code>
+                before it. The highlighted <code>&lt;/li&gt;</code> has no
+                <code>&lt;li&gt;</code> of its own, so it has nothing to
+                close. The text above it also sits straight inside the
+                <code>&lt;ul&gt;</code>, where only items are allowed.</p>
+
+              <p>Once one pair is off, the validator can get confused about
+                the tags after it too. That's why one missing tag gave a whole
+                list of errors.</p>
+
+              <p>In Chrome the page looked almost right: that item just lost
+                its bullet point. Browsers quietly guess what you meant, which
+                is why a mistake like this is easy to miss without a
+                validator.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-3">
+          <p class="say">So I went back, found the item missing its opening tag and added it, then tested it again, and the errors were gone.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <p>The fix goes in the template,
+                <code>templates/about.html</code>. The page source is only a
+                copy of what the server sent, so changing it would do
+                nothing.</p>
+
+              <pre><code>  &lt;/li&gt;
+  <mark>&lt;li&gt;</mark>
+    &lt;strong&gt;Player descriptions:&lt;/strong&gt; written for this app.
+  &lt;/li&gt;</code></pre>
+
+              <p>Now every <code>&lt;/li&gt;</code> has its own
+                <code>&lt;li&gt;</code>, so all the pairs line up again.</p>
+
+              <p>Testing it again means the same steps as before: reload the
+                About page, open View Page Source, and paste the new page
+                source into the validator. The errors were gone, so you know
+                the fix worked and didn't break anything else.</p>
+
+              <p>Test, fix, test again is the loop you used for every
+                problem. That's
+                <a href="0018-refining-after-testing.html#step-8">lesson 18,
+                step 8</a>.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-4">
+          <p class="say">I also put <code>style.css</code> into the CSS validator. It gave one warning, about <code>-apple-system</code>, so I removed it, and then it had 0 errors and 0 warnings.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <p>The CSS validator is the same idea for CSS, at
+                <code>jigsaw.w3.org/css-validator</code>. You open
+                <code>static/css/style.css</code>, copy all of it, and paste
+                it into the "By direct input" tab.</p>
+
+              <p>The warning was about the font line. This is it now:</p>
+
+              <pre><code>font-family: <mark>system-ui</mark>, "Segoe UI", Roboto, sans-serif;</code></pre>
+
+              <p>It's a list of fonts, and the browser uses the first one it
+                has. <code>system-ui</code> means the device's own font, like
+                San Francisco on a Mac or iPhone.</p>
+
+              <aside class="idea">
+                <p class="idea-name">Vendor extension</p>
+                <p>A name in CSS that only one browser maker uses, not one
+                  from the official rules. The validator warns about it, but
+                  it isn't an error.</p>
+              </aside>
+
+              <p><code>-apple-system</code> was also in that list. It's an
+                older, Apple-only name for the same font, so it's a vendor
+                extension. <code>system-ui</code> already does the same job
+                in Safari, so taking it out changed nothing on screen and the
+                warning went away.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-5">
+          <p class="say">I ran Lighthouse for accessibility and performance, and all three pages got 100 for both.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
               <aside class="idea">
                 <p class="idea-name">Lighthouse</p>
                 <p>A checker built into Chrome DevTools. It loads the page,
-                  measures it, and gives a score out of 100 for areas like
+                  checks it, and gives a score out of 100 for areas like
                   Performance, Accessibility and Best practices, with a list
                   of things to improve.</p>
               </aside>
 
-              <p>The rows from the log (14 to 17):</p>
+              <p>To run it: open DevTools (Cmd + Option + I), click the
+                Lighthouse tab, tick the areas you want, and click Analyze
+                page load.</p>
+
+              <p>Catalogue, Add me and About all got 100 for Performance,
+                Accessibility and Best practices. It only listed small
+                suggestions, like making the CSS file smaller, which didn't
+                lower the score.</p>
 
               <ul>
-                <li>Home, mobile: 100, 100, 100. LCP 1.2 s, no layout
-                  shift, TBT 0 ms.</li>
-                <li>Home, desktop: 100, 100, 100. LCP 0.3 s.</li>
-                <li>Add me, mobile: 100, 100, 100. LCP 0.9 s.</li>
-                <li>About, mobile: 100, 100, 100. LCP 0.9 s.</li>
+                <li>Performance is how fast the page shows up. That's
+                  <a href="0013-performance.html#step-4">lesson 13,
+                  step 4</a>.</li>
+                <li>Accessibility is the things a program can check, like
+                  alt text on photos, a label on every form box, and dark
+                  enough text. That's
+                  <a href="0004-accessibility.html">lesson 4</a>.</li>
               </ul>
 
-              <p>It found nothing to fix, only notes like "Minify CSS" (4
-                KiB), which don't lower the score. What Lighthouse checks is under
-                "They might also ask" in
-                <a href="0013-performance.html">lesson 13</a>.</p>
-
-              <p>The keyboard check pressed Tab through the whole home page
-                with no mouse: the header link, the menu, every search box,
-                Search, Clear, the favourites tick box, then Favourite and BWF
-                profile on each card. All 17 stops checked showed a 3px green
-                outline.</p>
-
-              <aside class="idea">
-                <p class="idea-name">Accessible name</p>
-                <p>What a screen reader reads out for a button or link. It
-                  usually comes from the visible text, but
-                  <code>aria-label</code> can give it a clearer one.</p>
-              </aside>
-
-              <pre><code>Before: "Favourite", "Favourite", "Favourite" ...
-After:  "<mark>Favourite Christo Popov</mark>", "Favourite Kunlavut Vitidsarn" ...</code></pre>
-
-              <p>Lighthouse can't tell whether a name makes sense to a
-                person, which is why this needed its own check. The fix is
-                in <a href="0004-accessibility.html">lesson 4</a>.</p>
-
-              <p>Still to do: in the log, these checks were run by a script.
-                Section 3, rows 3 to 5, are still empty: three tasks with only
-                the keyboard done by you, listening with VoiceOver (Cmd + F5),
-                and watching a classmate try three tasks. Do them before the
-                viva, so you can say you did them.</p>
+              <p>A program can't tell whether the app is easy for a real
+                person to use, so 100 isn't the whole story. See the
+                Lighthouse question in "They might also ask" below.</p>
             </div>
           </details>
         </li>
@@ -539,22 +351,46 @@ After:  "<mark>Favourite Christo Popov</mark>", "Favourite Kunlavut Vitidsarn" .
       <h2 id="also-heading">They might also ask</h2>
       <p>Different questions on the same topic. Same ideas, said another way.</p>
       <dl class="also-list">
-        <dt>How did you plan your tests?</dt>
+        <dt>How did you test that the features work?</dt>
         <dd>
-          <p class="say">With test tables in my testing log. Each row has what I'm testing, the input, what should happen, what really happened, and pass or fail. For the validators and Lighthouse I also wrote down the result before, what I changed, and the result after, so I could see each fix worked.</p>
-          <p class="also-link"><a href="#step-1">See step 1</a></p>
+          <p class="say">I wrote test tables in my testing log: what I'm testing, what should happen, and what really happened. For example, Japan with Women's singles should show 3 players, and it did. I also starred two favourites, refreshed the page, and they were still starred.</p>
+          <p class="also-link">See <a href="0006-search-click-to-screen.html">lesson 6</a> for how the search works</p>
         </dd>
 
-        <dt>The W3C validator says your scripts are blocked by the Content Security Policy. Why?</dt>
+        <dt>How did you test the Add me form?</dt>
         <dd>
-          <p class="say">It's a false alarm. My policy says scripts can only come from <code>'self'</code>, my own site, but the validator gets pasted source with no web address, so it can't know what my own site is. In Chrome the scripts do run: favourites work, the service worker registers, and Lighthouse Best practices is 100.</p>
-          <p class="also-link"><a href="#step-6">See step 6</a>, and <a href="0020-security.html">lesson 20</a> for what the policy protects against</p>
+          <p class="say">With normal, boundary and invalid data. A normal name and email were saved. An empty name, an email with no @, and a name one character over my limit of 50 each showed an error and saved nothing. The same email twice showed "That email is already on the mailing list." instead of crashing.</p>
+          <p class="also-link">See <a href="0020-security.html#step-1">lesson 20, step 1</a> for the checks on the server</p>
         </dd>
 
-        <dt>Did you test it with real users?</dt>
+        <dt>Did you try to break it?</dt>
         <dd>
-          <p class="say">Feedback from people using it found four things, like the cards stretching when there were only one or two results, and the default order putting all the men before the women. Watching a classmate do three tasks while I take notes is the next test on my list.</p>
-          <p class="also-link"><a href="#step-7">See step 7</a>, and <a href="0018-refining-after-testing.html">lesson 18</a> for what I changed</p>
+          <p class="say">Yes. Searching for <code>' OR 1=1 --</code> found no players, so it was searched for as a name and never run as SQL. And putting DROP TABLE in the sort in the URL just gave the normal order, with all 20 players still there.</p>
+          <p class="also-link">See <a href="0010-two-query-methods.html#step-7">lesson 10, step 7</a> for why it's safe</p>
+        </dd>
+
+        <dt>How did you test it offline?</dt>
+        <dd>
+          <p class="say">In Chrome DevTools I ticked Offline and reloaded pages. That found two bugs in the tutorial's service worker: it controlled no pages, and it deleted its own cache. After I fixed them, a search I'd done before opened offline with its photos.</p>
+          <p class="also-link">See <a href="0018-refining-after-testing.html#also-heading">lesson 18, They might also ask</a> for the fix</p>
+        </dd>
+
+        <dt>Did you test it on small screens?</dt>
+        <dd>
+          <p class="say">Yes, with Chrome's device toolbar at phone, tablet and laptop widths. At phone width the menu was wider than the screen, so the page scrolled sideways. I made the menu wrap and checked every page again.</p>
+          <p class="also-link">See <a href="0018-refining-after-testing.html#step-3">lesson 18, steps 3 to 6</a></p>
+        </dd>
+
+        <dt>Lighthouse gave 100 for accessibility. Is that enough?</dt>
+        <dd>
+          <p class="say">No, it only checks what a program can check. A check of what a screen reader hears found every Favourite button was just called "Favourite", so a blind user couldn't tell them apart. I gave each one the player's name, like "Favourite Christo Popov".</p>
+          <p class="also-link">See <a href="0004-accessibility.html#also-heading">lesson 4, They might also ask</a></p>
+        </dd>
+
+        <dt>Did the HTML validator show anything else?</dt>
+        <dd>
+          <p class="say">Only info messages, not errors. Lots said the slash on the end of tags like <code>&lt;img ... /&gt;</code> does nothing, so I took them out. Two on every page said my Content Security Policy blocks my scripts, but that's a false alarm: pasted page source has no web address, so the validator can't tell what my own site is. In Chrome the scripts do run.</p>
+          <p class="also-link">See <a href="0020-security.html#step-4">lesson 20, step 4</a> for the Content Security Policy</p>
         </dd>
       </dl>
     </section>
@@ -564,40 +400,40 @@ After:  "<mark>Favourite Christo Popov</mark>", "Favourite Kunlavut Vitidsarn" .
       <p>One go at each. Your answer is marked straight away.</p>
 
       <fieldset>
-        <legend>Why did you test a name of exactly 51 characters?</legend>
-        <label><input type="radio" name="q1" value="right"> It's one past the 50 limit</label>
-        <label><input type="radio" name="q1" value="wrong"> Long names would crash the database</label>
-        <label><input type="radio" name="q1" value="wrong"> Lighthouse asks for one long name</label>
-        <p class="why">It's boundary data: right on the edge of the rule, where mistakes like <code>&gt;</code> instead of <code>&gt;=</code> hide. The server refused it with "Your name must be 50 characters or fewer."</p>
+        <legend>Why did you paste the page source into the validator, not the <code>about.html</code> template?</legend>
+        <label><input type="radio" name="q1" value="right"> The template has Jinja tags, not finished HTML</label>
+        <label><input type="radio" name="q1" value="wrong"> The validator only accepts text from a browser</label>
+        <label><input type="radio" name="q1" value="wrong"> Flask keeps template files hidden from every validator</label>
+        <p class="why"><code>about.html</code> starts with <code>{% extends 'layout.html' %}</code>, which only Flask understands. View Page Source shows the finished HTML the server sent, with the layout and menu filled in.</p>
       </fieldset>
 
       <fieldset>
-        <legend>Searching for <code>' OR 1=1 --</code> found 0 players. What does that show?</legend>
-        <label><input type="radio" name="q2" value="right"> The text was searched for as a name</label>
-        <label><input type="radio" name="q2" value="wrong"> The search box ignores all symbols and quotes</label>
-        <label><input type="radio" name="q2" value="wrong"> The players were deleted before the search ran</label>
-        <p class="why">The text goes in a <code>?</code> placeholder, so sqlite3 treats it as data. No player is called <code>' OR 1=1 --</code>, so nobody matches, and the SQL itself never changed.</p>
+        <legend>One missing <code>&lt;li&gt;</code> on the About page gave several errors. Why?</legend>
+        <label><input type="radio" name="q2" value="right"> The tags after it no longer paired up</label>
+        <label><input type="radio" name="q2" value="wrong"> The validator reports each error three times over</label>
+        <label><input type="radio" name="q2" value="wrong"> The browser deleted the rest of the list</label>
+        <p class="why">Its <code>&lt;/li&gt;</code> had no opening tag to pair with, so the validator got confused about the tags after it. Adding the one missing tag made all the errors go away.</p>
       </fieldset>
 
       <fieldset>
-        <legend>Lighthouse gave Accessibility 100. Why test with the keyboard and button names too?</legend>
-        <label><input type="radio" name="q3" value="right"> Lighthouse only checks part of accessibility</label>
-        <label><input type="radio" name="q3" value="wrong"> Lighthouse only works with a mouse</label>
-        <label><input type="radio" name="q3" value="wrong"> Keyboard tests make the pages faster</label>
-        <p class="why">An automatic checker can't tell if a name makes sense to a person. The name check found every Favourite button was just called "Favourite".</p>
+        <legend>Why did you remove <code>-apple-system</code> from <code>style.css</code>?</legend>
+        <label><input type="radio" name="q3" value="right"> system-ui already covers Safari on Mac and iPhone</label>
+        <label><input type="radio" name="q3" value="wrong"> It made the pages load much more slowly</label>
+        <label><input type="radio" name="q3" value="wrong"> Lighthouse took some marks off the performance score</label>
+        <p class="why">The CSS validator warned that it's a vendor extension, a name only one browser maker uses. <code>system-ui</code> does the same job, so nothing changed on screen and the warning went away.</p>
       </fieldset>
 
       <fieldset>
-        <legend>The W3C validator says your scripts are blocked by the CSP. What's really going on?</legend>
-        <label><input type="radio" name="q4" value="right"> Pasted source has no address for 'self'</label>
-        <label><input type="radio" name="q4" value="wrong"> The validator cannot read any JavaScript files</label>
-        <label><input type="radio" name="q4" value="wrong"> Chrome blocks them too, but nobody notices</label>
-        <p class="why"><code>'self'</code> means "my own site", and pasted source has no site. In Chrome the scripts run: favourites work, the service worker registers, and Best practices is 100.</p>
+        <legend>Lighthouse gave Accessibility 100. Why check what a screen reader hears too?</legend>
+        <label><input type="radio" name="q4" value="right"> Lighthouse only checks part of accessibility</label>
+        <label><input type="radio" name="q4" value="wrong"> Lighthouse only works with a mouse</label>
+        <label><input type="radio" name="q4" value="wrong"> Screen reader checks make pages faster</label>
+        <p class="why">A program can't tell if a name makes sense to a person. That check found every Favourite button was just called "Favourite".</p>
       </fieldset>
 
       <fieldset>
         <p class="from-earlier">From lesson 9</p>
-        <legend>Test M4-4 sends the same email twice. What stops the second one being saved?</legend>
+        <legend>Adding the same email twice shows an error. What stops the second one being saved?</legend>
         <label><input type="radio" name="q5" value="right"> The UNIQUE rule on the email column</label>
         <label><input type="radio" name="q5" value="wrong"> The email pattern check written in main.py</label>
         <label><input type="radio" name="q5" value="wrong"> The service worker skipping all POST requests</label>
@@ -606,7 +442,7 @@ After:  "<mark>Favourite Christo Popov</mark>", "Favourite Kunlavut Vitidsarn" .
 
       <fieldset>
         <p class="from-earlier">From lesson 12</p>
-        <legend>Row 18: why did changing <code>CACHE_NAME</code> to v3 clear out the old files?</legend>
+        <legend>After you edit the CSS, why does changing <code>CACHE_NAME</code> clear out the old files?</legend>
         <label><input type="radio" name="q6" value="right"> Activate deletes every cache with another name</label>
         <label><input type="radio" name="q6" value="wrong"> The browser empties every cache each night</label>
         <label><input type="radio" name="q6" value="wrong"> Flask tells the browser the files changed</label>
@@ -621,15 +457,11 @@ After:  "<mark>Favourite Christo Popov</mark>", "Favourite Kunlavut Vitidsarn" .
       <h2 id="say-heading">Say it out loud</h2>
       <p>Press "Practise: hide the answers" at the top, then say each step
         out loud. Click a blurred line to check it.</p>
-      <p>If they ask you to show it, open
-        <code>working_documents/testing_log.md</code>. Section 1 has the
-        validators and Lighthouse, section 2 the test tables, section 3
-        accessibility.</p>
-      <p>Before 2 December, fill in the rows still marked to do: the
-        validators and Lighthouse run by you (row 19), installing the app
-        (M7-10), and the keyboard, VoiceOver and classmate tests (section 3,
-        rows 3 to 5). Then every test you talk about is one you did
-        yourself.</p>
+      <p>Steps 1 to 3 are a little story: what you did, what went wrong, how
+        you fixed it, and that it passed the second time. Tell it in that
+        order. If they ask you to show it, open the About page, right-click,
+        choose View Page Source, and paste it into
+        <code>validator.w3.org/nu</code>.</p>
       <label class="check">
         <input type="checkbox" data-done-lesson="0017">
         I can say this answer without looking
@@ -638,9 +470,8 @@ After:  "<mark>Favourite Christo Popov</mark>", "Favourite Kunlavut Vitidsarn" .
 
     <footer class="lesson-foot">
       <p>Read more: <a href="https://developer.chrome.com/docs/lighthouse/overview">Introduction to Lighthouse</a>,
-        from the Chrome docs. It shows how to run Lighthouse in DevTools
-        yourself and what each category checks, which you'll need for row 19
-        of your log.</p>
+        from the Chrome docs. It shows how to run Lighthouse in DevTools and
+        what each area checks.</p>
       <p class="muted">Stuck on something? Ask Claude to explain it another way.</p>
       <nav class="pager" aria-label="Lessons">
         <a href="0016-tools-and-libraries.html">Previous: Tools and libraries, and why over alternatives</a>

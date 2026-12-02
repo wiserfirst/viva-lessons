@@ -27,7 +27,7 @@
       }
     }
 
-    /* Long addresses in running text may break, so phones never scroll
+    /* Long URLs in running text may break, so phones never scroll
        sideways. */
     p > code {
       overflow-wrap: anywhere;
@@ -94,14 +94,14 @@
       <p class="question"><span class="question-label">Core PWA Considerations</span> How does your service worker handle caching? <span class="question-code">(SE-12-02)</span></p>
       <p class="meta">Lesson 12. About 10 minutes, or 2 if you only read the numbered lines.
         You met the service worker in
-        <a href="0006-search-click-to-screen.html">lesson 6</a>: it catches
+        <a href="0006-search-click-to-screen.html">lesson 6</a>: it sees
         every request the page makes. This lesson is about what it saves, and
-        when.</p>
+        when. The answer goes through its three events in order.</p>
     </header>
 
     <figure class="court">
       <svg viewBox="0 0 640 360" role="img" aria-labelledby="court-title">
-        <title id="court-title">A badminton court seen from above. The page is on the left and the server on the right, with the net down the middle. The service worker stands at the net on the page's side, with the cache below it. Requests go over the net to the server first, and only go to the cache when the net is down.</title>
+        <title id="court-title">A badminton court seen from above. The page is on the left and the server on the right, with the net down the middle. The service worker stands at the net on the page's side, between the page and the server (1), and handles three events (2). Install fills the cache from the server (3). Activate deletes the old cache (4). Fetch asks the server first (5), and only goes to the cache when you're offline (6).</title>
         <defs>
           <marker id="sw-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
             <path d="M0,0 L10,5 L0,10 z" fill="#ffffff"/>
@@ -147,28 +147,39 @@
         <circle cx="505" cy="162" r="4" fill="#ffd65c"/>
         <circle cx="505" cy="194" r="4" fill="#ffd65c"/>
 
-        <!-- Page to worker: every request goes to the worker first -->
+        <!-- 1: page to worker, every request goes to the worker first -->
         <line x1="148" y1="162" x2="186" y2="162" stroke="#ffffff" stroke-width="4" marker-end="url(#sw-head)"/>
 
-        <!-- Service worker, at the net on the page's side -->
+        <!-- 2: the service worker, at the net on the page's side -->
         <rect x="192" y="126" width="104" height="72" rx="14" fill="#ffffff"/>
         <text x="244" y="157" font-size="24" fill="#0b2545" text-anchor="middle">Service</text>
         <text x="244" y="184" font-size="24" fill="#0b2545" text-anchor="middle">worker</text>
 
-        <!-- 4: over the net to the server, and back -->
+        <!-- 5: fetch, over the net to the server first, and back -->
         <line x1="302" y1="162" x2="478" y2="162" stroke="#ffffff" stroke-width="4" marker-start="url(#sw-head)" marker-end="url(#sw-head)"/>
-        <text x="404" y="134" font-size="24" fill="#ffffff" text-anchor="middle">Net first</text>
+        <text x="404" y="134" font-size="24" fill="#ffffff" text-anchor="middle">Server first</text>
 
-        <!-- 5: down to the cache when the net is down -->
+        <!-- 6: down to the cache when offline -->
         <line x1="244" y1="202" x2="244" y2="236" stroke="#ffffff" stroke-width="4" stroke-dasharray="6 6" marker-end="url(#sw-head)"/>
-        <text x="218" y="228" font-size="24" fill="#ffffff" text-anchor="end">Net down?</text>
+        <text x="218" y="228" font-size="24" fill="#ffffff" text-anchor="end">Offline?</text>
 
         <!-- Cache -->
         <path class="solid" d="M198,252 v46 a46,12 0 0 0 92,0 v-46" stroke="#ffffff" stroke-width="3"/>
         <ellipse class="solid" cx="244" cy="252" rx="46" ry="12" stroke="#ffffff" stroke-width="3"/>
         <text x="244" y="295" font-size="24" fill="#ffffff" text-anchor="middle">Cache</text>
 
-        <!-- 2: install fills the cache from the server -->
+        <!-- 4: activate deletes the old cache -->
+        <g stroke="#ffffff" stroke-width="3" stroke-dasharray="5 5" stroke-opacity="0.7" fill="none">
+          <path d="M62,266 v36 a34,9 0 0 0 68,0 v-36"/>
+          <ellipse cx="96" cy="266" rx="34" ry="9"/>
+        </g>
+        <text x="96" y="300" font-size="20" fill="#ffffff" fill-opacity="0.8" text-anchor="middle">Old</text>
+        <g stroke="#ffffff" stroke-width="4" stroke-linecap="round">
+          <line x1="58" y1="252" x2="134" y2="322"/>
+          <line x1="134" y1="252" x2="58" y2="322"/>
+        </g>
+
+        <!-- 3: install fills the cache from the server -->
         <path d="M544,212 C544,284 420,284 298,280" fill="none" stroke="#ffffff" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round" marker-end="url(#sw-head)"/>
         <text x="470" y="322" font-size="24" fill="#ffffff" text-anchor="middle">Saved at install</text>
 
@@ -176,15 +187,19 @@
         <g font-size="24" text-anchor="middle">
           <circle cx="167" cy="134" r="17" fill="#ffd65c" stroke="#0b2545" stroke-width="2"/>
           <text x="167" y="142" fill="#0b2545">1</text>
+          <circle cx="244" cy="110" r="17" fill="#ffd65c" stroke="#0b2545" stroke-width="2"/>
+          <text x="244" y="118" fill="#0b2545">2</text>
           <circle cx="466" cy="271" r="17" fill="#ffd65c" stroke="#0b2545" stroke-width="2"/>
-          <text x="466" y="279" fill="#0b2545">2</text>
+          <text x="466" y="279" fill="#0b2545">3</text>
+          <circle cx="164" cy="268" r="17" fill="#ffd65c" stroke="#0b2545" stroke-width="2"/>
+          <text x="164" y="276" fill="#0b2545">4</text>
           <circle cx="404" cy="162" r="17" fill="#ffd65c" stroke="#0b2545" stroke-width="2"/>
-          <text x="404" y="170" fill="#0b2545">4</text>
+          <text x="404" y="170" fill="#0b2545">5</text>
           <circle cx="244" cy="219" r="17" fill="#ffd65c" stroke="#0b2545" stroke-width="2"/>
-          <text x="244" y="227" fill="#0b2545">5</text>
+          <text x="244" y="227" fill="#0b2545">6</text>
         </g>
       </svg>
-      <figcaption>The service worker stands at the net on your side. It always tries the net first (4) and only uses the cache when the net is down (5). The numbers match the steps below.</figcaption>
+      <figcaption>The service worker stands at the net on your side, between the page and the server (1), and handles three events (2). Install fills the cache from the server (3), and activate deletes the old cache (4). Fetch always asks the server first (5), and only uses the cache when you're offline (6). The numbers match the steps below.</figcaption>
     </figure>
 
     <div class="toolbar">
@@ -194,32 +209,31 @@
 
     <section aria-labelledby="short-heading">
       <h2 id="short-heading">Short answer</h2>
-      <div class="short-answer">
-        <p class="short-answer-label">About 30 seconds</p>
-        <p class="say">A service worker is a script the browser runs in the background, between my pages and the server. Mine saves copies of my pages and files on the device, so the app still works offline. It has three events, in order. Install saves my three pages, the CSS, scripts, icons and all 20 player photos. Activate deletes the old cache when I bring out a new version. Fetch runs on every request: it asks the server first and saves a copy of the answer. If the network fails, it shows the saved copy, or my own offline message.</p>
-      </div>
+      <details class="short-answer">
+        <summary class="short-answer-label">About a minute</summary>
+        <p class="say">My service worker is a piece of JavaScript the browser runs in the background, between my pages and the server. It saves copies of my files in the browser's cache, so the app can still show the right info when the device is offline. It handles three events: install, activate and fetch. Install runs once, the first time. It saves my three pages, the CSS, the scripts, the icons and all 20 player photos. Activate runs next. It deletes any old cache, so when I change my files and bump the version number, users get the new ones. Fetch runs on every request. It asks the server first, so users always get the newest data, and saves each page that loads OK in the cache, like a search for yu. If the server can't be reached, it shows the saved page instead. If there's no saved page, it shows my own offline message.</p>
+      </details>
     </section>
 
     <section aria-labelledby="answer-heading">
       <h2 id="answer-heading">Full answer</h2>
       <ol class="steps">
         <li class="step" id="step-1">
-          <p class="say">A service worker is a script the browser runs in the background, between my pages and the server. Mine saves copies of my pages and files on the device, so the app can still show them when there's no internet. It does that in three events, in this order: install, activate, then fetch.</p>
+          <p class="say">My service worker is a piece of JavaScript the browser runs in the background, between my pages and the server. It saves copies of my files in the browser's cache, so the app can still show the right info when the device is offline.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
               <aside class="idea">
-                <p class="idea-name">The cache</p>
-                <p>A storage area in the browser, on the device itself. Each
-                  thing in it is a pair: an address, and the saved copy of
-                  what the server sent back for it. Get this the right way
-                  round: the cache is for when you're offline. Online, pages
-                  still come from the server as normal. It's also separate
-                  from <code>localStorage</code>, where your favourites
-                  live.</p>
+                <p class="idea-name">Cache</p>
+                <p>A store in the browser, on the device itself, where the
+                  service worker keeps saved pages and files. Get this the
+                  right way round: the cache is the backup for when you're
+                  offline. Online, pages still come from the server as
+                  normal. It's also separate from <code>localStorage</code>,
+                  where your favourites live.</p>
               </aside>
 
-              <p>Your worker is one file,
+              <p>Your service worker is one file,
                 <code>static/js/serviceworker.js</code>. The browser only runs
                 it because <code>app.js</code>, which every page loads, asks
                 it to:</p>
@@ -231,15 +245,10 @@
 
               <p>The <code>if</code> means an old browser with no service
                 workers skips this, and the app still works as a normal
-                website. Flask sends the file from the root address
-                <code>/serviceworker.js</code>, so it looks after every page
-                (see <a href="#also-heading">"They might also ask"</a>).</p>
-
-              <p>The three events are the three
-                <code>addEventListener</code> blocks in the file, from top to
-                bottom. Install runs once for each new version. Activate runs
-                when that version takes over. Fetch runs on every request
-                after that. Steps 2 to 5 go through them in that order.</p>
+                website. Flask sends the file from the URL
+                <code>/serviceworker.js</code>, at the root, so it looks after
+                every page (see <a href="#also-heading">"They might also
+                ask"</a>).</p>
 
               <p>See it in DevTools: Application, then Service workers. You'll
                 see <code>serviceworker.js</code> with the status "activated
@@ -249,7 +258,50 @@
         </li>
 
         <li class="step" id="step-2">
-          <p class="say">Install comes first. It runs once for each new version of the file. It opens a cache named after the app, with a version number on the end, and saves a list of files into it: my three pages, the CSS, the scripts, the icons and all 20 player photos.</p>
+          <p class="say">It handles three events: install, activate and fetch.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">Event</p>
+                <p>Something that happens, like a click on a button.
+                  <code>addEventListener</code> says: when this event
+                  happens, run this function. A service worker's events are
+                  started by the browser itself, so none of my pages has to
+                  call them.</p>
+              </aside>
+
+              <p>The three events are the three
+                <code>addEventListener</code> blocks in the file, from top to
+                bottom. With the insides left out, the whole file looks like
+                this:</p>
+
+              <pre><code>const CACHE_NAME = "shuttle-stars-v6";
+const assets = [ ... ];
+
+self.addEventListener("<mark>install</mark>", function (event) { ... });
+self.addEventListener("<mark>activate</mark>", function (event) { ... });
+self.addEventListener("<mark>fetch</mark>", function (event) { ... });</code></pre>
+
+              <ul>
+                <li>Install runs when a new version of the file arrives
+                  (<a href="#step-3">step 3</a>).</li>
+                <li>Activate runs when that version takes over
+                  (<a href="#step-4">step 4</a>).</li>
+                <li>Fetch runs every time a page makes a request after that
+                  (<a href="#step-5">steps 5</a> and
+                  <a href="#step-6">6</a>).</li>
+              </ul>
+
+              <p>So the order is always install, then activate, then fetch.
+                It's also the order to scroll through the file if they ask
+                you to show it.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-3">
+          <p class="say">Install runs once, the first time. It saves my three pages, the CSS, the scripts, the icons and all 20 player photos.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
@@ -274,12 +326,15 @@
   );
 });</code></pre>
 
-              <p><code>CACHE_NAME</code> is set on the first line of the file
-                to <code>"shuttle-stars-v6"</code>.
-                <code>cache.addAll</code> downloads everything on the list
-                and saves it. This all happens on the first visit, so the
-                home page, Add me and About open offline even if you never
-                clicked them, and every photo is there too.</p>
+              <p><code>caches.open</code> opens the cache named
+                <code>CACHE_NAME</code>, which is
+                <code>"shuttle-stars-v6"</code>. <code>cache.addAll</code>
+                fetches everything on the list and saves it. This all happens
+                on the first visit, so the home page, Add me and About open
+                offline even if you never clicked them, and every photo is
+                there too. Install only runs again when the file changes,
+                which is what the version number is for
+                (<a href="#step-4">step 4</a>).</p>
 
               <p>What's yours: the tutorial's list only had the home page,
                 the CSS, <code>app.js</code>, the logo and the icons. You
@@ -287,22 +342,23 @@
                 manifest and the 20 photos.</p>
 
               <p>See it in DevTools: Application, then Cache storage. Open
-                <code>shuttle-stars-v6</code> and the saved addresses are
-                listed there.</p>
+                <code>shuttle-stars-v6</code> and the saved URLs are listed
+                there.</p>
             </div>
           </details>
         </li>
 
-        <li class="step" id="step-3">
-          <p class="say">Activate comes second, when the new version takes over. It deletes every cache whose name isn't the current one. So whenever I change my files, I also change the version number in the cache name, and the old cache gets cleaned out.</p>
+        <li class="step" id="step-4">
+          <p class="say">Activate runs next. It deletes any old cache, so when I change my files and bump the version number, users get the new ones.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
               <p>Your last change went from <code>shuttle-stars-v5</code> to
                 <code>shuttle-stars-v6</code>. Install filled the new
-                <code>v6</code> cache (step 2), so for a moment the browser
-                had both. Then activate went through the cache names one at a
-                time. In the code, <code>key</code> is one cache name:</p>
+                <code>v6</code> cache (<a href="#step-3">step 3</a>), so for a
+                moment the browser had both. Then activate went through the
+                cache names one at a time. In the code, <code>key</code> is
+                one cache name:</p>
 
               <pre><code>keys.map(function (key) {
   if (<mark>key !== CACHE_NAME</mark>) {
@@ -315,50 +371,47 @@
                 <code>shuttle-stars-v6</code> is, so it stays.</p>
 
               <aside class="idea">
-                <p class="idea-name">Why the version number</p>
-                <p>The browser only installs a new worker when
+                <p class="idea-name">Why bump the version number</p>
+                <p>The browser only installs a new service worker when
                   <code>serviceworker.js</code> itself has changed. Changing
                   the name from <code>v5</code> to <code>v6</code> changes the
-                  file. So install runs again and saves fresh copies of
-                  everything on the list, and activate removes the old
-                  ones. Without it, a page you haven't opened since the
-                  change, like About, would still show the old version
-                  offline.</p>
+                  file. So install runs again and saves everything on the list
+                  again, and activate removes the old cache. Without it, a
+                  page you haven't opened since the change, like About, would
+                  still show the old version offline.</p>
               </aside>
 
               <p>What's yours: the tutorial had <code>===</code> here, so its
                 activate deleted the cache with the current name, the one
                 install had just filled. Testing offline showed that, and
                 you changed it to <code>!==</code>
-                (<a href="0018-refining-after-testing.html#step-3">lesson 18, step 3</a>).
+                (<a href="0017-testing.html#also-heading">lesson 17, They might also ask</a>).
                 The version number in the name is yours too.</p>
             </div>
           </details>
         </li>
 
-        <li class="step" id="step-4">
-          <p class="say">Fetch comes third, and it runs on every request my pages make. It asks the server first. If the answer comes back OK, with status 200, it saves a copy in the cache.</p>
+        <li class="step" id="step-5">
+          <p class="say">Fetch runs on every request. It asks the server first, so users always get the newest data, and saves each page that loads OK in the cache, like a search for yu.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
-              <aside class="idea">
-                <p class="idea-name">Network first</p>
-                <p>A caching strategy is the rule for when to use the network
-                  and when to use the cache. Yours is called network first:
-                  always ask the server, and keep the cache as the backup.
-                  It's the same rule for every GET request, whether it's a
-                  page, the CSS or a photo.</p>
+              <aside class="idea background">
+                <p class="idea-kind">Recommended background</p>
+                <p class="idea-name">Key-value structure</p>
+                <p>A key-value structure stores values so they can be looked
+                  up by a name. Each item has a key (the name you look up
+                  with) and a value (what you get back). It's like the
+                  contacts on a phone: look up “Mum” (the key) and get her
+                  number (the value). The cache is a key-value structure: the
+                  key is the request, and the cache finds it by its URL. The
+                  value is the saved page.</p>
               </aside>
 
-              <p>The Add me form is different. It sends data to be saved, so
-                the service worker leaves it alone and sends it straight to
-                the server.</p>
-
-              <p>Say you search for <code>yu</code>. The search form is a GET
-                (<a href="0006-search-click-to-screen.html">lesson 6</a>), so
-                the worker handles it:</p>
-
-              <pre><code>event.respondWith(
+              <pre><code>if (event.request.method !== "<mark>GET</mark>") {
+  return;
+}
+event.respondWith(
   <mark>fetch(event.request)</mark>
     .then(function (response) {
       if (response.status === <mark>200</mark>) {
@@ -370,32 +423,47 @@
       return response;
     })</code></pre>
 
-              <p><code>fetch</code> asks the server. If
-                the status is 200, <code>clone</code> makes a second copy of
-                the answer and <code>cache.put</code> saves it, filed under
-                the request's address. The last line gives the page the
-                original. So one copy goes to the page and one to the
-                cache.</p>
+              <ul>
+                <li>The <code>if</code> skips anything that isn't a GET, like
+                  the Add me form, which uses POST. It goes straight to the
+                  server.</li>
+                <li><code>fetch(event.request)</code> asks the server first.
+                  That's called network first
+                  (<a href="0002-why-a-pwa.html#step-3">lesson 2, step 3</a>).
+                  Rankings change, so it fits.</li>
+                <li>200 is the status code that means it worked, so error
+                  pages are never saved.</li>
+                <li><code>response.clone()</code> makes a second one,
+                  because a response can only be read once: one goes in the
+                  cache, and one goes to the browser.</li>
+                <li><code>cache.put</code> saves the page with the request as
+                  the key.</li>
+              </ul>
 
-              <p>Only a 200 is saved, so an error page like a 404 never
-                replaces a good copy. Saving the same address again replaces
-                the old copy, so the cache holds the newest one you've
-                seen.</p>
+              <p>Say you search for yu with China. The cache gets:</p>
 
-              <p>This is how a search gets saved, though it isn't on the
-                install list. The saving is yours: the tutorial's fetch never
-                saved anything.</p>
+              <pre><code>key:    the request for <mark>/?search=yu&amp;country=China</mark>
+value:  the saved page, with the cards for
+        Chen Yu Fei and Shi Yu Qi</code></pre>
+
+              <p>Every search has its own URL, so its own request and its own
+                saved page. Doing the same
+                search again replaces the old saved page with the newest one.
+                The saving is yours: the tutorial's fetch never saved
+                anything. What happens when you're offline is in
+                <a href="#step-6">step 6</a> and
+                <a href="0015-fetch-fails-offline.html">lesson 15</a>.</p>
             </div>
           </details>
         </li>
 
-        <li class="step" id="step-5">
-          <p class="say">If the server can't be reached, because I'm offline, fetch looks in the cache for a saved copy of that request and shows it. If there's no saved copy, it shows my own message saying I'm offline and the page hasn't been visited before, instead of the browser's error page.</p>
+        <li class="step" id="step-6">
+          <p class="say">If the server can't be reached, it shows the saved page instead. If there's no saved page, it shows my own offline message.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
               <p>This is the second half of the same fetch listener. When
-                <code>fetch</code> gets no answer at all, <code>.catch</code>
+                <code>fetch</code> gets no response at all, <code>.catch</code>
                 runs:</p>
 
               <pre><code>.catch(function () {
@@ -410,19 +478,19 @@
   });
 })</code></pre>
 
-              <p><code>caches.match</code> looks for a saved copy of this
-                request. Put steps 4 and 5 together, and a search can end
-                three ways:</p>
+              <p><code>caches.match</code> looks up the request in the cache,
+                and finds it by its URL. Put steps 5 and 6 together, and a
+                search can end three ways:</p>
 
               <div class="outcomes">
                 <div class="outcome">
                   <p class="outcome-name">Online</p>
                   <p class="outcome-url">Search <code>yu</code></p>
                   <dl>
-                    <dt>Network</dt>
+                    <dt>Server</dt>
                     <dd>Works, status 200</dd>
                     <dt>Cache</dt>
-                    <dd>Saves a clone with <code>cache.put</code></dd>
+                    <dd>Saves the page with <code>cache.put</code></dd>
                     <dt>You see</dt>
                     <dd>The newest results</dd>
                   </dl>
@@ -431,10 +499,10 @@
                   <p class="outcome-name">Offline, searched before</p>
                   <p class="outcome-url">Search <code>yu</code> again</p>
                   <dl>
-                    <dt>Network</dt>
-                    <dd>Fails, so <code>.catch</code> runs</dd>
+                    <dt>Server</dt>
+                    <dd>Can't be reached, so <code>.catch</code> runs</dd>
                     <dt>Cache</dt>
-                    <dd><code>caches.match</code> finds the copy</dd>
+                    <dd><code>caches.match</code> finds the saved page</dd>
                     <dt>You see</dt>
                     <dd>The page as it was last time</dd>
                   </dl>
@@ -443,8 +511,8 @@
                   <p class="outcome-name">Offline, never searched</p>
                   <p class="outcome-url">Search <code>xyz</code></p>
                   <dl>
-                    <dt>Network</dt>
-                    <dd>Fails, so <code>.catch</code> runs</dd>
+                    <dt>Server</dt>
+                    <dd>Can't be reached, so <code>.catch</code> runs</dd>
                     <dt>Cache</dt>
                     <dd><code>caches.match</code> finds nothing</dd>
                     <dt>You see</dt>
@@ -453,49 +521,11 @@
                 </div>
               </div>
 
-              <p>The search words are part of the address, so each search is
-                saved as its own entry. A search only opens offline if you
-                did that same search online first. The offline message is
-                yours: with the tutorial's worker, a page with no saved copy
-                just showed the browser's error page.</p>
-            </div>
-          </details>
-        </li>
-
-        <li class="step" id="step-6">
-          <p class="say">Asking the server first is called network first. The tutorial's service worker already worked that way, and I kept it, because rankings change, so anyone online always sees the newest data. What I added is saving a copy of every page that loads, so pages I've visited still open offline.</p>
-          <details class="how">
-            <summary>How it works</summary>
-            <div class="how-body">
-              <p>The other common strategy is the opposite way round:</p>
-
-              <ul>
-                <li>Network first (yours): the newest data when you're
-                  online, the saved copy when you're not.</li>
-                <li>Cache first: the saved copy straight away, and the server
-                  only if nothing is saved. It's faster, but you could keep
-                  seeing old rankings.</li>
-              </ul>
-
-              <p>For a rankings app, being right matters more than being a
-                moment faster, so network first fits.</p>
-
-              <p>Be honest about what's yours. The tutorial's fetch already
-                tried the server first and looked in the cache when that
-                failed. You kept that order and added four things:</p>
-
-              <ul>
-                <li>Saving a copy of every GET that comes back with a 200
-                  (<a href="#step-4">step 4</a>).</li>
-                <li>Leaving anything that isn't a GET alone.</li>
-                <li>The offline message (<a href="#step-5">step 5</a>).</li>
-                <li>A longer install list, and an activate that only deletes
-                  old caches (<a href="#step-2">steps 2</a> and
-                  <a href="#step-3">3</a>).</li>
-              </ul>
-
-              <p>The downside of network first is in "They might also ask"
-                below.</p>
+              <p>A search only opens offline if you did that same search
+                online first. The offline message is yours: with the
+                tutorial's service worker, a page that wasn't saved just
+                showed the browser's error page. There's more on this in
+                <a href="0015-fetch-fails-offline.html">lesson 15</a>.</p>
             </div>
           </details>
         </li>
@@ -508,31 +538,37 @@
       <dl class="also-list">
         <dt>What other caching strategies are there?</dt>
         <dd>
-          <p class="say">The main other one is cache first: use the saved copy straight away, and only ask the server if nothing is saved. It's the fastest but can show old data, so it suits files that never change, like the icons and player photos. Another one shows the saved copy straight away, then gets a fresh copy from the server for next time.</p>
-          <p class="also-link"><a href="#step-6">See step 6</a></p>
+          <p class="say">Mine is network first: ask the server, and keep the cache as the backup. The main other one is cache first: use the saved page straight away, and only ask the server if nothing is saved. It's the fastest but can show old data, so it suits files that never change, like the icons and player photos.</p>
+          <p class="also-link"><a href="#step-5">See step 5</a></p>
         </dd>
 
         <dt>What's the downside of network first?</dt>
         <dd>
-          <p class="say">On a slow or patchy connection you have to wait for the network to fail before you get the saved copy. My <code>fetch</code> has no time limit, so that wait can be long. If I improved it, I'd use cache first for the player photos, because they never change.</p>
-          <p class="also-link"><a href="#step-6">See step 6</a></p>
+          <p class="say">On a slow or patchy connection you have to wait for the server to fail before you get the saved page. My <code>fetch</code> has no time limit, so that wait can be long. If I improved it, I'd use cache first for the player photos, because they never change.</p>
+          <p class="also-link"><a href="#step-5">See step 5</a></p>
         </dd>
 
-        <dt>Why is the service worker served from the root address?</dt>
+        <dt>What is the key for a saved search in the cache?</dt>
+        <dd>
+          <p class="say">The request. The cache finds it by its URL, including the query string, like <code>/?search=yu&amp;<wbr>country=China</code>. The value is the saved page with the two cards. A different search has a different URL, so it's a different request with its own saved page.</p>
+          <p class="also-link"><a href="#step-5">See step 5</a></p>
+        </dd>
+
+        <dt>Why is the service worker served from the root URL?</dt>
         <dd>
           <p class="say">A service worker only controls pages inside the folder its file comes from. That's called its scope. My file lives in <code>static/js</code>, so from there it would control none of my pages. I added a route in <code>main.py</code> that sends it from <code>/serviceworker.js</code>, at the root, so it controls every page.</p>
-          <p class="also-link"><a href="#step-1">See step 1</a>, and <a href="0018-refining-after-testing.html#step-3">lesson 18, step 3</a> for how testing found it</p>
+          <p class="also-link"><a href="#step-1">See step 1</a>, and <a href="0017-testing.html#also-heading">lesson 17, They might also ask</a> for how testing found it</p>
         </dd>
 
         <dt>What do <code>skipWaiting</code> and <code>clients.claim</code> do?</dt>
         <dd>
-          <p class="say">Normally a new version waits until every tab using the old one is closed. <code>skipWaiting</code>, at the end of install, skips that wait. <code>clients.claim</code>, at the end of activate, makes the pages that are already open use the new worker without a reload. Both were in the tutorial's worker, and I kept them.</p>
-          <p class="also-link"><a href="#step-2">See step 2</a> and <a href="#step-3">step 3</a></p>
+          <p class="say">Normally a new version waits until every tab using the old one is closed. <code>skipWaiting</code>, at the end of install, skips that wait. <code>clients.claim</code>, at the end of activate, makes the pages that are already open use the new service worker without a reload. Both were in the tutorial's service worker, and I kept them.</p>
+          <p class="also-link"><a href="#step-3">See step 3</a> and <a href="#step-4">step 4</a></p>
         </dd>
 
         <dt>Why does a service worker need HTTPS?</dt>
         <dd>
-          <p class="say">A service worker can catch and change every request, and it stays installed for later visits. Over plain HTTP, someone on the same Wi-Fi could swap the file as it downloads and plant their own worker, so browsers only allow it on HTTPS. Localhost, like my <code>127.0.0.1</code>, is allowed for testing, so it works on my laptop, but a real website would need HTTPS.</p>
+          <p class="say">A service worker sees every request, and it stays installed for later visits. Over plain HTTP, someone on the same Wi-Fi could swap the file as it downloads and plant their own service worker, so browsers only allow it on HTTPS. Localhost, like my <code>127.0.0.1</code>, is allowed for testing, so it works on my laptop, but a real website would need HTTPS.</p>
           <p class="also-link"><a href="#step-1">See step 1</a>, and <a href="0020-security.html">lesson 20</a> for how HTTPS works</p>
         </dd>
       </dl>
@@ -547,7 +583,7 @@
         <label><input type="radio" name="q1" value="right"> Showing saved pages when there's no internet</label>
         <label><input type="radio" name="q1" value="wrong"> Making every search faster when you're online</label>
         <label><input type="radio" name="q1" value="wrong"> Keeping your favourite players on the server</label>
-        <p class="why">The cache is the backup for when you're offline. Online, the worker still asks the server every time, so the cache doesn't make anything faster. Favourites live in <code>localStorage</code>, not in the cache.</p>
+        <p class="why">The cache is the backup for when you're offline. Online, the service worker still asks the server every time, so the cache doesn't make anything faster. Favourites live in <code>localStorage</code>, not in the cache.</p>
       </fieldset>
 
       <fieldset>
@@ -555,40 +591,48 @@
         <label><input type="radio" name="q2" value="right"> Install, then activate, then fetch</label>
         <label><input type="radio" name="q2" value="wrong"> Install, then fetch, then activate</label>
         <label><input type="radio" name="q2" value="wrong"> Fetch, then install, then activate</label>
-        <p class="why">Install saves the files, activate cleans out the old cache when the new version takes over, and only then does fetch start handling requests. It's also the order they're written in the file.</p>
+        <p class="why">Install saves the files, activate deletes the old cache when the new version takes over, and only then does fetch start handling requests. It's also the order they're written in the file.</p>
       </fieldset>
 
       <fieldset>
         <legend>You change <code>style.css</code> but forget to change <code>CACHE_NAME</code>. You're online. What do you see?</legend>
-        <label><input type="radio" name="q3" value="right"> The new style, because the network comes first</label>
+        <label><input type="radio" name="q3" value="right"> The new style, because the server comes first</label>
         <label><input type="radio" name="q3" value="wrong"> The old style, because the cache never changes</label>
         <label><input type="radio" name="q3" value="wrong"> An error, because the cache and file disagree</label>
-        <p class="why">Network first asks the server every time you're online, so you get the new file, and <code>cache.put</code> replaces the old copy. The version number matters for offline: it makes install save the whole list again, so files you haven't opened since are fresh too.</p>
+        <p class="why">Network first asks the server every time you're online, so you get the new file, and <code>cache.put</code> saves it over the old one. The version number matters for offline: it makes install save the whole list again, so files you haven't opened since are new too.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>In the cache, what is the key for a saved search?</legend>
+        <label><input type="radio" name="q4" value="right"> The request, which the cache finds by its URL</label>
+        <label><input type="radio" name="q4" value="wrong"> The name of the first player in the results</label>
+        <label><input type="radio" name="q4" value="wrong"> The version number written at the end of <code>CACHE_NAME</code></label>
+        <p class="why"><code>cache.put</code> saves each page with the request as the key, and the cache finds it by its URL, like <code>/?search=yu&amp;country=China</code>. The value is the saved page. Every search has its own URL, so its own request and its own saved page.</p>
       </fieldset>
 
       <fieldset>
         <legend>You're offline and search for a name you've never searched before. What do you see?</legend>
-        <label><input type="radio" name="q4" value="right"> The offline message the service worker makes itself</label>
-        <label><input type="radio" name="q4" value="wrong"> The results page from your last search instead</label>
-        <label><input type="radio" name="q4" value="wrong"> The browser's own error page with a dinosaur</label>
-        <p class="why">The search is part of the address, so <code>caches.match</code> finds nothing. Instead of the browser's error page, the worker makes its own answer: "You are offline, and this page has not been visited before..."</p>
+        <label><input type="radio" name="q5" value="right"> The offline message the service worker makes itself</label>
+        <label><input type="radio" name="q5" value="wrong"> The results page from your last search instead</label>
+        <label><input type="radio" name="q5" value="wrong"> The browser's own error page with a dinosaur</label>
+        <p class="why">The search is in the query string, so it's part of the URL, and <code>caches.match</code> finds no saved page for that request. Instead of the browser's error page, the service worker makes its own response: "You are offline, and this page has not been visited before..."</p>
       </fieldset>
 
       <fieldset>
         <p class="from-earlier">From lesson 6</p>
-        <legend>Why does your search end up in the address bar?</legend>
-        <label><input type="radio" name="q5" value="right"> The form uses GET, so values join the URL</label>
-        <label><input type="radio" name="q5" value="wrong"> Flask copies the search text into the address bar</label>
-        <label><input type="radio" name="q5" value="wrong"> The service worker adds it after saving the page</label>
-        <p class="why">With <code>method="get"</code> the browser puts every named box into the query string after the <code>?</code>. That's also why each different search gets its own entry in the cache.</p>
+        <legend>Why does your search end up in the URL?</legend>
+        <label><input type="radio" name="q6" value="right"> The form uses GET, so values join the URL</label>
+        <label><input type="radio" name="q6" value="wrong"> Flask writes the search text into the URL afterwards</label>
+        <label><input type="radio" name="q6" value="wrong"> The service worker adds it after saving the page</label>
+        <p class="why">With <code>method="get"</code> the browser puts every named box into the query string after the <code>?</code>. That's also why each different search gets its own saved page in the cache.</p>
       </fieldset>
 
       <fieldset>
         <p class="from-earlier">From lesson 6</p>
         <legend>Why does the SQL use <code>?</code> placeholders instead of joining the search text in?</legend>
-        <label><input type="radio" name="q6" value="right"> So the user's text can never change the SQL</label>
-        <label><input type="radio" name="q6" value="wrong"> So Flask can fill them in from the form</label>
-        <label><input type="radio" name="q6" value="wrong"> So the search can ignore capital and small letters</label>
+        <label><input type="radio" name="q7" value="right"> So the user's text can never change the SQL</label>
+        <label><input type="radio" name="q7" value="wrong"> So Flask can fill them in from the form</label>
+        <label><input type="radio" name="q7" value="wrong"> So the search can ignore capital and small letters</label>
         <p class="why">SQLite puts the values in as plain data, never as part of the command, so typed text can't change what the query does. That stops SQL injection.</p>
       </fieldset>
 
@@ -600,6 +644,8 @@
       <h2 id="say-heading">Say it out loud</h2>
       <p>Press "Practise: hide the answers" at the top, then say each step
         out loud. Click a blurred line to check it.</p>
+      <p>The answer follows the three events in order, so if you lose your
+        place, think "install, activate, fetch" and carry on from there.</p>
       <p>If they ask you to show it, open <code>static/js/serviceworker.js</code>
         and scroll down through it: <code>CACHE_NAME</code> and the list of
         files at the top, then the <code>install</code>, <code>activate</code>

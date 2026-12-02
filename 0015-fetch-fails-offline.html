@@ -27,7 +27,7 @@
       }
     }
 
-    /* Long addresses in running text may break, so phones never scroll
+    /* Long URLs in running text may break, so phones never scroll
        sideways. */
     p > code,
     li > code {
@@ -42,7 +42,7 @@
       <h1>Fetch fails offline, reconcile when online</h1>
       <p class="question"><span class="question-label">Back-End Functionality &amp; Data Connections</span> What happens if a fetch fails while offline, and how do you reconcile when back online? <span class="question-code">(SE-12-02)</span></p>
       <p class="meta">Lesson 15. About 10 minutes, or 2 if you only read the numbered lines.
-        How the service worker saves things is in
+        How the service worker saves pages is in
         <a href="0012-service-worker-caching.html">lesson 12</a>. This lesson is
         about what the user sees when the net is down, and what happens when it
         comes back.</p>
@@ -50,7 +50,7 @@
 
     <figure class="court">
       <svg viewBox="0 0 640 380" role="img" aria-labelledby="court-title">
-        <title id="court-title">A badminton court seen from above, with the net down. The browser is on the left and the faded server on the right. The service worker's request is stopped at the net (1), so it looks in the cache below it (2), which gives the page a saved copy (3) or the offline message (4). The Add me form is also stopped at the net (5). When the net is back up, a fresh copy comes from the server into the cache (6).</title>
+        <title id="court-title">A badminton court seen from above, with the net down. The browser is on the left and the faded server on the right. The service worker's fetch is stopped at the net (2), so it looks up the request in the cache below it (5), which gives the browser the saved page (6) or the offline message (7). The Add me form is also stopped at the net (8). When the net is back up, the next page comes fresh from the server into the cache (9).</title>
         <defs>
           <marker id="off-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto">
             <path d="M0,0 L10,5 L0,10 z" fill="#ffffff"/>
@@ -93,15 +93,15 @@
         <text x="248" y="143" font-size="24" fill="#0b2545" text-anchor="middle">Service</text>
         <text x="248" y="170" font-size="24" fill="#0b2545" text-anchor="middle">worker</text>
 
-        <!-- 5: Add me goes straight past the worker and stops at the net -->
+        <!-- 8: Add me goes straight past the service worker and stops at the net -->
         <path d="M95 106V92H304" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
         <text x="186" y="82" font-size="24" fill="#ffffff">Add me</text>
         <path d="M312 80L336 104M336 80L312 104" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
 
-        <!-- 1: the worker's fetch stops at the net -->
+        <!-- 2: the service worker's fetch stops at the net -->
         <path d="M312 136L336 160M336 136L312 160" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
 
-        <!-- Down to the cache -->
+        <!-- 5: down to the cache -->
         <line x1="248" y1="188" x2="248" y2="214" stroke="#ffffff" stroke-width="4" stroke-dasharray="6 6" marker-end="url(#off-head)"/>
 
         <!-- Cache -->
@@ -109,18 +109,18 @@
         <ellipse class="solid" cx="248" cy="232" rx="46" ry="12" stroke="#ffffff" stroke-width="3"/>
         <text x="248" y="276" font-size="24" fill="#ffffff" text-anchor="middle">Cache</text>
 
-        <!-- 2 and 3: back to the page -->
+        <!-- 6 and 7: back to the page -->
         <path d="M196 256H95V208" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" marker-end="url(#off-head)"/>
         <g font-size="24" fill="#ffffff">
-          <text x="76" y="318">Saved copy</text>
+          <text x="76" y="318">Saved page</text>
           <text x="76" y="350">or offline message</text>
         </g>
 
-        <!-- 6: back online, a fresh copy comes over the net into the cache -->
+        <!-- 9: back online, a fresh page comes over the net into the cache -->
         <path d="M532 206C532 262 420 262 302 258" fill="none" stroke="#ffffff" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round" marker-end="url(#off-head)"/>
         <g font-size="24" fill="#ffffff" text-anchor="end">
           <text x="600" y="318">Back online:</text>
-          <text x="600" y="350">fresh copy</text>
+          <text x="600" y="350">fresh page</text>
         </g>
 
         <!-- Step markers -->
@@ -133,15 +133,15 @@
           <circle cx="430" cy="252" r="17"/>
         </g>
         <g fill="#0b2545" font-size="22" text-anchor="middle">
-          <text x="370" y="156">1</text>
-          <text x="222" y="209">2</text>
-          <text x="52" y="318">3</text>
-          <text x="52" y="350">4</text>
-          <text x="370" y="100">5</text>
-          <text x="430" y="260">6</text>
+          <text x="370" y="156">2</text>
+          <text x="222" y="209">5</text>
+          <text x="52" y="318">6</text>
+          <text x="52" y="350">7</text>
+          <text x="370" y="100">8</text>
+          <text x="430" y="260">9</text>
         </g>
       </svg>
-      <figcaption>The net is down. The worker's fetch can't get over it (1), so it looks in the cache (2). The page gets a saved copy (3) or the offline message (4). Add me can't get over either (5). When the net is back, the next request brings a fresh copy (6).</figcaption>
+      <figcaption>The net is down. The service worker's fetch can't get over it (2), so it looks up the request in the cache (5). The browser gets the saved page (6) or the offline message (7). Add me can't get over either (8). When the net is back, the next page comes fresh from the server into the cache (9).</figcaption>
     </figure>
 
     <div class="toolbar">
@@ -151,121 +151,234 @@
 
     <section aria-labelledby="short-heading">
       <h2 id="short-heading">Short answer</h2>
-      <div class="short-answer">
-        <p class="short-answer-label">About 30 seconds</p>
-        <p class="say">My service worker always tries the server first, and offline that fails. Then it looks for a saved copy of that exact request. If there is one, the user sees it, as it was last time they were online. If not, they get my own message saying they're offline and the page hasn't been visited before. Nothing typed offline is kept for later, so a new search or the Add me form just fails. That means there's nothing to reconcile: back online, the next page comes fresh from the server and replaces the old copy.</p>
-      </div>
+      <details class="short-answer">
+        <summary class="short-answer-label">About a minute</summary>
+        <p class="say">Fetch is how the service worker sends the browser's GET request to the server. The service worker always tries fetch first, but that fails when offline.</p>
+        <p class="say">The cache is a key-value structure: the key is the request, and the value is the saved page. Every successful fetch saves the page in the cache, with its request as the key. So when a fetch fails, the service worker looks up the request in the cache. If it finds it, it shows the saved page. Otherwise, it displays "You are offline, and this page has not been visited before, so it is not saved on this device."</p>
+        <p class="say">Nothing typed offline is kept for later, so a new search or the Add me form just fails. That means there's nothing to reconcile: when I'm back online, fetch works again, the next page comes fresh from the server, and it replaces the saved page in the cache.</p>
+      </details>
     </section>
 
     <section aria-labelledby="answer-heading">
       <h2 id="answer-heading">Full answer</h2>
       <ol class="steps">
         <li class="step" id="step-1">
-          <p class="say">My service worker always tries to fetch from the server first, even offline. With no connection that fetch fails, so the worker's backup plan in <code>.catch</code> runs instead.</p>
+          <p class="say">Fetch is how the service worker sends the browser's GET request to the server.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
-              <p>The page itself has no offline code at all. Your
-                <code>app.js</code> only registers the worker, so all the
-                offline handling happens in <code>serviceworker.js</code>. Its
-                fetch handler has two paths:</p>
-
-              <pre><code>event.respondWith(
-  <mark>fetch(event.request)</mark>
-    // the server answered:
-    .then(function (response) { ... })
-    // no answer at all:
-    .<mark>catch</mark>(function () { ... })
-);</code></pre>
-
               <aside class="idea">
-                <p class="idea-name">When does fetch fail?</p>
-                <p>Only when no answer comes back at all: you're offline, or
-                  the server isn't running. A 404 or a 500 error is still an
-                  answer from the server, so <code>.then</code> runs for
-                  those, not <code>.catch</code>.</p>
+                <p class="idea-name">fetch</p>
+                <p>A JavaScript function that sends a request to a server and
+                  waits for the response to come back.</p>
               </aside>
 
-              <p>So stopping Flask has the same effect as going offline: the
-                worker can't reach it, and <code>.catch</code> runs. This
-                happens for every GET request, not just pages: the CSS,
-                scripts and photos too. Most of those were saved at install, so
-                a saved page still looks complete.</p>
+              <p>The page itself has no offline code at all. Your
+                <code>app.js</code> only registers the service worker, so
+                everything in this lesson happens in the fetch listener in
+                <code>serviceworker.js</code>. It runs for every request a page
+                makes:</p>
 
+              <pre><code>self.addEventListener("fetch", function (event) {
+  if (event.request.method !== "<mark>GET</mark>") {
+    return;
+  }
+  event.respondWith(
+    <mark>fetch(event.request)</mark>
+      .then(function (response) { ... })   // step 4
+      .catch(function () { ... })          // step 5
+  );
+});</code></pre>
+
+              <ul>
+                <li>The <code>if</code> skips anything that isn't a GET. The
+                  Add me form uses POST, so it never reaches
+                  <code>fetch</code> (<a href="#step-8">step 8</a>).</li>
+                <li><code>fetch(event.request)</code> sends the browser's GET
+                  request on to the server, unchanged.</li>
+                <li><code>event.respondWith</code> hands the browser whatever
+                  comes back, from the server or from the cache.</li>
+              </ul>
+
+              <p>You first met this listener in
+                <a href="0006-search-click-to-screen.html#step-3">lesson 6, step 3</a>.</p>
             </div>
           </details>
         </li>
 
         <li class="step" id="step-2">
-          <p class="say">Then it tries to read a saved copy from the cache, using the request as the key. So it only finds one if the address is exactly the same as when the page was saved, including what was searched for.</p>
+          <p class="say">The service worker always tries fetch first, but that fails when offline.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
-              <pre><code>.catch(function () {
-  return <mark>caches.match(event.request)</mark>.then(function (cached) { ... });
-})</code></pre>
+              <p>Trying the server first is called network first
+                (<a href="0012-service-worker-caching.html#step-5">lesson 12, step 5</a>).
+                Online, the user always gets the newest rankings. Offline, no
+                response comes back, so <code>fetch</code> fails, and the
+                <code>.catch</code> part runs instead of <code>.then</code>.</p>
 
               <aside class="idea">
-                <p class="idea-name">Key</p>
-                <p>The label a saved thing is filed under, so it can be found
-                  again. My cache files each page under its full address, like
-                  a dictionary files each meaning under its word.</p>
+                <p class="idea-name">When does fetch fail?</p>
+                <p>Only when no response comes back at all: you're offline, or
+                  the server isn't running. A 404 or a 500 error is still a
+                  response from the server, so <code>.then</code> runs for
+                  those, not <code>.catch</code>.</p>
               </aside>
 
-              <p>A search for <code>yu</code> is saved under:</p>
-
-              <pre><code>/?search=<mark>yu</mark>&amp;country=&amp;event=&amp;sort=</code></pre>
-
-              <p>Searching <code>yu</code> again with the form builds exactly
-                this address, so it's found. Typing <code>/?search=yu</code>
-                by hand isn't, because it's missing
-                <code>&amp;country=&amp;event=&amp;sort=</code>, so to the
-                cache it's a different key. I checked both in the
-                browser.</p>
+              <p>So stopping Flask has the same effect as going offline: the
+                service worker can't reach it, and <code>.catch</code> runs.
+                This happens for every GET request, not just pages: the CSS,
+                scripts and photos too. Those were all saved when the service
+                worker installed, so a saved page still looks complete.</p>
             </div>
           </details>
         </li>
 
         <li class="step" id="step-3">
-          <p class="say">If it finds a saved copy, the user sees that, exactly as it was last time they were online. The home page, Add me and About were saved when the service worker installed, so they always open offline.</p>
+          <p class="say">The cache is a key-value structure: the key is the request, and the value is the saved page.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
-              <p>The three pages on the install list, <code>/</code>,
-                <code>/add.html</code> and <code>/about.html</code>, are always
-                in the cache. Any other page, like a search, is only there if
-                it was opened online first.</p>
-
-              <p>I tried it in a real browser: search <code>yu</code> online,
-                go offline and reload. The page still shows
-                <code>2 player(s) found</code>, and Flask's log shows no
-                request, so it came from the cache.</p>
-
-              <aside class="idea">
-                <p class="idea-name">Stale data</p>
-                <p>Data that might be out of date. The saved copy is from the
-                  last time you were online, so if the rankings changed since,
-                  you'd see the old ones. Nothing on the page tells you it's a
-                  saved copy.</p>
+              <aside class="idea background">
+                <p class="idea-kind">Recommended background</p>
+                <p class="idea-name">Key-value structure</p>
+                <p>A key-value structure stores values so they can be looked
+                  up by a name. Each item has a key (the name you look up
+                  with) and a value (what you get back). It's like the
+                  contacts on a phone: look up "Mum" (the key) and get her
+                  number (the value). The cache is a key-value structure: the
+                  key is the request, and the cache finds it by its URL. The
+                  value is the saved page.</p>
               </aside>
 
-              <p>To show it in the viva: search <code>yu</code>, then in
-                DevTools open the Network tab and tick Offline, then reload
-                without changing the address. The proof is that the page still
-                loads with no network. (Don't rely on the Size column saying
-                "(ServiceWorker)": it says that online too, because every
-                request goes through the worker.)</p>
+              <p>Say I searched yu with China while online. This is the item
+                it left in my cache:</p>
+
+              <pre><code>key:    the request for /?search=yu&amp;country=China
+value:  the saved page, with the cards for
+        Chen Yu Fei and Shi Yu Qi</code></pre>
+
+              <p>The query string is part of the URL, so every search has its
+                own request and its own saved page: yu with China is saved
+                apart from yu with all countries. A search I never did online
+                has nothing in the cache, so it has no saved page.</p>
+
+              <p>The real URL from the form also ends with
+                <code>&amp;event=&amp;sort=</code>, sent empty. The form adds
+                them every time, so the same search always builds the same
+                URL, and the cache finds the same saved page. Flask reads the
+                query string into the <code>request.args</code> dictionary
+                (<a href="0006-search-click-to-screen.html#step-5">lesson 6, step 5</a>).</p>
             </div>
           </details>
         </li>
 
         <li class="step" id="step-4">
-          <p class="say">If there's no saved copy, the user gets my own message: "You are offline, and this page has not been visited before, so it is not saved on this device." That's clearer than the browser's own error page, because it says why.</p>
+          <p class="say">Every successful fetch saves the page in the cache, with its request as the key.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
-              <p>When <code>caches.match</code> finds nothing, the worker
-                makes its own response:</p>
+              <p>This is the <code>.then</code> part. It runs when the
+                server's response arrives:</p>
+
+              <pre><code>.then(function (response) {
+  if (response.status === <mark>200</mark>) {
+    const copy = response.clone();
+    caches.open(CACHE_NAME).then(function (cache) {
+      <mark>cache.put(event.request, copy)</mark>;
+    });
+  }
+  return response;
+})</code></pre>
+
+              <ul>
+                <li>Successful means status 200, so error pages are never
+                  saved.</li>
+                <li><code>cache.put</code> saves the page with the request as
+                  the key.</li>
+                <li>If that request already has a saved page,
+                  <code>cache.put</code> replaces it. So the cache only keeps
+                  the newest one (<a href="#step-9">step 9</a>).</li>
+              </ul>
+
+              <p>Three pages don't wait for a visit: <code>/</code>,
+                <code>/add.html</code> and <code>/about.html</code> are saved
+                when the service worker installs, so they always open
+                offline. More on saving in
+                <a href="0012-service-worker-caching.html#step-3">lesson 12, step 3</a>.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-5">
+          <p class="say">So when a fetch fails, the service worker looks up the request in the cache.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <p>This is the <code>.catch</code> part, the backup plan for
+                when <code>fetch</code> fails:</p>
+
+              <pre><code>.catch(function () {
+  return <mark>caches.match(event.request)</mark>.then(function (cached) {
+    ...   // steps 6 and 7
+  });
+})</code></pre>
+
+              <p><code>caches.match</code> is given the whole request, which
+                is the key, and it finds the saved page by the request's URL.
+                <code>cached</code> is the saved page, or nothing if that
+                request isn't in the cache.</p>
+
+              <p>If I search yu with China again offline, the form builds the
+                same URL as before, so <code>caches.match</code> finds the
+                saved page. If I search <code>xyz</code>, which I never did
+                online, it finds nothing.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-6">
+          <p class="say">If it finds it, it shows the saved page.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <pre><code>if (<mark>cached</mark>) {
+  return cached;
+}</code></pre>
+
+              <p>My testing log has this (M7-4): visit
+                <code>/?search=yu</code>, go offline and reload. The page still
+                showed both cards, with their photos and the CSS, all from the
+                cache.</p>
+
+              <aside class="idea">
+                <p class="idea-name">Stale data</p>
+                <p>Data that might be out of date. The saved page is from the
+                  last time you were online, so if the rankings changed since,
+                  you'd see the old ones. Nothing on the page tells you it's a
+                  saved page.</p>
+              </aside>
+
+              <p>A banner saying "You're offline, showing saved data" would
+                fix that. It isn't in my app yet. The browser fires
+                <code>offline</code> and <code>online</code> events, so
+                <code>app.js</code> could show and hide it.</p>
+
+              <p>To show it in the viva: search <code>yu</code>, then in
+                DevTools open the Network tab and tick Offline, then reload
+                without changing the URL. The proof is that the page still
+                loads with no network.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-7">
+          <p class="say">Otherwise, it displays "You are offline, and this page has not been visited before, so it is not saved on this device."</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <p>When <code>caches.match</code> finds nothing, the service
+                worker makes its own response:</p>
 
               <pre><code>return new Response(
   "You are offline, and this page has not been visited before, so it is not saved on this device.",
@@ -280,137 +393,90 @@
                   page: no menu, no CSS, no links.</p>
               </aside>
 
-              <p>Status 503 means "service unavailable": the page couldn't be
-                got right now. There's no menu on it, so the user just presses
-                Back.</p>
+              <p>Status 503 means "service unavailable": the page can't be
+                got right now. My message is clearer than the browser's own
+                error page, because it says why. There's no menu on it, so the
+                user just presses Back.</p>
 
               <p>The BWF profile links on the cards go to another website. My
-                worker only looks after my own site, so offline those show the
-                browser's own error page.</p>
+                service worker only looks after my own site, so offline those
+                show the browser's own error page.</p>
             </div>
           </details>
         </li>
 
-        <li class="step" id="step-5">
-          <p class="say">Nothing the user types offline is stored for later. A new search just gets the offline message, and the Add me form fails, so they have to fill it in again once they're online.</p>
+        <li class="step" id="step-8">
+          <p class="say">Nothing typed offline is kept for later, so a new search or the Add me form just fails.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
-              <p>A new search is a GET, so it goes through steps 1 to 4 and
+              <p>A new search is a GET, so it goes through steps 2 to 7 and
                 gets the offline message. Nothing remembers it, and it isn't
                 run again when the internet comes back.</p>
 
-              <p>Add me is a POST, and the first thing the fetch handler does
-                is skip anything that isn't a GET:</p>
-
-              <pre><code>if (event.request.method !== <mark>"GET"</mark>) {
-  return;
-}</code></pre>
-
-              <p>So the browser sends the POST to the network itself, and
-                offline that fails. In my test, pressing Join offline showed
-                Chrome's dinosaur page, not my message. No row is added to
-                <code>contact_list</code>, and the name and email aren't kept
-                anywhere.</p>
+              <p>Add me is a POST, so the <code>if</code> from
+                <a href="#step-1">step 1</a> skips it. The browser sends the
+                POST to the network itself, and offline that fails, with the
+                browser's own error page, not my message. My testing log
+                (M7-7) shows no row was added to <code>contact_list</code>.
+                The name and email aren't kept anywhere.</p>
 
               <aside class="idea">
                 <p class="idea-name">Why not cache the POST?</p>
-                <p>A GET asks for a page, so an old copy is a fair answer. A
-                  POST asks the server to do something: save this email.
-                  Showing an old "Thanks, you've been added" would be a
+                <p>A GET asks for a page, so an old saved page is a fair
+                  answer. A POST asks the server to do something: save this
+                  email. Showing an old "Thanks, you've been added" would be a
                   lie.</p>
               </aside>
 
-              <p>Favourites are different: starring a player only saves its
-                id on the device and never talks to the server, so it works
-                offline too
-                (<a href="0006-search-click-to-screen.html#step-7">lesson 6, step 7</a>).</p>
+              <aside class="idea">
+                <p class="idea-name">Background Sync</p>
+                <p>What I'd add next. It's a browser feature that lets a
+                  service worker put off a job until there's a connection.
+                  A failed Add me form would be saved on the device, and the
+                  service worker would send it by itself when the internet
+                  comes back. Chrome and Edge have it, but Safari and Firefox
+                  don't. None of this is in my app yet.</p>
+              </aside>
             </div>
           </details>
         </li>
 
-        <li class="step" id="step-6">
-          <p class="say">So back online there's nothing to reconcile, because nothing was changed or stored offline. The next page the user opens comes fresh from the server, and the service worker saves it over the old copy.</p>
+        <li class="step" id="step-9">
+          <p class="say">That means there's nothing to reconcile: when I'm back online, fetch works again, the next page comes fresh from the server, and it replaces the saved page in the cache.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
               <aside class="idea">
                 <p class="idea-name">Syncing, or reconciling</p>
-                <p>Making two copies of data match again after they've been
-                  apart, like the copy on your phone and the copy on the
+                <p>Making two sets of data match again after they've been
+                  apart, like the data on your phone and the data on the
                   server.</p>
               </aside>
 
               <p>There's no code that notices the connection coming back:
                 nothing listens for it, and the page doesn't refresh by
                 itself. The user clicks or reloads, and network first does the
-                rest. In my test I went back online and reloaded the
-                <code>yu</code> search, and Flask's log showed the request
-                arrive:</p>
+                rest. Flask's log shows the request arrive:</p>
 
-              <pre><code>"GET /?search=yu&amp;country=&amp;event=&amp;sort= HTTP/1.1" <mark>200</mark></code></pre>
+              <pre><code>"GET /?search=yu&amp;country=China&amp;event=&amp;sort= HTTP/1.1" <mark>200</mark></code></pre>
 
-              <p>That 200 means the worker saved a new copy over the old one
-                (<a href="0012-service-worker-caching.html#step-4">lesson 12, step 4</a>).
-                Pages they don't open again keep their old copy until they
-                do.</p>
+              <p>That 200 means <code>cache.put</code> replaced the old saved
+                page (<a href="#step-4">step 4</a>). Pages the user doesn't
+                open again keep their old saved page until they do.</p>
 
               <p>Why nothing needs merging, one kind of data at a time:</p>
               <ul>
-                <li>Player data: users only read it, so the server's copy is
+                <li>Player data: users only read it, so the server's data is
                   always the right one.</li>
-                <li>Add me: offline it fails completely (step 5), so there's
-                  nothing waiting to be sent.</li>
-                <li>Favourites: they only ever live in the browser, so there's
-                  no server copy to match.</li>
+                <li>Add me: offline it fails completely
+                  (<a href="#step-8">step 8</a>), so there's nothing waiting
+                  to be sent.</li>
+                <li>Favourites: starring a player only saves its id in the
+                  browser and never talks to the server
+                  (<a href="0006-search-click-to-screen.html#ask-favourites">lesson 6, They might also ask</a>),
+                  so there's nothing on the server to match.</li>
               </ul>
-
-              <p>Also, when the user next opens a page online, the browser
-                checks whether <code>serviceworker.js</code> has changed. If I
-                changed <code>CACHE_NAME</code>, the new version installs and
-                saves fresh copies of all the main files.</p>
-            </div>
-          </details>
-        </li>
-
-        <li class="step" id="step-7">
-          <p class="say">Next I'd add Background Sync. If Add me fails offline, the form would be saved on the device, and the browser would send it by itself when the internet comes back. I'd also add a banner saying "You're offline, showing saved data".</p>
-          <details class="how">
-            <summary>How it works</summary>
-            <div class="how-body">
-              <p>None of this is in my app yet. It's what I'd build, in three
-                parts:</p>
-
-              <p>First, catch the Add me form in JavaScript. If sending fails,
-                save the name and email on the device in IndexedDB (a bigger
-                browser store than <code>localStorage</code>, which a service
-                worker can also use). Then ask the browser for a sync:</p>
-
-              <pre><code>registration.sync.register("<mark>send-signups</mark>");</code></pre>
-
-              <p>Last, the service worker listens for the <code>sync</code>
-                event. The browser fires it once the connection is back, even
-                if the tab is closed, and the worker sends the saved
-                signups:</p>
-
-              <pre><code>self.addEventListener("<mark>sync</mark>", function (event) {
-  event.waitUntil(sendSavedSignups());
-});</code></pre>
-
-              <aside class="idea">
-                <p class="idea-name">Background Sync</p>
-                <p>A browser feature that lets a service worker put off a job
-                  until there's a connection. Not every browser has it: Chrome
-                  and Edge do, but Safari and Firefox don't, so the form would
-                  still need a "try again" message for them.</p>
-              </aside>
-
-              <p>If a signup got sent twice, the <code>UNIQUE</code> rule on
-                <code>email</code> would stop a repeat row
-                (<a href="0009-data-schema.html#step-6">lesson 9, step 6</a>).
-                For the banner, the browser fires <code>offline</code> and
-                <code>online</code> events on <code>window</code>, so
-                <code>app.js</code> could show and hide it.</p>
             </div>
           </details>
         </li>
@@ -423,20 +489,26 @@
       <dl class="also-list">
         <dt>What if users could edit data offline?</dt>
         <dd>
-          <p class="say">Then the phone's copy and the server's copy could clash. I'd store the edits on the device, send them when it's back online, and decide which one wins, for example the newest change by its timestamp, or ask the user.</p>
-          <p class="also-link"><a href="#step-6">See step 6</a> and <a href="#step-7">step 7</a></p>
+          <p class="say">Then the phone's data and the server's data could clash. I'd store the edits on the device, send them when it's back online, and decide which one wins, for example the newest change by its timestamp, or ask the user.</p>
+          <p class="also-link"><a href="#step-9">See step 9</a> and <a href="#step-8">step 8</a></p>
         </dd>
 
         <dt>How does the user know they're seeing old data?</dt>
         <dd>
           <p class="say">Right now they don't. A saved page looks exactly like a fresh one, and only pages that aren't saved show my message. A banner saying "You're offline, showing saved data" would fix that.</p>
-          <p class="also-link"><a href="#step-3">See step 3</a> and <a href="#step-7">step 7</a></p>
+          <p class="also-link"><a href="#step-6">See step 6</a></p>
         </dd>
 
         <dt>What happens if your internet works but the server is down?</dt>
         <dd>
-          <p class="say">The same as being offline. <code>fetch</code> can't reach the server, so <code>.catch</code> runs, and the user gets the saved copy or my 503 message.</p>
-          <p class="also-link"><a href="#step-1">See step 1</a></p>
+          <p class="say">The same as being offline. <code>fetch</code> can't reach the server, so <code>.catch</code> runs, and the user gets the saved page or my 503 message.</p>
+          <p class="also-link"><a href="#step-2">See step 2</a></p>
+        </dd>
+
+        <dt>What would you add?</dt>
+        <dd>
+          <p class="say">I'd make the service worker handle Add me too. If it fails offline, the sign-up would be saved on the device, and the service worker would send it by itself when the internet comes back. I'd also add a banner saying "You're offline, showing saved data".</p>
+          <p class="also-link"><a href="#step-8">See step 8</a> and <a href="#step-6">step 6</a></p>
         </dd>
       </dl>
     </section>
@@ -446,52 +518,60 @@
       <p>One go at each. Your answer is marked straight away.</p>
 
       <fieldset>
-        <legend>You searched <code>yu</code> yesterday online. Today you're offline and search <code>yu</code> with the form. What do you see?</legend>
+        <legend>You searched yu with China yesterday online. Today you're offline and do the same search with the form. What do you see?</legend>
         <label><input type="radio" name="q1" value="right"> The saved results from your last yu search</label>
         <label><input type="radio" name="q1" value="wrong"> The offline message, because searches are never saved</label>
-        <label><input type="radio" name="q1" value="wrong"> The browser's dinosaur page, because the network failed</label>
-        <p class="why">The form builds the same full address as yesterday, <code>/?search=yu&amp;country=&amp;event=&amp;sort=</code>, so <code>caches.match</code> finds the copy saved then.</p>
+        <label><input type="radio" name="q1" value="wrong"> The browser's error page, because the network failed</label>
+        <p class="why">The form builds the same URL as yesterday, so <code>caches.match</code> finds the saved page for that request.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>In your cache, what is the key for a saved page?</legend>
+        <label><input type="radio" name="q2" value="right"> The request, found by its URL</label>
+        <label><input type="radio" name="q2" value="wrong"> The page title in the tab</label>
+        <label><input type="radio" name="q2" value="wrong"> The time the page was saved</label>
+        <p class="why"><code>cache.put</code> saves each page with its request as the key, and the cache finds it by its URL. The query string is part of the URL, so every search has its own request and its own saved page.</p>
       </fieldset>
 
       <fieldset>
         <legend>You fill in Add me offline and press Join. What happens to your email?</legend>
-        <label><input type="radio" name="q2" value="right"> Nothing is saved, so you send it again later</label>
-        <label><input type="radio" name="q2" value="wrong"> The service worker keeps it and sends it later</label>
-        <label><input type="radio" name="q2" value="wrong"> The cache stores it until the server is back</label>
-        <p class="why">The worker skips anything that isn't GET, so the browser sends the POST itself and it fails. There's no Background Sync yet, so nothing is kept.</p>
+        <label><input type="radio" name="q3" value="right"> Nothing is saved, so you send it again later</label>
+        <label><input type="radio" name="q3" value="wrong"> The service worker keeps it and sends it later</label>
+        <label><input type="radio" name="q3" value="wrong"> The cache stores it until the server is back</label>
+        <p class="why">The service worker skips anything that isn't GET, so the browser sends the POST itself and it fails. Nothing keeps it to send later, so it's lost.</p>
       </fieldset>
 
       <fieldset>
         <legend>Why does nothing need merging when you come back online?</legend>
-        <label><input type="radio" name="q3" value="right"> Users can't change server data while offline</label>
-        <label><input type="radio" name="q3" value="wrong"> The service worker merges changes by itself</label>
-        <label><input type="radio" name="q3" value="wrong"> Favourites are sent to the server later</label>
-        <p class="why">Player data is read only, Add me fails offline, and favourites only live in the browser. So the server's copy is always right, and the next request just brings it back.</p>
+        <label><input type="radio" name="q4" value="right"> Users can't change server data while offline</label>
+        <label><input type="radio" name="q4" value="wrong"> The service worker merges changes by itself</label>
+        <label><input type="radio" name="q4" value="wrong"> Favourites are sent to the server later</label>
+        <p class="why">Player data is read only, Add me fails offline, and favourites only live in the browser. So the server's data is always right, and the next request just brings it back.</p>
       </fieldset>
 
       <fieldset>
         <legend>When does <code>fetch</code> fail, so that <code>.catch</code> runs?</legend>
-        <label><input type="radio" name="q4" value="right"> The server can't be reached at all</label>
-        <label><input type="radio" name="q4" value="wrong"> The server answers with a 404 page</label>
-        <label><input type="radio" name="q4" value="wrong"> The server answers with an error 500</label>
-        <p class="why">A 404 or a 500 is still an answer, so <code>.then</code> runs (and the worker doesn't save it, because it isn't a 200). Only no answer at all, like being offline, makes <code>fetch</code> fail.</p>
+        <label><input type="radio" name="q5" value="right"> The server can't be reached at all</label>
+        <label><input type="radio" name="q5" value="wrong"> The server answers with a 404 page</label>
+        <label><input type="radio" name="q5" value="wrong"> The server answers with an error 500</label>
+        <p class="why">A 404 or a 500 is still a response, so <code>.then</code> runs (and the service worker doesn't save it, because it isn't a 200). Only no response at all, like being offline, makes <code>fetch</code> fail.</p>
       </fieldset>
 
       <fieldset>
         <p class="from-earlier">From lesson 12</p>
         <legend>Why did you keep network first instead of cache first?</legend>
-        <label><input type="radio" name="q5" value="right"> Rankings change, so online users see new data</label>
-        <label><input type="radio" name="q5" value="wrong"> Network first uses less storage on the phone</label>
-        <label><input type="radio" name="q5" value="wrong"> Cache first can't work with any Flask pages</label>
+        <label><input type="radio" name="q6" value="right"> Rankings change, so online users see new data</label>
+        <label><input type="radio" name="q6" value="wrong"> Network first uses less storage on the phone</label>
+        <label><input type="radio" name="q6" value="wrong"> Cache first can't work with any Flask pages</label>
         <p class="why">Network first asks the server every time you're online, so you always get the newest rankings, and the cache is only the backup for when the net is down.</p>
       </fieldset>
 
       <fieldset>
         <p class="from-earlier">From lesson 9</p>
         <legend>What does <code>favourites.js</code> save when you star a player?</legend>
-        <label><input type="radio" name="q6" value="right"> The player's player_id, the primary key</label>
-        <label><input type="radio" name="q6" value="wrong"> The player's name, from the card</label>
-        <label><input type="radio" name="q6" value="wrong"> The whole card as HTML text</label>
+        <label><input type="radio" name="q7" value="right"> The player's player_id, the primary key</label>
+        <label><input type="radio" name="q7" value="wrong"> The player's name, from the card</label>
+        <label><input type="radio" name="q7" value="wrong"> The whole card as HTML text</label>
         <p class="why">Each star button carries <code>data-player-id</code>, the player's primary key. A number never changes and no two players share it, unlike a name.</p>
       </fieldset>
 
@@ -503,9 +583,12 @@
       <h2 id="say-heading">Say it out loud</h2>
       <p>Press "Practise: hide the answers" at the top, then say each step
         out loud. Click a blurred line to check it.</p>
+      <p>Step 3 holds the rest together: once you can say "the key is the
+        request, and the value is the saved page", steps 4 to 7 follow from
+        it.</p>
       <p>If they ask you to show it: search <code>yu</code> with the form, then
         in DevTools open the Network tab, tick Offline and reload the same
-        address (it still loads). Then search <code>xyz</code> (you get the
+        URL (it still loads). Then search <code>xyz</code> (you get the
         offline message). Untick Offline afterwards.</p>
       <label class="check">
         <input type="checkbox" data-done-lesson="0015">

@@ -229,6 +229,13 @@ mark {
   color: #e9f7f1;
 }
 
+/* Code in the caption sits on the green court, so it needs a see-through
+   background and white text to stay readable. */
+.court figcaption code {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
 @media (prefers-color-scheme: dark) {
   .court {
     background: #0f4d3b;
@@ -433,6 +440,21 @@ mark {
   gap: 0.45rem;
 }
 
+/* Background idea: a general concept worth knowing beyond this lesson
+   (e.g. key-value structures). Green instead of yellow, with a small
+   label above the name. */
+.idea.background {
+  background: var(--court-tint);
+  border-left-color: var(--court);
+}
+
+.idea-kind {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--court-strong);
+  margin-bottom: 0.15rem;
+}
+
 /* A tiny shuttlecock marks every new idea. It is a data URI because mask
    images from separate files are blocked when the page is opened from
    disk (file://). */
@@ -479,6 +501,23 @@ mark {
 
 .short-answer .say {
   margin: 0;
+}
+
+/* The short answer is a fold, closed by default: the steps below already
+   hold the same lines, so it's there for a run-through in one go. */
+.short-answer > summary {
+  cursor: pointer;
+  width: fit-content;
+}
+
+.short-answer:not([open]) > summary {
+  margin-bottom: 0;
+}
+
+.short-answer > summary:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: var(--radius-small);
 }
 
 /* A step reached from a "See step N" link gets a gold tint, so you can

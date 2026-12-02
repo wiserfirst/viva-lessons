@@ -147,14 +147,14 @@
 
     <section aria-labelledby="short-heading">
       <h2 id="short-heading">Short answer</h2>
-      <div class="short-answer">
-        <p class="short-answer-label">What someone types, about 30 seconds</p>
+      <details class="short-answer">
+        <summary class="short-answer-label">What someone types, about 30 seconds</summary>
         <p class="say">When someone joins on Add me, my server checks the input itself: the name can't be empty or over 50 characters, and the email has to match a pattern. The browser checks too, but anyone can switch that off. Then the values go into the database through placeholders, which stops SQL injection. When a page shows something a user typed, Jinja escapes it, which stops XSS. As a second layer, my Content Security Policy only runs script files from my own site.</p>
-      </div>
-      <div class="short-answer">
-        <p class="short-answer-label">Running it as a real website, about 30 seconds</p>
+      </details>
+      <details class="short-answer">
+        <summary class="short-answer-label">Running it as a real website, about 30 seconds</summary>
         <p class="say">A real website would need HTTPS. Asymmetric encryption is used just to share a secret key, then faster symmetric encryption takes over, and a certificate proves the server really is that site. My app has no logins because everything is public, but an owner login would store the password salted and hashed. Its cookie would need flags so it only goes over HTTPS and JavaScript can't read it. And I'd turn debug mode off, because it shows my code on error pages.</p>
-      </div>
+      </details>
     </section>
 
     <section aria-labelledby="answer-heading">
@@ -491,7 +491,7 @@ scrypt:32768:8:1$<mark>PXIjvqeytmkRjPzD</mark>$a9976571068c26f4...</code></pre>
                 <code>Set-Cookie</code> line, and in DevTools, Application,
                 Cookies is empty for <code>127.0.0.1:5001</code>. Favourites
                 use localStorage instead (see
-                <a href="0006-search-click-to-screen.html#step-7">lesson 6, step 7</a>),
+                <a href="0006-search-click-to-screen.html#ask-favourites">lesson 6, They might also ask</a>),
                 which stays in the browser and is never sent to the
                 server.</p>
 

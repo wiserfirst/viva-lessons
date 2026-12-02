@@ -46,14 +46,19 @@ Every lesson page has the same parts, in this order:
   the left, the server on the right and the network as the net. Numbered
   markers match the steps.
 - The Open all steps and Practise buttons, which work on both answers.
-- Short answer: the whole answer in about 30 seconds (around 75 words),
-  following the steps in order, without code names.
+- Short answer: the student's whole answer in one go, following the steps
+  in order. It is a fold, closed by default, because the step lines below
+  hold the same sentences.
 - Full answer: numbered steps. Each step's line is what to say out loud.
   The + button opens "How it works", with real code and real values from
   the app.
 - New terms go in a yellow idea box inside the step where they are first
   needed, one or two per step at most. There is no separate background
   section.
+- A general concept that several lessons rely on (for example key-value
+  structures) goes in a green background idea box,
+  `<aside class="idea background">`, with a "Recommended background" label
+  in `<p class="idea-kind">`. Lessons 6, 12, 14 and 15 have one.
 - They might also ask: other questions on the same topic, with links to the
   step that explains each one.
 - Check yourself: a quiz with three options per question, shuffled on load.
@@ -111,8 +116,9 @@ Content:
 - Check every claim against the app's code and testing log, and use real
   code and values. The app's own revision notes have known mistakes, so the
   code wins when they disagree.
-- A short answer is about 75 words and follows the full answer's steps in
-  order.
+- Where the student has written an answer, the short answer is his answer
+  and each step line is one of its sentences, in order. Length is not a
+  goal.
 - Quiz questions have three options with the same number of words. The
   right one has `value="right"`, and each question has a `.why`
   explanation. A "From lesson N" question must come from an earlier lesson;

@@ -15,9 +15,9 @@
       font-weight: 700;
     }
 
-    /* The SQL pieces on the server side are code, so they use the code
+    /* The template lines on the server side are code, so they use the code
        font. */
-    .court .sql {
+    .court .code {
       font-family: "JetBrains Mono", ui-monospace, monospace;
       font-weight: 600;
     }
@@ -43,8 +43,16 @@
 
     /* Long code in running text may break, so phones never scroll
        sideways. */
-    p > code {
+    p > code,
+    dt > code,
+    li > code {
       overflow-wrap: anywhere;
+    }
+
+    /* Lists inside a panel are plain lists, not the numbered steps. */
+    .how-body ul,
+    .how-body ol {
+      padding-left: 1.25rem;
     }
   </style>
 </head>
@@ -55,85 +63,106 @@
       <h1>An algorithmic approach over a simpler one</h1>
       <p class="question"><span class="question-label">Programming Structures &amp; Code Organisation</span> Give an example where you chose an algorithmic approach over a simpler one. Why? <span class="question-code">(SE-12-02)</span></p>
       <p class="meta">Lesson 8. About 8 minutes, or 2 if you only read the numbered lines.
-        Steps 1 and 2 are the simpler way, from the tutorial. Step 3 is
-        where it would go wrong in your app. Steps 4 to 6 are what your
-        code does instead, and step 7 is the trade-off.</p>
+        Your example is the <code>for</code> loop that makes the player
+        cards. Step 5 is the one to understand: it goes through the players
+        one at a time. The loop came with the class tutorial, so if they
+        ask what you added yourself, use the first answer under "They might
+        also ask".</p>
     </header>
 
     <figure class="court">
-      <svg viewBox="0 0 640 420" role="img" aria-labelledby="court-title">
-        <title id="court-title">A badminton court seen from above. The browser is on the left and the server on the right, with the net down the middle. On the browser side are three form boxes: Name, Country and Event. Each one crosses the net to its own piece of the query on the server side. The name piece, LIKE ?, is always there. The country and event pieces are dashed, because an if statement only adds them when one is chosen (5). Below them is values.append, because each added piece also adds its value to the list (6).</title>
+      <svg viewBox="0 0 640 470" role="img" aria-labelledby="court-title">
+        <title id="court-title">A badminton court seen from above. The browser is on the left and the server on the right, with the net down the middle. At the top of the server side are the players that match a search for yu in China, one row each: Chen Yu Fei and Shi Yu Qi (2 and 4). An arrow labelled content takes the players down into the template, index.html (3). Inside the template is a for loop with the HTML for one card, which has row[1] where the name goes (5). Under it is the else part, for when there are no players (6). Two arrows go from the one card in the template, across the net, to two finished cards on the browser side: one for Chen Yu Fei and one for Shi Yu Qi.</title>
         <defs>
-          <marker id="q-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+          <marker id="loop-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto">
             <path d="M0,0 L10,5 L0,10 z" fill="#ffffff"/>
           </marker>
         </defs>
 
         <!-- Court lines: outer boundary, singles sidelines, long and short
-             service lines, centre lines. Faint, so the query stands out. -->
+             service lines, centre lines. Faint, so the parts stand out. -->
         <g fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2">
-          <rect x="16" y="16" width="608" height="388"/>
-          <path d="M16 39H624 M16 381H624 M50 16V404 M590 16V404 M230 16V404 M410 16V404 M16 210H230 M410 210H624"/>
+          <rect x="16" y="16" width="608" height="438"/>
+          <path d="M16 39H624 M16 431H624 M50 16V454 M590 16V454 M230 16V454 M410 16V454 M16 235H230 M410 235H624"/>
         </g>
 
         <!-- The net -->
-        <line x1="320" y1="8" x2="320" y2="412" stroke="#ffffff" stroke-width="5"/>
+        <line x1="320" y1="8" x2="320" y2="462" stroke="#ffffff" stroke-width="5"/>
         <circle cx="320" cy="8" r="6" fill="#ffffff"/>
-        <circle cx="320" cy="412" r="6" fill="#ffffff"/>
+        <circle cx="320" cy="462" r="6" fill="#ffffff"/>
 
         <g fill="#ffffff" font-size="30">
           <text x="40" y="74">Browser</text>
           <text x="600" y="74" text-anchor="end">Server</text>
         </g>
 
-        <!-- Browser side: the three boxes of the search form that filter -->
+        <!-- Browser side: the finished page with two cards, one per player. -->
+        <rect class="solid" x="44" y="100" width="184" height="236" rx="10" stroke="#ffffff" stroke-width="3"/>
+        <g class="solid" stroke="#ffffff" stroke-width="2">
+          <rect x="56" y="148" width="160" height="64" rx="6"/>
+          <rect x="56" y="226" width="160" height="64" rx="6"/>
+        </g>
+        <g fill="#ffffff" fill-opacity="0.7">
+          <rect x="64" y="160" width="32" height="40" rx="4"/>
+          <rect x="64" y="238" width="32" height="40" rx="4"/>
+        </g>
+        <g fill="#ffffff" font-size="17">
+          <text x="104" y="186">Chen Yu Fei</text>
+          <text x="104" y="264">Shi Yu Qi</text>
+        </g>
+        <text x="136" y="132" font-size="20" fill="#ffffff" text-anchor="middle">2 cards</text>
 
+        <!-- Server side: the matching players, one row each, then the
+             template with one card inside the for loop, and the else part
+             under it. -->
         <g stroke="#ffffff" stroke-width="3">
-          <rect class="solid" x="44" y="104" width="180" height="48" rx="8"/>
-          <rect class="solid" x="44" y="176" width="180" height="48" rx="8"/>
-          <rect class="solid" x="44" y="248" width="180" height="48" rx="8"/>
+          <rect class="solid" x="352" y="92" width="256" height="122" rx="10"/>
+          <rect class="solid" x="352" y="252" width="256" height="178" rx="10"/>
         </g>
-        <g fill="#ffffff" font-size="28">
-          <text x="62" y="138">Name</text>
-          <text x="62" y="210">Country</text>
-          <text x="62" y="282">Event</text>
+        <g fill="#ffffff" fill-opacity="0.25">
+          <rect x="370" y="134" width="220" height="30" rx="6"/>
+          <rect x="370" y="172" width="220" height="30" rx="6"/>
         </g>
+        <g fill="#ffffff" text-anchor="middle">
+          <text x="480" y="122" font-size="24">the players</text>
+          <text x="480" y="156" font-size="19">Chen Yu Fei</text>
+          <text x="480" y="194" font-size="19">Shi Yu Qi</text>
+          <text x="480" y="280" font-size="24">index.html</text>
+        </g>
+        <text class="code" x="494" y="237" font-size="15" fill="#ffffff">content</text>
+        <text class="code" x="372" y="308" font-size="16" fill="#ffffff">for row in content</text>
+        <!-- The one card written in the template -->
+        <rect x="384" y="320" width="192" height="60" rx="6" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="6 5"/>
+        <rect x="394" y="330" width="32" height="40" rx="4" fill="#ffffff" fill-opacity="0.7"/>
+        <text class="code" x="436" y="356" font-size="16" fill="#ffffff">{{ row[1] }}</text>
+        <text class="code" x="378" y="412" font-size="16" fill="#ffffff" fill-opacity="0.85">else: no players</text>
 
-        <!-- Each box crosses the net to its own piece of the query -->
+        <!-- The players go down into the template, and the one card becomes
+             two cards over the net. -->
         <g fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round">
-          <path d="M232 128H350" marker-end="url(#q-head)"/>
-          <path d="M232 200H350" marker-end="url(#q-head)"/>
-          <path d="M232 272H350" marker-end="url(#q-head)"/>
-        </g>
-
-        <!-- Server side: the query, piece by piece. Solid pieces are always
-             there; dashed pieces are only added if chosen. -->
-        <g stroke="#ffffff" stroke-width="3">
-          <rect class="solid" x="362" y="104" width="240" height="48" rx="8"/>
-          <rect class="solid" x="362" y="176" width="240" height="48" rx="8" stroke-dasharray="10 7"/>
-          <rect class="solid" x="362" y="248" width="240" height="48" rx="8" stroke-dasharray="10 7"/>
-          <rect class="solid" x="362" y="320" width="240" height="48" rx="8"/>
-        </g>
-        <g class="sql" fill="#ffffff" font-size="26" text-anchor="middle">
-          <text x="482" y="136">name LIKE ?</text>
-          <text x="482" y="208">country = ?</text>
-          <text x="482" y="280">event = ?</text>
-          <text x="482" y="352">values.append</text>
+          <path d="M480 218V244" marker-end="url(#loop-head)"/>
+          <path d="M378 340L228 186" marker-end="url(#loop-head)"/>
+          <path d="M378 356L228 262" marker-end="url(#loop-head)"/>
         </g>
 
         <!-- Step markers -->
         <g fill="#ffd65c" stroke="#0b2545" stroke-width="2">
-          <circle cx="602" cy="236" r="17"/>
-          <circle cx="602" cy="344" r="17"/>
+          <circle cx="352" cy="92" r="17"/>
+          <circle cx="446" cy="232" r="17"/>
+          <circle cx="608" cy="168" r="17"/>
+          <circle cx="576" cy="320" r="17"/>
+          <circle cx="352" cy="404" r="17"/>
         </g>
         <g fill="#0b2545" font-size="22" text-anchor="middle">
-          <text x="602" y="244">5</text>
-          <text x="602" y="352">6</text>
+          <text x="352" y="100">2</text>
+          <text x="446" y="240">3</text>
+          <text x="608" y="176">4</text>
+          <text x="576" y="328">5</text>
+          <text x="352" y="412">6</text>
         </g>
       </svg>
-      <figcaption>Each form box becomes its own piece of the query. The name search is always there. The dashed pieces are only added when a country or an event was picked (5), and each one also adds its value to the <code>values</code> list (6). The numbers match the steps.</figcaption>
+      <figcaption>A search for <code>yu</code> in China. <code>listPlayers()</code> returns the two players that match (2). <code>index()</code> sends them to the template, where they are called <code>content</code> (3). Each player is one row (4). The template has the HTML for one card inside a <code>for</code> loop, so it makes one card for each player (5). If there are no players, the else part shows a message instead (6). The numbers match the steps.</figcaption>
     </figure>
-
 
     <div class="toolbar">
       <button class="button" type="button" data-open-all aria-pressed="false">Open all steps</button>
@@ -142,324 +171,341 @@
 
     <section aria-labelledby="short-heading">
       <h2 id="short-heading">Short answer</h2>
-      <div class="short-answer">
-        <p class="short-answer-label">About 30 seconds</p>
-        <p class="say">The simpler way is the tutorial's: one fixed query where every filter is always a partial match, and a drop-down left on All matches every row. In my app, picking Men's singles would also match Women's singles, which has that text inside it, so I'd get 20 players, not 10. So my drop-downs use an exact match, and that can't stay in the query when nothing is picked. An if statement adds each filter only when one was picked, with its value in a list. Short codes like MS and WS would also fix it, but mine keeps the full words.</p>
-      </div>
+      <details class="short-answer">
+        <summary class="short-answer-label">About a minute and a half</summary>
+        <p class="say">My example is how <code>index.html</code> shows the player cards. My <code>index()</code> function calls <code>listPlayers()</code> with the user's search and filters. <code>listPlayers()</code> returns only the players that match, so these are the players the user asked for. Then <code>index()</code> calls <code>render_template</code> with the template's name, <code>index.html</code>, and those players. In the template, those players are called <code>content</code>. Each player is one row, with the columns I selected, and I get each column by its position, like <code>row[1]</code> for the name. In the template, a for loop goes through the players one at a time. Inside the loop is the HTML for one player card, so it makes one card for each player. If there are no players, the else part shows "No players match your search." instead. This is the algorithmic approach because the computer repeats the same steps for every player, instead of me writing every card out myself. That would be the simpler approach, with all 20 cards written out by hand in the HTML. The benefit is that it works for any number of players. A search might find 3 players, 10 or none, and the loop makes just that many cards. And the card is only written once, so if I want to change the card, I change it once instead of 20 times. The simpler approach would show the players, but there'd be no way to search, filter or sort, because the page would always show the same 20 cards.</p>
+      </details>
     </section>
 
     <section aria-labelledby="answer-heading">
       <h2 id="answer-heading">Full answer</h2>
       <ol class="steps">
         <li class="step" id="step-1">
-          <p class="say">The simpler way is the tutorial's <code>listExtension()</code>. It's one fixed SQL statement. The name search and the Language filter are always in the <code>WHERE</code> as <code>LIKE ?</code>, whatever was typed in the search box or picked in the Language drop-down.</p>
+          <p class="say">My example is how <code>index.html</code> shows the player cards.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
-              <aside class="idea">
-                <p class="idea-name">Algorithmic approach</p>
-                <p>An algorithm is a set of steps that solves a problem. It's
-                  built from sequence (steps run in order), selection (an
-                  <code>if</code> decides whether a step runs) and iteration
-                  (a loop repeats steps). So the question wants a place where
-                  your code makes decisions as it runs, when one fixed line
-                  could have done the job. Yours is the search: the
-                  tutorial sends the same SQL every time, and your code uses
-                  <code>if</code> statements to decide what goes into
-                  it.</p>
-              </aside>
+              <p><code>index.html</code> is the template for your home page,
+                the catalogue, at <code>/</code>. With nothing searched, it
+                shows all 20 players, one card each. Every card shows the same
+                things in the same places:</p>
 
-              <p>This is the tutorial's function, from its
-                <code>database_manager.py</code>. It isn't your code. Its
-                table is called <code>extension</code>, and its form has a
-                search box and a Language drop-down:</p>
+              <ul>
+                <li>the player's photo</li>
+                <li>the world ranking and event, like
+                  <code>#4 Women's singles</code></li>
+                <li>the name</li>
+                <li>the country, date of birth and playing hand</li>
+                <li>a Favourite button, a short "about" and a link to the
+                  player's BWF profile</li>
+              </ul>
 
-              <pre><code>def listExtension(search="", language="", sort=""):
-    con = sql.connect("database/data_source.db")
-    cur = con.cursor()
-    order_by = SORT_OPTIONS.get(sort, "extID ASC")
-    data = cur.execute(
-        "SELECT * FROM extension WHERE (<mark>name LIKE ?</mark> OR <mark>about LIKE ?</mark>) AND <mark>language LIKE ?</mark> ORDER BY "
-        + order_by,
-        ("%" + search + "%", "%" + search + "%", "%" + language + "%"),
-    ).fetchall()
-    con.close()
-    return data</code></pre>
-
-              <p>The <code>WHERE</code> has three conditions, and all three
-                are <code>LIKE ?</code>: the search text in the name, the
-                search text in the about column, and the language.
-                (<code>WHERE</code>, <code>LIKE</code> and <code>AND</code>
-                are in
-                <a href="0010-two-query-methods.html#step-4">lesson 10, step 4</a>
-                and <a href="0010-two-query-methods.html#step-5">step 5</a>.)</p>
-
-              <p>Under the SQL are three values in round brackets, one for
-                each <code>?</code>, in the same order
-                (<a href="0010-two-query-methods.html#step-7">lesson 10, step 7</a>).
-                Each is the form's text with a <code>%</code> joined on both
-                ends.</p>
-
-              <p>There's no <code>if</code> anywhere in the function. The
-                SQL always has three <code>?</code> marks and always gets
-                three values.</p>
+              <p>Above the cards is the search form. Each search changes which
+                players show and in what order. So the page can't be written
+                out in advance: the server has to make the cards again for
+                every search. The rest of the answer is how it does that.</p>
             </div>
           </details>
         </li>
 
         <li class="step" id="step-2">
-          <p class="say">When Language is left on All languages, the form sends empty text. The code still joins a <code>%</code> on each side, so the pattern is <code>%%</code>, and every row matches that. The filter is still in the query, but it doesn't remove anything.</p>
+          <p class="say">My <code>index()</code> function calls <code>listPlayers()</code> with the user's search and filters. <code>listPlayers()</code> returns only the players that match, so these are the players the user asked for.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
+              <p><code>index()</code> is the function for the home page, in
+                <code>main.py</code>. These are its first real lines:</p>
+
+              <pre><code>def index():
+    search = request.args.get("search", "").strip()
+    country = request.args.get("country", "")
+    event = request.args.get("event", "")
+    sort = request.args.get("sort", "")
+    <mark>data = dbHandler.listPlayers(search, country, event, sort)</mark></code></pre>
+
+              <p>The first four lines read what the user typed and picked in
+                the search form: the search text, the country, the event and
+                the sort. How they get there is in
+                <a href="0006-search-click-to-screen.html#step-5">lesson 6, step 5</a>.</p>
+
+              <p>The marked line calls <code>listPlayers()</code> in
+                <code>database_manager.py</code> with those four values.
+                <code>listPlayers()</code> puts them into its SQL query, so the
+                database only sends back the players that match.</p>
+
               <aside class="idea">
-                <p class="idea-name">Empty text</p>
-                <p>Text with nothing in it, written <code>""</code> in
-                  Python. The first option in each drop-down is
-                  <code>&lt;option value=""&gt;All languages&lt;/option&gt;</code>.
-                  The <code>value</code> is what gets sent, and here it's
-                  empty. An empty search box sends <code>""</code> too. Your
-                  app's form works the same way: All countries and All events
-                  both send <code>""</code>.</p>
+                <p class="idea-name">Returns</p>
+                <p>What a function gives back when it finishes.
+                  <code>listPlayers()</code> returns the matching players, and
+                  <code>data = ...</code> keeps them in <code>data</code>, so
+                  <code>index()</code> can use them on its next lines.</p>
               </aside>
 
-              <p>Sam types <code>git</code> in the search box and leaves
-                Language on All languages. So <code>search</code> is
-                <code>"git"</code> and <code>language</code> is
-                <code>""</code>. In Python <code>+</code> joins text, so the
-                three values are:</p>
-
-              <pre><code>name LIKE ?       gets "%" + "git" + "%"  =  "%git%"
-about LIKE ?      gets "%" + "git" + "%"  =  "%git%"
-language LIKE ?   gets "%" + ""    + "%"  =  "<mark>%%</mark>"</code></pre>
-
-              <p><code>%</code> means "any characters, or none", so
-                <code>%%</code> is a pattern every language matches. Only the
-                <code>git</code> conditions remove rows, and the tutorial's
-                database gives back one of its 4 rows, Start GIT BASH.</p>
-
-              <p>If Sam types nothing and picks nothing, all three values
-                are <code>"%%"</code> and all 4 rows come back.</p>
-
-              <p>So a filter nobody picked is never taken out of the query.
-                It's switched off by turning into <code>%%</code>. That's why
-                the simpler way needs no decisions.</p>
+              <p>Search for <code>yu</code> with China picked, and
+                <code>listPlayers()</code> returns two players: Chen Yu Fei and
+                Shi Yu Qi. Search for nothing, and it returns all 20. How the
+                query picks them is in
+                <a href="0010-two-query-methods.html#step-4">lesson 10, steps 4 and 5</a>.</p>
             </div>
           </details>
         </li>
 
         <li class="step" id="step-3">
-          <p class="say">In my app that would go wrong for the Event drop-down. Picking Men's singles would search for <code>%Men's singles%</code>, and Women's singles has that text inside it. So I'd get all 20 players, not the 10 men.</p>
+          <p class="say">Then <code>index()</code> calls <code>render_template</code> with the template's name, <code>index.html</code>, and those players. In the template, those players are called <code>content</code>.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
-              <p>Your table stores the event as full words,
-                <code>Men's singles</code> or <code>Women's singles</code>,
-                10 players each. With the tutorial's way, picking Men's
-                singles sends the pattern <code>%Men's singles%</code>, which
-                asks "does the event have Men's singles somewhere in
-                it?".</p>
+              <p>This is the end of <code>index()</code>, trimmed:</p>
 
-              <p>Now look at the other event: Wo<mark>men's singles</mark>.
-                The text is in there, and <code>LIKE</code> ignores capital
-                letters, so <code>M</code> and <code>m</code> count as the
-                same. The women match too.</p>
+              <pre><code>return render_template(
+    "index.html",
+    <mark>content=data</mark>,
+    countries=countries,
+    events=events,
+    ...
+)</code></pre>
 
-              <p>You can run both in sqlite3 on your real database. (In SQL
-                text an apostrophe is written twice.)</p>
+              <p><code>render_template</code> is a Flask function. It takes a
+                template's name and builds the finished page from it. What a
+                template is, is in
+                <a href="0006-search-click-to-screen.html#step-10">lesson 6, step 10</a>.</p>
 
-              <pre><code>SELECT COUNT(*) FROM player
-WHERE event <mark>LIKE '%Men''s singles%'</mark>;
-<mark>20</mark>
+              <p><code>content=data</code> means "the players kept in
+                <code>data</code>, call them <code>content</code> in the
+                template". The name on the left is the name the template uses.
+                So in <code>index.html</code>, <code>content</code> always means
+                the players the user asked for. The other lines work the same
+                way: <code>countries=countries</code> sends the countries for the
+                Country drop-down.</p>
 
-SELECT COUNT(*) FROM player
-WHERE event <mark>= 'Men''s singles'</mark>;
-<mark>10</mark></code></pre>
+              <p>For the search for <code>yu</code> in China,
+                <code>content</code> holds two players:</p>
 
-              <p><code>COUNT(*)</code> counts the rows that match.
-                <code>=</code> only matches when the whole text is the same,
-                so it gives the 10 men.</p>
+              <pre><code>content = [
+    (14, "Chen Yu Fei", "China", "Women's singles", 4, ...),
+    (7, "Shi Yu Qi", "China", "Men's singles", 7, ...),
+]</code></pre>
 
-              <p>Only this one choice goes wrong. Women's singles with
-                <code>LIKE</code> gives 10, and no country name in your table
-                sits inside another one. But one wrong filter out of two
-                events is enough to need a fix.</p>
+              <p>Each line in round brackets is one player. That's the next
+                step.</p>
             </div>
           </details>
         </li>
 
         <li class="step" id="step-4">
-          <p class="say">So my drop-downs use <code>=</code>, which is an exact match. But <code>=</code> can't stay in the query when nothing is picked. All countries sends empty text, and no country's name is empty text, so no players would show.</p>
+          <p class="say">Each player is one row, with the columns I selected, and I get each column by its position, like <code>row[1]</code> for the name.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
-              <p><code>LIKE</code> has a pattern that means "anything":
-                <code>%%</code>. That's what let the tutorial keep every
-                filter in its query. <code>=</code> has nothing like that. It
-                only asks "is the whole text the same?".</p>
+              <p>A row is one player's values, in the same order as the
+                columns in the <code>SELECT</code> in
+                <code>listPlayers()</code>:</p>
 
-              <p>Say <code>country.name = ?</code> was always in your query,
-                and Country was left on All countries. The form sends
-                <code>""</code>, so the condition asks "is the country's name
-                the same as empty text?". In sqlite3:</p>
+              <pre><code>SELECT player.player_id, <mark>player.name</mark>, country.name, player.event, ...</code></pre>
 
-              <pre><code>SELECT COUNT(*) FROM player
-JOIN country ON player.country_id = country.country_id
-WHERE player.name LIKE '%%'
-AND <mark>country.name = ''</mark>;
-<mark>0</mark></code></pre>
+              <p>So Chen Yu Fei's row starts like this:</p>
 
-              <p>Zero players, when you wanted all 20. There's no value you
-                could send that makes <code>=</code> match everything.</p>
+              <pre><code>(14, <mark>"Chen Yu Fei"</mark>, "China", "Women's singles", 4, ...)</code></pre>
 
-              <p>So when nothing is picked, the condition must not be in the
-                query at all. Something has to decide, on every search,
-                whether to put it in. That decision is the algorithmic part
-                of your answer.</p>
+              <p>Positions start at 0, not 1. The first value, 14, is at
+                position 0, so the name is at position 1, and
+                <code>row[1]</code> means "the value at position 1 in this
+                row". Above <code>listPlayers()</code> in
+                <code>database_manager.py</code>, your comment lists every
+                position:</p>
+
+              <pre><code>#   row[0] = player_id
+#   <mark>row[1] = player name</mark>
+#   row[2] = country name
+#   row[3] = event
+#   row[4] = world_rank
+#   row[5] = date_of_birth (YYYY-MM-DD)
+#   row[6] = plays (Left or Right)
+#   row[7] = about
+#   <mark>row[8] = image path</mark>
+#   row[9] = BWF profile URL</code></pre>
+
+              <p>The values have no names attached, so <code>row.name</code>
+                doesn't work in your app. You always go by position. If you
+                ever changed the order in the <code>SELECT</code>, the positions
+                in the template would have to change too. Why you select these
+                columns is in
+                <a href="0010-two-query-methods.html#step-2">lesson 10, step 2</a>.</p>
             </div>
           </details>
         </li>
 
         <li class="step" id="step-5">
-          <p class="say">So <code>listPlayers()</code> builds the query in parts. It starts with the name search, which is always there. Then an <code>if</code> adds <code>AND country.name = ?</code> only when a country was picked, like Japan. A second <code>if</code> does the same for the event.</p>
+          <p class="say">In the template, a for loop goes through the players one at a time. Inside the loop is the HTML for one player card, so it makes one card for each player.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
-              <p>This is your code in <code>database_manager.py</code>, with
-                the middle of the <code>SELECT</code> left out:</p>
+              <p>This is the card part of your real
+                <code>templates/index.html</code>, trimmed:</p>
 
-              <pre><code>sql_text = (
-    "SELECT player.player_id, player.name, country.name, player.event, "
-    ...
-    "JOIN country ON player.country_id = country.country_id "
-    "WHERE player.name LIKE ?"
-)
-...
-<mark>if country != "":</mark>
-    sql_text = sql_text + " AND country.name = ?"
-    ...
-<mark>if event != "":</mark>
-    sql_text = sql_text + " AND player.event = ?"
-    ...</code></pre>
+              <pre><code><mark>{% for row in content %}</mark>
+&lt;article class="card"&gt;
+  &lt;img class="card-image" src="/{{ row[8] }}" ...&gt;
+  &lt;p class="card-rank"&gt;#{{ row[4] }} {{ row[3] }}&lt;/p&gt;
+  &lt;h3 class="card-name"&gt;<mark>{{ row[1] }}</mark>&lt;/h3&gt;
+  &lt;p class="card-details"&gt;{{ row[2] }} | Born {{ row[5] }} | {{ row[6] }}-handed&lt;/p&gt;
+  ... the Favourite button, the about and the BWF link ...
+&lt;/article&gt;
+{% else %}
+  ...
+<mark>{% endfor %}</mark></code></pre>
 
-              <p>The query is text kept in a variable called
-                <code>sql_text</code>. It starts with the part every search
-                needs and ends with the name condition. The name still uses
-                <code>LIKE</code>, because people type part of a name.</p>
+              <p><code>{% for row in content %}</code> means "for each player
+                in <code>content</code>, write out everything between here and
+                <code>{% endfor %}</code>". What's between them is the HTML for
+                just one card. <code>row</code> is the player the loop is on
+                right now, and <code>{{ row[1] }}</code> means "put this
+                player's name here".</p>
 
-              <p><code>if country != "":</code> means "if the country isn't
-                empty text". All countries sends <code>""</code>, so the line
-                under it is skipped. Pick Japan and it runs:
-                <code>sql_text + " AND country.name = ?"</code> joins one
-                more condition onto the end. It starts with a space so the
-                words don't run together.</p>
+              <p>For the search for <code>yu</code> in China, one player at a
+                time:</p>
+
+              <ol>
+                <li>First time round, <code>row</code> is Chen Yu Fei's row.
+                  <code>{{ row[1] }}</code> becomes Chen Yu Fei,
+                  <code>{{ row[3] }}</code> becomes Women's singles, and so on.
+                  That's one card for Chen Yu Fei.</li>
+                <li>Second time round, <code>row</code> is Shi Yu Qi's row. The
+                  same HTML, filled with his values, makes a second card.</li>
+                <li>No players left, so the loop stops. Two cards.</li>
+              </ol>
 
               <aside class="idea">
-                <p class="idea-name">Selection</p>
-                <p>An <code>if</code> is selection: it decides whether the
-                  lines under it run. The lines also run top to bottom,
-                  which is sequence. So this function is an algorithm, not
-                  one fixed statement.</p>
+                <p class="idea-name">for loop</p>
+                <p>Like writing name labels for a class. You have one label
+                  design, you go through the class one student at a time, and
+                  you write one label for each. The card HTML is the label
+                  design, and <code>content</code> is the class.</p>
               </aside>
 
-              <p>Pick Japan and Women's singles and both <code>if</code>s
-                run, so the <code>WHERE</code> ends up as:</p>
-
-              <pre><code>WHERE player.name LIKE ? AND country.name = ? AND player.event = ?</code></pre>
-
-              <p>Pick only Japan and the event part is never added. Pick
-                nothing and it's just the name condition, which gives all 20
-                players.</p>
+              <p>All of this happens on the server, inside
+                <code>render_template</code>, before the page is sent. The
+                browser gets two finished cards with the names already in.
+                Right-click the page and pick View Page Source: you'll see two
+                <code>&lt;article class="card"&gt;</code> blocks, and no
+                <code>{% for %}</code>.</p>
             </div>
           </details>
         </li>
 
         <li class="step" id="step-6">
-          <p class="say">Each <code>if</code> also adds its value to a list called <code>values</code>. So when Japan was picked, the <code>?</code> goes into the query, and on the next line Japan goes into the list. That keeps the values in the same order as the <code>?</code> marks.</p>
+          <p class="say">If there are no players, the else part shows "No players match your search." instead.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
-              <aside class="idea">
-                <p class="idea-name">List and append</p>
-                <p>A list holds several values in order, in square brackets.
-                  It can grow: <code>.append()</code> adds one more value to
-                  the end. The tutorial keeps its values in a tuple, in round
-                  brackets, which can't grow once it's made. That's fine for
-                  the tutorial, which always has three <code>?</code> marks.
-                  Your query can have one, two or three, so the values need
-                  a list.</p>
-              </aside>
+              <p>These are the real lines at the end of the loop in
+                <code>index.html</code>:</p>
 
-              <pre><code>values = [<mark>"%" + search + "%"</mark>]
-...
-if country != "":
-    sql_text = sql_text + " AND country.name = ?"
-    <mark>values.append(country)</mark>
-if event != "":
-    sql_text = sql_text + " AND player.event = ?"
-    <mark>values.append(event)</mark>
-...
-data = cur.execute(sql_text, <mark>values</mark>).fetchall()</code></pre>
+              <pre><code>{% for row in content %}
+  ... the card ...
+<mark>{% else %}</mark>
+&lt;p&gt;<mark>No players match your search.</mark>&lt;/p&gt;
+{% endfor %}</code></pre>
 
-              <p>The list starts with one value, the name pattern, for the
-                one <code>?</code> the query starts with. Each
-                <code>append</code> sits right under the line that adds a
-                <code>?</code>, so it only runs when that <code>?</code> was
-                added. The country has no <code>%</code> around it, because
-                <code>=</code> wants the exact text.</p>
+              <p>The else part belongs to the for loop. It only runs when
+                <code>content</code> has no players at all, so the loop made no
+                cards.</p>
 
-              <p>With the search box empty, Japan and Women's singles
-                picked:</p>
-
-              <pre><code>player.name LIKE ?   gets "<mark>%%</mark>"
-country.name = ?     gets "<mark>Japan</mark>"
-player.event = ?     gets "<mark>Women's singles</mark>"</code></pre>
-
-              <p>That gives 3 players: Akane Yamaguchi, Tomoka Miyazaki and
-                Nozomi Okuhara. <code>cur.execute(sql_text, values)</code>
-                sends the finished SQL and the finished list together
-                (<a href="0010-two-query-methods.html#step-7">lesson 10, step 7</a>).</p>
+              <p>Search for <code>zz</code>: no player has that in their name,
+                so <code>listPlayers()</code> returns no players. The loop has
+                nothing to go through, so the else part runs. The page says
+                <code>0 player(s) found</code> and shows the message, so the
+                user isn't left looking at a blank space.</p>
             </div>
           </details>
         </li>
+
         <li class="step" id="step-7">
-          <p class="say">It's a trade-off. I could have kept the simple query and stored short codes like MS and WS, because neither code is inside the other. I chose the <code>if</code> statements so the table keeps the full words that show on each player card. The cost is more code to test.</p>
+          <p class="say">This is the algorithmic approach because the computer repeats the same steps for every player, instead of me writing every card out myself. That would be the simpler approach, with all 20 cards written out by hand in the HTML.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
               <aside class="idea">
-                <p class="idea-name">Trade-off</p>
-                <p>Picking one option and giving up something the other
-                  option had. Neither way is wrong here. The codes keep the
-                  query simple and move the extra work to the page. The
-                  <code>if</code> statements keep the data simple and move
-                  the extra work into the query.</p>
+                <p class="idea-name">Algorithm</p>
+                <p>A set of steps that solves a problem. Yours repeats the same
+                  steps for each player: take the next player's row, put its
+                  values into the card, add the card to the page. The computing
+                  word for repeating steps is iteration.</p>
               </aside>
 
-              <p>If the event column held <code>MS</code> and
-                <code>WS</code>, picking men's would send <code>%MS%</code>.
-                <code>WS</code> doesn't have <code>MS</code> in it, so only
-                the 10 men would match, and the tutorial's query would
-                work.</p>
+              <p>So your code only says how to make one card. The computer
+                works out how many to make, from the players it's given: 20
+                times with nothing searched, twice for <code>yu</code> in
+                China.</p>
 
-              <p>What that would cost: the card prints the event straight
-                from the table. This is the line in
-                <code>templates/index.html</code>, where <code>row[3]</code>
-                is the event:</p>
+              <p>The simpler approach is the opposite: you do the work, and
+                the computer just sends the page. This is not in your app. It's
+                what the card part of <code>index.html</code> would look like
+                with every card written by hand, in world ranking order:</p>
 
-              <pre><code>&lt;p class="card-rank"&gt;#{{ row[4] }} <mark>{{ row[3] }}</mark>&lt;/p&gt;</code></pre>
+              <pre><code>&lt;article class="card"&gt;
+  &lt;img class="card-image" src="/static/images/players/christo-popov.jpg" ...&gt;
+  &lt;h3 class="card-name"&gt;<mark>Christo Popov</mark>&lt;/h3&gt;
+  ...
+&lt;/article&gt;
+&lt;article class="card"&gt;
+  &lt;img class="card-image" src="/static/images/players/an-se-young.jpg" ...&gt;
+  &lt;h3 class="card-name"&gt;<mark>An Se Young</mark>&lt;/h3&gt;
+  ...
+&lt;/article&gt;
+... 18 more cards, each typed out ...</code></pre>
+            </div>
+          </details>
+        </li>
 
-              <p>With codes the card would say "#1 MS", and the Event
-                drop-down would list MS and WS, because it's filled from the
-                same column. You'd need extra code to turn each code back
-                into words.</p>
+        <li class="step" id="step-8">
+          <p class="say">The benefit is that it works for any number of players. A search might find 3 players, 10 or none, and the loop makes just that many cards. And the card is only written once, so if I want to change the card, I change it once instead of 20 times.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <p>The same template, with no changes, gives:</p>
 
-              <p>What your way costs: two filters that can each be in or
-                out make four possible queries, where the tutorial has one.
-                A slip like a missing space before <code>AND</code> only
-                shows when that filter is picked. Your testing log covers
-                all four: no filters (20 players), Japan (4), Women's
-                singles (10), and Japan with Women's singles (3).</p>
+              <pre><code>Japan and Women's singles    3 cards
+Men's singles               10 cards
+a search for zz              0 cards, and the message</code></pre>
+
+              <p>And if a new player were added to the database, the page
+                with nothing searched would show 21 cards without touching the
+                HTML.</p>
+
+              <p>The card is written once, inside the loop. When you added the
+                Favourite button to the card, it went in once, and every card
+                got one. Written by hand, you'd paste it into 20 cards, and if
+                you missed one, nothing would warn you. It's the same idea as
+                the shared menu in
+                <a href="0007-code-structure.html#step-4">lesson 7, step 4</a>.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-9">
+          <p class="say">The simpler approach would show the players, but there'd be no way to search, filter or sort, because the page would always show the same 20 cards.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">Static page</p>
+                <p>The name for a page like the hand-written one in
+                  <a href="#step-7">step 7</a>. Its HTML is all written out in
+                  advance, and the server sends the same file to everyone,
+                  every time. Nothing in it comes from the database.</p>
+              </aside>
+
+              <p>With nothing searched, it would look the same as your page.
+                But type <code>yu</code> and press Search, and the same 20
+                cards come back, because the cards are typed into the
+                file.</p>
+
+              <p>In your app, the search, filters and sort all work by
+                changing which players <code>listPlayers()</code> returns, and
+                in what order. Then the loop makes cards from just those
+                players. A static page doesn't use <code>content</code> at all,
+                so there's nothing for the search to change.</p>
             </div>
           </details>
         </li>
@@ -470,34 +516,28 @@ player.event = ?     gets "<mark>Women's singles</mark>"</code></pre>
       <h2 id="also-heading">They might also ask</h2>
       <p>Different questions on the same topic. Same ideas, said another way.</p>
       <dl class="also-list">
-        <dt>Is your way always better than the simpler one?</dt>
+        <dt>The loop came from the tutorial. What did you add yourself?</dt>
         <dd>
-          <p class="say">No. The simpler query is shorter, and there's only one version to test. It works in the tutorial's app because none of its language names sits inside another. Mine is worth the extra code in my app because Men's singles sits inside Women's singles, and an exact match can't go wrong like that.</p>
-          <p class="also-link"><a href="#step-3">See step 3</a> and <a href="#step-7">step 7</a></p>
+          <p class="say">My search function, <code>listPlayers()</code>. It uses if statements to decide which filters go into the SQL query. An if adds <code>AND country.name = ?</code>, an exact match, only when a country was picked, and another does the same for the event, and each one adds its value to the values sent with the query. The tutorial's query used LIKE for every filter. In my app, picking Men's singles would then also match Women's singles, because that text is inside it, so I'd get 20 players, not 10.</p>
+          <p class="also-link"><a href="0010-two-query-methods.html#step-5">See lesson 10, step 5</a>, and <a href="0006-search-click-to-screen.html#step-6">lesson 6, steps 6 and 7</a> for the finished query</p>
+        </dd>
+
+        <dt>Where else does your app use a loop like this?</dt>
+        <dd>
+          <p class="say">The Country and Event drop-downs. In the template, <code>{% for row in countries %}</code> writes one option for each country, like "Japan (4)", from the countries my <code>listCountries()</code> function gets from the database. So if I added a player from a new country, the drop-down would get that country without any change to the HTML.</p>
+          <p class="also-link"><a href="#step-5">See step 5</a>, and <a href="0007-code-structure.html#database-functions">lesson 7, They might also ask</a> for <code>listCountries()</code></p>
         </dd>
 
         <dt>Where do you use sequence, selection and iteration?</dt>
         <dd>
-          <p class="say">In <code>listPlayers()</code> the lines run top to bottom, which is sequence, and the two <code>if</code> statements decide whether to add the country and event filters, which is selection. The iteration is in <code>index.html</code>: a <code>for</code> loop goes through the rows and makes one card for each.</p>
-          <p class="also-link"><a href="#step-5">See step 5</a>, and <a href="0006-search-click-to-screen.html#step-5">lesson 6, step 5</a> for the loop</p>
+          <p class="say">Iteration is the for loop that makes one card for each player. Selection is the else part, which only shows the message when there are no players, and the if statements in <code>listPlayers()</code>. Sequence is everywhere: the lines in my <code>index()</code> function run top to bottom.</p>
+          <p class="also-link"><a href="#step-5">See step 5</a> and <a href="#step-6">step 6</a></p>
         </dd>
 
-        <dt>Why is <code>values</code> a list and not a tuple?</dt>
+        <dt>Is a loop always better than a static page?</dt>
         <dd>
-          <p class="say">A tuple can't grow once it's made. My query can end up with one, two or three <code>?</code> marks, so I start a list with the name pattern and <code>append</code> a value each time an <code>if</code> adds a <code>?</code>.</p>
-          <p class="also-link"><a href="#step-6">See step 6</a></p>
-        </dd>
-
-        <dt>How would you add another filter, like left or right-handed?</dt>
-        <dd>
-          <p class="say">I'd add one more <code>if</code> to <code>listPlayers()</code>: if <code>plays</code> isn't empty, add <code>AND player.plays = ?</code> and append <code>plays</code> to <code>values</code>. Then I'd add a Plays drop-down to the form and read it in <code>index()</code>. It would also double the versions to test, from four to eight.</p>
-          <p class="also-link"><a href="#step-5">See step 5</a>, <a href="#step-6">step 6</a> and <a href="#step-7">step 7</a></p>
-        </dd>
-
-        <dt>Is the sort order part of your algorithm too?</dt>
-        <dd>
-          <p class="say">No, that part came with the tutorial. The choice in the Sort by drop-down is looked up in a dictionary called <code>SORT_OPTIONS</code>, and anything that isn't in it gets the default order. I changed the options to suit my players, like Youngest first, but the lookup wasn't my idea.</p>
-          <p class="also-link"><a href="0017-testing.html#step-3">See lesson 17, step 3</a> for how I tested it</p>
+          <p class="say">No. My About page is the same text for everyone, so it has no loop and gets nothing from the database. A loop is worth it on the catalogue page because the players change with every search.</p>
+          <p class="also-link"><a href="#step-9">See step 9</a></p>
         </dd>
       </dl>
     </section>
@@ -507,51 +547,51 @@ player.event = ?     gets "<mark>Women's singles</mark>"</code></pre>
       <p>One go at each. Your answer is marked straight away.</p>
 
       <fieldset>
-        <legend>In the simpler way, what does a filter you didn't pick turn into?</legend>
-        <label><input type="radio" name="q1" value="right"> %%, which matches every row</label>
-        <label><input type="radio" name="q1" value="wrong"> NULL, which matches no row</label>
-        <label><input type="radio" name="q1" value="wrong"> Nothing, the condition is removed</label>
-        <p class="why">The value is <code>"%" + "" + "%"</code>, which is <code>"%%"</code>. That pattern means "anything", so the condition stays in the query but every row matches it. Removing the condition is what <code>listPlayers()</code> does, not the simpler way.</p>
+        <legend>In <code>{% for row in content %}</code>, what is <code>row</code>?</legend>
+        <label><input type="radio" name="q1" value="right"> The one player it's on now</label>
+        <label><input type="radio" name="q1" value="wrong"> Every matching player, all at once</label>
+        <label><input type="radio" name="q1" value="wrong"> Always the first player in it</label>
+        <p class="why"><code>content</code> is all the matching players. <code>row</code> is the player the loop is on right now: Chen Yu Fei's row the first time round, Shi Yu Qi's row the second time.</p>
       </fieldset>
 
       <fieldset>
-        <legend>With <code>LIKE</code> and <code>%</code> on both sides, how many players would the Men's singles filter show?</legend>
-        <label><input type="radio" name="q2" value="right"> All 20 players</label>
-        <label><input type="radio" name="q2" value="wrong"> Only 10 players</label>
-        <label><input type="radio" name="q2" value="wrong"> No players found</label>
-        <p class="why"><code>%Men's singles%</code> matches any event with that text in it, and "Women's singles" has it inside ("Wo" then "men's singles"). <code>LIKE</code> ignores capitals, so the women pass too. <code>=</code> gives the 10 men.</p>
+        <legend>A search for <code>yu</code> in China finds two players. How many cards does the loop make?</legend>
+        <label><input type="radio" name="q2" value="right"> Two, one for each player</label>
+        <label><input type="radio" name="q2" value="wrong"> One, with both names inside</label>
+        <label><input type="radio" name="q2" value="wrong"> Twenty, one per database player</label>
+        <p class="why">The card HTML is written once, and the loop writes it out once for each player in <code>content</code>. <code>content</code> only has the two matching players, so the page gets two cards.</p>
       </fieldset>
 
       <fieldset>
-        <legend>Why can't <code>AND country.name = ?</code> be in the query every time?</legend>
-        <label><input type="radio" name="q3" value="right"> Empty text would match no country</label>
-        <label><input type="radio" name="q3" value="wrong"> The equals sign cannot use placeholders</label>
-        <label><input type="radio" name="q3" value="wrong"> SQLite allows only one WHERE condition</label>
-        <p class="why">"All countries" sends <code>""</code>, and <code>country.name = ''</code> is true for no player, so the page would be empty. <code>=</code> has no pattern like <code>%%</code>, so the condition has to be left out, which is what the <code>if</code> does.</p>
+        <legend>What does <code>{{ row[1] }}</code> put on the card?</legend>
+        <label><input type="radio" name="q3" value="right"> The name of this player</label>
+        <label><input type="radio" name="q3" value="wrong"> The first player's whole row</label>
+        <label><input type="radio" name="q3" value="wrong"> The ranking of this player</label>
+        <p class="why">Positions start at 0. <code>row[0]</code> is the player's id, so <code>row[1]</code> is the name, in the same order as the <code>SELECT</code>. The ranking is <code>row[4]</code>.</p>
       </fieldset>
 
       <fieldset>
-        <legend>What does building the query with <code>if</code> statements cost?</legend>
-        <label><input type="radio" name="q4" value="right"> Four possible queries need testing</label>
-        <label><input type="radio" name="q4" value="wrong"> The page loads much slower</label>
-        <label><input type="radio" name="q4" value="wrong"> Typed text joins the SQL</label>
-        <p class="why">Two filters that can each be on or off make four versions of the query, and none is written out in the code. The user's text still only travels in <code>values</code>, never in the SQL, and with 20 players there's no speed difference to notice.</p>
+        <legend>Where does the loop run?</legend>
+        <label><input type="radio" name="q4" value="right"> On the server, before sending</label>
+        <label><input type="radio" name="q4" value="wrong"> In the browser, after loading</label>
+        <label><input type="radio" name="q4" value="wrong"> In the database, during searching</label>
+        <p class="why"><code>render_template</code> runs the loop on the server and sends finished HTML. View Page Source shows the finished cards, and no <code>{% for %}</code>.</p>
       </fieldset>
 
       <fieldset>
-        <legend>Japan is picked in the Country drop-down. What does the <code>if</code> add to <code>values</code>?</legend>
-        <label><input type="radio" name="q6" value="right"> Japan, with no % signs</label>
-        <label><input type="radio" name="q6" value="wrong"> %Japan%, with % both sides</label>
-        <label><input type="radio" name="q6" value="wrong"> Nothing, Japan joins the SQL</label>
-        <p class="why"><code>values.append(country)</code> adds the plain text <code>Japan</code>, because <code>=</code> wants the exact text. Only the name search gets <code>%</code> on both sides. The typed and picked text never goes into the SQL itself, only a <code>?</code> does.</p>
+        <legend>Why couldn't the hand-written page search, filter or sort?</legend>
+        <label><input type="radio" name="q5" value="right"> It always shows the same 20 cards</label>
+        <label><input type="radio" name="q5" value="wrong"> Pages written by hand can't have forms</label>
+        <label><input type="radio" name="q5" value="wrong"> Browsers block every search on these pages</label>
+        <p class="why">The cards are typed into the file, so whatever is searched, the same 20 come back. In your app, the search changes which players <code>listPlayers()</code> returns, and the loop makes cards from just those players.</p>
       </fieldset>
 
       <fieldset>
         <p class="from-earlier">From lesson 6</p>
         <legend>In <code>/?search=yu&amp;country=China</code>, what is the part after the <code>?</code> called?</legend>
-        <label><input type="radio" name="q5" value="right"> The query string</label>
-        <label><input type="radio" name="q5" value="wrong"> The route path</label>
-        <label><input type="radio" name="q5" value="wrong"> The status code</label>
+        <label><input type="radio" name="q6" value="right"> The query string</label>
+        <label><input type="radio" name="q6" value="wrong"> The route path</label>
+        <label><input type="radio" name="q6" value="wrong"> The status code</label>
         <p class="why">Everything after the <code>?</code> is the query string: <code>name=value</code> pairs joined with <code>&amp;</code>. Flask reads it with <code>request.args</code>. The path, <code>/</code>, is the part that picks the route.</p>
       </fieldset>
 
@@ -563,18 +603,17 @@ player.event = ?     gets "<mark>Women's singles</mark>"</code></pre>
       <h2 id="say-heading">Say it out loud</h2>
       <p>Press "Practise: hide the answers" at the top, then say each step
         out loud. Click a blurred line to check it.</p>
-      <p>Say the simpler way first, then where it would go wrong, then
-        yours, then the trade-off. Finishing on the trade-off shows you
-        weighed it up, so don't skip step 7. If you forget a number, the
-        one to keep is "20 players, not 10".</p>
-      <p>If they ask you to show it, open <code>database_manager.py</code>
-        at <code>listPlayers()</code> and point at the two <code>if</code>
-        lines and the <code>values.append</code> under each. Then pick
-        Men's singles in the app and show "10 player(s) found", and pick
-        Japan with Women's singles to show 3. The written-out queries are
-        in section 5 of <code>database/my_queries.sql</code>, and the
-        tests are M3-1 to M3-5 in
-        <code>working_documents/testing_log.md</code>.</p>
+      <p>The answer goes: what the example is, how the players get to the
+        template, each player as a row, the loop, the else part, why it's
+        the algorithmic approach, the benefit, then what the simpler approach
+        can't do. Step 5 is the heart of it, so slow down there. If you
+        forget everything else, keep "one card for each player".</p>
+      <p>If they ask you to show it, open <code>templates/index.html</code>
+        and point at <code>{% for row in content %}</code>, then at
+        <code>{{ row[1] }}</code> inside the card. Then in the app, search for
+        <code>yu</code> with China picked and show the two cards, and right-click
+        and pick View Page Source to show they arrived finished. Search for
+        <code>zz</code> to show the message.</p>
       <label class="check">
         <input type="checkbox" data-done-lesson="0008">
         I can say this answer without looking
@@ -582,9 +621,9 @@ player.event = ?     gets "<mark>Women's singles</mark>"</code></pre>
     </section>
 
     <footer class="lesson-foot">
-      <p>Read more: <a href="https://www.sqlite.org/lang_expr.html#like">the LIKE operator, in the SQLite documentation</a>.
-        It says <code>%</code> matches any run of zero or more characters,
-        which is why <code>%%</code> matches everything.</p>
+      <p>Read more: <a href="https://jinja.palletsprojects.com/en/stable/templates/#for">For, in the Jinja template documentation</a>.
+        It shows a <code>for</code> loop, and the <code>else</code> part for
+        when there is nothing to go through.</p>
       <p class="muted">Stuck on something? Ask Claude to explain it another way.</p>
       <nav class="pager" aria-label="Lessons">
         <a href="0007-code-structure.html">Previous: Code structure for maintainability</a>

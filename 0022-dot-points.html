@@ -204,15 +204,6 @@
     .copy-fallback[hidden] {
       display: none;
     }
-
-    /* The before-Wednesday checklist in the Say it out loud box. */
-    .todo {
-      padding-left: 1.25rem;
-    }
-
-    .todo li {
-      margin-bottom: 0.4rem;
-    }
   </style>
 </head>
 <body>
@@ -225,7 +216,7 @@
 
     <figure class="court">
       <svg viewBox="0 0 600 590" role="img" aria-labelledby="court-title">
-        <title id="court-title">A badminton court seen from above, with the 10 dot points placed on it. On the browser side, on the left: the problem (1), installable PWA (2), accessibility (8) and the service worker (7), which stands at the net. On the server side, on the right: MVC code (3), data schema (4) and queries (5). On the net itself: security (6) and the trade-off (10). Along the bottom, across both sides: testing (9).</title>
+        <title id="court-title">A badminton court seen from above, with the 10 dot points placed on it. On the browser side, on the left: the problem (1), installable PWA (2), accessibility (8) and the service worker (7), which stands at the net. On the server side, on the right: code (3), data schema (4) and queries (5). On the net itself: security (6) and the trade-off (10). Along the bottom, across both sides: testing (9).</title>
 
         <!-- Court lines: faint, so the topics stand out. -->
         <g fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2">
@@ -266,7 +257,7 @@
           <text x="72" y="190">PWA install</text>
           <text x="72" y="254">Accessibility</text>
           <text x="72" y="318">Service worker</text>
-          <text x="362" y="126">MVC code</text>
+          <text x="362" y="126">Code</text>
           <text x="362" y="190">Data schema</text>
           <text x="362" y="254">Queries</text>
           <text x="228" y="404">Security</text>
@@ -306,7 +297,7 @@
     <section aria-labelledby="answer-heading">
       <h2 id="answer-heading">The 10 dot points</h2>
       <p>You can take 10 dot points, 200 words in total, into the viva. The
-        dashed box is the short version for your paper (all 10 come to 165
+        dashed box is the short version for your paper (all 10 come to 188
         words). The line under it is how you might say it out loud. Open
         a point to see which lessons back it up and which questions it helps
         with.</p>
@@ -317,8 +308,8 @@
 
       <ol class="steps">
         <li class="step" id="step-1">
-          <p class="dot">Problem: fans compare the top 10 men's and women's singles players (BWF, 10 Nov 2026): search, filter, sort, favourites.</p>
-          <p class="say">My app is for badminton fans. It puts the top 10 men's and top 10 women's singles players from the BWF rankings, week of 10 November 2026, on one page, where you can search by name, filter by country and event, sort, and star your favourites.</p>
+          <p class="dot">Problem: long BWF tables. Top 10 men's and women's singles (10 Nov 2026) on one page: search, filter, sort, star, offline.</p>
+          <p class="say">My app is for badminton fans who follow the world's top players. The BWF rankings are long tables, one for each event, so finding one player needs a lot of scrolling. My app puts the top 10 men's and top 10 women's singles players, from the week of 10 November 2026, on one page, so fans can search, filter, sort and star, even on a phone with no signal.</p>
           <details class="how">
             <summary>Where it comes from</summary>
             <div class="how-body">
@@ -326,7 +317,8 @@
               <ul>
                 <li><a href="0001-problem-and-users.html#step-1">Lesson 1, step 1</a>: who it's for</li>
                 <li><a href="0001-problem-and-users.html#step-2">Lesson 1, step 2</a>: why the BWF tables are hard to use</li>
-                <li><a href="0001-problem-and-users.html#step-5">Lesson 1, step 5</a>: why only singles, and the snapshot date</li>
+                <li><a href="0001-problem-and-users.html#step-3">Lesson 1, step 3</a>: what the app does about it</li>
+                <li><a href="0001-problem-and-users.html#also-heading">Lesson 1, They might also ask</a>: why only singles, and the snapshot date</li>
                 <li><a href="0003-layout-and-tasks.html#step-7">Lesson 3, step 7</a>: the main tasks</li>
               </ul>
               <p class="how-label">Helps with</p>
@@ -346,7 +338,7 @@
 
         <li class="step" id="step-2">
           <p class="dot">PWA: one code base, no app store. Manifest (name, 192 and 512 icons, <code>standalone</code>) makes it installable.</p>
-          <p class="say">I made it a PWA so one set of code works on any phone or laptop, with no app store. My manifest gives it a name, a 192 and a 512 pixel icon and <code>"display": "standalone"</code>, so it installs with its own icon and opens in its own window.</p>
+          <p class="say">I made it a PWA because I wrote it once and it runs on any phone or laptop, with no app store. My manifest gives it a name, a 192 and a 512 pixel icon and <code>"display": "standalone"</code>, so once it's installed it gets its own icon and opens in its own window, like a native app.</p>
           <details class="how">
             <summary>Where it comes from</summary>
             <div class="how-body">
@@ -354,8 +346,10 @@
               <ul>
                 <li><a href="0002-why-a-pwa.html#step-2">Lesson 2, step 2</a>: write it once, not twice</li>
                 <li><a href="0002-why-a-pwa.html#step-3">Lesson 2, step 3</a>: no app store</li>
-                <li><a href="0002-why-a-pwa.html#step-6">Lesson 2, step 6</a>: why a PWA fits a catalogue</li>
-                <li><a href="0011-manifest-install.html#step-4">Lesson 11, step 4</a>: <code>start_url</code>, <code>scope</code> and <code>display</code></li>
+                <li><a href="0002-why-a-pwa.html#step-5">Lesson 2, step 5</a>: once installed, use it like a native app</li>
+                <li><a href="0002-why-a-pwa.html#also-heading">Lesson 2, They might also ask</a>: why a PWA fits a catalogue</li>
+                <li><a href="0011-manifest-install.html#step-3">Lesson 11, step 3</a>: the 192 and 512 icons</li>
+                <li><a href="0011-manifest-install.html#step-5">Lesson 11, step 5</a>: <code>display</code></li>
                 <li><a href="0011-manifest-install.html#step-6">Lesson 11, step 6</a>: what Chrome needs before it offers Install</li>
               </ul>
               <p class="how-label">Helps with</p>
@@ -375,17 +369,20 @@
         </li>
 
         <li class="step" id="step-3">
-          <p class="dot">MVC: <code>main.py</code> routes, <code>database_manager.py</code> SQL, Jinja templates extend <code>layout.html</code>. Flask, SQLite, plain CSS and JS.</p>
-          <p class="say">My code follows MVC, so each file has one job: <code>main.py</code> has the routes, <code>database_manager.py</code> has all the SQL, and the Jinja templates extend <code>layout.html</code>, so the header and menu are written once. I kept the tools small: Flask, SQLite, and plain CSS and JavaScript.</p>
+          <p class="dot">Code: pages extend <code>layout.html</code>, one menu file, routes in <code>main.py</code>, SQL in <code>database_manager.py</code>. Flask, Jinja2, SQLite.</p>
+          <p class="say">Each page template extends <code>layout.html</code>, the base template, and the menu is one small file the layout includes, so a change to the menu is one edit, not three. My routes are in <code>main.py</code>, and every query is its own function in <code>database_manager.py</code>. I chose Flask because it's lightweight and in Python, Jinja2 because it comes with Flask and keeps the Python out of the HTML, and SQLite because the whole database is one file that Python can use with no setup.</p>
           <details class="how">
             <summary>Where it comes from</summary>
             <div class="how-body">
               <p class="how-label">Backed up by</p>
               <ul>
-                <li><a href="0007-code-structure.html#step-5">Lesson 7, step 5</a>: one function per query</li>
-                <li><a href="0007-code-structure.html#step-1">Lesson 7, step 1</a>: <code>layout.html</code> and the menu partial</li>
-                <li><a href="0016-tools-and-libraries.html#step-5">Lesson 16, step 5</a>: Flask over Django</li>
-                <li><a href="0016-tools-and-libraries.html#step-2">Lesson 16, step 2</a>: SQLite over a database server</li>
+                <li><a href="0007-code-structure.html#step-2">Lesson 7, step 2</a>: <code>layout.html</code>, the base template</li>
+                <li><a href="0007-code-structure.html#step-4">Lesson 7, step 4</a>: the menu file the layout includes</li>
+                <li><a href="0007-code-structure.html#step-5">Lesson 7, step 5</a>: why one change is one edit</li>
+                <li><a href="0007-code-structure.html#database-functions">Lesson 7, They might also ask</a>: one function per query, and MVC</li>
+                <li><a href="0016-tools-and-libraries.html#step-2">Lesson 16, step 2</a>: why I chose Flask</li>
+                <li><a href="0016-tools-and-libraries.html#step-4">Lesson 16, step 4</a>: why Jinja2</li>
+                <li><a href="0016-tools-and-libraries.html#step-5">Lesson 16, step 5</a>: SQLite, a database in one file</li>
               </ul>
               <p class="how-label">Helps with</p>
               <ul>
@@ -403,8 +400,8 @@
         </li>
 
         <li class="step" id="step-4">
-          <p class="dot">Schema: country one-to-many player (<code>country_id</code> foreign key, JOIN); email <code>UNIQUE</code>; rank <code>INTEGER</code>; dates YYYY-MM-DD.</p>
-          <p class="say">I have three tables. Country is one-to-many with player through the <code>country_id</code> foreign key, so each country name is stored once and a JOIN looks it up. Email in <code>contact_list</code> is <code>UNIQUE</code>, <code>world_rank</code> is an <code>INTEGER</code> so 10 sorts after 2, and dates of birth are text like <code>1997-06-06</code>, so they sort in date order.</p>
+          <p class="dot">Schema: player, country, <code>contact_list</code>. Data types, <code>NOT NULL</code>, primary keys. <code>country_id</code> foreign key: one country, many players.</p>
+          <p class="say">My database has three tables: <code>player</code>, <code>country</code> and <code>contact_list</code>, which is the mailing list. Each column has a data type, like <code>INTEGER</code> for <code>world_rank</code>, and every column in the player table is <code>NOT NULL</code>, so no card has a gap. Each player has a <code>country_id</code>, a foreign key that points to a row in the country table. Japan is stored once and its 4 players all point to it, so one country has many players, its name is never typed twice, and the country table fills the Country drop-down.</p>
           <details class="how">
             <summary>Where it comes from</summary>
             <div class="how-body">
@@ -413,9 +410,10 @@
                 <li><a href="0009-data-schema.html#step-1">Lesson 9, step 1</a>: the three tables</li>
                 <li><a href="0009-data-schema.html#step-2">Lesson 9, step 2</a>: data types</li>
                 <li><a href="0009-data-schema.html#step-3">Lesson 9, step 3</a>: <code>NOT NULL</code></li>
+                <li><a href="0009-data-schema.html#step-4">Lesson 9, step 4</a>: the primary key</li>
                 <li><a href="0009-data-schema.html#step-5">Lesson 9, step 5</a>: the foreign key and one-to-many</li>
-                <li><a href="0009-data-schema.html#step-6">Lesson 9, step 6</a>: <code>UNIQUE</code> email and the date change</li>
-                <li><a href="0009-data-schema.html#step-7">Lesson 9, step 7</a>: normalisation, and why it matters for the filter</li>
+                <li><a href="0009-data-schema.html#step-7">Lesson 9, step 7</a>: why it fits the catalogue</li>
+                <li><a href="0009-data-schema.html#also-heading">Lesson 9, They might also ask</a>: <code>UNIQUE</code> email and the date of birth</li>
               </ul>
               <p class="how-label">Helps with</p>
               <ul>
@@ -432,18 +430,22 @@
         </li>
 
         <li class="step" id="step-5">
-          <p class="dot">Queries: SELECT with <code>LIKE ?</code>, <code>= ?</code> filters only when picked, <code>SORT_OPTIONS</code> whitelist, <code>GROUP BY</code> counts; INSERT for Add me.</p>
-          <p class="say">My two query methods are SELECT and INSERT. The search is a SELECT with <code>name LIKE ?</code>, and it adds an exact <code>= ?</code> filter only for the country or event I picked. The sort goes through my <code>SORT_OPTIONS</code> whitelist, the drop-down counts use <code>GROUP BY</code>, and Add me saves a row with INSERT.</p>
+          <p class="dot">Queries: search SELECT, player JOIN country, name <code>LIKE</code>, exact <code>=</code> for country; Add me INSERT. Values in <code>?</code> placeholders.</p>
+          <p class="say">My two query methods are the search, which reads from the database, and Add me, which writes to it. The search is a SELECT from the player table joined to the country table. In the WHERE, the name only has to contain what was typed, with <code>LIKE</code>, but the country has to match exactly, with <code>=</code>. Add me is an INSERT into the mailing list table. In both, the typed text goes in a <code>?</code> placeholder, which stops SQL injection.</p>
           <details class="how">
             <summary>Where it comes from</summary>
             <div class="how-body">
               <p class="how-label">Backed up by</p>
               <ul>
                 <li><a href="0010-two-query-methods.html#step-1">Lesson 10, step 1</a>: SELECT and INSERT</li>
+                <li><a href="0010-two-query-methods.html#step-3">Lesson 10, step 3</a>: <code>FROM</code> and <code>JOIN</code></li>
+                <li><a href="0010-two-query-methods.html#step-4">Lesson 10, step 4</a>: <code>WHERE</code> and <code>LIKE</code></li>
+                <li><a href="0010-two-query-methods.html#step-5">Lesson 10, step 5</a>: an exact match for the country</li>
                 <li><a href="0010-two-query-methods.html#step-6">Lesson 10, step 6</a>: the INSERT</li>
-                <li><a href="0008-algorithm-choice.html#step-5">Lesson 8, step 5</a>: adding filters only when picked</li>
-                <li><a href="0017-testing.html#step-3">Lesson 17, step 3</a>: trying to break the search and sort</li>
-                <li><a href="0006-search-click-to-screen.html#step-4">Lesson 6, step 4</a>: the query inside one search</li>
+                <li><a href="0010-two-query-methods.html#step-7">Lesson 10, step 7</a>: placeholders</li>
+                <li><a href="0006-search-click-to-screen.html#step-6">Lesson 6, steps 6 to 9</a>: how <code>listPlayers()</code> builds and runs the query in one search</li>
+                <li><a href="0008-algorithm-choice.html#also-heading">Lesson 8, They might also ask</a>: what you added yourself, filters only when picked</li>
+                <li><a href="0017-testing.html#also-heading">Lesson 17, They might also ask</a>: trying to break the search and sort</li>
               </ul>
               <p class="how-label">Helps with</p>
               <ul>
@@ -490,19 +492,20 @@
         </li>
 
         <li class="step" id="step-7">
-          <p class="dot">Service worker: install caches 33 files, activate deletes old caches, network first with <code>cache.put</code>, 503 offline message.</p>
-          <p class="say">When my service worker installs, it saves 33 files, including all 20 photos, and when it activates it deletes old caches. Every GET is network first: a 200 response gets saved with <code>cache.put</code>, and offline it gives back the saved copy, or my "You are offline" message with status 503 if there isn't one.</p>
+          <p class="dot">Service worker: install saves pages and 20 photos; activate deletes old caches; fetch: server first, saves each page; offline: saved page or my message.</p>
+          <p class="say">My service worker handles three events. Install saves my three pages, the CSS, the scripts, the icons and all 20 photos. Activate deletes any old cache. Fetch asks the server first, so the data is always the newest, and saves each page that loads OK in the cache, with the request as the key. If the server can't be reached, it shows the saved page, or my own offline message if there isn't one.</p>
           <details class="how">
             <summary>Where it comes from</summary>
             <div class="how-body">
               <p class="how-label">Backed up by</p>
               <ul>
-                <li><a href="0012-service-worker-caching.html#step-2">Lesson 12, step 2</a>: install and <code>cache.addAll</code></li>
-                <li><a href="0012-service-worker-caching.html#step-3">Lesson 12, step 3</a>: activate and old caches</li>
-                <li><a href="0012-service-worker-caching.html#step-4">Lesson 12, step 4</a>: network first and <code>cache.put</code></li>
-                <li><a href="0012-service-worker-caching.html#step-5">Lesson 12, step 5</a>: falling back to the cache</li>
-                <li><a href="0014-request-and-cache-data.html#step-6">Lesson 14, step 6</a>: saving a copy of each answer</li>
-                <li><a href="0015-fetch-fails-offline.html#step-4">Lesson 15, step 4</a>: the 503 message</li>
+                <li><a href="0012-service-worker-caching.html#step-2">Lesson 12, step 2</a>: the three events</li>
+                <li><a href="0012-service-worker-caching.html#step-3">Lesson 12, step 3</a>: install</li>
+                <li><a href="0012-service-worker-caching.html#step-4">Lesson 12, step 4</a>: activate and old caches</li>
+                <li><a href="0012-service-worker-caching.html#step-5">Lesson 12, step 5</a>: fetch asks the server first</li>
+                <li><a href="0012-service-worker-caching.html#step-6">Lesson 12, step 6</a>: the saved page or the offline message</li>
+                <li><a href="0014-request-and-cache-data.html#step-4">Lesson 14, step 4</a>: saving each page in the cache, with the request as the key</li>
+                <li><a href="0015-fetch-fails-offline.html#step-5">Lesson 15, steps 5 to 7</a>: what happens when a fetch fails</li>
               </ul>
               <p class="how-label">Helps with</p>
               <ul>
@@ -522,18 +525,17 @@
         </li>
 
         <li class="step" id="step-8">
-          <p class="dot">Accessibility, WCAG AA: labels, alt text, contrast 5.28:1 or more, 3px focus outline, landmarks, <code>aria-pressed</code>.</p>
-          <p class="say">I followed WCAG at level AA. Every box has a label, every photo has alt text, my lowest contrast is 5.28 to 1 when 4.5 is needed, a 3px green outline shows keyboard focus, the pages use header, nav and main landmarks, and each Favourite button has <code>aria-label</code> and <code>aria-pressed</code>.</p>
+          <p class="dot">Accessibility, WCAG: colour contrast, errors start with "Error", focus outline, alt text, labels, <code>aria-label</code> on Favourite buttons.</p>
+          <p class="say">The main WCAG rule I followed is colour contrast: dark text on a light background. The Add me error message is dark red and starts with "Error", so it doesn't rely on colour alone. A green outline shows where you've tabbed to, every photo has alt text, every form box has a label, and each Favourite button has an <code>aria-label</code> with the player's name.</p>
           <details class="how">
             <summary>Where it comes from</summary>
             <div class="how-body">
               <p class="how-label">Backed up by</p>
               <ul>
-                <li><a href="0004-accessibility.html#step-1">Lesson 4, step 1</a>: WCAG and the 4.5 to 1 contrast rule</li>
-                <li><a href="0004-accessibility.html#step-2">Lesson 4, step 2</a>: aqua versus dark green on hover</li>
+                <li><a href="0004-accessibility.html#step-1">Lesson 4, step 1</a>: the colour contrast rule</li>
+                <li><a href="0004-accessibility.html#step-2">Lesson 4, step 2</a>: dark text on a light background</li>
                 <li><a href="0004-accessibility.html#step-4">Lesson 4, step 4</a>: colour is not the only signal</li>
-                <li><a href="0004-accessibility.html#step-5">Lesson 4, step 5</a>: keyboard and the focus outline</li>
-                <li><a href="0004-accessibility.html#step-6">Lesson 4, step 6</a>: <code>aria-label</code> on the Favourite buttons</li>
+                <li><a href="0004-accessibility.html#also-heading">Lesson 4, They might also ask</a>: the focus outline, alt text, labels and <code>aria-label</code> on the Favourite buttons</li>
               </ul>
               <p class="how-label">Helps with</p>
               <ul>
@@ -551,21 +553,22 @@
         </li>
 
         <li class="step" id="step-9">
-          <p class="dot">Testing: W3C 0 errors, Lighthouse 100, widths 320 to 1280px. Fixed menu overflow, offline bugs, stretched cards, men-first sort.</p>
-          <p class="say">I kept my tests in test tables. The W3C validators gave 0 errors, Lighthouse gave 100 for Performance, Accessibility and Best practices, and I checked every page at 320 to 1280 pixels wide. Testing and feedback found the menu overflowing at 375px, two service worker bugs, cards stretching, and all the men listed first, and I fixed each one.</p>
+          <p class="dot">Testing: HTML validator found a missing <code>&lt;li&gt;</code>, fixed; CSS 0 errors; Lighthouse 100. Fixed phone menu, offline bugs, stretched cards, men-first sort.</p>
+          <p class="say">I pasted each page's source into the HTML validator. The About page had errors from a missing opening <code>&lt;li&gt;</code> tag, so I added it, tested again, and the errors were gone. The CSS validator gave one warning, about <code>-apple-system</code>, so I removed it and got 0 errors and 0 warnings. Lighthouse gave all three pages 100 for accessibility and performance. Testing and feedback also found the menu too wide on a phone, two service worker bugs, cards stretching and all the men listed first, and I fixed each one.</p>
           <details class="how">
             <summary>Where it comes from</summary>
             <div class="how-body">
               <p class="how-label">Backed up by</p>
               <ul>
-                <li><a href="0017-testing.html#step-1">Lesson 17, step 1</a>: test tables</li>
-                <li><a href="0017-testing.html#step-6">Lesson 17, step 6</a>: the W3C validators</li>
-                <li><a href="0013-performance.html#step-1">Lesson 13, step 1</a>: Lighthouse scores</li>
-                <li><a href="0005-small-screens-offline.html#step-2">Lesson 5, step 2</a>: the card grid, <code>minmax(15rem, 17.5rem)</code></li>
-                <li><a href="0018-refining-after-testing.html#step-2">Lesson 18, step 2</a>: the menu at 375px</li>
-                <li><a href="0018-refining-after-testing.html#step-3">Lesson 18, step 3</a>: the service worker bugs</li>
-                <li><a href="0018-refining-after-testing.html#step-5">Lesson 18, step 5</a>: stretched cards</li>
-                <li><a href="0018-refining-after-testing.html#step-6">Lesson 18, step 6</a>: the sort order</li>
+                <li><a href="0017-testing.html#step-1">Lesson 17, steps 1 to 3</a>: the HTML validator and the missing <code>&lt;li&gt;</code></li>
+                <li><a href="0017-testing.html#step-4">Lesson 17, step 4</a>: the CSS validator</li>
+                <li><a href="0017-testing.html#step-5">Lesson 17, step 5</a>: Lighthouse</li>
+                <li><a href="0013-performance.html#step-4">Lesson 13, step 4</a>: Lighthouse for performance</li>
+                <li><a href="0005-small-screens-offline.html#step-2">Lesson 5, step 2</a>: the 600px media query for small screens</li>
+                <li><a href="0017-testing.html#also-heading">Lesson 17, They might also ask</a>: test tables, and the service worker bugs</li>
+                <li><a href="0018-refining-after-testing.html#step-1">Lesson 18, steps 1 and 2</a>: test, fix, test again</li>
+                <li><a href="0018-refining-after-testing.html#step-3">Lesson 18, steps 3 to 6</a>: the menu at phone width</li>
+                <li><a href="0018-refining-after-testing.html#also-heading">Lesson 18, They might also ask</a>: stretched cards and the sort order</li>
               </ul>
               <p class="how-label">Helps with</p>
               <ul>
@@ -577,7 +580,7 @@
               <aside class="idea">
                 <p class="idea-name">Make it yours</p>
                 <p>Lead with the one bug you can tell as a story: the menu at
-                  375px, before and after. When you've done the keyboard,
+                  phone width, before and after. When you've done the keyboard,
                   VoiceOver and classmate tests (see the list at the end), add
                   them here.</p>
               </aside>
@@ -586,18 +589,19 @@
         </li>
 
         <li class="step" id="step-10">
-          <p class="dot">Trade-off: server rendering keeps data fresh, but only visited searches work offline. Next: offline page, Background Sync.</p>
-          <p class="say">My biggest trade-off was building every page on the server. Online the data is always fresh and the search code is in one place, but offline only the searches I've already done will work. Next time I'd add a proper offline page with my menu, and Background Sync so Add me works offline.</p>
+          <p class="dot">Trade-off: Add me doesn't work offline (service worker skips POST). Gained: simpler service worker, no emails on phones. Next: keep sign-ups, send later.</p>
+          <p class="say">My biggest trade-off is that the Add me form doesn't work offline. My service worker only handles GET requests, so the POST with the name and email goes straight to the server, and with no internet it fails and the user has to type it all again later. What I gained is a simpler service worker, and people's names and emails are never stored on their phone. I chose this because most people use the app to look up players, and that still works offline. Next time, the service worker would keep the sign-up on the device and send it by itself when the internet comes back.</p>
           <details class="how">
             <summary>Where it comes from</summary>
             <div class="how-body">
               <p class="how-label">Backed up by</p>
               <ul>
-                <li><a href="0019-biggest-trade-off.html#step-2">Lesson 19, step 2</a>: what you gained</li>
-                <li><a href="0019-biggest-trade-off.html#step-3">Lesson 19, step 3</a>: what you gave up</li>
-                <li><a href="0019-biggest-trade-off.html#step-5">Lesson 19, step 5</a>: why your way won</li>
-                <li><a href="0019-biggest-trade-off.html#step-6">Lesson 19, step 6</a>: the offline page</li>
-                <li><a href="0015-fetch-fails-offline.html#step-7">Lesson 15, step 7</a>: Background Sync</li>
+                <li><a href="0019-biggest-trade-off.html#step-1">Lesson 19, steps 1 to 3</a>: what you gave up</li>
+                <li><a href="0019-biggest-trade-off.html#step-4">Lesson 19, step 4</a>: what you gained</li>
+                <li><a href="0019-biggest-trade-off.html#step-5">Lesson 19, step 5</a>: why you chose it</li>
+                <li><a href="0019-biggest-trade-off.html#step-6">Lesson 19, step 6</a>: what you'd do differently</li>
+                <li><a href="0014-request-and-cache-data.html#step-2">Lesson 14, step 2</a>: the service worker only handles GET requests</li>
+                <li><a href="0015-fetch-fails-offline.html#step-8">Lesson 15, steps 8 and 9</a>: nothing typed offline is kept, so there's nothing to reconcile</li>
               </ul>
               <p class="how-label">Helps with</p>
               <ul>
@@ -606,9 +610,9 @@
               </ul>
               <aside class="idea">
                 <p class="idea-name">Make it yours</p>
-                <p>Say it as "I got, I gave up, I'd change": fresh data and
-                  simple code, for searches that don't work offline, then the
-                  fix. That order answers both halves of question 19.</p>
+                <p>Say it in four parts, in order: what I gave up, what I
+                  gained, why I chose it, and what I'd do next time. That order
+                  answers both halves of question 19.</p>
               </aside>
             </div>
           </details>
@@ -702,20 +706,20 @@
       <dl class="also-list">
         <dt>If you had another week, what would you do?</dt>
         <dd>
-          <p class="say">I'd make offline friendlier. A page that isn't saved would show a proper offline page with my menu, instead of a line of plain text, and Background Sync would send an Add me form once the internet is back. I'd also keep only the latest 20 pages in the cache, because right now it grows forever.</p>
-          <p class="also-link"><a href="0019-biggest-trade-off.html#step-6">Lesson 19, step 6</a>, <a href="0015-fetch-fails-offline.html#step-7">lesson 15, step 7</a> and <a href="0018-refining-after-testing.html#also-heading">lesson 18, "What would you refine next?"</a></p>
+          <p class="say">I'd make the service worker keep an Add me sign-up made offline and send it by itself when the internet comes back. I'd add a banner saying "You're offline, showing saved data", so people know a page might be old. And I'd keep only the latest 20 pages in the cache, because right now it grows forever.</p>
+          <p class="also-link"><a href="0019-biggest-trade-off.html#step-6">Lesson 19, step 6</a>, <a href="0015-fetch-fails-offline.html#also-heading">lesson 15, They might also ask</a> and <a href="0018-refining-after-testing.html#also-heading">lesson 18, They might also ask</a></p>
         </dd>
 
         <dt>What are you most proud of?</dt>
         <dd>
           <p class="say">How the search builds its query. It only adds the country and event filters I pick, every value goes in a <code>?</code> placeholder, and the sort goes through a whitelist. I tried to break it on purpose: <code>' OR 1=1 --</code> found no one, and DROP TABLE in the sort just gave the normal order, with all 20 players still there.</p>
-          <p class="also-link"><a href="0008-algorithm-choice.html#step-5">Lesson 8, step 5</a> and <a href="0017-testing.html#step-3">lesson 17, step 3</a></p>
+          <p class="also-link"><a href="0008-algorithm-choice.html#also-heading">Lesson 8, They might also ask</a> and <a href="0017-testing.html#also-heading">lesson 17, They might also ask</a></p>
         </dd>
 
         <dt>What was the hardest bug?</dt>
         <dd>
-          <p class="say">The service worker I started from. It was served from <code>/static/js/</code>, so it didn't control any of my pages, and its activate step deleted its own cache. I found it in the DevTools Application tab, served it from <code>/serviceworker.js</code> at the root instead, and fixed the cache check to <code>!==</code>. After that, a search I'd done opened offline with its photos.</p>
-          <p class="also-link"><a href="0018-refining-after-testing.html#step-3">Lesson 18, step 3</a>, <a href="0012-service-worker-caching.html#step-1">lesson 12, step 1</a> and testing log row 4</p>
+          <p class="say">The tutorial's service worker. I ticked Offline in Chrome DevTools and reloaded, and found two bugs. Its file was in <code>static/js</code>, so it controlled none of my pages, and its activate step deleted its own cache. I added a route that serves it from <code>/serviceworker.js</code>, at the root, and fixed activate so it only deletes old caches. After that, a search I'd done before opened offline with its photos.</p>
+          <p class="also-link"><a href="0017-testing.html#also-heading">Lesson 17, They might also ask</a>, <a href="0012-service-worker-caching.html#also-heading">lesson 12, They might also ask</a> and testing log row 4</p>
         </dd>
       </dl>
     </section>
@@ -735,8 +739,8 @@
       </fieldset>
 
       <fieldset>
-        <p class="from-earlier">From lesson 8</p>
-        <legend>Someone puts <code>?sort=player.name;DROP TABLE player</code> in the address. What happens?</legend>
+        <p class="from-earlier">From lesson 17</p>
+        <legend>Someone puts <code>?sort=player.name;DROP TABLE player</code> in the URL. What happens?</legend>
         <label><input type="radio" name="q2" value="right"> The players show in the default order</label>
         <label><input type="radio" name="q2" value="wrong"> The player table gets deleted for good</label>
         <label><input type="radio" name="q2" value="wrong"> Flask crashes and shows an error page</label>
@@ -744,12 +748,12 @@
       </fieldset>
 
       <fieldset>
-        <p class="from-earlier">From lesson 14</p>
-        <legend>How many files does the service worker save when it installs?</legend>
-        <label><input type="radio" name="q3" value="right"> 33 files, including all 20 photos</label>
-        <label><input type="radio" name="q3" value="wrong"> 20 files, just the player photos</label>
-        <label><input type="radio" name="q3" value="wrong"> 3 files, the three main pages</label>
-        <p class="why">The install list in <code>serviceworker.js</code> has 33 addresses: the 3 pages, the CSS, 2 scripts, the manifest, the logo, the favicon, 4 icons and 20 photos. Anything else is saved the first time you visit it.</p>
+        <p class="from-earlier">From lesson 12</p>
+        <legend>What does the service worker save when it installs?</legend>
+        <label><input type="radio" name="q3" value="right"> The pages, the styling and all 20 photos</label>
+        <label><input type="radio" name="q3" value="wrong"> Only the pages the user has visited before</label>
+        <label><input type="radio" name="q3" value="wrong"> Every search anyone could type into the box</label>
+        <p class="why">Install runs once, the first time, and saves the three pages, the CSS, the scripts, the icons and all 20 photos. Anything else, like a search, is saved later, the first time it loads.</p>
       </fieldset>
 
       <fieldset>
@@ -763,11 +767,11 @@
 
       <fieldset>
         <p class="from-earlier">From lesson 4</p>
-        <legend>What contrast does WCAG AA ask for with normal text?</legend>
-        <label><input type="radio" name="q5" value="right"> At least 4.5 to 1</label>
-        <label><input type="radio" name="q5" value="wrong"> At least 7 to 1</label>
-        <label><input type="radio" name="q5" value="wrong"> At least 2 to 1</label>
-        <p class="why">That's 1.4.3 Contrast Minimum. 7 to 1 is the stricter AAA level. Your lowest is 5.28 to 1, a green menu link when you hover over it, so everything passes.</p>
+        <legend>Which WCAG rule did you mainly follow?</legend>
+        <label><input type="radio" name="q5" value="right"> Colour contrast, dark text on a light background</label>
+        <label><input type="radio" name="q5" value="wrong"> Large text, every word at least 20 pixels</label>
+        <label><input type="radio" name="q5" value="wrong"> Dark mode, a dark version of every page</label>
+        <p class="why">That's 1.4.3 Contrast (Minimum). Your text is dark on a light background, with a big difference in brightness, so it's easy to read.</p>
       </fieldset>
 
       <fieldset>
@@ -780,12 +784,12 @@
       </fieldset>
 
       <fieldset>
-        <p class="from-earlier">From lesson 17</p>
-        <legend>What did the first test at 375px wide find?</legend>
+        <p class="from-earlier">From lesson 18</p>
+        <legend>What did testing at phone width find?</legend>
         <label><input type="radio" name="q7" value="right"> The menu was wider than the screen</label>
         <label><input type="radio" name="q7" value="wrong"> The photos were too blurry to see</label>
         <label><input type="radio" name="q7" value="wrong"> The search button was hidden off screen</label>
-        <p class="why">The page was 420px wide, so it scrolled sideways and About was cut off. <code>flex-wrap</code> and a 600px media query fixed it, and all 16 page and width checks passed after that.</p>
+        <p class="why">The page scrolled sideways and the About link was cut off. Letting the menu wrap and a 600px media query fixed it, and after that nothing scrolled sideways on a phone or a laptop.</p>
       </fieldset>
 
       <fieldset>
@@ -806,28 +810,6 @@
       <p>Press "Practise: hide the answers" at the top. The dashed boxes stay,
         just like your paper will. For each one, say the whole point out loud,
         then click the blurred line to check what you missed.</p>
-      <p>Before Wednesday:</p>
-      <ul class="todo">
-        <li>Run the W3C HTML and CSS validators and Lighthouse yourself, in
-          Chrome on your Mac, and write the results in testing log row 19. Then
-          you can say you ran them.</li>
-        <li>Install the app from Chrome's address bar and check it opens in
-          its own window (testing log M7-10).</li>
-        <li>Do three tasks with only the keyboard: search for a player, filter
-          Japan women's singles, mark a favourite (accessibility row 3).</li>
-        <li>Turn on VoiceOver (Cmd + F5), listen to one card and its Favourite
-          button, and find the landmarks with the rotor (row 4).</li>
-        <li>Watch a classmate do three tasks and write down where they got
-          stuck (row 5).</li>
-        <li>Write your 10 points in the boxes above, under 200 words, then
-          Copy all and print them.</li>
-        <li>On the day, start the server with <code>python3 main.py</code>,
-          open <code>http://127.0.0.1:5001</code>, and open
-          <code>main.py</code>, <code>database_manager.py</code>,
-          <code>templates/index.html</code>,
-          <code>static/js/serviceworker.js</code> and
-          <code>database/my_queries.sql</code> in VS Code tabs.</li>
-      </ul>
       <label class="check">
         <input type="checkbox" data-done-lesson="0022">
         I can talk from every dot point without looking

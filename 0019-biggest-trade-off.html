@@ -27,11 +27,16 @@
       }
     }
 
-    /* Long addresses and names in running text may break, so phones never
-       scroll sideways. */
+    /* Long names in running text may break, so phones never scroll
+       sideways. */
     p > code,
     li > code {
       overflow-wrap: anywhere;
+    }
+
+    /* The lists inside the panels. */
+    .how-body ul {
+      padding-left: 1.25rem;
     }
   </style>
 </head>
@@ -41,76 +46,102 @@
     <header class="lesson-head">
       <h1>Biggest trade-off, and what you'd do differently</h1>
       <p class="question"><span class="question-label">Testing &amp; Evaluation</span> What is the biggest trade-off you made, and what would you do differently? <span class="question-code">(SE-12-06)</span></p>
-      <p class="meta">Lesson 19. About 8 minutes, or 2 if you only read the numbered lines.
-        Steps 1 to 5 are the trade-off: what you chose, what you got, what it
-        cost, and the other way. Steps 6 and 7 are what you'd do differently.
-        How searching and offline work is already in
-        <a href="0006-search-click-to-screen.html">lesson 6</a> and
-        <a href="0015-fetch-fails-offline.html">lesson 15</a>, so this lesson
-        only links to them.</p>
+      <p class="meta">Lesson 19. About 6 minutes, or 2 if you only read the numbered lines.
+        Steps 1 to 3 are what you gave up, step 4 is what you gained, step 5
+        is why, and step 6 is what you'd do differently. How a POST request
+        works is in <a href="0014-request-and-cache-data.html#step-2">lesson 14, step 2</a>,
+        so this lesson only links to it.</p>
     </header>
 
     <figure class="court">
-      <svg viewBox="0 0 640 400" role="img" aria-labelledby="court-title">
-        <title id="court-title">A badminton court seen from above, with the browser on the left, the server on the right and the net in the middle. Top half, labelled Now (1): every search crosses the net to the server, which filters in SQL (2) and sends a page back. The crossing needs the net (3). Bottom half, labelled Other way (4): the server sends all 20 players across the net once, and the browser filters them in JavaScript.</title>
+      <svg viewBox="0 0 640 360" role="img" aria-labelledby="court-title">
+        <title id="court-title">A badminton court seen from above, with the browser on the left, the server on the right and the net in the middle. On the browser side, the Add me form (1) sends a POST along a dashed line that goes past the service worker (2). The line stops at the net, which has a cross on it and the words No internet, so it never reaches Flask and SQLite on the server side. Below the form is Chrome's own page saying You're offline (3). Below the service worker is the cache, which it fills with pages, CSS, scripts and pictures (4).</title>
         <defs>
-          <marker id="trade-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto">
-            <path d="M0,0 L10,5 L0,10 z" fill="#ffffff"/>
+          <marker id="trade-head" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 z" fill="#ffffff"/>
           </marker>
         </defs>
 
-        <!-- Court lines: faint, so the two ways stand out. The half-court
-             lines split the picture into Now (top) and Other way (bottom). -->
+        <!-- Court lines: faint, so the picture stands out. -->
         <g fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2">
-          <rect x="16" y="16" width="608" height="368"/>
-          <path d="M16 39H624 M16 361H624 M50 16V384 M590 16V384 M230 16V384 M410 16V384 M16 210H230 M410 210H624"/>
+          <rect x="16" y="16" width="608" height="328"/>
+          <path d="M16 39H624 M16 321H624 M50 16V344 M590 16V344 M230 16V344 M410 16V344"/>
         </g>
 
-        <!-- The net -->
-        <line x1="320" y1="8" x2="320" y2="392" stroke="#ffffff" stroke-width="5"/>
+        <!-- The net: the internet between the two computers. -->
+        <line x1="320" y1="8" x2="320" y2="352" stroke="#ffffff" stroke-width="5"/>
         <circle cx="320" cy="8" r="6" fill="#ffffff"/>
-        <circle cx="320" cy="392" r="6" fill="#ffffff"/>
+        <circle cx="320" cy="352" r="6" fill="#ffffff"/>
 
         <g fill="#ffffff" font-size="28">
-          <text x="40" y="74">Browser</text>
-          <text x="600" y="74" text-anchor="end">Server</text>
+          <text x="40" y="70">Browser</text>
+          <text x="600" y="70" text-anchor="end">Server</text>
         </g>
 
-        <!-- Top half: now. Every search goes over the net and back. -->
-        <text x="40" y="118" font-size="24" fill="#ffd65c">Now</text>
-        <rect x="40" y="134" width="150" height="52" rx="26" fill="#ffffff"/>
-        <text x="115" y="169" font-size="24" fill="#0b2545" text-anchor="middle">Search</text>
-        <g fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round">
-          <path d="M196 148H390" marker-end="url(#trade-head)"/>
-          <path d="M396 174H202" marker-end="url(#trade-head)"/>
+        <!-- The Add me form: a heading, two boxes and the Join button. -->
+        <rect class="solid" x="40" y="88" width="120" height="116" rx="10" stroke="#ffffff" stroke-width="3"/>
+        <text x="100" y="114" font-size="20" fill="#ffffff" text-anchor="middle">Add me</text>
+        <g fill="#ffffff" fill-opacity="0.7">
+          <rect x="54" y="126" width="92" height="16" rx="4"/>
+          <rect x="54" y="150" width="92" height="16" rx="4"/>
         </g>
-        <rect x="400" y="128" width="200" height="64" rx="12" fill="#ffffff"/>
-        <text x="500" y="168" font-size="24" fill="#0b2545" text-anchor="middle">Filter in SQL</text>
+        <rect x="54" y="176" width="52" height="18" rx="9" fill="#ffffff"/>
 
-        <!-- Bottom half: the other way. All 20 players come over once. -->
-        <text x="40" y="262" font-size="24" fill="#ffd65c">Other way</text>
-        <rect class="solid" x="400" y="290" width="200" height="64" rx="12" stroke="#ffffff" stroke-width="3"/>
-        <text x="500" y="330" font-size="24" fill="#ffffff" text-anchor="middle">20 players</text>
-        <path d="M394 322H250" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" marker-end="url(#trade-head)"/>
-        <text x="362" y="306" font-size="22" fill="#ffffff" text-anchor="middle">Once</text>
-        <rect x="40" y="290" width="200" height="64" rx="12" fill="#ffffff"/>
-        <text x="140" y="330" font-size="24" fill="#0b2545" text-anchor="middle">Filter in JS</text>
+        <!-- The POST: dashed, past the service worker, stopped at the net. -->
+        <path d="M166 104H298" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-dasharray="10 9" marker-end="url(#trade-head)"/>
+        <text x="200" y="94" font-size="18" fill="#ffffff">POST</text>
+
+        <!-- The cross on the net: no internet. -->
+        <g stroke-linecap="round">
+          <path d="M306 90L334 118 M334 90L306 118" stroke="#0b2545" stroke-width="10"/>
+          <path d="M306 90L334 118 M334 90L306 118" stroke="#ffffff" stroke-width="5"/>
+        </g>
+        <text x="336" y="146" font-size="18" fill="#ffffff">No internet</text>
+
+        <!-- The service worker, on the browser side of the net -->
+        <rect x="196" y="150" width="104" height="80" rx="14" fill="#ffffff"/>
+        <g fill="#0b2545" font-size="22" text-anchor="middle">
+          <text x="248" y="184">Service</text>
+          <text x="248" y="210">worker</text>
+        </g>
+
+        <!-- The cache, filled by the service worker -->
+        <path d="M248 236V256" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" marker-start="url(#trade-head)" marker-end="url(#trade-head)"/>
+        <path class="solid" d="M198,272 v42 a50,14 0 0 0 100,0 v-42" stroke="#ffffff" stroke-width="3"/>
+        <ellipse class="solid" cx="248" cy="272" rx="50" ry="14" stroke="#ffffff" stroke-width="3"/>
+        <text x="248" y="308" font-size="22" fill="#ffffff" text-anchor="middle">Cache</text>
+
+        <!-- Chrome's own offline page -->
+        <path d="M100 210V230" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" marker-end="url(#trade-head)"/>
+        <rect class="solid" x="40" y="238" width="120" height="88" rx="10" stroke="#ffffff" stroke-width="3"/>
+        <g fill="#ffffff" font-size="20" text-anchor="middle">
+          <text x="100" y="276">You're</text>
+          <text x="100" y="300">offline</text>
+        </g>
+
+        <!-- Flask and the database, on the server side -->
+        <rect class="solid" x="450" y="88" width="150" height="80" rx="10" stroke="#ffffff" stroke-width="3"/>
+        <text x="525" y="138" font-size="28" fill="#ffffff" text-anchor="middle">Flask</text>
+        <path d="M525 176V194" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" marker-start="url(#trade-head)" marker-end="url(#trade-head)"/>
+        <path class="solid" d="M469,210 v42 a56,14 0 0 0 112,0 v-42" stroke="#ffffff" stroke-width="3"/>
+        <ellipse class="solid" cx="525" cy="210" rx="56" ry="14" stroke="#ffffff" stroke-width="3"/>
+        <text x="525" y="246" font-size="22" fill="#ffffff" text-anchor="middle">SQLite</text>
 
         <!-- Step markers -->
         <g fill="#ffd65c" stroke="#0b2545" stroke-width="2">
-          <circle cx="114" cy="110" r="17"/>
-          <circle cx="600" cy="128" r="17"/>
-          <circle cx="320" cy="148" r="17"/>
-          <circle cx="184" cy="254" r="17"/>
+          <circle cx="160" cy="88" r="17"/>
+          <circle cx="270" cy="104" r="17"/>
+          <circle cx="160" cy="238" r="17"/>
+          <circle cx="300" cy="150" r="17"/>
         </g>
         <g fill="#0b2545" font-size="22" text-anchor="middle">
-          <text x="114" y="118">1</text>
-          <text x="600" y="136">2</text>
-          <text x="320" y="156">3</text>
-          <text x="184" y="262">4</text>
+          <text x="160" y="96">1</text>
+          <text x="270" y="112">2</text>
+          <text x="160" y="246">3</text>
+          <text x="300" y="158">4</text>
         </g>
       </svg>
-      <figcaption>Now (1), every search crosses the net and the server filters it in SQL (2), so with the net down a new search can't get over (3). The other way (4) sends all 20 players once and filters them in the browser. The numbers match the steps.</figcaption>
+      <figcaption>Pressing Join on the Add me form (1) sends a POST that goes past the service worker (2). With no internet it can't cross the net, so the name and email never reach the server, and Chrome shows its own "You're offline" page (3). The service worker only handles GET requests: it saves pages, CSS, scripts and pictures in the cache (4). The numbers match the steps.</figcaption>
     </figure>
 
     <div class="toolbar">
@@ -120,331 +151,237 @@
 
     <section aria-labelledby="short-heading">
       <h2 id="short-heading">Short answer</h2>
-      <div class="short-answer">
-        <p class="short-answer-label">About 30 seconds</p>
-        <p class="say">My biggest trade-off was building every page on the server, with a network-first service worker, instead of searching in the browser with JavaScript. I gained fresh rankings, search code in one place, and searching without JavaScript. I gave up offline search: only searches done online first work. Sending all 20 players once would make every search work offline, but the search logic would exist twice. Next time I'd add a proper offline page, read rows by column name, use HTTPS and add Background Sync.</p>
-      </div>
+      <details class="short-answer">
+        <summary class="short-answer-label">About a minute</summary>
+        <p class="say">My biggest trade-off is that the Add me form, where people join my mailing list, doesn't work offline. When someone presses Join, the browser sends their name and email to the server in a POST request. My service worker only handles GET requests. It ignores POST requests and lets them go straight out to the internet. If there is no internet, that POST request can't reach the server. The name and email are not saved, the browser shows a "You're offline" error page, and the user has to come back later and type everything again. What I gained is a simpler service worker. It only has one job: save everything it fetches (pages, CSS, JavaScript and pictures) in the cache, and show it from the cache when the internet is down. It also means people's names and emails are never stored on their phone. I chose this because the mailing list is a small part of my app. Most people use it to look up players, and that still works offline. If I did it again, I'd make the service worker handle POST requests too. If the person is offline, it would keep their name and email on the device and show a message like "You're offline. We'll send this when you're back online." When the internet comes back, it would send the sign-up to the server by itself, so they don't have to type anything again.</p>
+      </details>
     </section>
 
     <section aria-labelledby="answer-heading">
       <h2 id="answer-heading">Full answer</h2>
       <ol class="steps">
         <li class="step" id="step-1">
-          <p class="say">A trade-off is when you get one thing by giving up another. My biggest one was building every page on the server with Flask, with a network-first service worker, instead of doing the searching in the browser with JavaScript.</p>
+          <p class="say">My biggest trade-off is that the Add me form, where people join my mailing list, doesn't work offline.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
               <aside class="idea">
                 <p class="idea-name">Trade-off</p>
-                <p>Like picking a racket. A head-heavy racket gives you more
-                  power, but it's slower to swing. You can't have the most of
-                  both, so you pick what matters more for how you play.</p>
+                <p>When you get one thing by giving up another. Like picking a
+                  racket: a head-heavy racket gives you more power, but it's
+                  slower to swing. You can't have the most of both, so you pick
+                  what matters more for how you play.</p>
               </aside>
 
-              <p>In my app, every search is a normal GET request to
-                <code>/</code>. Flask's <code>index()</code> asks the database
-                for the matching players, and Jinja builds the finished page
-                with the cards already in it:</p>
+              <p>Add me is the page at <code>/add.html</code>. It's the only
+                place in my app where a user sends something to be saved. The
+                form in <code>templates/add.html</code>, trimmed:</p>
 
-              <pre><code>@app.route("/", methods=["GET"])
-def index():
-    search = request.args.get("search", "").strip()
-    ...
-    data = <mark>dbHandler.listPlayers(search, country, event, sort)</mark>
-    ...
-    return <mark>render_template("index.html", content=data, ...)</mark></code></pre>
+              <pre><code>&lt;form action="/add.html" method="<mark>POST</mark>"&gt;
+  &lt;input type="text" name="<mark>name</mark>" ...&gt;
+  &lt;input type="email" name="<mark>email</mark>" ...&gt;
+  &lt;button type="submit"&gt;<mark>Join</mark>&lt;/button&gt;
+&lt;/form&gt;</code></pre>
 
-              <aside class="idea">
-                <p class="idea-name">Server-side rendering</p>
-                <p>The server builds the whole HTML page, and the browser just
-                  draws it. The other way, client-side rendering, sends only
-                  the data and builds the page in the browser with
-                  JavaScript.</p>
-              </aside>
+              <p>Online, pressing Join sends the name and email to my
+                <code>add()</code> function in <code>main.py</code>. It checks
+                them, then <code>insertContact()</code> adds a row to the
+                <code>contact_list</code> table, and the page says "Thanks,
+                Sam! You have been added to the mailing list."</p>
 
-              <p>The full journey of one search is in
-                <a href="0006-search-click-to-screen.html">lesson 6</a>,
-                and why my service worker is network first is in
-                <a href="0012-service-worker-caching.html#step-6">lesson 12, step 6</a>.
-                The two choices go together: every search asks the server, and
-                the cache is only the backup.</p>
+              <p>The Add me page itself still opens offline, because the
+                service worker saved it when it installed. It's only pressing
+                Join that fails.</p>
             </div>
           </details>
         </li>
 
         <li class="step" id="step-2">
-          <p class="say">What I gained: online, every search comes straight from the database, so the rankings are always the newest. The search code is in one place, <code>listPlayers()</code> in Python, and searching even works with JavaScript turned off, because it's just a form.</p>
+          <p class="say">When someone presses Join, the browser sends their name and email to the server in a POST request. My service worker only handles GET requests. It ignores POST requests and lets them go straight out to the internet.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
-              <p>All the searching, filtering and sorting is one function in
-                <code>database_manager.py</code>:</p>
-
-              <pre><code>def <mark>listPlayers</mark>(search="", country="", event="", sort=""):
-    ...
-    values = ["%" + search + "%"]
-    if country != "":
-        sql_text = sql_text + " AND country.name = ?"
-        values.append(country)
-    ...
-    order_by = SORT_OPTIONS.get(sort, DEFAULT_ORDER)
-    data = cur.execute(sql_text, values).fetchall()</code></pre>
-
-              <p>So there are three wins:</p>
-              <ul>
-                <li>Fresh data. If I change a ranking in the database, the
-                  very next search anyone does shows it. Nobody has to
-                  download a new version of anything.</li>
-                <li>One place. A bug in the search, or a new sort option, is
-                  fixed or added once, in Python.</li>
-                <li>No JavaScript needed. The search form is plain HTML with
-                  <code>method="get"</code>, so the browser sends it by
-                  itself. Only the star buttons need JavaScript, which is why
-                  they start <code>hidden</code> and
-                  <code>favourites.js</code> shows them.</li>
-              </ul>
-
               <aside class="idea">
-                <p class="idea-name">Fresh and stale</p>
-                <p>Fresh data is the newest copy, straight from the server.
-                  Stale data is an old saved copy that might be out of date.
-                  BWF updates the rankings every week, so fresh matters.</p>
+                <p class="idea-name">GET and POST</p>
+                <p>Every request has a method that says what kind of request it
+                  is. A GET request asks for something, like a page or a
+                  photo. A POST request sends something to be saved, like a
+                  name and email. In my app, the only POST is pressing Join
+                  (<a href="0014-request-and-cache-data.html#step-2">lesson 14, step 2</a>).</p>
               </aside>
 
-              <p>It's also safer: the SQL only ever runs on the server, with
-                <code>?</code> placeholders, and the user never sees it. That's
-                in <a href="0020-security.html">lesson 20</a>.</p>
+              <p>The first thing my service worker does with every request is
+                check its method, in <code>serviceworker.js</code>:</p>
+
+              <pre><code>self.addEventListener("fetch", function (event) {
+  // Only GET requests are cached. A POST (the Add me
+  // form) goes straight to the network, so it cannot
+  // be saved while offline.
+  if (event.request.method <mark>!== "GET"</mark>) {
+    <mark>return;</mark>
+  }
+  ...</code></pre>
+
+              <p>For a POST, the <code>if</code> is true, so the function
+                stops at <code>return</code>. The service worker steps aside,
+                and the browser sends the request itself, as if there were no
+                service worker at all. Nothing is saved in the cache.</p>
+
+              <p>Why not save the POST like a page? That's in
+                <a href="0015-fetch-fails-offline.html#step-8">lesson 15, step 8</a>:
+                an old saved "Thanks, you've been added" would be a lie.</p>
             </div>
           </details>
         </li>
 
         <li class="step" id="step-3">
-          <p class="say">What I gave up: every search is a new request with its own address, so offline only the searches the user already did online will work. Any other search gets my "You are offline" message. The full list of 20 players and favourites still work offline, though.</p>
+          <p class="say">If there is no internet, that POST request can't reach the server. The name and email are not saved, the browser shows a "You're offline" error page, and the user has to come back later and type everything again.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
-              <p>The service worker saves each page under its full address,
-                like <code>/?search=yu&amp;<wbr>country=&amp;<wbr>event=&amp;<wbr>sort=</code>.
-                Offline it can only give back an address it saved before
-                (<a href="0012-service-worker-caching.html#step-5">lesson 12, step 5</a>).
-                The drop-downs alone make a lot of addresses:</p>
+              <p>Online and offline, the same press of Join ends very
+                differently:</p>
 
-              <pre><code>Country   10 + All  = <mark>11</mark>
-Event      2 + All  =  <mark>3</mark>
-Sort by   4 orders  =  <mark>4</mark>
+              <pre><code>Online:   Thanks, Sam! You have been added
+          to the mailing list.
 
-11 times 3 times 4  = <mark>132</mark></code></pre>
+Offline:  <mark>Chrome's own page</mark>: my icon, a
+          crossed-out cloud and "You're offline"</code></pre>
 
-              <p>That's 132 different addresses before anyone types a name,
-                and every name makes even more. Nobody does all of those online
-                first, so most searches aren't saved. Offline,
-                those get the 503 message from
-                <a href="0015-fetch-fails-offline.html#step-4">lesson 15, step 4</a>.</p>
+              <p>The offline page isn't from my code. It's Chrome's own page
+                for an installed app. It shows my app's icon, which Chrome
+                gets from <code>manifest.json</code>.</p>
 
-              <p>It's not all lost. The home page <code>/</code> is on the
-                install list, so all 20 players always open offline (the Clear
-                link goes there). And "Show favourites only" still works,
-                because that filter runs in the browser, not on the server:</p>
+              <p>My own message, "You are offline, and this page has not
+                been visited before...", doesn't show here. That message only
+                runs for a GET request with no saved page
+                (<a href="0015-fetch-fails-offline.html#step-7">lesson 15, step 7</a>).
+                The POST never went through my service worker, so my message
+                never had a chance.</p>
 
-              <pre><code>// favourites.js, box ticked:
-// each unstarred card gets
-card.classList.<mark>add("hidden")</mark>;</code></pre>
-
-              <p>There's a smaller cost online too. Each search waits for a
-                trip to the server and back, and on a weak signal network first
-                waits for the network to fail before it uses the cache
-                (<a href="0012-service-worker-caching.html#step-6">lesson 12, step 6</a>).</p>
+              <p>I tested it. In my testing log (M7-7), sending Add me offline
+                failed, and no row was added to <code>contact_list</code>.
+                The name and email aren't kept anywhere, so the user has to
+                type them again once they're back online.</p>
             </div>
           </details>
         </li>
 
         <li class="step" id="step-4">
-          <p class="say">The other option was to send all 20 players to the browser once, as JSON, and do the searching in JavaScript. Then every search would work offline and feel instant, because after the first load nothing would need the server.</p>
+          <p class="say">What I gained is a simpler service worker. It only has one job: save everything it fetches (pages, CSS, JavaScript and pictures) in the cache, and show it from the cache when the internet is down. It also means people's names and emails are never stored on their phone.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
-              <aside class="idea">
-                <p class="idea-name">JSON</p>
-                <p>A text format for data. It looks like a Python list of
-                  dictionaries, for example
-                  <code>[{"name": "Akane Yamaguchi", "rank": 2}, ...]</code>,
-                  and JavaScript can turn it into objects straight away. My
-                  app sends HTML instead
-                  (<a href="0014-request-and-cache-data.html#step-4">lesson 14, step 4</a>).</p>
-              </aside>
+              <p>My service worker fills the cache in two ways, trimmed:</p>
 
-              <p>None of this is in my app. It would need a new Flask route
-                that returns data instead of a page, say
-                <code>/api/players</code>, and JavaScript like this:</p>
+              <pre><code>// 1. When it installs: saved straight away
+const assets = [
+  "/", "/add.html", "/about.html",
+  "/static/css/style.css",
+  "/static/js/app.js", ...
+  "/static/images/players/akane-yamaguchi.jpg", ...
+];
 
-              <pre><code>// Not in my app: the other way
-fetch("<mark>/api/players</mark>")
-  .then(function (res) {
-    return res.json();
-  })
-  .then(function (list) {
-    showCards(
-      list.<mark>filter</mark>(isMatch)
-    );
-  });
+// 2. Every GET that works: saved on the way back
+<mark>cache.put(event.request, copy);</mark></code></pre>
 
-// typed: the search, lower case
-function isMatch(p) {
-  const name =
-    p.name.toLowerCase();
-  return name.includes(typed);
-}</code></pre>
+              <ul>
+                <li>The install list has my three pages, the CSS, both
+                  scripts, the icons and all 20 player photos.</li>
+                <li><code>cache.put</code> saves every other page that loads
+                  OK, like a search for yu
+                  (<a href="0012-service-worker-caching.html#step-5">lesson 12, step 5</a>).</li>
+                <li>When the internet is down, <code>caches.match</code>
+                  looks for the saved page. The cache finds it by the
+                  request, using its URL
+                  (<a href="0012-service-worker-caching.html#step-6">lesson 12, step 6</a>).</li>
+              </ul>
 
-              <p>Size isn't the problem. I measured it: all 20 players as JSON
-                is about 6 KB, smaller than my home page HTML, which is about
-                18 KB. The service worker would save that one file, and every
-                search after that is just JavaScript looking through a list.</p>
+              <p>That's all it does. It never has to understand a form, keep
+                a sign-up for later, or send anything by itself, so there's
+                less code to write and test.</p>
 
-              <p>Another option was cache first in the service worker. That
-                shows saved pages first, so the rankings could stay old for a
-                long time. And it still wouldn't help a search that was never
-                done, because there's nothing saved for it.</p>
+              <p>It's also better for privacy. The cache only holds pages and
+                files that anyone can see. Names and emails only ever live on
+                the server, in <code>contact_list</code>, never on the
+                phone.</p>
             </div>
           </details>
         </li>
 
         <li class="step" id="step-5">
-          <p class="say">I picked my way because the other way cost more for my app. Either the search logic would exist twice, in Python and JavaScript, and the two could give different answers, or with JavaScript off there'd be no cards at all. With only 20 players and fans who are usually online, fresh data and simpler code mattered more.</p>
+          <p class="say">I chose this because the mailing list is a small part of my app. Most people use it to look up players, and that still works offline.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
-              <p>The other way comes in two versions, and both cost something.
-                The first keeps my server search too, so the page still works
-                without JavaScript. Then the same rules live in SQL and in
-                JavaScript, and they'd have to match exactly. Small things
-                differ:</p>
+              <p>Joining the mailing list is something you do once. Looking up
+                players is what people come back for. Offline, this still
+                works:</p>
+
               <ul>
-                <li><code>LIKE</code> in SQLite ignores capitals, so
-                  <code>yu</code> finds "Chen Yu Fei". JavaScript's
-                  <code>includes</code> doesn't, so I'd have to remember
-                  <code>toLowerCase()</code>.</li>
-                <li>In SQL, a typed <code>%</code> matches everyone (my test
-                  M3-10). In JavaScript it would match nobody.</li>
-                <li>All four sort orders would need writing again.</li>
+                <li>The home page <code>/</code> is on the install list, so
+                  all 20 players always open.</li>
+                <li>Any search the user already did online opens from the
+                  cache.</li>
+                <li>"Show favourites only" still works, because it runs in the
+                  browser and sends no request.</li>
               </ul>
 
-              <p>The second drops the server search, so the logic is only in
-                JavaScript. Then with JavaScript off, or if the script fails
-                to load, the page has no cards at all.</p>
+              <p>One thing to know if they push: a brand-new search, never
+                done online, isn't saved, so offline it gets my "You are
+                offline" message
+                (<a href="0015-fetch-fails-offline.html#step-7">lesson 15, step 7</a>).
+                The full list of 20 players is always there, though.</p>
 
-              <aside class="idea">
-                <p class="idea-name">Progressive enhancement</p>
-                <p>Build the page so it works with plain HTML first, then let
-                  JavaScript add extras on top. If the JavaScript fails or is
-                  switched off, the basics still work.</p>
-              </aside>
-
-              <p>My app already works this way. <code>app.js</code> only
-                registers the service worker <code>if ("serviceWorker" in
-                navigator)</code>, and the star buttons stay hidden until
-                <code>favourites.js</code> runs. Searching in JavaScript would
-                turn the most important task into an extra.</p>
-
-              <p>The choice depends on the size of the catalogue. With 20
-                players, either way is fine for speed. If it grew to every
-                ranked player, thousands of them, sending them all to every
-                phone would get heavy, and filtering on the server would win
-                even more.</p>
+              <p>And a sign-up can wait. Nothing bad happens if someone joins
+                the mailing list tomorrow instead of today.</p>
             </div>
           </details>
         </li>
 
         <li class="step" id="step-6">
-          <p class="say">If I did it again I'd keep server rendering, but make the offline side friendlier. Instead of a line of plain text, an unsaved page would show a proper offline page, with my menu and a link to the full player list, which is always saved.</p>
+          <p class="say">If I did it again, I'd make the service worker handle POST requests too. If the person is offline, it would keep their name and email on the device and show a message like "You're offline. We'll send this when you're back online." When the internet comes back, it would send the sign-up to the server by itself, so they don't have to type anything again.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
-              <p>Right now an unsaved page gets this, which is plain text with
-                no menu, so the only way out is the Back button:</p>
+              <p>None of this is in my app. A rough sketch of the new part of
+                the fetch listener, before the GET check:</p>
 
-              <pre><code>return new Response(
-  "You are offline, and this page has not been visited before, ...",
-  { status: 503, headers: { "Content-Type": "<mark>text/plain</mark>" } }
-);</code></pre>
-
-              <p>The fix is small. Add an <code>/offline.html</code> page
-                (a template that extends <code>layout.html</code>, so it has the
-                header and menu, plus a route in <code>main.py</code>), put it
-                on the install list, and use it when nothing else is saved:</p>
-
-              <pre><code>// Not in my app yet
-const assets = [
-  "/",
-  "<mark>/offline.html</mark>",
-  ...
-];
-
-.catch(function () {
-  return caches.match(event.request)
-    .then(function (cached) {
-      if (cached) {
-        return cached;
-      }
-      return caches.match(
-        "<mark>/offline.html</mark>"
+              <pre><code>// Not in my app: a sketch
+if (event.request.method === "<mark>POST</mark>") {
+  event.respondWith(
+    fetch(event.request.clone()).catch(function () {
+      <mark>saveForLater</mark>(event.request);
+      return new Response(
+        "You're offline. We'll send this " +
+        "when you're back online."
       );
-    });
-})</code></pre>
+    })
+  );
+  return;
+}</code></pre>
 
-              <p>The page could say "This search isn't saved on your device.
-                You can still browse all 20 players." with a link to
-                <code>/</code>. That keeps the trade-off, but makes what you
-                gave up hurt less. A banner for saved pages is in
-                <a href="0015-fetch-fails-offline.html#step-7">lesson 15, step 7</a>.</p>
-            </div>
-          </details>
-        </li>
+              <ul>
+                <li>It tries to send the POST as normal. Online, nothing
+                  changes.</li>
+                <li>If <code>fetch</code> fails, <code>saveForLater</code> (a
+                  made-up function) keeps the name and email in the browser's
+                  storage on the device.</li>
+                <li>Then it shows the message instead of Chrome's offline
+                  page.</li>
+                <li><code>clone()</code> makes a second copy, because a
+                  request can only be read once, like the response in
+                  lesson 12.</li>
+              </ul>
 
-        <li class="step" id="step-7">
-          <p class="say">I'd also change some code. I'd read rows by column name with <code>sqlite3.Row</code> instead of <code>row[1]</code>, host it on HTTPS with debug mode off, and add Background Sync so an Add me form filled in offline gets sent when the internet is back.</p>
-          <details class="how">
-            <summary>How it works</summary>
-            <div class="how-body">
-              <p>My template reads each value by its position in the
-                <code>SELECT</code>:</p>
+              <p>Later, when the internet is back, the browser wakes the
+                service worker, and it sends the saved sign-up to the server.
+                How the browser does that is in
+                <a href="0015-fetch-fails-offline.html#step-8">lesson 15, step 8</a>.</p>
 
-              <pre><code>&lt;h3 class="card-name"&gt;{{ <mark>row[1]</mark> }}&lt;/h3&gt;
-&lt;img class="card-image" src="/{{ <mark>row[8]</mark> }}" ...&gt;</code></pre>
-
-              <p>If I added a column near the start of the
-                <code>SELECT</code>, every number after it would shift by one.
-                The cards would show the wrong data, with no error to warn
-                me.</p>
-
-              <aside class="idea">
-                <p class="idea-name">sqlite3.Row</p>
-                <p>A setting in Python's <code>sqlite3</code> that makes each
-                  row work like a dictionary as well as a tuple. You can write
-                  <code>row["name"]</code> instead of <code>row[1]</code>, so
-                  the order of the columns stops mattering.</p>
-              </aside>
-
-              <p>One catch: my query has two columns both called
-                <code>name</code>, the player's and the country's. Tried on
-                my database, <code>row["name"]</code> only gives the first one,
-                "Akane Yamaguchi", never "Japan". So the country needs its own
-                name with <code>AS</code>:</p>
-
-              <pre><code>con.row_factory = <mark>sql.Row</mark>
-
-"SELECT player.name, "
-"country.name <mark>AS country_name</mark>, "
-...
-
-{{ <mark>row["name"]</mark> }}   (was row[1])</code></pre>
-
-              <p>The other two are for putting it online for real. My app runs
-                with <code>app.run(<mark>debug=True</mark>, host="0.0.0.0",
-                port=5001)</code>, which is fine on my laptop but shows my code
-                on error pages. A real site needs debug off and HTTPS
-                (<a href="0020-security.html">lesson 20</a>). Background Sync
-                is explained in
-                <a href="0015-fetch-fails-offline.html#step-7">lesson 15, step 7</a>.</p>
+              <p>It costs something too: more code, and names and emails would
+                sit on the phone until they're sent. That's the privacy win
+                from <a href="#step-4">step 4</a> given back.</p>
             </div>
           </details>
         </li>
@@ -455,16 +392,22 @@ const assets = [
       <h2 id="also-heading">They might also ask</h2>
       <p>Different questions on the same topic. Same ideas, said another way.</p>
       <dl class="also-list">
-        <dt>What are your app's limitations?</dt>
+        <dt>Why does the search run on the server, not in the browser?</dt>
         <dd>
-          <p class="say">The rankings are a snapshot from the week of 10 November 2026, so they go out of date, and I update them by hand. It's singles only, with no doubles, and the photos are copyrighted, so it can't be published. Offline, only searches you've already done online work.</p>
-          <p class="also-link"><a href="#step-3">See step 3</a> for the offline one</p>
+          <p class="say">Every search is a request to the server, and SQL finds and sorts the players. So the rankings are always the newest, and the search code is in one place. The cost is offline: only searches done online first are saved. I could send all 20 players to the browser once and search them with JavaScript, so every search works offline, but then I'd write the search code twice.</p>
+          <p class="also-link">See <a href="0006-search-click-to-screen.html">lesson 6</a> for how a search works</p>
+        </dd>
+
+        <dt>What is Background Sync?</dt>
+        <dd>
+          <p class="say">It's the browser feature for my plan in step 6. The service worker asks the browser to wake it up when the internet comes back, and then it sends the saved sign-up. Chrome and Edge have it, but Safari and Firefox don't, so on an iPhone I'd need a backup, like sending it the next time the app opens.</p>
+          <p class="also-link"><a href="#step-6">See step 6</a> and <a href="0015-fetch-fails-offline.html#step-8">lesson 15, step 8</a></p>
         </dd>
 
         <dt>How would you keep the data up to date?</dt>
         <dd>
           <p class="say">BWF changes the rankings every week, so I'd write a script that reads the latest rankings regularly and updates the database. Because my pages are built on the server, everyone would see the new rankings on their next search, with nothing to download.</p>
-          <p class="also-link"><a href="#step-2">See step 2</a></p>
+          <p class="also-link">See <a href="0012-service-worker-caching.html#step-5">lesson 12, step 5</a></p>
         </dd>
       </dl>
     </section>
@@ -474,53 +417,53 @@ const assets = [
       <p>One go at each. Your answer is marked straight away.</p>
 
       <fieldset>
-        <legend>What did you give up by doing every search on the server?</legend>
-        <label><input type="radio" name="q1" value="right"> Searches never done online don't work offline</label>
-        <label><input type="radio" name="q1" value="wrong"> Online users see out of date rankings</label>
-        <label><input type="radio" name="q1" value="wrong"> Searching stops working when JavaScript is off</label>
-        <p class="why">Each search has its own address, and offline the service worker can only give back addresses it saved before. The other two are things you gained: fresh data online, and a form that works without JavaScript.</p>
+        <legend>Someone presses Join. What does your service worker do with that request?</legend>
+        <label><input type="radio" name="q1" value="right"> Lets it go straight to the server</label>
+        <label><input type="radio" name="q1" value="wrong"> Saves it in the cache straight away</label>
+        <label><input type="radio" name="q1" value="wrong"> Sends it again a little while later</label>
+        <p class="why">Join sends a POST. The <code>if</code> at the top of the fetch listener returns for anything that isn't a GET, so the service worker steps aside and the browser sends it itself.</p>
       </fieldset>
 
       <fieldset>
-        <legend>In the other way (all 20 players sent as JSON), why would every search work offline?</legend>
-        <label><input type="radio" name="q2" value="right"> All players are already saved in the browser</label>
-        <label><input type="radio" name="q2" value="wrong"> The service worker would save every possible search</label>
-        <label><input type="radio" name="q2" value="wrong"> JSON files can be opened without any internet</label>
-        <p class="why">After the first load, JavaScript filters the 20 players it already has, so a search never makes a new request. Nothing about JSON itself works offline.</p>
+        <legend>Offline, someone presses Join. What do they see?</legend>
+        <label><input type="radio" name="q2" value="right"> Chrome's own page saying You're offline</label>
+        <label><input type="radio" name="q2" value="wrong"> My own message about unsaved pages</label>
+        <label><input type="radio" name="q2" value="wrong"> The thanks page from the cache</label>
+        <p class="why">The POST never went through the service worker, so your own message (only for a GET with no saved page) never runs. Chrome shows its own page, with your icon from <code>manifest.json</code>.</p>
       </fieldset>
 
       <fieldset>
-        <legend>Offline, why does "Show favourites only" still work when a new search doesn't?</legend>
-        <label><input type="radio" name="q3" value="right"> It hides cards in the browser with JavaScript</label>
-        <label><input type="radio" name="q3" value="wrong"> The server saves your favourites for offline use</label>
-        <label><input type="radio" name="q3" value="wrong"> Favourites are a search the service worker saved</label>
-        <p class="why"><code>favourites.js</code> adds the <code>hidden</code> class to cards that aren't starred. It sends no request, so it works on any saved page. It's a small taste of the other way.</p>
+        <legend>What did you gain by only handling GET requests?</legend>
+        <label><input type="radio" name="q3" value="right"> A simpler service worker with one job</label>
+        <label><input type="radio" name="q3" value="wrong"> Sign-ups that reach the server much faster</label>
+        <label><input type="radio" name="q3" value="wrong"> Every search working offline, even new ones</label>
+        <p class="why">It only saves what it fetches and shows it when the internet is down. As a bonus, names and emails are never stored on the phone. New searches still need the internet.</p>
       </fieldset>
 
       <fieldset>
-        <legend>Why would you read rows by column name with <code>sqlite3.Row</code> instead of <code>row[1]</code>?</legend>
-        <label><input type="radio" name="q4" value="right"> Changing the column order can't break the cards</label>
-        <label><input type="radio" name="q4" value="wrong"> Reading by name makes the query run faster</label>
-        <label><input type="radio" name="q4" value="wrong"> Numbers like row[1] can let SQL injection in</label>
-        <p class="why"><code>row[1]</code> means "the second column", so adding a column earlier in the <code>SELECT</code> would shift every number and show the wrong data. A name stays right wherever the column is.</p>
+        <legend>In your plan for next time, what happens to a sign-up made offline?</legend>
+        <label><input type="radio" name="q4" value="right"> It's kept on the device and sent later</label>
+        <label><input type="radio" name="q4" value="wrong"> It's saved in the cache as a page</label>
+        <label><input type="radio" name="q4" value="wrong"> It's thrown away, so they type it again</label>
+        <p class="why">The service worker would keep the name and email on the device, show "We'll send this when you're back online", and send it by itself when the internet comes back. Thrown away is what happens now.</p>
+      </fieldset>
+
+      <fieldset>
+        <p class="from-earlier">From lesson 14</p>
+        <legend>Where does a POST request put the name and email?</legend>
+        <label><input type="radio" name="q5" value="right"> Inside the request, not the URL</label>
+        <label><input type="radio" name="q5" value="wrong"> At the end of the URL</label>
+        <label><input type="radio" name="q5" value="wrong"> In a cookie on the device</label>
+        <p class="why">A GET puts the search in the query string at the end of the URL. A POST puts its values inside the request, and <code>add()</code> reads them with <code>request.form</code>.</p>
       </fieldset>
 
       <fieldset>
         <p class="from-earlier">From lesson 12</p>
-        <legend>What does <code>caches.match</code> use to find a saved page?</legend>
-        <label><input type="radio" name="q5" value="right"> The full address, with the query string</label>
-        <label><input type="radio" name="q5" value="wrong"> The page title shown in the tab</label>
-        <label><input type="radio" name="q5" value="wrong"> The time the page was last saved</label>
-        <p class="why">So a <code>yu</code> search and an <code>xyz</code> search are different entries. That's why each search has to be done online once before it works offline.</p>
-      </fieldset>
-
-      <fieldset>
-        <p class="from-earlier">From lesson 15</p>
-        <legend>Offline, you open a page that was never saved. What does the service worker send?</legend>
-        <label><input type="radio" name="q6" value="right"> A plain text message with status 503</label>
-        <label><input type="radio" name="q6" value="wrong"> The home page from its install cache</label>
-        <label><input type="radio" name="q6" value="wrong"> Nothing, so Chrome shows its dinosaur page</label>
-        <p class="why">When <code>caches.match</code> finds nothing, the worker builds its own <code>Response</code> with status 503 and <code>text/plain</code>. Step 6 here is about making that a friendlier page.</p>
+        <legend>What does the cache use to find a saved page?</legend>
+        <label><input type="radio" name="q6" value="right"> The request, found by its URL</label>
+        <label><input type="radio" name="q6" value="wrong"> The page title in the tab</label>
+        <label><input type="radio" name="q6" value="wrong"> The time it was last saved</label>
+        <p class="why"><code>cache.put(event.request, copy)</code> saves the page with the request as the key, and <code>caches.match(event.request)</code> finds it again by its URL.</p>
       </fieldset>
 
       <p class="quiz-score" aria-live="polite"></p>
@@ -531,11 +474,13 @@ const assets = [
       <h2 id="say-heading">Say it out loud</h2>
       <p>Press "Practise: hide the answers" at the top, then say each step
         out loud. Click a blurred line to check it.</p>
-      <p>If they ask you to show the trade-off: in DevTools open the Network
-        tab and tick Offline. Click Clear (all 20 players still show), tick
-        "Show favourites only" (it still works), then search
-        <code>xyz</code> (you get the offline message). Untick Offline
-        afterwards.</p>
+      <p>Keep the order: what you gave up, what you gained, why it was worth
+        it, then what you'd change. That shows you weighed it up, not just
+        that something is missing.</p>
+      <p>If they ask you to show it: open the installed app and turn off
+        the internet. Open Add me (it still opens, because it's saved), type
+        a name and email, and press Join. You get Chrome's "You're offline"
+        page. Turn the internet back on afterwards.</p>
       <label class="check">
         <input type="checkbox" data-done-lesson="0019">
         I can say this answer without looking
@@ -543,9 +488,9 @@ const assets = [
     </section>
 
     <footer class="lesson-foot">
-      <p>Read more: <a href="https://web.dev/articles/rendering-on-the-web">Rendering on the Web (web.dev)</a>.
-        It compares server-side and client-side rendering and what each one
-        costs, which is exactly the choice in this lesson.</p>
+      <p>Read more: <a href="https://web.dev/articles/offline-ux-design-guidelines">Offline UX design guidelines (web.dev)</a>.
+        It shows ways to tell users what happens to things they do offline,
+        like the message in step 6.</p>
       <p class="muted">Stuck on something? Ask Claude to explain it another way.</p>
       <nav class="pager" aria-label="Lessons">
         <a href="0018-refining-after-testing.html">Previous: Iterative refinement from testing and feedback</a>

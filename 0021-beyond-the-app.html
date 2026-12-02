@@ -147,18 +147,18 @@
 
     <section aria-labelledby="short-heading">
       <h2 id="short-heading">Short answer</h2>
-      <div class="short-answer">
-        <p class="short-answer-label">Privacy and ethics, about 30 seconds</p>
+      <details class="short-answer">
+        <summary class="short-answer-label">Privacy and ethics, about 30 seconds</summary>
         <p class="say">My app only collects a name and an email, on the Add me page, just to send ranking updates, and the list is never shown on any page. It doesn't track anyone: no cookies, nothing loaded from other websites, and favourites never leave the device. The player photos are copyrighted, so I used them only for study under fair dealing and didn't publish the app. The About page also says the rankings are a snapshot that goes out of date.</p>
-      </div>
-      <div class="short-answer">
-        <p class="short-answer-label">Scaling, about 30 seconds</p>
+      </details>
+      <details class="short-answer">
+        <summary class="short-answer-label">Scaling, about 30 seconds</summary>
         <p class="say">If thousands of people used it, one computer running Flask couldn't keep up. I'd put the photos on a CDN, so each user gets them from a server nearby, and run several copies of my app behind a load balancer that shares out the requests. The harder part is the database: SQLite is one file on one computer and only allows one write at a time, so I'd move to a server database, or a distributed one for really huge data.</p>
-      </div>
-      <div class="short-answer">
-        <p class="short-answer-label">Version control, about 30 seconds</p>
+      </details>
+      <details class="short-answer">
+        <summary class="short-answer-label">Version control, about 30 seconds</summary>
         <p class="say">I used Git for version control. A commit is a saved snapshot of the whole project with a message saying what changed, and my project has 17 commits, including one for each milestone, like search, the mailing list, favourites and the PWA. Git gives me a history of what changed and why, a backup on GitHub, branches for safe experiments, and evidence that I built and tested the app in steps.</p>
-      </div>
+      </details>
     </section>
 
     <section aria-labelledby="answer-heading">
@@ -260,7 +260,7 @@ shown on a web page, sold or shared.</mark></code></pre>
               <p>Favourites are the other half. Clicking a star saves the
                 player's ID in <code>localStorage</code> and sends no request,
                 so the server never knows who you like. How that works is in
-                <a href="0006-search-click-to-screen.html#step-7">lesson 6, step 7</a>.
+                <a href="0006-search-click-to-screen.html#ask-favourites">lesson 6, They might also ask</a>.
                 The catch is they stay on that one browser, because there are
                 no accounts.</p>
             </div>
@@ -381,7 +381,7 @@ details, but <mark>no emails are actually sent yet.</mark></code></pre>
 
               <p>The photos are the heaviest part: about 450 KB for the 20 of
                 them, and a first visit downloads all 20 when the service
-                worker installs (<a href="0012-service-worker-caching.html#step-2">lesson 12, step 2</a>).
+                worker installs (<a href="0012-service-worker-caching.html#step-3">lesson 12, step 3</a>).
                 With a CDN, the <code>src</code> of each photo would point to
                 the CDN's address instead of mine.</p>
 
@@ -611,7 +611,7 @@ can separate players born in the same year</mark>, ...</code></pre>
         <label><input type="radio" name="q6" value="right"> The browser shows its no internet page</label>
         <label><input type="radio" name="q6" value="wrong"> The service worker saves it for later</label>
         <label><input type="radio" name="q6" value="wrong"> It is added when you go online</label>
-        <p class="why">Join sends a POST, and the service worker skips anything that isn't GET. So the browser sends it itself, it fails, and nothing is saved. Background Sync would be the fix.</p>
+        <p class="why">Join sends a POST, and the service worker skips anything that isn't GET. So the browser sends it itself, it fails, and nothing is saved. The fix would be a service worker that keeps the sign-up and sends it once the internet is back.</p>
       </fieldset>
 
       <p class="quiz-score" aria-live="polite"></p>

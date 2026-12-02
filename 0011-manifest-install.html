@@ -41,7 +41,7 @@
       overflow-wrap: anywhere;
     }
 
-    /* The display modes list in step 4. */
+    /* The lists inside the panels. */
     .how-body ul {
       padding-left: 1.25rem;
     }
@@ -53,14 +53,16 @@
     <header class="lesson-head">
       <h1>manifest.json and installability</h1>
       <p class="question"><span class="question-label">Core PWA Considerations</span> Show your <code>manifest.json</code>. Which properties are most important for installability here? <span class="question-code">(SE-12-03, SE-12-06)</span></p>
-      <p class="meta">Lesson 11. About 10 minutes, or 2 if you only read the numbered lines.
-        This lesson is about the file that makes the app installable. Why you
-        made a PWA at all was <a href="0002-why-a-pwa.html">lesson 2</a>.</p>
+      <p class="meta">Lesson 11. About 8 minutes, or 2 if you only read the numbered lines.
+        Steps 2 to 5 are the properties Chrome needs before it offers
+        Install, one step each. Step 7 is the extras. If they ask you to show
+        the manifest, step 2 has a good way to do it in Chrome. Why you made a
+        PWA at all was <a href="0002-why-a-pwa.html">lesson 2</a>.</p>
     </header>
 
     <figure class="court">
       <svg viewBox="0 0 640 380" role="img" aria-labelledby="court-title">
-        <title id="court-title">A badminton court seen from above. The browser is on the left and the server on the right, with the net down the middle. The page asks the server for manifest.json (1). The manifest lists name (2), icons (3), display (4) and colours (5). It comes back over the net, Chrome checks it and shows an Install button (6), and installing gives the app its own icon (7).</title>
+        <title id="court-title">A badminton court seen from above. The browser is on the left and the server on the right, with the net down the middle. Every page links to manifest.json, so the browser asks the server for it (1). The manifest lists name and short_name (2), icons (3), start_url (4), display (5) and some extras (7). It comes back over the net, and Chrome shows an Install button (6), which gives the app its own icon.</title>
         <defs>
           <marker id="mf-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto">
             <path d="M0,0 L10,5 L0,10 z" fill="#ffffff"/>
@@ -109,19 +111,20 @@
         <text x="178" y="334" font-size="24" fill="#ffffff">App</text>
 
         <!-- Server side: manifest.json, drawn as a page with a folded corner -->
-        <path class="solid" d="M372 94 H572 L600 122 V332 H372 Z" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
+        <path class="solid" d="M372 94 H572 L600 122 V352 H372 Z" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
         <path d="M572 94 V122 H600" fill="none" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
         <text x="476" y="130" font-size="24" fill="#ffffff" text-anchor="middle">manifest.json</text>
         <line x1="388" y1="146" x2="584" y2="146" stroke="#ffffff" stroke-opacity="0.55" stroke-width="2"/>
-        <g fill="#ffffff" font-size="24">
-          <text x="434" y="184">name</text>
-          <text x="434" y="228">icons</text>
-          <text x="434" y="272">display</text>
-          <text x="434" y="316">colours</text>
+        <g fill="#ffffff" font-size="22">
+          <text x="432" y="182">name</text>
+          <text x="432" y="218">icons</text>
+          <text x="432" y="254">start_url</text>
+          <text x="432" y="290">display</text>
+          <text x="432" y="326">extras</text>
         </g>
 
         <!-- 1: the page asks for the manifest. 6: it comes back and Chrome
-             checks it. -->
+             shows Install. -->
         <g fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round">
           <path d="M226 146H362" marker-end="url(#mf-head)"/>
           <path d="M366 256H218" marker-end="url(#mf-head)"/>
@@ -130,24 +133,24 @@
         <!-- Step markers -->
         <g fill="#ffd65c" stroke="#0b2545" stroke-width="2">
           <circle cx="282" cy="146" r="17"/>
-          <circle cx="408" cy="176" r="17"/>
-          <circle cx="408" cy="220" r="17"/>
-          <circle cx="408" cy="264" r="17"/>
-          <circle cx="408" cy="308" r="17"/>
+          <circle cx="406" cy="175" r="15"/>
+          <circle cx="406" cy="211" r="15"/>
+          <circle cx="406" cy="247" r="15"/>
+          <circle cx="406" cy="283" r="15"/>
           <circle cx="282" cy="256" r="17"/>
-          <circle cx="88" cy="326" r="17"/>
+          <circle cx="406" cy="319" r="15"/>
         </g>
-        <g fill="#0b2545" font-size="22" text-anchor="middle">
-          <text x="282" y="154">1</text>
-          <text x="408" y="184">2</text>
-          <text x="408" y="228">3</text>
-          <text x="408" y="272">4</text>
-          <text x="408" y="316">5</text>
-          <text x="282" y="264">6</text>
-          <text x="88" y="334">7</text>
+        <g fill="#0b2545" text-anchor="middle">
+          <text x="282" y="154" font-size="22">1</text>
+          <text x="406" y="182" font-size="20">2</text>
+          <text x="406" y="218" font-size="20">3</text>
+          <text x="406" y="254" font-size="20">4</text>
+          <text x="406" y="290" font-size="20">5</text>
+          <text x="282" y="264" font-size="22">6</text>
+          <text x="406" y="326" font-size="20">7</text>
         </g>
       </svg>
-      <figcaption>The page asks for <code>manifest.json</code> (1). Its properties (2 to 5) come back over the net, Chrome checks them and shows Install (6), and the app gets its own icon (7). The numbers match the steps.</figcaption>
+      <figcaption>Every page links to <code>manifest.json</code>, so the browser asks the server for it (1). The properties Chrome needs (2 to 5) come back over the net, and Chrome shows Install (6), which gives the app its own icon. The colours and screenshots are extras (7). The numbers match the steps.</figcaption>
     </figure>
 
     <div class="toolbar">
@@ -157,89 +160,96 @@
 
     <section aria-labelledby="short-heading">
       <h2 id="short-heading">Short answer</h2>
-      <div class="short-answer">
-        <p class="short-answer-label">About 30 seconds</p>
-        <p class="say">Every page links to my manifest. It tells the browser the app's name, icons, colours and how to open it. It has a full name, and a short name for the home screen. The icons go up to 512 pixels, and each is also maskable, so a phone can crop it. It opens on the home page in its own window. Chrome offers Install once those are set and the site is on HTTPS or localhost, and installing gives the app its own icon.</p>
-      </div>
+      <details class="short-answer">
+        <summary class="short-answer-label">About a minute</summary>
+        <p class="say">My <code>manifest.json</code> is a small file that describes my app to the browser. Every page links to it from the layout, so the browser receives the file and reads it when the page loads. The most important properties for installing start with <code>name</code> and <code>short_name</code>. The full name, "Shuttle Stars: Top Badminton Players", is used on my Mac, and the short one, "Shuttle Stars", is for devices with small screens, like under the icon on a phone's home screen. <code>icons</code>: the app's icon in four sizes, up to 512 pixels. Chrome needs at least a 192 and a 512 one. <code>start_url</code>: <code>/</code>, so the installed app always opens on the catalogue page. <code>display</code>: <code>standalone</code>, so it opens in its own window without the browser's address bar, like a native app. With those set in the manifest file, and the site on HTTPS or localhost, Chrome shows the Install button. The colours and screenshots are nice extras: <code>theme_color</code> colours the title bar, and the screenshots show up in the install pop-up.</p>
+      </details>
     </section>
 
     <section aria-labelledby="answer-heading">
       <h2 id="answer-heading">Full answer</h2>
       <ol class="steps">
         <li class="step" id="step-1">
-          <p class="say">My manifest is <code>static/manifest.json</code>. It's a JSON file that tells the browser the app's name, icons, colours and how to open it. Every page links to it from <code>layout.html</code> with <code>&lt;link rel="manifest"&gt;</code>, and without it the browser won't offer to install the app.</p>
+          <p class="say">My <code>manifest.json</code> is a small file that describes my app to the browser. Every page links to it from the layout, so the browser receives the file and reads it when the page loads.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
               <aside class="idea">
-                <p class="idea-name">JSON</p>
-                <p>A text format made of names and values, like
-                  <code>"display": "standalone"</code>. The names are in
-                  quotes, and <code>{ }</code> holds a group of them while
-                  <code>[ ]</code> holds a list. It's easy for both people
-                  and programs to read.</p>
-              </aside>
-
-              <aside class="idea">
                 <p class="idea-name">Web app manifest</p>
                 <p>A JSON file that describes the app itself, not one page:
                   what it's called, its icons, and how it should open once
-                  it's installed.</p>
+                  it's installed. Without one, the browser won't offer to
+                  install the app.</p>
               </aside>
 
-              <p>The browser finds it through one line in the
+              <aside class="idea">
+                <p class="idea-name">JSON</p>
+                <p>A text format of keys and values, like
+                  <code>"display": "standalone"</code>. It looks a lot like a
+                  Python dictionary. In a manifest, each key is called a
+                  property, and <code>[ ]</code> holds a list.</p>
+              </aside>
+
+              <p>Your manifest is <code>static/manifest.json</code>. The
+                browser finds it through one line in the
                 <code>&lt;head&gt;</code> of <code>layout.html</code>. Every
-                page extends the layout, so all three pages have it:</p>
+                page extends the layout, so every page has this line:</p>
 
               <pre><code>&lt;meta name="theme-color" content="#0b2545"&gt;
 &lt;link rel="<mark>manifest</mark>" href="<mark>/static/manifest.json</mark>"&gt;</code></pre>
 
-              <p>Flask serves it with no extra code. Any file in the
-                <code>static</code> folder gets an address starting with
-                <code>/static/</code>, so asking for
-                <code>/static/manifest.json</code> gives status 200 and
-                <code>Content-Type: application/json</code>.</p>
+              <p>When a page loads, the browser sees
+                <code>rel="manifest"</code> and fetches that URL from the
+                server. Flask sends it with no extra code, because every file
+                in the <code>static</code> folder has a URL starting with
+                <code>/static/</code>.</p>
 
-              <p>The service worker file has to be sent from the root of the
-                site, for a reason explained under "They might also ask" in
-                <a href="0012-service-worker-caching.html#also-heading">lesson 12</a>. The manifest doesn't, because which pages belong to
-                the app is written inside it, in <code>scope</code>
-                (step 4).</p>
-
-              <p>The whole file is 37 lines. Steps 2 to 5 go through the
-                properties that matter.</p>
+              <p>The <code>theme-color</code> line above it comes back in
+                step 7.</p>
             </div>
           </details>
         </li>
 
         <li class="step" id="step-2">
-          <p class="say"><code>name</code> is the full name, "Shuttle Stars: Top Badminton Players", which shows in the install box. <code>short_name</code> is just "Shuttle Stars", for under the icon on the home screen where there isn't much room.</p>
+          <p class="say">The most important properties for installing start with <code>name</code> and <code>short_name</code>. The full name, "Shuttle Stars: Top Badminton Players", is used on my Mac, and the short one, "Shuttle Stars", is for devices with small screens, like under the icon on a phone's home screen.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
               <pre><code>"name": "<mark>Shuttle Stars: Top Badminton Players</mark>",
 "short_name": "<mark>Shuttle Stars</mark>",</code></pre>
 
-              <p>A phone home screen only fits about 12 letters under an icon.
-                The full name would be cut off to something like "Shuttle
-                Stars: To...", so the browser uses <code>short_name</code>
-                there. The install box and the app's window title have room
-                for <code>name</code>.</p>
-
               <p>Chrome needs at least one of the two before it will offer to
-                install. I have both, so it always has the right length to
-                use.</p>
+                install. You have both, and the browser picks the one that
+                fits the space it has.</p>
+
+              <p>On your Mac there's plenty of room, so Chrome uses
+                <code>name</code>. It only falls back to
+                <code>short_name</code> if <code>name</code> is missing.</p>
+
+              <p><code>short_name</code> is for places with little room,
+                mainly the label under an icon on a phone's home screen. The
+                full name would be cut off there, to something like "Shuttle
+                Stars: To...".</p>
+
+              <p>You can't easily try that on a phone, because the app runs at
+                <code>127.0.0.1</code> on your laptop. Chrome can show you
+                instead: open the app, then DevTools (Cmd + Option + I), the
+                Application tab, then Manifest. It shows Name and Short name
+                side by side, plus the icons, the start URL and the display.
+                That's also a good screen to have open if they ask you to show
+                your manifest.</p>
             </div>
           </details>
         </li>
 
         <li class="step" id="step-3">
-          <p class="say">Chrome needs at least a 192 and a 512 pixel icon. I have 128, 192, 384 and 512, and each one is listed twice, once as <code>any</code> and once as <code>maskable</code>. Maskable means the phone can crop it into its own shape, like a circle, without cutting off the shuttlecock.</p>
+          <p class="say"><code>icons</code>: the app's icon in four sizes, up to 512 pixels. Chrome needs at least a 192 and a 512 one.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
-              <p>Each icon is one entry in a list. These are the two entries
-                for the 192 pixel icon:</p>
+              <p><code>icons</code> is a list. These are the two entries for
+                the 192 pixel icon, spread out here so they're easier to
+                read:</p>
 
               <pre><code>{
   "src": "/static/icons/icon-192x192.png",
@@ -254,70 +264,73 @@
   "purpose": "<mark>maskable</mark>"
 },</code></pre>
 
-              <p>(In the real file each entry is on one line. I've spread them
-                out here so they're easier to read.)</p>
+              <p><code>src</code> is the icon's URL, <code>sizes</code> is its
+                width and height in pixels, and <code>type</code> says it's a
+                PNG. You have the same pair for 128, 192, 384 and 512.</p>
 
-              <p><code>src</code> is the file's address,
-                <code>sizes</code> is its width and height in pixels, and
-                <code>type</code> says it's a PNG. Each <code>sizes</code>
-                matches the real file: <code>icon-192x192.png</code> really is
-                192 by 192.</p>
-
-              <p>Different screens need different sizes, and a small icon
-                stretched big looks blurry. Chrome asks for a 192 and a 512 so
-                it always has a sharp one: smaller for the home screen, bigger
-                for the splash screen (step 5) and the install box. It picks
-                whichever size fits best. Without both, it won't offer to
-                install.</p>
+              <p>A small icon stretched big looks blurry. So Chrome wants a
+                small one for the home screen and a big one for the splash
+                screen (step 7) and the install pop-up, and picks whichever
+                fits best.</p>
 
               <aside class="idea">
                 <p class="idea-name">Maskable icon</p>
                 <p>Android crops every app icon to the same shape, like a
-                  circle or a rounded square. A maskable icon fills the whole
-                  square with background and keeps the important part in the
-                  middle, so the crop only cuts off background. That middle
-                  part is called the safe zone.</p>
+                  circle. A maskable icon fills the whole square with
+                  background and keeps the important part in the middle, so
+                  the crop only cuts off background.</p>
               </aside>
 
-              <p>My icon is a navy square with the shuttlecock in the middle,
-                so it works both ways. <code>any</code> means "use it as it
-                is", and <code>maskable</code> means "you may crop it". Without
-                a maskable one, Android shrinks the icon and puts a white
-                circle around it.</p>
+              <p>Your icon is a navy square with the shuttlecock in the
+                middle, so it works both ways. <code>any</code> means "use it
+                as it is", and <code>maskable</code> means "you may crop
+                it".</p>
             </div>
           </details>
         </li>
 
         <li class="step" id="step-4">
-          <p class="say"><code>start_url</code> is <code>/</code>, so the app always opens on the home page. <code>scope</code> is <code>/</code>, so every page counts as part of the app. <code>display</code> is <code>standalone</code>, so it opens in its own window without the address bar, like a normal app.</p>
+          <p class="say"><code>start_url</code>: <code>/</code>, so the installed app always opens on the catalogue page.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
               <pre><code>"start_url": "<mark>/</mark>",
-"scope": "<mark>/</mark>",
-"display": "<mark>standalone</mark>",</code></pre>
+"scope": "<mark>/</mark>",</code></pre>
 
-              <p>When you tap the icon, the app opens <code>start_url</code>.
-                That's <code>/</code>, so <code>index()</code> runs and you see
-                all 20 players in ranking order. <code>/</code> is also on the
-                service worker's install list, so it opens offline too.</p>
+              <p>When you click the installed app's icon, it opens
+                <code>start_url</code>. That's <code>/</code>, so the
+                <code>index()</code> function runs and you see all 20 players in
+                ranking order. Your service worker also saves a copy of
+                <code>/</code>, so the app still opens with no internet
+                (<a href="0012-service-worker-caching.html">lesson 12</a>).</p>
 
-              <p><code>scope</code> is every address that belongs to the app.
-                It's not the same as the app's scope in
-                <a href="0001-problem-and-users.html">lesson 1</a> (what the
-                app covers) or the service worker's scope in
-                <a href="0012-service-worker-caching.html#also-heading">lesson 12</a>.
-                <code>/</code> covers <code>/add.html</code> and
-                <code>/about.html</code> as well, so moving between pages stays
-                in the app window. The BWF profile links go to
-                <code>bwfbadminton.com</code>, which is outside the scope, so
-                the browser shows that site's address at the top and you can
-                tell you've left the app.</p>
+              <p>The line under it, <code>scope</code>, is every URL that
+                belongs to the app. <code>/</code> covers
+                <code>/add.html</code> and <code>/about.html</code> too, so
+                moving between pages stays in the app window.</p>
+
+              <p>The BWF profile links go to <code>bwfbadminton.com</code>,
+                which is outside the scope. So Chrome shows that site's URL at
+                the top, and you can tell you've left the app.</p>
+
+              <p>This <code>scope</code> is only about URLs. It has nothing to do with
+                keeping the project small, to the top 10 singles players, from
+                <a href="0001-problem-and-users.html#also-heading">lesson 1</a>.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-5">
+          <p class="say"><code>display</code>: <code>standalone</code>, so it opens in its own window without the browser's address bar, like a native app.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <pre><code>"display": "<mark>standalone</mark>",</code></pre>
 
               <aside class="idea">
                 <p class="idea-name">Display mode</p>
                 <p>How much of the browser you see around the app. There are
-                  four, from the most browser to the least:</p>
+                  four, from the most browser to the least.</p>
               </aside>
 
               <ul>
@@ -325,20 +338,62 @@
                   Chrome won't offer Install with this one.</li>
                 <li><code>minimal-ui</code>: its own window, but with a few
                   browser buttons like back and reload.</li>
-                <li><code>standalone</code> (mine): its own window with no
+                <li><code>standalone</code> (yours): its own window with no
                   address bar or buttons, like an app from the app store.</li>
                 <li><code>fullscreen</code>: hides everything, even the
                   phone's clock and battery. It's for games.</li>
               </ul>
 
-              <p>I chose <code>standalone</code> because it looks like a real
-                app but you can still see the time and battery.</p>
+              <p><code>standalone</code> looks like a real app, but on a phone
+                you can still see the time and battery.</p>
             </div>
           </details>
         </li>
 
-        <li class="step" id="step-5">
-          <p class="say"><code>theme_color</code> is the navy that colours the title bar, and <code>background_color</code> is the almost white behind the splash screen. <code>orientation</code> is <code>any</code>, because the tutorial's <code>landscape-primary</code> forced phones sideways. There's also a <code>description</code> and two screenshots, one wide and one narrow, so the install box shows a preview.</p>
+        <li class="step" id="step-6">
+          <p class="say">With those set in the manifest file, and the site on HTTPS or localhost, Chrome shows the Install button.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <p>Chrome's checklist, with what your app has:</p>
+
+              <ul>
+                <li><code>name</code> or <code>short_name</code>: both
+                  (step 2).</li>
+                <li>A 192 and a 512 pixel icon: both, plus 128 and 384
+                  (step 3).</li>
+                <li><code>start_url</code>: <code>/</code> (step 4).</li>
+                <li><code>display</code> that opens its own window:
+                  <code>standalone</code> (step 5).</li>
+                <li>HTTPS or localhost: you run it at
+                  <code>127.0.0.1:5001</code>, which is localhost.</li>
+              </ul>
+
+              <aside class="idea">
+                <p class="idea-name">Localhost</p>
+                <p>Your own computer, at <code>127.0.0.1</code>. Browsers
+                  treat it as safe for testing, so it's allowed instead of
+                  HTTPS. If you opened the app on your phone over your home
+                  Wi-Fi with plain HTTP, it wouldn't be localhost any more, so
+                  Chrome wouldn't offer Install.</p>
+              </aside>
+
+              <p>On your Mac, the Install button is at the right end of
+                Chrome's address bar. Installing gives Shuttle Stars its own
+                icon and its own window. On an iPhone, Safari has no Install
+                button: you use Share, then Add to Home Screen.</p>
+
+              <p>Some course notes also list a service worker. Older Chrome
+                needed one before it offered Install, but newer Chrome only
+                checks the manifest and HTTPS. Your app has one anyway, and
+                it's what makes the installed app work with no internet
+                (<a href="0012-service-worker-caching.html#step-1">lesson 12, step 1</a>).</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-7">
+          <p class="say">The colours and screenshots are nice extras: <code>theme_color</code> colours the title bar, and the screenshots show up in the install pop-up.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
@@ -346,133 +401,31 @@
 "theme_color": "<mark>#0b2545</mark>",
 "orientation": "<mark>any</mark>",</code></pre>
 
-              <aside class="idea">
-                <p class="idea-name">Hex colour</p>
-                <p>A colour written as <code>#</code> and six characters: two
-                  each for red, green and blue, from 00 (none) to ff (full).
-                  <code>#0b2545</code> has very little of each, so it's a dark
-                  navy. <code>#fdfdfd</code> is nearly full of all three, so
-                  it's almost white.</p>
-              </aside>
+              <p><code>theme_color</code> is the navy of your site's title and
+                the icon's background, so the installed app's title bar
+                matches. The <code>theme-color</code> line in
+                <code>layout.html</code> (step 1) has the same navy.</p>
 
-              <p><code>theme_color</code> is the same navy as my site's title
-                and the icon's background, so the title bar matches.
-                <code>background_color</code> is the same almost white as the
-                page background in <code>style.css</code>, so the splash screen
-                blends into the page when it loads. The
-                <code>&lt;meta name="theme-color"&gt;</code> line in
-                <code>layout.html</code> (step 1) has the same value. That one
-                colours Chrome's top bar on a phone even before you
-                install.</p>
+              <p><code>background_color</code> is the almost white of your page
+                background. A phone shows it behind the splash screen: the big
+                icon and name you see for a moment while the installed app
+                starts.</p>
 
-              <aside class="idea">
-                <p class="idea-name">Splash screen</p>
-                <p>The screen you see for a moment while an installed app
-                  starts on a phone. Android builds it from the manifest: a big
-                  icon and the <code>name</code>, on
-                  <code>background_color</code>.</p>
-              </aside>
+              <p><code>orientation</code> is <code>any</code>, so a phone can
+                turn either way. The tutorial had
+                <code>landscape-primary</code>, which forces phones
+                sideways.</p>
 
-              <p><code>orientation: any</code> lets the phone turn either way.
-                My layout works in both, so there's no reason to lock it.</p>
-
-              <p>The screenshots and <code>description</code> don't affect
-                whether it can install, but Chrome uses them to show a bigger
-                install box, like an app store page. Each screenshot says which
-                screen it's for:</p>
+              <p>The <code>description</code> and the screenshots don't affect
+                whether it can install. Chrome uses them to show a bigger
+                install pop-up, like an app store page. Each screenshot says
+                which screen it's for:</p>
 
               <pre><code>"src": "/static/icons/desktop_screenshot.png",
-"sizes": "1920x1080",
 "form_factor": "<mark>wide</mark>",
 ...
 "src": "/static/icons/mobile_screenshot.png",
-"sizes": "1080x1920",
 "form_factor": "<mark>narrow</mark>",</code></pre>
-            </div>
-          </details>
-        </li>
-
-        <li class="step" id="step-6">
-          <p class="say">Chrome only offers Install when the manifest has a name, a 192 and a 512 pixel icon, a <code>start_url</code> and a <code>display</code> like <code>standalone</code>, and the site is on HTTPS or localhost. I also have a service worker, registered by <code>app.js</code>, so the installed app still opens offline.</p>
-          <details class="how">
-            <summary>How it works</summary>
-            <div class="how-body">
-              <p>Chrome's checklist, with what my app has:</p>
-
-              <ul>
-                <li><code>name</code> or <code>short_name</code>: both (step 2).</li>
-                <li>A 192 and a 512 pixel icon: both, plus 128 and 384
-                  (step 3).</li>
-                <li><code>start_url</code>: <code>/</code> (step 4).</li>
-                <li><code>display</code> is <code>standalone</code>,
-                  <code>fullscreen</code> or <code>minimal-ui</code>:
-                  <code>standalone</code> (step 4).</li>
-                <li>HTTPS or localhost: I run it at
-                  <code>127.0.0.1:5001</code>, which is localhost.</li>
-              </ul>
-
-              <aside class="idea">
-                <p class="idea-name">Localhost</p>
-                <p>Your own computer, at the address <code>127.0.0.1</code>.
-                  Browsers treat it as safe for testing, so it's allowed
-                  instead of HTTPS. If I opened the app on my phone using my
-                  laptop's Wi-Fi address over plain HTTP, it wouldn't offer
-                  Install.</p>
-              </aside>
-
-              <p>Most course notes also list a service worker. Chrome used to
-                need one with a <code>fetch</code> handler before it would
-                offer Install. Newer Chrome only checks the manifest and HTTPS,
-                but my app has one anyway, and it's what makes the installed app
-                work with no internet. <code>app.js</code> registers it, in
-                <a href="0012-service-worker-caching.html#step-1">lesson 12, step 1</a>,
-                and <code>/static/manifest.json</code> and all four icons are on
-                its install list, so they're saved too.</p>
-
-              <p>When I checked my app in Chrome, it listed no problems
-                stopping it from installing. On a phone, Chrome also waits
-                until you've tapped the page once and been on it for 30 seconds
-                before it pops up its own install message.</p>
-            </div>
-          </details>
-        </li>
-
-        <li class="step" id="step-7">
-          <p class="say">Installing puts a Shuttle Stars icon on the home screen or desktop. On a phone, a splash screen shows the icon on the background colour while it loads. Then it opens on the home page in its own window, with a navy title bar and no address bar.</p>
-          <details class="how">
-            <summary>How it works</summary>
-            <div class="how-body">
-              <p>How to install it:</p>
-
-              <ul>
-                <li>Chrome on a computer: the install icon at the right end of
-                  the address bar.</li>
-                <li>Chrome on Android: the menu, then Install app (or Add to
-                  home screen).</li>
-                <li>Safari on iPhone: the Share button, then Add to Home
-                  Screen. iPhones don't show an Install button themselves.</li>
-              </ul>
-
-              <p>Each part of the installed app comes from the manifest:</p>
-
-              <ul>
-                <li>The icon on the home screen: <code>icons</code> and
-                  <code>short_name</code>.</li>
-                <li>The splash screen: <code>background_color</code>,
-                  <code>icons</code> and <code>name</code>.</li>
-                <li>The page it opens on: <code>start_url</code>, which is
-                  <code>/</code>.</li>
-                <li>Its own window with no address bar:
-                  <code>display</code>, which is
-                  <code>standalone</code>.</li>
-                <li>The title bar colour: <code>theme_color</code>, which is
-                  <code>#0b2545</code>.</li>
-              </ul>
-
-              <p>Show it in Chrome: open DevTools (F12), then Application, then
-                Manifest. It lists every property Chrome read from the file,
-                shows the icons, and would list anything that stops the app
-                installing.</p>
             </div>
           </details>
         </li>
@@ -483,22 +436,34 @@
       <h2 id="also-heading">They might also ask</h2>
       <p>Different questions on the same topic. Same ideas, said another way.</p>
       <dl class="also-list">
+        <dt>Why do you need both <code>name</code> and <code>short_name</code>?</dt>
+        <dd>
+          <p class="say">Chrome needs at least one of them. On my Mac there's room, so it uses the full name. The short name is for places with little room, like under the icon on a phone's home screen, where the full name would be cut off.</p>
+          <p class="also-link"><a href="#step-2">See step 2</a></p>
+        </dd>
+
+        <dt>What does <code>maskable</code> mean on your icons?</dt>
+        <dd>
+          <p class="say">Each icon is listed twice, once as <code>any</code> and once as <code>maskable</code>. Maskable means a phone can crop it into its own shape, like a circle, without cutting off the shuttlecock.</p>
+          <p class="also-link"><a href="#step-3">See step 3</a></p>
+        </dd>
+
         <dt>What do the other <code>display</code> options do?</dt>
         <dd>
           <p class="say"><code>browser</code> is just a normal tab, <code>minimal-ui</code> is its own window but keeps a few browser buttons like back and reload, and <code>fullscreen</code> hides everything, even the clock and battery, which suits games. I picked <code>standalone</code> so it looks like a real app.</p>
-          <p class="also-link"><a href="#step-4">See step 4</a></p>
+          <p class="also-link"><a href="#step-5">See step 5</a></p>
         </dd>
 
         <dt>Which two files turn the website into a PWA?</dt>
         <dd>
           <p class="say"><code>static/manifest.json</code> makes it installable, and <code>static/js/serviceworker.js</code> makes it work offline. A third file, <code>app.js</code>, registers the service worker, and the <code>&lt;link rel="manifest"&gt;</code> in <code>layout.html</code> connects the manifest to every page.</p>
-          <p class="also-link"><a href="#step-1">See step 1</a>, and <a href="0012-service-worker-caching.html#step-1">lesson 12, step 1</a> for registering the worker</p>
+          <p class="also-link"><a href="#step-1">See step 1</a>, and <a href="0012-service-worker-caching.html#step-1">lesson 12, step 1</a> for the service worker</p>
         </dd>
 
         <dt>How would you check your manifest is right?</dt>
         <dd>
-          <p class="say">I open DevTools, go to Application, then Manifest. It shows every property Chrome read, the icons, and anything that would stop it installing. Mine shows no problems, and the install icon appears in the address bar.</p>
-          <p class="also-link"><a href="#step-7">See step 7</a></p>
+          <p class="say">I open DevTools in Chrome, go to Application, then Manifest. It shows the name and short name side by side, the icons, the start URL and the display, and anything that would stop it installing. Mine shows no problems, and the Install button appears in the address bar.</p>
+          <p class="also-link"><a href="#step-2">See step 2</a></p>
         </dd>
       </dl>
     </section>
@@ -508,27 +473,27 @@
       <p>One go at each. Your answer is marked straight away.</p>
 
       <fieldset>
+        <legend>Which name does Chrome use for the installed app on your Mac?</legend>
+        <label><input type="radio" name="q1" value="right"> <code>name</code>, the full name</label>
+        <label><input type="radio" name="q1" value="wrong"> <code>short_name</code>, the short name</label>
+        <label><input type="radio" name="q1" value="wrong"> <code>description</code>, the longer sentence</label>
+        <p class="why">A computer has room, so Chrome uses <code>name</code>. <code>short_name</code> is for places with little room, like under an icon on a phone's home screen.</p>
+      </fieldset>
+
+      <fieldset>
         <legend>You change <code>display</code> to <code>browser</code>. What happens?</legend>
-        <label><input type="radio" name="q1" value="right"> Chrome stops offering to install the app</label>
-        <label><input type="radio" name="q1" value="wrong"> The app installs but opens in fullscreen</label>
-        <label><input type="radio" name="q1" value="wrong"> Nothing, because display only sets the colours</label>
-        <p class="why"><code>browser</code> means a normal tab, so there's no app window. Chrome only installs when <code>display</code> is <code>standalone</code>, <code>fullscreen</code> or <code>minimal-ui</code>.</p>
+        <label><input type="radio" name="q2" value="right"> Chrome stops offering to install the app</label>
+        <label><input type="radio" name="q2" value="wrong"> The app installs but opens in fullscreen</label>
+        <label><input type="radio" name="q2" value="wrong"> Nothing, because display only sets the colours</label>
+        <p class="why"><code>browser</code> means a normal tab, so there's no app window. Chrome only offers Install when <code>display</code> opens the app in its own window, like <code>standalone</code>.</p>
       </fieldset>
 
       <fieldset>
         <legend>Why is each icon listed twice in the manifest?</legend>
-        <label><input type="radio" name="q2" value="right"> Once as it is, once for cropping</label>
-        <label><input type="radio" name="q2" value="wrong"> Once for phones, once for desktop computers</label>
-        <label><input type="radio" name="q2" value="wrong"> Once for light mode, once for dark</label>
-        <p class="why">One entry has <code>purpose: any</code> and the other <code>purpose: maskable</code>, which tells Android it can crop the icon to its own shape without losing the shuttlecock.</p>
-      </fieldset>
-
-      <fieldset>
-        <legend>Which property sets the colour behind the splash screen?</legend>
-        <label><input type="radio" name="q3" value="right"> <code>background_color</code></label>
-        <label><input type="radio" name="q3" value="wrong"> <code>theme_color</code></label>
-        <label><input type="radio" name="q3" value="wrong"> <code>short_name</code></label>
-        <p class="why"><code>background_color</code> (<code>#fdfdfd</code>, almost white) fills the splash screen behind the icon. <code>theme_color</code> is the navy title bar.</p>
+        <label><input type="radio" name="q3" value="right"> Once as it is, once for cropping</label>
+        <label><input type="radio" name="q3" value="wrong"> Once for phones, once for desktop computers</label>
+        <label><input type="radio" name="q3" value="wrong"> Once for light mode, once for dark</label>
+        <p class="why">One entry has <code>purpose: any</code> and the other <code>purpose: maskable</code>, which tells a phone it can crop the icon to its own shape without losing the shuttlecock.</p>
       </fieldset>
 
       <fieldset>
@@ -536,7 +501,7 @@
         <label><input type="radio" name="q4" value="right"> A link tag in layout.html points to it</label>
         <label><input type="radio" name="q4" value="wrong"> The service worker sends it to each page</label>
         <label><input type="radio" name="q4" value="wrong"> Flask adds it to every response it sends</label>
-        <p class="why"><code>&lt;link rel="manifest" href="/static/manifest.json"&gt;</code> is in the head of <code>layout.html</code>, and every page extends the layout. Flask just serves the file from the static folder.</p>
+        <p class="why"><code>&lt;link rel="manifest" href="/static/manifest.json"&gt;</code> is in the head of <code>layout.html</code>, and every page extends the layout. Flask just sends the file from the static folder.</p>
       </fieldset>
 
       <fieldset>
@@ -565,8 +530,10 @@
       <h2 id="say-heading">Say it out loud</h2>
       <p>Press "Practise: hide the answers" at the top, then say each step
         out loud. Click a blurred line to check it.</p>
-      <p>If they ask you to show it, open <code>static/manifest.json</code>,
-        then in Chrome open DevTools, go to Application and click
+      <p>For steps 2 to 5, say the property, then its value, then what it
+        does for your app. If they ask you to show it, open
+        <code>static/manifest.json</code> and point at each property as you
+        go, or open DevTools in Chrome, go to Application and click
         Manifest.</p>
       <label class="check">
         <input type="checkbox" data-done-lesson="0011">
@@ -576,8 +543,8 @@
 
     <footer class="lesson-foot">
       <p>Read more: <a href="https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable">Making PWAs installable (MDN)</a>.
-        It lists exactly what Chrome needs before it offers Install, and
-        shows the same link tag you use.</p>
+        It lists what Chrome needs before it offers Install, and shows the
+        same link tag you use.</p>
       <p class="muted">Stuck on something? Ask Claude to explain it another way.</p>
       <nav class="pager" aria-label="Lessons">
         <a href="0010-two-query-methods.html">Previous: Two query methods and their SQL</a>

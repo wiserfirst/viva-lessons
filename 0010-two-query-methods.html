@@ -159,10 +159,10 @@
 
     <section aria-labelledby="short-heading">
       <h2 id="short-heading">Short answer</h2>
-      <div class="short-answer">
-        <p class="short-answer-label">About 30 seconds</p>
+      <details class="short-answer">
+        <summary class="short-answer-label">About 30 seconds</summary>
         <p class="say">My two query methods are the search, which reads from the database, and Add me, which writes to it. The search is a SELECT. It picks the columns each player card needs, from the player table joined to the country table. Then WHERE decides which rows come back: the name only has to contain what was typed, but the country has to match exactly. Add me is an INSERT into the mailing list table, filling the email and name columns with what was typed. In both, the typed text is sent separately from the SQL, which stops SQL injection.</p>
-      </div>
+      </details>
     </section>
 
     <section aria-labelledby="answer-heading">
@@ -315,7 +315,7 @@ ORDER BY player.world_rank, player.event</code></pre>
               <p>Alwi Farhan has "al" in his name but plays for Indonesia, so
                 he fails the second condition. This line is only added when
                 you pick a country; how <code>listPlayers()</code> does that
-                is in <a href="0008-algorithm-choice.html">lesson 8</a>.</p>
+                is in <a href="0008-algorithm-choice.html#also-heading">lesson 8</a>.</p>
 
               <p>Why <code>=</code> and not <code>LIKE</code> for the
                 drop-downs? Because "Women's singles" has "men's singles"
@@ -446,6 +446,12 @@ WHERE event = 'Men''s singles'        <mark>10 rows</mark></code></pre>
         <dd>
           <p class="say">SQL injection. The values travel separately from the SQL, so sqlite3 only ever treats them as data, never as part of the command. If I type <code>' OR 1=1 --</code> in the search box, it's searched for as a name and finds nobody, instead of showing every player.</p>
           <p class="also-link"><a href="#step-7">See step 7</a></p>
+        </dd>
+
+        <dt>How does <code>listPlayers()</code> build the search query?</dt>
+        <dd>
+          <p class="say">It makes the SQL statement as text. It starts with <code>SELECT</code> and the columns each card needs, <code>FROM player JOIN country</code>. The search is a parameter: the SQL says <code>WHERE player.name LIKE ?</code>, and the value for that <code>?</code> placeholder goes in the values list, like <code>"%yu%"</code>. If a country was chosen, it adds <code>AND country.name = ?</code> and appends the country to the values list. The event works the same way. Then it adds <code>ORDER BY</code> with the column names for the chosen sort, world ranking by default. Last, it executes the SQL statement with the values and fetches the rows.</p>
+          <p class="also-link"><a href="#step-2">See step 2</a> to <a href="#step-5">step 5</a>, and <a href="0006-search-click-to-screen.html">lesson 6</a> for the whole search</p>
         </dd>
 
         <dt>What would <code>UPDATE</code> and <code>DELETE</code> look like?</dt>

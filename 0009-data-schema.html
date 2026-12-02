@@ -48,13 +48,14 @@
       <h1>Data schema: tables, fields, relationships</h1>
       <p class="question"><span class="question-label">Data Model, Database &amp; Queries</span> Explain your data schema (tables, fields, relationships) and why it fits your catalogue. <span class="question-code">(SE-12-06)</span></p>
       <p class="meta">Lesson 9. About 10 minutes, or 2 if you only read the numbered lines.
-        The example player is Akane Yamaguchi, the women's singles number 2
-        from Japan.</p>
+        You don't need to learn every column by heart: you can open the
+        tables and show them. The example player is Akane Yamaguchi, the
+        women's singles number 2 from Japan.</p>
     </header>
 
     <figure class="court">
       <svg viewBox="0 0 640 420" role="img" aria-labelledby="court-title">
-        <title id="court-title">A badminton court seen from above. The browser is on the left and the server on the right, with the net down the middle. On the server side are three tables: player, country and contact_list. Each player row becomes a player card on the browser side (1). Player links down to country through country_id (5). Contact_list stands on its own and gets a new row from the Add me page (6). The country table fills the Country drop-down, which shows Japan (4), and that is step 7.</title>
+        <title id="court-title">A badminton court seen from above. The browser is on the left and the server on the right, with the net down the middle. On the server side are three tables: player, country and contact_list (1). Each player row becomes a player card on the browser side. Player links down to country through country_id (5). Contact_list stands on its own and gets a new row from the Add me page (6). The country table fills the Country drop-down, which shows Japan (4), and that is step 7.</title>
         <defs>
           <marker id="db-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto">
             <path d="M0,0 L10,5 L0,10 z" fill="#ffffff"/>
@@ -113,8 +114,9 @@
         <line x1="440" y1="206" x2="440" y2="262" stroke="#ffffff" stroke-width="4"/>
         <text x="464" y="242" font-size="22" fill="#ffffff">country_id</text>
 
-        <!-- 1: each player row becomes a card. 7: the country table fills
+        <!-- Each player row becomes a card. 7: the country table fills
              the drop-down. Both cross the net back to the browser.
+             1 sits on the player table's top-left corner (the three tables).
              6 sits on contact_list, where Add me adds rows. -->
         <g fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round">
           <path d="M354 150H232" marker-end="url(#db-head)"/>
@@ -123,19 +125,19 @@
 
         <!-- Step markers -->
         <g fill="#ffd65c" stroke="#0b2545" stroke-width="2">
-          <circle cx="282" cy="150" r="17"/>
+          <circle cx="360" cy="92" r="17"/>
           <circle cx="440" cy="234" r="17"/>
           <circle cx="282" cy="304" r="17"/>
           <circle cx="360" cy="370" r="17"/>
         </g>
         <g fill="#0b2545" font-size="22" text-anchor="middle">
-          <text x="282" y="158">1</text>
+          <text x="360" y="100">1</text>
           <text x="440" y="242">5</text>
           <text x="282" y="312">7</text>
           <text x="360" y="378">6</text>
         </g>
       </svg>
-      <figcaption>Three tables live on the server. Each player row becomes a card (1), player links to country by <code>country_id</code> (5), Add me adds rows to <code>contact_list</code> (6), and the country table fills the drop-down (7). The numbers match the steps.</figcaption>
+      <figcaption>Three tables live on the server (1), and each player row becomes a card. Player links to country by <code>country_id</code> (5), Add me adds rows to <code>contact_list</code> (6), and the country table fills the Country drop-down (7). The numbers match the steps.</figcaption>
     </figure>
 
     <div class="toolbar">
@@ -145,53 +147,56 @@
 
     <section aria-labelledby="short-heading">
       <h2 id="short-heading">Short answer</h2>
-      <div class="short-answer">
-        <p class="short-answer-label">About 30 seconds</p>
-        <p class="say">My database has three tables: players, countries and the mailing list. Each column is one fact and has a data type: a whole number for the world rank, text for the name. Every player column is NOT NULL, so no card has a gap. Each table has a primary key, a number that's different for every row. Each player links to a country with a foreign key, so one country has many players. A new row has to follow the same columns and rules. It fits my catalogue because each country is stored once and fills the Country drop-down.</p>
-      </div>
+      <details class="short-answer">
+        <summary class="short-answer-label">About a minute and a half</summary>
+        <p class="say">My database has three tables: <code>player</code>, <code>country</code> and <code>contact_list</code>, which is the mailing list. I can show them in the database. Each column is one piece of information, and has a data type, like <code>INTEGER</code> for <code>world_rank</code> and <code>TEXT</code> for <code>name</code>. <code>NOT NULL</code> means a column can't be left without a value. Every column in the player table is <code>NOT NULL</code>, so no player card has a gap. The primary key uniquely identifies each row. It's a number that's different for every row, so it picks out exactly one row, like <code>player_id</code> in the player table. A foreign key is the primary key of another table, so it references that table and links the two tables. Each player has a <code>country_id</code> that points to a row in the country table. Japan is stored once, and its 4 players all have Japan's <code>country_id</code>. So one country has many players. A new row has to follow the same columns and rules, and a new column needs its own data type and rules. It fits my catalogue because each country is stored once, so its name is never typed twice or spelled differently, and the country table fills the Country drop-down.</p>
+      </details>
     </section>
 
     <section aria-labelledby="answer-heading">
       <h2 id="answer-heading">Full answer</h2>
       <ol class="steps">
         <li class="step" id="step-1">
-          <p class="say">My database has three tables. <code>player</code> has one row for each of the 20 players, and each row becomes one card on the home page. <code>country</code> has the 10 countries, and <code>contact_list</code> holds the people who join the mailing list on Add me.</p>
+          <p class="say">My database has three tables: <code>player</code>, <code>country</code> and <code>contact_list</code>, which is the mailing list. I can show them in the database.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
               <aside class="idea">
                 <p class="idea-name">Table, row and column</p>
                 <p>A table is like one sheet of a spreadsheet. Each row is one
-                  record (one player), and each column is one fact about it
-                  (name, rank, country). The schema is the plan of the
-                  database: which tables there are, and the columns, types
-                  and rules of each one.</p>
+                  player (or one country), and each column is one piece of
+                  information about it, like the name or the rank. The schema
+                  is the plan of the database: which tables there are, and
+                  the columns, types and rules of each one.</p>
               </aside>
 
               <p>All three tables are in one file,
                 <code>database/data_source.db</code>:</p>
 
-              <pre><code><mark>player</mark>        20 rows   one for each player
+              <pre><code><mark>player</mark>        20 rows   one for each player card
 <mark>country</mark>       10 rows   one for each country
 <mark>contact_list</mark>   0 rows   fills up when people join on Add me</code></pre>
 
-              <p>Be honest about where they came from. The tutorial had one
-                table, <code>extension</code>, with one row for each card.
-                Your <code>player</code> table does the same job with your
-                own columns. The tutorial also asked for
-                <code>contact_list</code> and said what its three columns
-                should be. The <code>country</code> table, and the link from
-                player to it, are your own addition.</p>
+              <p>To show them, open <code>database/data_source.db</code> in
+                VS Code, the way the tutorial did, and pick a table to see
+                its rows. The <code>CREATE TABLE</code> lines that made the
+                tables are in <code>database/my_queries.sql</code>: section 1
+                for <code>player</code> and <code>country</code>, section 6
+                for <code>contact_list</code>. So you don't need to recite
+                every column. Name the three tables, then show them.</p>
 
-              <p>The <code>CREATE TABLE</code> lines that made each table
-                are saved in <code>database/my_queries.sql</code>, sections
-                1 and 6.</p>
+              <p>Where they came from: the tutorial had one table,
+                <code>extension</code>, with one row for each card. Your
+                <code>player</code> table does the same job with your own
+                columns. The tutorial also asked for
+                <code>contact_list</code>. The <code>country</code> table,
+                and the link from player to it, are your own addition.</p>
             </div>
           </details>
         </li>
 
         <li class="step" id="step-2">
-          <p class="say">Each column is one attribute of the data, like a player's name or world rank, and every column has a data type. My tables use two: <code>INTEGER</code> for whole numbers, like <code>world_rank</code>, and <code>TEXT</code> for words, like <code>name</code>.</p>
+          <p class="say">Each column is one piece of information, and has a data type, like <code>INTEGER</code> for <code>world_rank</code> and <code>TEXT</code> for <code>name</code>.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
@@ -199,13 +204,14 @@
                 <p class="idea-name">Data type</p>
                 <p>What kind of value a column holds. You pick it when you
                   make the table. <code>INTEGER</code> is a whole number and
-                  <code>TEXT</code> is letters, words or sentences. People
-                  often say INT for short, but your tables spell it
-                  <code>INTEGER</code>.</p>
+                  <code>TEXT</code> is letters, words or sentences. Your
+                  tables only use these two. The question says "fields": a
+                  field is the same thing as a column.</p>
               </aside>
 
               <p>Here are the 10 columns of <code>player</code>, each with
-                its type and the real value from Akane Yamaguchi's row:</p>
+                its type and the real value from Akane Yamaguchi's row. It's
+                here to look at, not to learn:</p>
 
               <pre><code>player_id      <mark>INTEGER</mark>  12
 name           <mark>TEXT</mark>     Akane Yamaguchi
@@ -221,7 +227,8 @@ profile_url    <mark>TEXT</mark>     https://bwfbadminton.com/player/...</code><
               <p>Only three columns are numbers: the two IDs and the rank.
                 The type matters for sorting. As a number, rank 10 comes
                 after rank 9. As text it would come straight after rank 1,
-                the way "10" would in a dictionary.</p>
+                because text is sorted one character at a time, so "10"
+                starts like "1".</p>
 
               <p>The other two tables are small. <code>country</code> has
                 <code>country_id</code> (INTEGER) and <code>name</code>
@@ -233,7 +240,7 @@ profile_url    <mark>TEXT</mark>     https://bwfbadminton.com/player/...</code><
         </li>
 
         <li class="step" id="step-3">
-          <p class="say">A column can also have a rule. <code>NOT NULL</code> means the column can't be left with no value. Every column in my player table is <code>NOT NULL</code>, so every card is complete, with no missing photo or rank.</p>
+          <p class="say"><code>NOT NULL</code> means a column can't be left without a value. Every column in the player table is <code>NOT NULL</code>, so no player card has a gap.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
@@ -241,10 +248,11 @@ profile_url    <mark>TEXT</mark>     https://bwfbadminton.com/player/...</code><
                 <p class="idea-name">NULL and NOT NULL</p>
                 <p><code>NULL</code> is the database's word for "no value
                   here". <code>NOT NULL</code> is a rule written after a
-                  column's type. It means that column can't be left out. The
-                  database checks it every time a row is added or changed,
-                  and refuses the row if that column has no value at
-                  all.</p>
+                  column's type. It means that column can't be left without
+                  a value.
+                  The database checks it every time a row is added or
+                  changed, and refuses the row if that column has no value
+                  at all.</p>
               </aside>
 
               <p>The rule comes straight after the type, on every line:</p>
@@ -273,32 +281,36 @@ profile_url    <mark>TEXT</mark>     https://bwfbadminton.com/player/...</code><
                 and name in <code>contact_list</code>, so a row can't be
                 saved without them.</p>
 
-              <p>Blank text still counts as a value, though, and the Add me
-                form always sends text, even when a box is left blank. So
-                NOT NULL doesn't catch a blank box. Your Python check in
-                <code>main.py</code> does that. If they ask, say: "NOT NULL
-                means that column can't be left out. My Python check makes
-                sure it isn't blank either."</p>
+              <p>Without a value means nothing at all. Blank text still counts
+                as a value, though, and the Add me form always sends text,
+                even when a box is left blank. So NOT NULL doesn't catch a
+                blank box. Your Python check in <code>main.py</code> does
+                that. If they ask, say: "NOT NULL means the column can't be
+                left without a value. My Python check makes sure it isn't blank
+                either."</p>
             </div>
           </details>
         </li>
 
         <li class="step" id="step-4">
-          <p class="say">Every table has a primary key: <code>player_id</code>, <code>country_id</code> and <code>id</code>. A primary key is a column whose value is different for every row, so one value always means exactly one row. Akane Yamaguchi is player 12, and no other player can be 12.</p>
+          <p class="say">The primary key uniquely identifies each row. It's a number that's different for every row, so it picks out exactly one row, like <code>player_id</code> in the player table.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
               <aside class="idea">
                 <p class="idea-name">Primary key</p>
-                <p>The column that identifies each row. No two rows can
+                <p>The column that picks out exactly one row. No two rows can
                   share its value and it can't be empty. The database can
                   also find a row quickly by its primary key, but that's a
-                  bonus. What makes it a primary key is that it's
-                  unique.</p>
+                  bonus. What makes it a primary key is that it's different
+                  for every row.</p>
               </aside>
 
-              <p>It's set by the words <code>PRIMARY KEY</code> on the first
-                line of the player table in <a href="#step-3">step 3</a>.</p>
+              <p>Every table has one: <code>player_id</code> in player,
+                <code>country_id</code> in country and <code>id</code> in
+                <code>contact_list</code>. It's set by the words
+                <code>PRIMARY KEY</code>, like on the first line of the
+                player table in <a href="#step-3">step 3</a>.</p>
 
               <p>You numbered the players yourself: men's singles ranks 1 to
                 10 are <code>player_id</code> 1 to 10, and women's singles
@@ -321,16 +333,17 @@ localStorage "favourites": ["<mark>12</mark>"]</code></pre>
         </li>
 
         <li class="step" id="step-5">
-          <p class="say">A foreign key is a column that holds the primary key of another table, and it shows how the two tables are related. In my player table it's <code>country_id</code>, which points to a row in the country table. One country can have many players, like Japan with 4, so it's a one-to-many relationship.</p>
+          <p class="say">A foreign key is the primary key of another table, so it references that table and links the two tables. Each player has a <code>country_id</code> that points to a row in the country table. Japan is stored once, and its 4 players all have Japan's <code>country_id</code>. So one country has many players.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
               <aside class="idea">
                 <p class="idea-name">Foreign key and one-to-many</p>
-                <p>A foreign key links a row to a row in another table by
-                  storing that row's primary key. One-to-many is the kind of
-                  link it makes here: one country has many players, but each
-                  player has only one country.</p>
+                <p>A foreign key is a column in one table that holds the
+                  primary key of a row in another table. That's how the two
+                  tables are linked. One-to-many is the kind of link it makes
+                  here: one country has many players, but each player has
+                  only one country.</p>
               </aside>
 
               <p>The player table doesn't store the word Japan. Akane
@@ -348,11 +361,12 @@ player
 
               <p>It's set up by the last line of the player table, which you
                 saw in <a href="#step-3">step 3</a>: <code>FOREIGN KEY
-                (country_id) REFERENCES country(country_id)</code>.</p>
+                (country_id) REFERENCES country(country_id)</code>. That's
+                where "references that table" comes from.</p>
 
               <p>To show "Japan" on the card, the search query uses a JOIN
                 to look up the name from the number. That's in
-                <a href="0006-search-click-to-screen.html#step-4">lesson 6, step 4</a>.</p>
+                <a href="0006-search-click-to-screen.html#step-6">lesson 6, step 6</a>.</p>
 
               <p>This is the only relationship in your database.
                 <code>contact_list</code> has no foreign key. It stands on
@@ -363,7 +377,7 @@ player
         </li>
 
         <li class="step" id="step-6">
-          <p class="say">A new row has to keep the same columns, types and rules as the rows already there. A new column is more work: I have to define its type and rules, and fill it in for every row, to keep the data consistent. I did that when I swapped the birth year for the full date of birth.</p>
+          <p class="say">A new row has to follow the same columns and rules, and a new column needs its own data type and rules.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
@@ -384,7 +398,9 @@ player
               </aside>
 
               <p>So Sam's row only needs an email and a name, and both have
-                to be there. The insert itself is in
+                to be there. <code>UNIQUE</code> is one more rule: no two
+                rows can have the same email, so if Sam joins twice, the
+                second row is refused. The insert itself is in
                 <a href="0010-two-query-methods.html#step-6">lesson 10, step 6</a>.</p>
 
               <p>Adding a column: the player table first had
@@ -393,21 +409,24 @@ player
                 younger. You replaced it with <code>date_of_birth TEXT NOT
                 NULL</code>. That meant choosing a type and a rule for the
                 new column, then filling in the full date for all 20
-                players from their BWF profiles. It's logged in
+                players from their BWF profiles. The date is written year
+                first, like <code>1997-06-06</code>, so sorting the text
+                also sorts the dates. It's logged in
                 <code>my_queries.sql</code>, section 7.</p>
             </div>
           </details>
         </li>
 
         <li class="step" id="step-7">
-          <p class="say">This fits my catalogue because each kind of information has its own table, so I only add or change it in one place. Japan is written once in the country table, not in four player rows, and the Country drop-down on the home page is read from that same table.</p>
+          <p class="say">It fits my catalogue because each country is stored once, so its name is never typed twice or spelled differently, and the country table fills the Country drop-down.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
               <aside class="idea">
                 <p class="idea-name">Normalisation</p>
-                <p>Storing each fact only once, and linking tables with keys
-                  instead of copying the same data into lots of rows.</p>
+                <p>Storing each piece of information only once, and linking
+                  tables with keys instead of copying the same data into lots
+                  of rows.</p>
               </aside>
 
               <p>Picture the player table with the country typed into every
@@ -425,10 +444,12 @@ Nozomi Okuhara  | Japan</code></pre>
                 <code>name</code> column there is also <code>UNIQUE</code>,
                 so the same country can't be added twice.</p>
 
-              <p>The Country drop-down is read from the country table, with
-                a count of each country's players. That's where
+              <p>The Country drop-down is filled by
+                <code>listCountries()</code>, which reads the country table
+                and counts each country's players. That's where
                 <code>Japan (4)</code> comes from, so the options always
-                match the data. A new country is just one new row.</p>
+                match the data. A new country shows up there as soon as a
+                player has it, with no change to the HTML.</p>
 
               <p>The three tables also match the three things your app
                 keeps: the players on the cards, the countries in the
@@ -445,7 +466,7 @@ Nozomi Okuhara  | Japan</code></pre>
       <dl class="also-list">
         <dt>Is a primary key just the fastest way to look up data?</dt>
         <dd>
-          <p class="say">No, that's a bonus. A primary key is the column that identifies each row: its value is different for every row and can't be empty. Because it's unique, the database can also find a row by it quickly.</p>
+          <p class="say">No, that's a bonus. A primary key is a number that's different for every row, so it picks out exactly one row. Because no two rows share it, the database can also find a row by it quickly.</p>
           <p class="also-link"><a href="#step-4">See step 4</a></p>
         </dd>
 
@@ -469,8 +490,8 @@ Nozomi Okuhara  | Japan</code></pre>
 
         <dt>Where are the player photos stored?</dt>
         <dd>
-          <p class="say">Not inside the database. The <code>image</code> column is <code>TEXT</code> and just holds the file path, like <code>static/images/players/akane-yamaguchi.jpg</code>. That keeps the database small, and each photo is a normal file with its own address, so the service worker can save it for offline.</p>
-          <p class="also-link"><a href="#step-2">See step 2</a>, and <a href="0012-service-worker-caching.html#step-2">lesson 12, step 2</a> for the saving.</p>
+          <p class="say">Not inside the database. The <code>image</code> column is <code>TEXT</code> and just holds the file path, like <code>static/images/players/akane-yamaguchi.jpg</code>. That keeps the database small, and each photo is a normal file with its own URL, so the service worker can save it in the cache for offline.</p>
+          <p class="also-link"><a href="#step-2">See step 2</a>, and <a href="0012-service-worker-caching.html#step-3">lesson 12, step 3</a> for the cache.</p>
         </dd>
       </dl>
     </section>
@@ -492,7 +513,7 @@ Nozomi Okuhara  | Japan</code></pre>
         <label><input type="radio" name="q2" value="right"> Rank 10 would sort before rank 2</label>
         <label><input type="radio" name="q2" value="wrong"> The cards could not show the rank</label>
         <label><input type="radio" name="q2" value="wrong"> SQLite would refuse to save the ranks</label>
-        <p class="why">Text is sorted like words in a dictionary, so "10" comes right after "1". As an INTEGER, the ranks sort 1 to 10.</p>
+        <p class="why">Text is sorted one character at a time, so "10" comes right after "1". As an INTEGER, the ranks sort 1 to 10.</p>
       </fieldset>
 
       <fieldset>
@@ -500,7 +521,7 @@ Nozomi Okuhara  | Japan</code></pre>
         <label><input type="radio" name="q3" value="right"> Its value is different in every row</label>
         <label><input type="radio" name="q3" value="wrong"> It is the first column in player</label>
         <label><input type="radio" name="q3" value="wrong"> It makes every search run much faster</label>
-        <p class="why">A primary key identifies each row, so no two rows can share its value. Akane Yamaguchi is 12 and nobody else is. Quick lookups are a bonus, not what makes it a primary key.</p>
+        <p class="why">A primary key picks out exactly one row, so no two rows can share its value. Akane Yamaguchi is 12 and nobody else is. Quick lookups are a bonus, not what makes it a primary key.</p>
       </fieldset>
 
       <fieldset>
@@ -537,9 +558,13 @@ Nozomi Okuhara  | Japan</code></pre>
       <h2 id="say-heading">Say it out loud</h2>
       <p>Press "Practise: hide the answers" at the top, then say each step
         out loud. Click a blurred line to check it.</p>
-      <p>If they ask you to show it, open <code>database/my_queries.sql</code>
-        at section 1 (the <code>CREATE TABLE</code> lines) and section 6
-        (<code>contact_list</code>).</p>
+      <p>When you say "I can show them", open
+        <code>database/data_source.db</code> in VS Code and show the three
+        tables. For the rules, open <code>database/my_queries.sql</code> at
+        section 1 (<code>player</code> and <code>country</code>) and section
+        6 (<code>contact_list</code>). Don't read out every column. Point at
+        one or two, like <code>world_rank</code> and
+        <code>country_id</code>.</p>
       <label class="check">
         <input type="checkbox" data-done-lesson="0009">
         I can say this answer without looking

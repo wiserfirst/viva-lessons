@@ -53,13 +53,14 @@
       <h1>Tools and libraries, and why over alternatives</h1>
       <p class="question"><span class="question-label">Back-End Functionality &amp; Data Connections</span> Which tools/libraries did you choose (e.g., framework, DB, build tooling) and why over alternatives? <span class="question-code">(SE-12-06)</span></p>
       <p class="meta">Lesson 16. About 10 minutes, or 2 if you only read the numbered lines.
-        Three tools: SQLite, Flask and Jinja2. For each one, say what it is,
-        what it does in your app, and why you used it.</p>
+        Three tools: Flask, Jinja2 and SQLite. For each one, say what it is,
+        then why you used it. The alternatives (Django, React, MySQL) and
+        build tooling are under "They might also ask".</p>
     </header>
 
     <figure class="court">
       <svg viewBox="0 0 640 352" role="img" aria-labelledby="court-title">
-        <title id="court-title">A badminton court seen from above. The browser is on the left and the server on the right, with the net down the middle. On the browser side is one box, the finished page. On the server side are four boxes: Flask (4), Jinja2 (6), dbHandler (3) and SQLite (1).</title>
+        <title id="court-title">A badminton court seen from above. The browser is on the left and the server on the right, with the net down the middle. On the browser side is one box, the finished page. On the server side are three boxes: Flask (1), Jinja2 (3) and SQLite (5).</title>
 
         <!-- Court lines: outer boundary, singles sidelines, long and short
              service lines, centre lines. Faint, so the tools stand out. -->
@@ -79,38 +80,34 @@
         </g>
 
         <!-- Browser side: it only gets the finished page -->
-        <rect class="solid" x="40" y="160" width="250" height="60" rx="10" stroke="#ffffff" stroke-width="3"/>
-        <text x="64" y="199" font-size="26" fill="#ffffff">Finished page</text>
+        <rect class="solid" x="40" y="146" width="250" height="60" rx="10" stroke="#ffffff" stroke-width="3"/>
+        <text x="64" y="185" font-size="26" fill="#ffffff">Finished page</text>
 
-        <!-- Server side: the three tools, and dbHandler (my own file) -->
+        <!-- Server side: the three tools -->
         <g stroke="#ffffff" stroke-width="3">
-          <rect class="solid" x="350" y="94" width="250" height="48" rx="10"/>
-          <rect class="solid" x="350" y="152" width="250" height="48" rx="10"/>
-          <rect class="solid" x="350" y="210" width="250" height="48" rx="10" stroke-dasharray="8 6"/>
-          <rect class="solid" x="350" y="268" width="250" height="48" rx="10"/>
+          <rect class="solid" x="350" y="112" width="250" height="48" rx="10"/>
+          <rect class="solid" x="350" y="172" width="250" height="48" rx="10"/>
+          <rect class="solid" x="350" y="232" width="250" height="48" rx="10"/>
         </g>
         <g fill="#ffffff" font-size="26">
-          <text x="386" y="127">Flask</text>
-          <text x="386" y="185">Jinja2</text>
-          <text x="386" y="243">dbHandler</text>
-          <text x="386" y="301">SQLite</text>
+          <text x="386" y="145">Flask</text>
+          <text x="386" y="205">Jinja2</text>
+          <text x="386" y="265">SQLite</text>
         </g>
 
         <!-- Step markers -->
         <g fill="#ffd65c" stroke="#0b2545" stroke-width="2">
-          <circle cx="350" cy="118" r="19"/>
-          <circle cx="350" cy="176" r="19"/>
-          <circle cx="350" cy="234" r="19"/>
-          <circle cx="350" cy="292" r="19"/>
+          <circle cx="350" cy="136" r="19"/>
+          <circle cx="350" cy="196" r="19"/>
+          <circle cx="350" cy="256" r="19"/>
         </g>
         <g fill="#0b2545" font-size="22" text-anchor="middle">
-          <text x="350" y="126">4</text>
-          <text x="350" y="184">6</text>
-          <text x="350" y="242">3</text>
-          <text x="350" y="300">1</text>
+          <text x="350" y="144">1</text>
+          <text x="350" y="204">3</text>
+          <text x="350" y="264">5</text>
         </g>
       </svg>
-      <figcaption>All three tools run on the server, and the browser only gets the finished page. <code>dbHandler</code> has a dashed box because it's your own file, not a tool. Each number is the step where that box is first explained.</figcaption>
+      <figcaption>All three tools run on the server, and the browser only gets the finished page. Flask runs the function for the URL (1), Jinja2 fills the template with data (3), and SQLite keeps the data in one file (5). Each number is the step where that box is first explained.</figcaption>
     </figure>
 
     <div class="toolbar">
@@ -120,124 +117,37 @@
 
     <section aria-labelledby="short-heading">
       <h2 id="short-heading">Short answer</h2>
-      <div class="short-answer">
-        <p class="short-answer-label">About 30 seconds</p>
-        <p class="say">My three main tools are SQLite, Flask and Jinja2. SQLite is my database, and it stores the players and the mailing list. I used it because it's one file and it comes with Python, so there's no database server to set up. Flask is a web framework written in Python. It takes each request from the browser and runs the right function. It's small, and that's all my app needs. Jinja2 is the template engine that comes with Flask, and it puts the player data into my HTML. All three are what the tutorial I started from uses.</p>
-      </div>
+      <details class="short-answer">
+        <summary class="short-answer-label">About 40 seconds</summary>
+        <p class="say">Flask is a Python web framework. You write one Python function per page and link it to a URL with <code>@app.route</code>. I chose Flask because it's lightweight and simple, it's in Python (which we already knew), and its docs are good.</p>
+        <p class="say">Jinja2 is the template engine that comes with Flask. It fills placeholders in HTML files with real data, for example <code>{{ row[1] }}</code> or a <code>{% for %}</code> loop. I used it because it comes with Flask, and it keeps the Python separate from the HTML. Otherwise we'd have to write the whole HTML as a huge string and then return it from each Python function for each page.</p>
+        <p class="say">SQLite is a lightweight database, which keeps the whole database in one file. I used it because Python's built-in <code>sqlite3</code> module can use it directly, without extra installs or setup. It still uses normal SQL.</p>
+      </details>
     </section>
 
     <section aria-labelledby="answer-heading">
       <h2 id="answer-heading">Full answer</h2>
       <ol class="steps">
         <li class="step" id="step-1">
-          <p class="say">My three main tools are SQLite, Flask and Jinja2. SQLite is my database. It stores the players, their countries and the mailing list. <code>sqlite3</code> is the Python library my code uses to read that data and save new rows.</p>
+          <p class="say">Flask is a Python web framework. You write one Python function per page and link it to a URL with <code>@app.route</code>.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
               <aside class="idea">
-                <p class="idea-name">SQLite and sqlite3</p>
-                <p>SQLite is the database: one file,
-                  <code>data_source.db</code>, with your three tables in it.
-                  <code>sqlite3</code> is the Python library that opens that
-                  file and sends it SQL. So SQLite stores the data, and
-                  <code>sqlite3</code> is how Python talks to it.</p>
-              </aside>
-
-              <p>Every function in <code>database_manager.py</code> uses it
-                the same way: open the file, run one query, close the
-                file.</p>
-
-              <pre><code>import <mark>sqlite3</mark> as sql
-
-con = sql.connect("<mark>database/data_source.db</mark>")
-cur = con.cursor()
-data = cur.execute(sql_text, values).fetchall()
-con.close()</code></pre>
-
-              <p>The tables themselves were made with the
-                <code>CREATE TABLE</code> statements saved in
-                <code>database/my_queries.sql</code>. What the tables hold is
-                in <a href="0009-data-schema.html">lesson 9</a>, and the
-                queries are in
-                <a href="0010-two-query-methods.html">lesson 10</a>.</p>
-            </div>
-          </details>
-        </li>
-
-        <li class="step" id="step-2">
-          <p class="say">I used SQLite because the whole database is one file in my project, and <code>sqlite3</code> already comes with Python, so there was nothing to install or set up. It's also what the tutorial uses. MySQL would need a database server running all the time, which is too much for 20 players.</p>
-          <details class="how">
-            <summary>How it works</summary>
-            <div class="how-body">
-              <aside class="idea">
-                <p class="idea-name">Database server</p>
-                <p>MySQL and PostgreSQL are separate programs that have to be
-                  installed and left running, waiting for your app to
-                  connect. SQLite has no server: your app opens the file and
-                  reads it directly, like opening a document.</p>
-              </aside>
-
-              <p><code>requirements.txt</code> lists the packages that have to
-                be installed before the app runs. This is the whole file:</p>
-
-              <pre><code>Flask</code></pre>
-
-              <p><code>sqlite3</code> isn't in it, because it's part of
-                Python already.</p>
-
-              <p>One file also means the database sits in the project folder
-                next to the code. Anyone who copies the folder has the
-                players too, and <code>python3 main.py</code> just works.</p>
-
-              <p>Be honest if they ask: you didn't compare databases and pick
-                one. The tutorial uses SQLite, and it fits, so you kept it.
-                That's a fine answer as long as you can say why it fits.</p>
-            </div>
-          </details>
-        </li>
-
-        <li class="step" id="step-3">
-          <p class="say"><code>dbHandler</code> isn't a tool or a library. It's the short name <code>main.py</code> gives my own file, <code>database_manager.py</code>, when it imports it. That file holds all my SQL, so <code>main.py</code> asks <code>dbHandler</code> for the players and never touches the database itself.</p>
-          <details class="how">
-            <summary>How it works</summary>
-            <div class="how-body">
-              <p>The import line, and how the nickname
-                <code>dbHandler</code> is used in <code>main.py</code>, are
-                in
-                <a href="0007-code-structure.html#step-5">lesson 7, step 5</a>.</p>
-
-              <p>What matters here is why it isn't a tool. Nothing is
-                downloaded or installed for it, and it isn't in
-                <code>requirements.txt</code>. The top of
-                <code>database_manager.py</code> has a line that looks the
-                same: <code>import sqlite3 as sql</code>. The difference is
-                that <code>sqlite3</code> is a library that comes with
-                Python, and <code>database_manager</code> is a file in your
-                own project.</p>
-            </div>
-          </details>
-        </li>
-
-        <li class="step" id="step-4">
-          <p class="say">Flask is a web framework written in Python. When the browser asks for an address, Flask finds the function I wrote for that address and runs it. Then it sends whatever that function returns back to the browser as the page.</p>
-          <details class="how">
-            <summary>How it works</summary>
-            <div class="how-body">
-              <aside class="idea">
-                <p class="idea-name">Framework and library</p>
-                <p>A library is code you call to do one job, like
-                  <code>sqlite3</code>. A framework is bigger: it runs the
-                  show and calls your code when it's needed. Flask waits for
-                  requests, and you only write what happens for each
-                  address.</p>
+                <p class="idea-name">Framework and route</p>
+                <p>A framework is code that runs your app for you and calls
+                  your code when it's needed. Flask waits for requests from
+                  the browser, and you only write what happens for each URL.
+                  A route is the link between one URL and one function.</p>
               </aside>
 
               <p>In <code>main.py</code>, the line starting with
-                <code>@app.route</code> tells Flask which address belongs to
-                the function under it. The About page is the smallest
+                <code>@app.route</code> tells Flask which URL belongs to the
+                function under it. The About page is the smallest
                 example:</p>
 
               <pre><code>from flask import Flask
+from flask import render_template
 app = Flask(__name__)
 
 <mark>@app.route("/about.html", methods=["GET"])</mark>
@@ -245,67 +155,79 @@ def about():
     return render_template("about.html")</code></pre>
 
               <p>Someone opens <code>/about.html</code>, Flask runs
-                <code>about()</code>, and the About page goes back. Your app
-                has four functions like this: <code>index</code>,
-                <code>add</code>, <code>about</code> and
-                <code>serviceworker</code>.</p>
+                <code>about()</code>, and the About page goes back to the
+                browser.</p>
 
-              <p>Flask also gives you <code>request</code>, which holds what
-                the user typed in a form. The full trip for a search is in
+              <p>Your app has three pages, so three functions like this:
+                <code>index()</code>, <code>add()</code> and
+                <code>about()</code>. A fourth route,
+                <code>serviceworker()</code>, sends the service worker file
+                instead of a page (that's
+                <a href="0012-service-worker-caching.html">lesson 12</a>). The
+                full trip for a search is in
                 <a href="0006-search-click-to-screen.html">lesson 6</a>.</p>
             </div>
           </details>
         </li>
 
-        <li class="step" id="step-5">
-          <p class="say">I used Flask because it's small, it's in Python, which I already know, and it's what the tutorial uses. Django is Python too, but it comes with logins and an admin site my app doesn't need.</p>
+        <li class="step" id="step-2">
+          <p class="say">I chose Flask because it's lightweight and simple, it's in Python (which we already knew), and its docs are good.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
-              <p>Flask is the only package the app has to install. It's the
-                one line in <code>requirements.txt</code>, and this installs
-                it:</p>
+              <aside class="idea">
+                <p class="idea-name">Lightweight</p>
+                <p>Small, with only the basics: routes, requests and
+                  templates. Anything else, you add yourself when you need
+                  it. Nothing sits in your project unused.</p>
+              </aside>
+
+              <p>You can see how light it is in
+                <code>requirements.txt</code>, the list of packages to install
+                before the app runs. This is the whole file:</p>
+
+              <pre><code>Flask</code></pre>
+
+              <p>One line, and this installs it:</p>
 
               <pre><code>pip3 install -r requirements.txt</code></pre>
 
-              <aside class="idea">
-                <p class="idea-name">Package</p>
-                <p>Code someone else wrote that you download and use.
-                  <code>pip3</code> is the tool that downloads Python
-                  packages. It also fetches anything a package needs itself,
-                  which is how Jinja2 arrives with Flask.</p>
-              </aside>
+              <p><code>pip3</code> also installs anything Flask needs itself,
+                which is how Jinja2 arrives with it.</p>
 
-              <p>Why not Django? Django is the other well-known Python web
-                framework. It's built for big sites: a new project starts
-                with several settings files and ready-made user accounts
-                before you write a single page. Shuttle Stars has three pages
-                and no accounts, so most of that would sit unused.</p>
+              <p>Simple means you can open <code>main.py</code> and point at
+                every URL the app answers: each one has its
+                <code>@app.route</code> line right above its function. Nothing
+                happens out of sight.</p>
 
-              <p>With Flask you can open <code>main.py</code> and point at
-                every address the app answers. That's easier to explain in a
-                viva than a framework that does a lot for you out of
-                sight.</p>
+              <p>In Python means no new language. The routes, the checks on
+                the Add me form and the database code are all Python, the
+                language the class already knew.</p>
+
+              <p>If they ask why not Django, that's under "They might also
+                ask".</p>
             </div>
           </details>
         </li>
 
-        <li class="step" id="step-6">
-          <p class="say">Jinja2 is the template engine that comes with Flask. My HTML files have gaps in them, and Jinja2 fills the gaps with the data from Python before the page is sent. For example, a <code>for</code> loop makes one card for each player.</p>
+        <li class="step" id="step-3">
+          <p class="say">Jinja2 is the template engine that comes with Flask. It fills placeholders in HTML files with real data, for example <code>{{ row[1] }}</code> or a <code>{% for %}</code> loop.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
               <aside class="idea">
-                <p class="idea-name">Template</p>
-                <p>An HTML file with gaps left in it.
-                  <code>{{ }}</code> is a gap for one value, like a name.
-                  <code>{% %}</code> is an instruction, like a loop. The
-                  files in the <code>templates</code> folder are all
+                <p class="idea-name">Template and placeholder</p>
+                <p>A template is an HTML file with placeholders left in it.
+                  <code>{{ }}</code> is a placeholder for one value, like a
+                  name. <code>{% %}</code> is an instruction, like a loop.
+                  The files in the <code>templates</code> folder are all
                   templates.</p>
               </aside>
 
-              <p><code>index()</code> hands the list of players to the
-                template as <code>content</code>. This part of
+              <p><code>index()</code> ends with
+                <code>render_template("index.html", content=data, ...)</code>.
+                That hands the list of players to the template as
+                <code>content</code>. This part of
                 <code>templates/index.html</code> turns it into cards:</p>
 
               <pre><code><mark>{% for row in content %}</mark>
@@ -318,52 +240,153 @@ def about():
 &lt;p&gt;No players match your search.&lt;/p&gt;
 <mark>{% endfor %}</mark></code></pre>
 
-              <p>The loop repeats the card once for every player, and
-                <code>row[1]</code> is that player's name. With 20 players
-                you get 20 cards. If the search finds nobody, the
+              <p>The loop repeats the card once for every row, and
+                <code>row[1]</code> is that player's name. With 20 players you
+                get 20 cards. If the search finds nobody, the
                 <code>else</code> part shows the message instead.</p>
 
-              <p>Jinja2 also lets every page share one layout and one menu,
-                with <code>{% extends 'layout.html' %}</code>. That's in
+              <p>All of this happens on the server, so the browser gets a
+                finished page with the real names already in it.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-4">
+          <p class="say">I used Jinja2 because it comes with Flask, and it keeps the Python separate from the HTML. Otherwise we'd have to write the whole HTML as a huge string and then return it from each Python function for each page.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <p>Here are the player cards without Jinja2. The HTML is glued
+                together inside <code>index()</code> and returned as one
+                string:</p>
+
+              <pre><code>html = "&lt;h1&gt;Shuttle Stars&lt;/h1&gt;"
+for row in data:
+    html = html + '&lt;article class="card"&gt;'
+    html = html + '&lt;h3 class="card-name"&gt;' + row[1] + "&lt;/h3&gt;"
+    html = html + "&lt;/article&gt;"
+<mark>return html</mark></code></pre>
+
+              <p>And here is the same thing with Jinja2, in
+                <code>templates/index.html</code>:</p>
+
+              <pre><code>{% for row in content %}
+&lt;article class="card"&gt;
+  &lt;h3 class="card-name"&gt;{{ row[1] }}&lt;/h3&gt;
+&lt;/article&gt;
+{% endfor %}</code></pre>
+
+              <p>The real card has seven lines of HTML, plus the menu and the
+                rest of the page. As one string, every quote mark has to
+                match, and the editor can't check the HTML for you. Each page
+                would also have to repeat the menu in its own string.</p>
+
+              <p>With Jinja2 the HTML stays HTML, and <code>main.py</code>
+                only says which template and which data. The pages even share
+                one layout and menu with
+                <code>{% extends 'layout.html' %}</code>, which is in
                 <a href="0007-code-structure.html">lesson 7</a>.</p>
             </div>
           </details>
         </li>
 
-        <li class="step" id="step-7">
-          <p class="say">I didn't pick Jinja2 separately. It comes with Flask, and <code>render_template</code> uses it. It fits my app because the page arrives finished, so the search works even with JavaScript switched off. Something like React builds the page in the browser instead, which suits apps where a lot changes as you click.</p>
+        <li class="step" id="step-5">
+          <p class="say">SQLite is a lightweight database, which keeps the whole database in one file.</p>
           <details class="how">
             <summary>How it works</summary>
             <div class="how-body">
-              <p>This is the end of <code>index()</code> in
-                <code>main.py</code>. <code>render_template</code> is the
-                Flask function that runs Jinja2 on a template:</p>
-
-              <pre><code>return <mark>render_template</mark>(
-    "index.html",
-    content=data,
-    ...
-)</code></pre>
-
-              <p>By the time the page leaves the server, the cards are
-                already in the HTML. The search and filters are a normal HTML
-                form, so they don't need JavaScript. Only the favourite stars
-                do.</p>
-
               <aside class="idea">
-                <p class="idea-name">Build tooling</p>
-                <p>Tools that turn the code you wrote into code the browser
-                  can run. React apps usually need them. Your app has none:
-                  the CSS and JavaScript files go to the browser exactly as
-                  you wrote them. The HTML only gets its gaps filled in by
-                  Jinja2 on the server. If they ask about build tooling, say
-                  that.</p>
+                <p class="idea-name">Database server</p>
+                <p>MySQL and PostgreSQL are database servers: separate
+                  programs that have to be installed and left running,
+                  waiting for your app to connect. SQLite has no server.
+                  Your app opens the file and reads it directly, like opening
+                  a document.</p>
               </aside>
 
-              <p>React works the other way round: the server sends data, and
-                JavaScript in the browser builds the cards. That's good for
-                something like a chat app. Your page mostly shows a list, so
-                a finished page is simpler.</p>
+              <p>That's what lightweight means here. The one file is
+                <code>database/data_source.db</code>, and it holds all three
+                tables: <code>player</code>, <code>country</code> and
+                <code>contact_list</code> (the mailing list).</p>
+
+              <pre><code>AssignmentTask1/
+  main.py
+  database_manager.py
+  database/
+    <mark>data_source.db</mark>
+    my_queries.sql
+  templates/
+  static/</code></pre>
+
+              <p>Because it's one file in the project folder, anyone who
+                copies the folder has the players too, and
+                <code>python3 main.py</code> just works.</p>
+
+              <p>The SQLite you use is version 3, which is why the Python
+                module is called <code>sqlite3</code>. What the tables hold is
+                in <a href="0009-data-schema.html">lesson 9</a>.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-6">
+          <p class="say">I used SQLite because Python's built-in <code>sqlite3</code> module can use it directly, without extra installs or setup.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <aside class="idea">
+                <p class="idea-name">Module</p>
+                <p>A file of Python code you can import and use. Built-in
+                  means it comes with Python, so there's nothing to
+                  download. <code>sqlite3</code> is the module that opens the
+                  database file and sends it SQL.</p>
+              </aside>
+
+              <p>That's why <code>requirements.txt</code> only says
+                <code>Flask</code>: <code>sqlite3</code> is already part of
+                Python.</p>
+
+              <p>Every function in <code>database_manager.py</code> uses it
+                the same way: open the file, run one query, close the
+                file.</p>
+
+              <pre><code>import <mark>sqlite3</mark> as sql
+
+con = sql.connect("<mark>database/data_source.db</mark>")
+cur = con.cursor()
+data = cur.execute(sql_text, values).fetchall()
+con.close()</code></pre>
+
+              <p>No setup means no user name, no password and no server to
+                start. <code>connect</code> just opens the file.</p>
+            </div>
+          </details>
+        </li>
+
+        <li class="step" id="step-7">
+          <p class="say">It still uses normal SQL.</p>
+          <details class="how">
+            <summary>How it works</summary>
+            <div class="how-body">
+              <p>Being small doesn't mean a different language. The queries
+                in <code>database_manager.py</code> are the same
+                <code>SELECT</code> and <code>INSERT</code> you'd write for
+                MySQL or PostgreSQL. This is the one that saves a person from
+                the Add me form:</p>
+
+              <pre><code>INSERT INTO contact_list (email, name) VALUES (?, ?)</code></pre>
+
+              <p>That matters for two reasons:</p>
+
+              <ul>
+                <li>What you learned in class about SQL works as it is.</li>
+                <li>If the app ever needed a database server, the queries
+                  would look almost the same. Mostly the
+                  <code>connect</code> line would change.</li>
+              </ul>
+
+              <p>The queries themselves are in
+                <a href="0010-two-query-methods.html">lesson 10</a>.</p>
             </div>
           </details>
         </li>
@@ -374,33 +397,45 @@ def about():
       <h2 id="also-heading">They might also ask</h2>
       <p>Different questions on the same topic. Same ideas, said another way.</p>
       <dl class="also-list">
+        <dt>Why Flask and not Django?</dt>
+        <dd>
+          <p class="say">Django is Python too, but it's built for big sites. It comes with logins and an admin site ready-made. My app has three pages and no logins, so most of Django would sit unused.</p>
+          <p class="also-link"><a href="#step-2">See step 2</a></p>
+        </dd>
+
+        <dt>Why Jinja2 and not something like React?</dt>
+        <dd>
+          <p class="say">React builds the page in the browser with JavaScript. With Jinja2 the page arrives finished from the server, so the search works even with JavaScript switched off. React suits apps where a lot changes as you click, like a chat app. My page mostly shows a list.</p>
+          <p class="also-link"><a href="#step-3">See step 3</a></p>
+        </dd>
+
+        <dt>Why SQLite and not MySQL or PostgreSQL?</dt>
+        <dd>
+          <p class="say">They're database servers, so they have to be installed and kept running. My app has 20 players and a small mailing list, so one file is enough. If lots of people were saving at once, I'd move to PostgreSQL, because SQLite only lets one write happen at a time.</p>
+          <p class="also-link"><a href="#step-5">See step 5</a>, and <a href="0021-beyond-the-app.html">lesson 21</a> for scaling</p>
+        </dd>
+
         <dt>What's the difference between a library and a framework?</dt>
         <dd>
-          <p class="say">I call a library when I need it, to do one job, like <code>sqlite3</code>. A framework runs the show and calls my code. Flask decides when <code>index()</code> runs, and I just write what it does.</p>
-          <p class="also-link"><a href="#step-4">See step 4</a></p>
+          <p class="say">A library is code I call when I need it, to do one job, like the <code>sqlite3</code> module. A framework runs the app and calls my code. Flask decides when <code>index()</code> runs, and I just write what it does.</p>
+          <p class="also-link"><a href="#step-1">See step 1</a></p>
         </dd>
 
-        <dt>What build tooling did you use?</dt>
+        <dt>Is <code>dbHandler</code> a library?</dt>
         <dd>
-          <p class="say">None, because my app doesn't need any. My CSS and JavaScript files go to the browser exactly as I wrote them, and the HTML only gets its gaps filled in by Jinja2 on the server. The only thing to install is Flask, with <code>pip3 install -r requirements.txt</code>.</p>
-          <p class="also-link"><a href="#step-7">See step 7</a></p>
+          <p class="say">No. It's the short name <code>main.py</code> gives my own file, <code>database_manager.py</code>, when it imports it. Nothing is installed for it. That file holds all my SQL and uses the <code>sqlite3</code> module.</p>
+          <p class="also-link">See <a href="0006-search-click-to-screen.html#step-4">lesson 6, step 4</a></p>
         </dd>
 
-        <dt>When would you switch to Django, PostgreSQL or React?</dt>
+        <dt>What build tooling, or CSS and JavaScript libraries, did you use?</dt>
         <dd>
-          <p class="say">If lots of people were saving data at once, I'd move to PostgreSQL, because SQLite only lets one write happen at a time. If I needed logins and an admin area, Django has those ready-made. React would only make sense if the page got really interactive, like scores updating live.</p>
-          <p class="also-link"><a href="#step-2">See step 2</a>, <a href="#step-5">step 5</a> and <a href="#step-7">step 7</a>, and <a href="0021-beyond-the-app.html">lesson 21</a> for scaling</p>
-        </dd>
-
-        <dt>Did you use a CSS or JavaScript library, like Bootstrap or jQuery?</dt>
-        <dd>
-          <p class="say">No, I wrote plain CSS and plain JavaScript, like the tutorial does. My app only needs a grid of cards, a form and a menu, so one small stylesheet covers it. The JavaScript only uses things the browser already has built in, like <code>localStorage</code>, so a library would just be one more download.</p>
-          <p class="also-link">Speed is in <a href="0013-performance.html">lesson 13</a></p>
+          <p class="say">None. My CSS and JavaScript go to the browser exactly as I wrote them, and Jinja2 only fills the placeholders in the HTML on the server. The JavaScript only uses things the browser already has, like <code>localStorage</code>. The only thing to install is Flask.</p>
+          <p class="also-link"><a href="#step-2">See step 2</a>, and speed is in <a href="0013-performance.html">lesson 13</a></p>
         </dd>
 
         <dt>What did you use to write and test the app?</dt>
         <dd>
-          <p class="say">I wrote it in VS Code, with a SQLite extension to open the database file and try my queries. Git keeps a history of every change, so I can go back if something breaks. To test, I used Chrome DevTools, Lighthouse and the W3C validators.</p>
+          <p class="say">I wrote it in VS Code, with a SQLite extension to open the database file and try my queries. Git keeps a history of every change. To test, I used Chrome DevTools, Lighthouse and the W3C validators.</p>
           <p class="also-link">Testing is in <a href="0017-testing.html">lesson 17</a>, and Git is in <a href="0021-beyond-the-app.html#step-7">lesson 21, step 7</a></p>
         </dd>
       </dl>
@@ -411,27 +446,27 @@ def about():
       <p>One go at each. Your answer is marked straight away.</p>
 
       <fieldset>
-        <legend>Your app uses Flask, Jinja2 and SQLite. Why is Flask the only line in <code>requirements.txt</code>?</legend>
-        <label><input type="radio" name="q1" value="right"> sqlite3 is built in, and Flask brings Jinja2</label>
-        <label><input type="radio" name="q1" value="wrong"> The other packages were installed by VS Code</label>
-        <label><input type="radio" name="q1" value="wrong"> Jinja2 and SQLite only run inside the browser</label>
-        <p class="why"><code>sqlite3</code> comes with Python, so there's nothing to install. Jinja2 is something Flask needs, so pip installs it along with Flask.</p>
-      </fieldset>
-
-      <fieldset>
-        <legend>What is <code>dbHandler</code>?</legend>
-        <label><input type="radio" name="q2" value="right"> A short name for my database_manager.py file</label>
-        <label><input type="radio" name="q2" value="wrong"> A library that Flask installs for databases</label>
-        <label><input type="radio" name="q2" value="wrong"> A tool built into the SQLite database</label>
-        <p class="why"><code>import database_manager as dbHandler</code> gives your own file a nickname inside <code>main.py</code>. Nothing is installed, so it isn't a library or a tool.</p>
-      </fieldset>
-
-      <fieldset>
         <legend>Someone opens <code>/about.html</code>. What does Flask do?</legend>
-        <label><input type="radio" name="q3" value="right"> Runs the function with that route above it</label>
-        <label><input type="radio" name="q3" value="wrong"> Opens the database file and returns the rows</label>
-        <label><input type="radio" name="q3" value="wrong"> Fills in the gaps in the HTML template</label>
-        <p class="why">Flask matches the address to <code>@app.route("/about.html")</code> and runs <code>about()</code>. Reading the database is <code>sqlite3</code>'s job, and filling the gaps in a template is Jinja2's.</p>
+        <label><input type="radio" name="q1" value="right"> Runs the function with that route above it</label>
+        <label><input type="radio" name="q1" value="wrong"> Opens the database file and returns the rows</label>
+        <label><input type="radio" name="q1" value="wrong"> Fills in the placeholders in the HTML template</label>
+        <p class="why">Flask matches the URL to <code>@app.route("/about.html")</code> and runs <code>about()</code>. Reading the database is the <code>sqlite3</code> module's job, and filling the placeholders is Jinja2's.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Without Jinja2, what would each Python function have to return?</legend>
+        <label><input type="radio" name="q2" value="right"> The whole HTML page as one huge string</label>
+        <label><input type="radio" name="q2" value="wrong"> Just the player rows, as a Python list</label>
+        <label><input type="radio" name="q2" value="wrong"> The URL of a separate static HTML file</label>
+        <p class="why">Jinja2 keeps the HTML in template files. Without it, each function would glue the HTML together in Python and return it as one long string.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Your app uses Flask, Jinja2 and SQLite. Why is Flask the only line in <code>requirements.txt</code>?</legend>
+        <label><input type="radio" name="q3" value="right"> sqlite3 is built in, and Flask brings Jinja2</label>
+        <label><input type="radio" name="q3" value="wrong"> The other packages were installed by VS Code</label>
+        <label><input type="radio" name="q3" value="wrong"> Jinja2 and SQLite only run inside the browser</label>
+        <p class="why">The <code>sqlite3</code> module comes with Python, so there's nothing to install. Jinja2 is something Flask needs, so pip installs it along with Flask.</p>
       </fieldset>
 
       <fieldset>
@@ -448,7 +483,7 @@ def about():
         <label><input type="radio" name="q5" value="right"> The file path of the player's photo</label>
         <label><input type="radio" name="q5" value="wrong"> The photo itself, saved inside the database</label>
         <label><input type="radio" name="q5" value="wrong"> A web link to the BWF photo</label>
-        <p class="why">It holds a path like <code>static/images/players/akane-yamaguchi.jpg</code>. That keeps the database small, and each photo gets its own address, so the service worker can cache it.</p>
+        <p class="why">It holds a path like <code>static/images/players/akane-yamaguchi.jpg</code>. That keeps the database small, and each photo gets its own URL, so the service worker can cache it.</p>
       </fieldset>
 
       <fieldset>
@@ -468,9 +503,11 @@ def about():
       <h2 id="say-heading">Say it out loud</h2>
       <p>Press "Practise: hide the answers" at the top, then say each step
         out loud. Click a blurred line to check it.</p>
-      <p>If they ask you to show it, open the top of <code>main.py</code>
-        (the Flask imports and
-        <code>import database_manager as dbHandler</code>), then the top of
+      <p>Keep the order: Flask, Jinja2, SQLite. For each one, say what it is
+        first, then why you used it.</p>
+      <p>If they ask you to show it, open <code>main.py</code> (an
+        <code>@app.route</code> line and its function), then the card loop in
+        <code>templates/index.html</code>, then the top of
         <code>database_manager.py</code> (<code>import sqlite3 as sql</code>),
         then <code>requirements.txt</code> (just Flask).</p>
       <p>If they ask why you chose a tool, it's fine to say the tutorial uses
@@ -485,7 +522,7 @@ def about():
       <p>Read more: <a href="https://www.sqlite.org/whentouse.html">Appropriate Uses For SQLite</a>,
         from the SQLite docs. It says plainly when one SQLite file is the right
         choice and when you need a database server instead, which is exactly
-        the trade-off in step 2.</p>
+        the trade-off in step 5.</p>
       <p class="muted">Stuck on something? Ask Claude to explain it another way.</p>
       <nav class="pager" aria-label="Lessons">
         <a href="0015-fetch-fails-offline.html">Previous: Fetch fails offline, reconcile when online</a>
