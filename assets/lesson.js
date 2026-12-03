@@ -247,8 +247,9 @@
   }
 
   // Only lesson pages (files named in LESSON_GROUPS) get the list. The index
-  // page is the list itself.
-  var here = location.pathname.split("/").pop();
+  // page is the list itself. Netlify serves pages without ".html", so add it
+  // back before comparing.
+  var here = location.pathname.split("/").pop().replace(/\.html$/, "") + ".html";
   var isLesson = LESSON_GROUPS.some(function (group) {
     return group[1].some(function (lesson) {
       return lesson[0] === here;
