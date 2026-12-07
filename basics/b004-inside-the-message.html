@@ -1,0 +1,783 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inside a request and a response</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="basics.css">
+  <style>
+    /* ---------- Message x-ray: tap a gold part of a request or response ---------- */
+
+    .xray {
+      margin: 1.25rem 0;
+    }
+
+    .xray-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      margin: 0 0 0.4rem;
+    }
+
+    /* The message, drawn like a letter: white card, navy edge, gold strip. */
+    .xray-msg {
+      font-family: var(--font-code);
+      font-size: 0.9rem;
+      line-height: 1.5;
+      background: var(--surface);
+      border: 2px solid var(--ink);
+      border-top: 10px solid var(--shuttle);
+      border-radius: var(--radius-small);
+      padding: 0.75rem;
+      overflow-wrap: anywhere;
+    }
+
+    .xray-line {
+      margin: 0 0 0.35rem;
+    }
+
+    .xray-gap {
+      height: 0.6rem;
+    }
+
+    .xray-bit {
+      font: inherit;
+      color: var(--ink);
+      text-align: left;
+      overflow-wrap: anywhere;
+      background: var(--shuttle-tint);
+      border: 2px dashed #c9a227;
+      border-radius: var(--radius-small);
+      padding: 0.15rem 0.4rem;
+      margin: 0.1rem 0;
+      min-height: 44px;
+      cursor: pointer;
+    }
+
+    .xray-bit:hover {
+      border-style: solid;
+    }
+
+    .xray-bit[aria-pressed="true"] {
+      background: var(--shuttle);
+      color: #0b2545;
+      border: 2px solid #0b2545;
+    }
+
+    /* Header lines and body lines are one button each, one line per row. */
+    .xray-bit.block {
+      display: block;
+      width: 100%;
+    }
+
+    .xray-bit .row {
+      display: block;
+    }
+
+    .xray-bit .empty {
+      font-style: italic;
+    }
+
+    .xray-note {
+      min-height: 4.5em;
+      background: var(--court-tint);
+      border-left: 4px solid var(--court);
+      border-radius: 0 var(--radius-small) var(--radius-small) 0;
+      padding: 0.6rem 0.8rem;
+      margin: 0.6rem 0 0;
+      font-size: 1rem;
+    }
+
+    /* ---------- A small copy of the Network tab ---------- */
+
+    .net-wrap {
+      max-width: 100%;
+      overflow-x: auto;
+      margin: 0 0 1rem;
+    }
+
+    .net {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      background: var(--surface);
+    }
+
+    /* No wrapping inside a cell: a phone would break style.css into
+       style.cs and s. A table too wide scrolls inside .net-wrap. */
+    .net th,
+    .net td {
+      text-align: left;
+      white-space: nowrap;
+      padding: 0.3rem 0.4rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .net th {
+      background: var(--code-bg);
+    }
+
+    @media (max-width: 30rem) {
+      .net th,
+      .net td {
+        padding: 0.3rem 0.2rem;
+      }
+    }
+
+    .net .bad td {
+      color: var(--wrong);
+      font-weight: 700;
+    }
+
+    .net .slow {
+      background: var(--shuttle-tint);
+      font-weight: 700;
+    }
+
+    /* ---------- What went wrong? ---------- */
+
+    .diag {
+      background: var(--surface);
+      border: 2px solid var(--line);
+      border-radius: var(--radius-large);
+      padding: 1rem;
+      margin: 1.25rem 0;
+    }
+
+    .diag-count {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--court-strong);
+      margin: 0 0 0.4rem;
+    }
+
+    .diag-sees {
+      font-size: 1.1rem;
+      margin: 0 0 0.75rem;
+    }
+
+    .diag-options {
+      display: grid;
+      gap: 0.5rem;
+      margin: 0 0 0.75rem;
+    }
+
+    .diag-options .button {
+      text-align: left;
+      border-radius: var(--radius-small);
+    }
+
+    .diag-options .button:disabled {
+      cursor: default;
+      opacity: 0.55;
+    }
+
+    .diag-options .button.is-right {
+      opacity: 1;
+      border-color: var(--court);
+      background: var(--court-tint);
+      color: var(--ink);
+    }
+
+    .diag-options .button.is-wrong {
+      opacity: 1;
+      border-color: var(--wrong);
+      background: var(--wrong-tint);
+      color: var(--ink);
+    }
+
+    .diag-proof-label {
+      font-weight: 700;
+      margin: 0 0 0.3rem;
+    }
+
+    .diag-status {
+      min-height: 1.6em;
+      font-weight: 700;
+      margin: 0 0 0.75rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+
+    <header class="lesson-head">
+      <h1>Inside a request and a response</h1>
+      <p class="hook">Every request and every response is a short message, like a letter. You can open them and read them in Chrome. Once you can read them, you can work out why a page broke, like a detective.</p>
+      <p class="meta">Lesson 4 of How HTTP works. About 5 minutes, in five short parts.</p>
+    </header>
+
+    <!-- Part 1 -->
+    <section class="part" id="part-1" aria-labelledby="part-1-title">
+      <h2 id="part-1-title"><span class="part-num" aria-hidden="true">1</span> Open up a request</h2>
+      <p>In lesson 1, you clicked About and the browser sent a request. Here's what that request really looks like. It's just a few lines of text.</p>
+      <p>Tap each gold part to find out what it does.</p>
+
+      <div class="xray" data-xray>
+        <p class="xray-title">The request when you click About</p>
+        <div class="xray-msg">
+          <p class="xray-line">
+            <button class="xray-bit" type="button" data-name="The method" data-note="GET is the method: what the browser wants to do. GET means &quot;please give me this&quot;. You'll meet the other method, POST, in part 2.">GET</button>
+            <button class="xray-bit" type="button" data-name="The path" data-note="/about.html is the path from the URL (lesson 2): which thing the browser wants. Flask looks for the route /about.html and runs the about() function.">/about.html</button>
+            <button class="xray-bit" type="button" data-name="The version" data-note="HTTP/1.1 says which version of HTTP the browser is using. You can ignore it.">HTTP/1.1</button>
+          </p>
+          <button class="xray-bit block" type="button" data-name="The headers" data-note="Headers are extra notes, one per line: a name, a colon, then a value. Host says which server and port the request is for. User-Agent says which browser is asking. Accept says what kinds of answer the browser can read.">
+            <span class="row">Host: 127.0.0.1:5001</span>
+            <span class="row">User-Agent: Mozilla/5.0 (Macintosh...) Chrome/...</span>
+            <span class="row">Accept: text/html, ...</span>
+          </button>
+          <div class="xray-gap"></div>
+          <button class="xray-bit block" type="button" data-name="The body" data-note="The body is the main stuff a message carries. This GET is only asking for a page, so it has nothing to carry, and its body is empty.">
+            <span class="row empty">(empty body)</span>
+          </button>
+        </div>
+        <p class="xray-note" aria-live="polite">Tap a gold part of the request.</p>
+      </div>
+      <p class="muted">Real headers look something like these. Chrome sends a few more lines, and the exact values depend on your computer.</p>
+
+      <p>So a request has up to four things: the <strong>method</strong>, the path, some <strong>headers</strong>, and sometimes a <strong>body</strong>.</p>
+      <aside class="idea">
+        <p class="idea-name">Header and body</p>
+        <p>Think of a parcel. The headers are the notes written on the outside: who it's for, who sent it, what kind of thing is inside. The body is what's inside the box. It's like the packet header in lesson 3, but these notes are for the browser and the server to read.</p>
+      </aside>
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p>Your terminal line shows the first line of each request:</p>
+        <pre><code>127.0.0.1 - - [05/Dec/2026 16:02:11] "<mark>GET /about.html HTTP/1.1</mark>" 200 -</code></pre>
+        <p>The method, the path and the version. Flask doesn't print the headers.</p>
+      </aside>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>In <code>GET /about.html HTTP/1.1</code>, which part is the method?</legend>
+          <label><input type="radio" name="p1" value="right"> <code>GET</code></label>
+          <label><input type="radio" name="p1" value="wrong"> <code>/about.html</code></label>
+          <label><input type="radio" name="p1" value="wrong"> <code>HTTP/1.1</code></label>
+          <p class="why">The method comes first and says what the browser wants to do. <code>/about.html</code> is the path, and <code>HTTP/1.1</code> is the version.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Part 2 -->
+    <section class="part" id="part-2" aria-labelledby="part-2-title">
+      <h2 id="part-2-title"><span class="part-num" aria-hidden="true">2</span> GET and POST: your two forms</h2>
+      <p>There are two methods you need to know, and your app uses both: one on each form.</p>
+      <p>Picture a library. <strong>GET</strong> is asking at the desk: "Have you got any books on badminton?" You're only asking, and nothing changes. <strong>POST</strong> is handing in a form to join the library: you're giving them something to keep.</p>
+
+      <h3>Search uses GET</h3>
+      <p>You search for <code>yu</code> and press Search. The browser puts every box of the form into the query string of the URL:</p>
+      <pre><code>GET <mark>/?search=yu&amp;country=&amp;event=&amp;sort=</mark> HTTP/1.1
+Host: 127.0.0.1:5001
+
+<em class="muted">(empty body)</em></code></pre>
+      <p>The values are in the URL, so you can see them in the URL bar. You can bookmark that search, or send the link to a friend, and it gives the same players.</p>
+
+      <h3>Add me uses POST</h3>
+      <p>Sam types a name and email and clicks Join. This time the values go in the body, not in the URL:</p>
+      <pre><code>POST /add.html HTTP/1.1
+Host: 127.0.0.1:5001
+Content-Type: application/x-www-form-urlencoded
+
+<mark>name=Sam&amp;email=sam%40example.com</mark></code></pre>
+      <p>The <code>Content-Type</code> header tells Flask the body holds form values. The <code>%40</code> is just the @ written in a safe way; Flask turns it back. Then <code>add()</code> checks the values and saves them to <code>contact_list</code>.</p>
+      <p>Inside the body doesn't mean secret. Anyone with DevTools open can read it. It just isn't in the URL, so it can't end up in a bookmark.</p>
+
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p>Look at the two lines in your terminal:</p>
+        <pre><code>"GET /?search=yu&amp;country=&amp;event=&amp;sort= HTTP/1.1" 200 -
+"POST /add.html HTTP/1.1" 200 -</code></pre>
+        <p>The search is all there. The name and email aren't, because they're in the body. More on why the search is a GET in <a href="../0014-request-and-cache-data.html#step-1">viva lesson 14, step 1</a>.</p>
+      </aside>
+      <aside class="try">
+        <p class="box-label">Try it</p>
+        <p>Join the mailing list as Sam, then press reload. Chrome asks you to confirm first, because reloading sends the POST again. If you say yes, your app answers "That email is already on the mailing list." Reloading a search never asks, because a GET changes nothing.</p>
+      </aside>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>You click Join on Add me. Where are the name and email?</legend>
+          <label><input type="radio" name="p2" value="right"> In the request's body</label>
+          <label><input type="radio" name="p2" value="wrong"> In the query string</label>
+          <label><input type="radio" name="p2" value="wrong"> In the Host header</label>
+          <p class="why">The Add me form uses POST, so its values go in the body. Only a GET, like the search, puts its values in the query string.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Part 3 -->
+    <section class="part" id="part-3" aria-labelledby="part-3-title">
+      <h2 id="part-3-title"><span class="part-num" aria-hidden="true">3</span> Open up a response</h2>
+      <p>Now the reply. Flask's response to the About request has the same shape: a first line, some headers, then a body. Tap the gold parts.</p>
+
+      <div class="xray" data-xray>
+        <p class="xray-title">The response for the About page</p>
+        <div class="xray-msg">
+          <p class="xray-line">
+            <button class="xray-bit" type="button" data-name="The version" data-note="HTTP/1.1 again: the version of HTTP. Nothing to learn here.">HTTP/1.1</button>
+            <button class="xray-bit" type="button" data-name="The status code" data-note="200 OK is the status code: a number that says how it went. 200 means &quot;OK, here's what you asked for&quot;. Part 4 is all about status codes.">200 OK</button>
+          </p>
+          <button class="xray-bit block" type="button" data-name="The headers" data-note="The response has headers too. Content-Type says what kind of thing is in the body: here, an HTML page. Content-Length says how big the body is.">
+            <span class="row">Content-Type: text/html; charset=utf-8</span>
+            <span class="row">Content-Length: 4210</span>
+          </button>
+          <div class="xray-gap"></div>
+          <button class="xray-bit block" type="button" data-name="The body" data-note="The body is the thing you asked for: the finished About page. It's the HTML Flask made from the about.html template. The browser reads it and draws the page.">
+            <span class="row">&lt;!doctype html&gt;</span>
+            <span class="row">&lt;html lang="en"&gt;</span>
+            <span class="row">...</span>
+            <span class="row">&lt;h2&gt;About Shuttle Stars&lt;/h2&gt;</span>
+            <span class="row">...</span>
+          </button>
+        </div>
+        <p class="xray-note" aria-live="polite">Tap a gold part of the response.</p>
+      </div>
+      <p class="muted">Something like what your app sends. Your numbers will be different.</p>
+
+      <p>So a response has a <strong>status code</strong>, some headers and a body. The body can be any file: the HTML page, the CSS file, a script or a player photo. The browser reads <code>Content-Type</code> to know what to do with it: draw it as a page, use it as style, run it, or show it as a picture.</p>
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p>Remember lesson 1: the catalogue makes about eleven requests. That's eleven responses, each with its own status code, headers and body. One body is the page, one is <code>style.css</code>, and four are player photos.</p>
+      </aside>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>A response has <code>Content-Type: image/jpeg</code>. What's in its body?</legend>
+          <label><input type="radio" name="p3" value="right"> A photo, like a player photo</label>
+          <label><input type="radio" name="p3" value="wrong"> An HTML page with some photos</label>
+          <label><input type="radio" name="p3" value="wrong"> The URL where the photo is</label>
+          <p class="why"><code>Content-Type</code> says what kind of thing the body is. <code>image/jpeg</code> means a JPEG photo, and your player photos are <code>.jpg</code> files.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Part 4 -->
+    <section class="part" id="part-4" aria-labelledby="part-4-title">
+      <h2 id="part-4-title"><span class="part-num" aria-hidden="true">4</span> Status codes: how did it go?</h2>
+      <p>Back to the canteen from lesson 1. You order something, and you get one of three kinds of answer: "Here you go." "We don't sell that." "Sorry, the kitchen's broken."</p>
+      <p>The status code is that answer, as a three-digit number. These are the three you'll see most:</p>
+      <ul>
+        <li><strong>200 OK</strong>: here you go.</li>
+        <li><strong>404 Not Found</strong>: there's nothing at that URL.</li>
+        <li><strong>500 Internal Server Error</strong>: the server broke while it was answering.</li>
+      </ul>
+      <aside class="idea">
+        <p class="idea-name">The first digit tells you who's to blame</p>
+        <p>Codes starting with 2 mean it worked. Codes starting with 4 mean the request asked for something wrong, like a page that isn't there. Codes starting with 5 mean the server broke. There are other codes, but you'll know the family from the first digit.</p>
+      </aside>
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p>Your app has no route for <code>/nothing.html</code>, so Flask answers 404 and shows a small "Not Found" page. Even a 404 has a body: that page.</p>
+        <p>A 500 is what you get when the Python in a route crashes. Because your app runs in debug mode, Flask then shows its error page, with the Python error and the line where it broke.</p>
+      </aside>
+
+      <h3>Which status code?</h3>
+      <p>Tap the status code for each thing that happens.</p>
+      <div data-sort-game>
+        <ul class="sort-game">
+          <li data-answer="200">
+            <p class="sort-job">You click About, and the About page appears.</p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="200">200 OK</button>
+              <button class="button" type="button" data-pick="404">404 Not Found</button>
+              <button class="button" type="button" data-pick="500">500 Server Error</button>
+            </div>
+            <p class="why" hidden>The server found the page and sent it back. That's 200 OK.</p>
+          </li>
+          <li data-answer="404">
+            <p class="sort-job">You type <code>127.0.0.1:5001/nothing.html</code> into the URL bar.</p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="200">200 OK</button>
+              <button class="button" type="button" data-pick="404">404 Not Found</button>
+              <button class="button" type="button" data-pick="500">500 Server Error</button>
+            </div>
+            <p class="why" hidden>There's no route for <code>/nothing.html</code>. The request asked for something that isn't there, so it's 404.</p>
+          </li>
+          <li data-answer="500">
+            <p class="sort-job">You misspell a variable name inside <code>index()</code>, so it crashes when it runs.</p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="200">200 OK</button>
+              <button class="button" type="button" data-pick="404">404 Not Found</button>
+              <button class="button" type="button" data-pick="500">500 Server Error</button>
+            </div>
+            <p class="why" hidden>The request was fine, but the server broke while answering. That's a 500, and Flask shows its error page.</p>
+          </li>
+          <li data-answer="200">
+            <p class="sort-job">The browser asks for <code>style.css</code>, and the file is there.</p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="200">200 OK</button>
+              <button class="button" type="button" data-pick="404">404 Not Found</button>
+              <button class="button" type="button" data-pick="500">500 Server Error</button>
+            </div>
+            <p class="why" hidden>Every file gets its own response. This one worked, so it's 200, and the body is the CSS.</p>
+          </li>
+          <li data-answer="404">
+            <p class="sort-job">A player photo was renamed, but the page still asks for the old name.</p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="200">200 OK</button>
+              <button class="button" type="button" data-pick="404">404 Not Found</button>
+              <button class="button" type="button" data-pick="500">500 Server Error</button>
+            </div>
+            <p class="why" hidden>The browser asks for a file that isn't there any more, so it's 404. The card shows a broken picture.</p>
+          </li>
+          <li data-answer="500">
+            <p class="sort-job">The Python in <code>add()</code> hits an error halfway and stops.</p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="200">200 OK</button>
+              <button class="button" type="button" data-pick="404">404 Not Found</button>
+              <button class="button" type="button" data-pick="500">500 Server Error</button>
+            </div>
+            <p class="why" hidden>A crash in a function on the server is the server's fault, so it starts with 5.</p>
+          </li>
+        </ul>
+        <p class="game-score" aria-live="polite"></p>
+        <button class="button" type="button" data-game-retry hidden>Play again</button>
+      </div>
+
+      <aside class="try">
+        <p class="box-label">Try it</p>
+        <p>The site http-stat.us answers with whatever status code you put in the URL. Open DevTools, click the Network tab, then visit each of these in the same tab. Click the first row each time and find the status code.</p>
+        <ul>
+          <li><a href="https://http-stat.us/200"><code>https://http-stat.us/200</code></a>: works normally.</li>
+          <li><a href="https://http-stat.us/404"><code>https://http-stat.us/404</code></a>: can't find it.</li>
+          <li><a href="https://http-stat.us/500"><code>https://http-stat.us/500</code></a>: a server error.</li>
+          <li><a href="https://http-stat.us/200?sleep=3000"><code>https://http-stat.us/200?sleep=3000</code></a>: works, but waits about 3 seconds first. Look at the Time column.</li>
+        </ul>
+      </aside>
+    </section>
+
+    <!-- Part 5 -->
+    <section class="part" id="part-5" aria-labelledby="part-5-title">
+      <h2 id="part-5-title"><span class="part-num" aria-hidden="true">5</span> Detective work in DevTools</h2>
+      <p>The Network tab in DevTools lists every request a page makes, one row each. Here's something like what you'd see for your About page:</p>
+
+      <div class="net-wrap">
+        <table class="net">
+          <thead>
+            <tr><th scope="col">Name</th><th scope="col">Method</th><th scope="col">Status</th><th scope="col">Type</th><th scope="col">Time</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>about.html</td><td>GET</td><td>200</td><td>document</td><td>9 ms</td></tr>
+            <tr><td>style.css</td><td>GET</td><td>200</td><td>stylesheet</td><td>4 ms</td></tr>
+            <tr><td>logo.png</td><td>GET</td><td>200</td><td>png</td><td>3 ms</td></tr>
+            <tr><td>app.js</td><td>GET</td><td>200</td><td>script</td><td>3 ms</td></tr>
+            <tr><td>favourites.js</td><td>GET</td><td>200</td><td>script</td><td>3 ms</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ul>
+        <li><strong>Name</strong>: the file that was asked for.</li>
+        <li><strong>Method</strong>: GET or POST.</li>
+        <li><strong>Status</strong>: the status code.</li>
+        <li><strong>Type</strong>: what kind of file. A document is an HTML page.</li>
+        <li><strong>Time</strong>: how long it took. ms means milliseconds, and 1000 ms is one second.</li>
+      </ul>
+      <p>Click any row to open it. The Headers tab shows the method, the status code and both lots of headers. The Payload tab shows a POST's form values, and the Response tab shows the body.</p>
+
+      <h3>What went wrong?</h3>
+      <p>Sam built a site just like yours and put it online. Something goes wrong each time. Read what Sam sees, pick the cause, then look at the Network tab to check.</p>
+
+      <div class="diag" id="diag">
+        <p class="diag-count">Problem 1 of 4</p>
+
+        <div class="diag-case" data-answer="css" data-why="The page arrived, so it isn't the server. The words and photos are all there, but nothing styles them, because style.css came back 404.">
+          <p class="diag-sees" tabindex="-1">The words and photos are all there, but the page looks plain: black text on white, no navy menu bar, everything in one long column.</p>
+          <div class="diag-options">
+            <button class="button" type="button" data-pick="js"><code>favourites.js</code> didn't arrive</button>
+            <button class="button" type="button" data-pick="css"><code>style.css</code> didn't arrive</button>
+            <button class="button" type="button" data-pick="down">The server can't be reached</button>
+          </div>
+          <div class="diag-proof" hidden>
+            <p class="diag-proof-label">The Network tab:</p>
+            <div class="net-wrap">
+              <table class="net">
+                <thead>
+                  <tr><th scope="col">Name</th><th scope="col">Method</th><th scope="col">Status</th><th scope="col">Type</th><th scope="col">Time</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>about.html</td><td>GET</td><td>200</td><td>document</td><td>40 ms</td></tr>
+                  <tr class="bad"><td>style.css</td><td>GET</td><td>404</td><td>stylesheet</td><td>30 ms</td></tr>
+                  <tr><td>logo.png</td><td>GET</td><td>200</td><td>png</td><td>35 ms</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="diag-case" data-answer="js" data-why="The page and style.css both arrived, so it looks right. But the Favourite buttons start hidden, and favourites.js is what shows them. It came back 404, so they never appear.">
+          <p class="diag-sees" tabindex="-1">The catalogue looks perfect, but the cards have no Favourite buttons, and there's no Show favourites only box.</p>
+          <div class="diag-options">
+            <button class="button" type="button" data-pick="css"><code>style.css</code> didn't arrive</button>
+            <button class="button" type="button" data-pick="crash">The server crashed with 500</button>
+            <button class="button" type="button" data-pick="js"><code>favourites.js</code> didn't arrive</button>
+          </div>
+          <div class="diag-proof" hidden>
+            <p class="diag-proof-label">The Network tab:</p>
+            <div class="net-wrap">
+              <table class="net">
+                <thead>
+                  <tr><th scope="col">Name</th><th scope="col">Method</th><th scope="col">Status</th><th scope="col">Type</th><th scope="col">Time</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>style.css</td><td>GET</td><td>200</td><td>stylesheet</td><td>30 ms</td></tr>
+                  <tr><td>app.js</td><td>GET</td><td>200</td><td>script</td><td>30 ms</td></tr>
+                  <tr class="bad"><td>favourites.js</td><td>GET</td><td>404</td><td>script</td><td>25 ms</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="diag-case" data-answer="down" data-why="There's no status code at all, just (failed). A status code comes from the server, so no status code means no response came back. The server is switched off, or the request can't get to it.">
+          <p class="diag-sees" tabindex="-1">Nothing loads at all. Chrome shows its own grey page: "This site can't be reached".</p>
+          <div class="diag-options">
+            <button class="button" type="button" data-pick="down">The server can't be reached</button>
+            <button class="button" type="button" data-pick="css"><code>style.css</code> didn't arrive</button>
+            <button class="button" type="button" data-pick="crash">The server crashed with 500</button>
+          </div>
+          <div class="diag-proof" hidden>
+            <p class="diag-proof-label">The Network tab:</p>
+            <div class="net-wrap">
+              <table class="net">
+                <thead>
+                  <tr><th scope="col">Name</th><th scope="col">Method</th><th scope="col">Status</th><th scope="col">Type</th><th scope="col">Time</th></tr>
+                </thead>
+                <tbody>
+                  <tr class="bad"><td>about.html</td><td>GET</td><td>(failed)</td><td>document</td><td></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="diag-case" data-answer="slow" data-why="Every row is 200, so nothing is missing. Only the Time column is big. On bad Wi-Fi, lost packets are sent again (lesson 3), so it's slower, but everything still arrives whole.">
+          <p class="diag-sees" tabindex="-1">On bad Wi-Fi, everything looks right, but the page takes a few seconds to appear.</p>
+          <div class="diag-options">
+            <button class="button" type="button" data-pick="down">The server can't be reached</button>
+            <button class="button" type="button" data-pick="slow">Packets were lost and sent again</button>
+            <button class="button" type="button" data-pick="js"><code>favourites.js</code> didn't arrive</button>
+          </div>
+          <div class="diag-proof" hidden>
+            <p class="diag-proof-label">The Network tab:</p>
+            <div class="net-wrap">
+              <table class="net">
+                <thead>
+                  <tr><th scope="col">Name</th><th scope="col">Method</th><th scope="col">Status</th><th scope="col">Type</th><th scope="col">Time</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>about.html</td><td>GET</td><td>200</td><td>document</td><td class="slow">3.0 s</td></tr>
+                  <tr><td>style.css</td><td>GET</td><td>200</td><td>stylesheet</td><td class="slow">2.0 s</td></tr>
+                  <tr><td>logo.png</td><td>GET</td><td>200</td><td>png</td><td class="slow">2.0 s</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <p class="diag-status" aria-live="polite"></p>
+        <button class="button" type="button" data-diag-next hidden>Next problem</button>
+        <button class="button" type="button" data-diag-again hidden>Play again</button>
+      </div>
+
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p>Your service worker can hide one of these problems. If you stop Flask, the service worker can't reach it either, so it gives back the saved page from the cache instead. The page still appears, even though the server is off. That's its job.</p>
+      </aside>
+      <aside class="try">
+        <p class="box-label">Try it</p>
+        <p>Open DevTools, click the Network tab, then join the mailing list as Sam. Click the <code>add.html</code> row with POST in the Method column. Open Payload to find the name and email, then Response to see the body Flask sent back.</p>
+      </aside>
+    </section>
+
+    <section aria-labelledby="words-heading">
+      <h2 id="words-heading">Key words</h2>
+      <dl class="keywords">
+        <dt>Method</dt>
+        <dd>The first word of a request: what the browser wants to do.</dd>
+        <dt>GET</dt>
+        <dd>The method for asking. It changes nothing, and any values go in the query string.</dd>
+        <dt>POST</dt>
+        <dd>The method for sending something to be saved. The values go in the body.</dd>
+        <dt>Header</dt>
+        <dd>A line of extra notes at the top of a request or response, like <code>Host</code> or <code>Content-Type</code>.</dd>
+        <dt>Body</dt>
+        <dd>The main stuff a message carries: form values in a request, or the page, file or photo in a response.</dd>
+        <dt>Status code</dt>
+        <dd>The number at the top of a response that says how it went: 200 OK, 404 Not Found, 500 Internal Server Error.</dd>
+        <dt>Network tab</dt>
+        <dd>The part of DevTools that lists every request and response, one row each.</dd>
+      </dl>
+    </section>
+
+    <section class="quiz" aria-labelledby="quiz-heading">
+      <h2 id="quiz-heading">Check yourself</h2>
+      <p>One go at each. Your answer is marked straight away.</p>
+
+      <fieldset>
+        <legend>Why can you bookmark a search on the catalogue?</legend>
+        <label><input type="radio" name="q1" value="right"> Its values are in the URL</label>
+        <label><input type="radio" name="q1" value="wrong"> Flask saves every search you make</label>
+        <label><input type="radio" name="q1" value="wrong"> Search results are saved in SQLite</label>
+        <p class="why">The search form uses GET, so what you typed and picked goes in the query string. The URL holds the whole search, so a bookmark brings it back.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>A status code starts with 5. What happened?</legend>
+        <label><input type="radio" name="q2" value="right"> The server broke while answering</label>
+        <label><input type="radio" name="q2" value="wrong"> You asked for something missing</label>
+        <label><input type="radio" name="q2" value="wrong"> Everything went fine and quickly</label>
+        <p class="why">5 means the server broke, like 500 when the Python in a route crashes. 4 means the request asked for something wrong, and 2 means it worked.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Which part of a response carries the player photo itself?</legend>
+        <label><input type="radio" name="q3" value="right"> The response body</label>
+        <label><input type="radio" name="q3" value="wrong"> The response headers</label>
+        <label><input type="radio" name="q3" value="wrong"> The status code</label>
+        <p class="why">The body carries the thing you asked for. The headers only describe it, for example <code>Content-Type: image/jpeg</code>, and the status code says how it went.</p>
+      </fieldset>
+
+      <fieldset>
+        <p class="from-earlier">From lesson 3</p>
+        <legend>DNS can't find an IP address for the name. Which status code comes back?</legend>
+        <label><input type="radio" name="q4" value="right"> None: no server ever answers</label>
+        <label><input type="radio" name="q4" value="wrong"> 404: the page is missing</label>
+        <label><input type="radio" name="q4" value="wrong"> 500: the server has crashed</label>
+        <p class="why">With no IP address, the request has nowhere to go, so it never reaches a server. Only a server sends a status code, so there isn't one. Chrome shows "This site can't be reached".</p>
+      </fieldset>
+
+      <p class="quiz-score" aria-live="polite"></p>
+      <button class="button" type="button" data-quiz-retry hidden>Try again</button>
+    </section>
+
+    <div class="done-box">
+      <label class="check">
+        <input type="checkbox" data-done-lesson="b004">
+        I get this lesson
+      </label>
+    </div>
+
+    <footer class="lesson-foot">
+      <p>Read more: <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview">An overview of HTTP</a>, on MDN. Scroll to the part called HTTP Messages: it has pictures of a request and a response, with each part labelled.</p>
+      <p class="muted">Stuck on something? Ask Claude to explain it another way.</p>
+      <nav class="pager" aria-label="Lessons">
+        <a href="b003-across-the-net.html">Previous: The journey across the net</a>
+        <a href="b005-http-forgets-you.html">Next: HTTP forgets you: cookies</a>
+      </nav>
+    </footer>
+
+  </main>
+  <script src="../assets/lesson.js"></script>
+  <script src="basics.js"></script>
+  <script>
+    // The two widgets on this page: the message x-rays (parts 1 and 3) and
+    // the "What went wrong?" game (part 5).
+    (function () {
+      function toArray(list) {
+        return Array.prototype.slice.call(list);
+      }
+
+      // Message x-ray: tap a part of the message to read what it does.
+      document.querySelectorAll("[data-xray]").forEach(function (box) {
+        var bits = toArray(box.querySelectorAll(".xray-bit"));
+        var note = box.querySelector(".xray-note");
+
+        bits.forEach(function (bit) {
+          bit.setAttribute("aria-pressed", "false");
+          bit.addEventListener("click", function () {
+            bits.forEach(function (b) {
+              b.setAttribute("aria-pressed", String(b === bit));
+            });
+            note.textContent = "";
+            var name = document.createElement("strong");
+            name.textContent = bit.dataset.name + ". ";
+            note.appendChild(name);
+            note.appendChild(document.createTextNode(bit.dataset.note));
+          });
+        });
+      });
+
+      // What went wrong? One problem at a time: pick a cause, then the
+      // Network tab rows that prove it are shown.
+      (function () {
+        var game = document.getElementById("diag");
+        var cases = toArray(game.querySelectorAll(".diag-case"));
+        var count = game.querySelector(".diag-count");
+        var status = game.querySelector(".diag-status");
+        var next = game.querySelector("[data-diag-next]");
+        var again = game.querySelector("[data-diag-again]");
+        var index = 0;
+        var score = 0;
+
+        function show(i, moveFocus) {
+          index = i;
+          cases.forEach(function (c, j) {
+            c.hidden = j !== i;
+          });
+          var current = cases[i];
+          current.querySelectorAll("button[data-pick]").forEach(function (b) {
+            b.disabled = false;
+            b.classList.remove("is-right", "is-wrong");
+          });
+          current.querySelector(".diag-proof").hidden = true;
+          count.textContent = "Problem " + (i + 1) + " of " + cases.length;
+          status.textContent = "";
+          next.hidden = true;
+          again.hidden = true;
+          if (moveFocus) {
+            current.querySelector(".diag-sees").focus();
+          }
+        }
+
+        game.addEventListener("click", function (event) {
+          var button = event.target.closest("button[data-pick]");
+          if (!button || button.disabled) {
+            return;
+          }
+          var current = button.closest(".diag-case");
+          var answer = current.dataset.answer;
+          var right = button.dataset.pick === answer;
+          if (right) {
+            score += 1;
+          }
+          current.querySelectorAll("button[data-pick]").forEach(function (b) {
+            b.disabled = true;
+            if (b.dataset.pick === answer) {
+              b.classList.add("is-right");
+            }
+          });
+          if (!right) {
+            button.classList.add("is-wrong");
+          }
+          current.querySelector(".diag-proof").hidden = false;
+
+          var text = (right ? "Right! " : "Not quite. ") + current.dataset.why;
+          var last = index === cases.length - 1;
+          if (last) {
+            text += " You solved " + score + " out of " + cases.length + ".";
+          }
+          status.textContent = text;
+          var after = last ? again : next;
+          after.hidden = false;
+          after.focus();
+        });
+
+        next.addEventListener("click", function () {
+          show(index + 1, true);
+        });
+
+        again.addEventListener("click", function () {
+          score = 0;
+          show(0, true);
+        });
+
+        show(0, false);
+      })();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The journey across the net</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="basics.css">
+</head>
+<body>
+  <main class="page">
+
+    <header class="lesson-head">
+      <h1>The journey across the net</h1>
+      <p class="hook">You click the BWF profile button on a player card, and a page from the other side of the world turns up in about a second. How did your request find the right computer, and how did the page get back?</p>
+      <p class="meta">Lesson 3 of How HTTP works. About 5 minutes, in five short parts. It follows on from lesson 1, where the browser sends a request and the server sends a response.</p>
+    </header>
+
+    <!-- Part 1 -->
+    <section class="part" id="part-1" aria-labelledby="part-1-title">
+      <h2 id="part-1-title"><span class="part-num" aria-hidden="true">1</span> Every computer has a number</h2>
+      <p>Your phone has a number, so calls can find it. Every computer on the internet has a number too, called an <strong>IP address</strong>. Data uses it to know where to go.</p>
+      <p>The most common kind is <strong>IPv4</strong>: four numbers with dots between them, like <code>192.0.2.25</code>. Each number is between 0 and 255.</p>
+      <aside class="idea">
+        <p class="idea-name">Why stop at 255?</p>
+        <p>Each of the four numbers is stored in 8 bits, and 8 bits can only count from 0 to 255. Four lots of 8 bits makes 32 bits in all.</p>
+      </aside>
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p>Your app's URL starts with <code>127.0.0.1</code>. That's a special IP address that always means "this computer", so the request never leaves your laptop.</p>
+      </aside>
+      <aside class="try">
+        <p class="box-label">Try it</p>
+        <p>Open DevTools, click the Network tab and reload your app. Click the first row, then Headers. Under General, Remote Address says <code>127.0.0.1:5001</code>: the IP address the request went to, then the port (lesson 2).</p>
+      </aside>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>Which of these is a correct IPv4 address?</legend>
+          <label><input type="radio" name="p1" value="right"> 192.168.1.20</label>
+          <label><input type="radio" name="p1" value="wrong"> 192.168.300.20</label>
+          <label><input type="radio" name="p1" value="wrong"> 192.168.1</label>
+          <p class="why">Four numbers, each from 0 to 255. 300 is too big, and 192.168.1 only has three numbers.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Part 2 -->
+    <section class="part" id="part-2" aria-labelledby="part-2-title">
+      <h2 id="part-2-title"><span class="part-num" aria-hidden="true">2</span> Names for people, numbers for computers</h2>
+      <p>Nobody wants to remember <code>192.0.2.25</code>. So websites have <strong>domain names</strong>, like <code>bwfbadminton.com</code>. But a request can only be sent to an IP address.</p>
+      <p>So before it sends anything, the browser asks <strong>DNS</strong>, the Domain Name System. DNS works like the contacts on your phone: look up the name, get the number.</p>
+      <p>Tap a name to look it up. One of them has a typo.</p>
+
+      <div class="phone" data-phone>
+        <p class="phone-title">DNS</p>
+        <ul class="phone-list">
+          <li><button type="button" data-ip="192.0.2.25">bwfbadminton.com</button></li>
+          <li><button type="button" data-ip="203.0.113.8">youtube.com</button></li>
+          <li><button type="button" data-ip="198.51.100.44">wikipedia.org</button></li>
+          <li><button type="button" data-ip="">bwfbadmintn.com</button></li>
+        </ul>
+        <p class="phone-answer" aria-live="polite">Tap a name above.</p>
+      </div>
+      <p class="muted">The IP addresses here are made up. Try it below to find the real ones.</p>
+
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p>Every player card has a BWF profile button that goes to <code>bwfbadminton.com</code>, so clicking it starts with a DNS lookup. Your own app's URL already has an IP address, <code>127.0.0.1</code>, so there's nothing to look up.</p>
+      </aside>
+      <aside class="try">
+        <p class="box-label">Try it</p>
+        <p>In the terminal, type <code>nslookup bwfbadminton.com</code> and press Enter. The Address line under the name is the real IP address. Then try a site you use every day.</p>
+      </aside>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>DNS can't find an IP address for the name. What does the user see?</legend>
+          <label><input type="radio" name="p2" value="right"> An error: the site can't be reached</label>
+          <label><input type="radio" name="p2" value="wrong"> The page loads, but with no styling</label>
+          <label><input type="radio" name="p2" value="wrong"> An old copy of the page loads</label>
+          <p class="why">With no IP address, the request has nowhere to go, so it never reaches the server. Nothing loads at all.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Part 3 -->
+    <section class="part" id="part-3" aria-labelledby="part-3-title">
+      <h2 id="part-3-title"><span class="part-num" aria-hidden="true">3</span> Cut into packets</h2>
+      <p>A photo or a page is too big to send in one go. So it's cut into small pieces called <strong>packets</strong>.</p>
+      <p>Picture posting a 20-page booklet, one page per envelope. Each envelope has the address on the front and a page number, and one page inside.</p>
+
+      <figure class="diagram">
+        <svg viewBox="0 0 640 260" role="img" aria-labelledby="packet-title">
+          <title id="packet-title">One packet, drawn as a big envelope. The gold flap at the top is the header, with the delivery details: from 192.0.2.25, to 198.51.100.7, piece 3 of 6. The paper part below the flap is the payload: one piece of the photo, shown as a thin strip of sky, hills and sun.</title>
+
+          <!-- The envelope -->
+          <rect x="60" y="20" width="520" height="220" rx="10" class="d-paper d-stroke" stroke-width="3"/>
+
+          <!-- The header: the gold flap -->
+          <path d="M60 30 Q60 20 70 20 H570 Q580 20 580 30 V120 L320 160 L60 120 Z" class="d-gold d-stroke" stroke-width="3" stroke-linejoin="round"/>
+          <text x="320" y="54" font-size="22" text-anchor="middle" class="d-on-gold">Header</text>
+          <text x="88" y="88" font-size="17" class="d-on-gold">From: 192.0.2.25</text>
+          <text x="552" y="88" font-size="17" text-anchor="end" class="d-on-gold">To: 198.51.100.7</text>
+          <text x="320" y="122" font-size="17" text-anchor="middle" class="d-on-gold">Piece 3 of 6</text>
+
+          <!-- The payload: the paper part, with one piece of the photo -->
+          <text x="88" y="180" font-size="22">Payload</text>
+          <text x="88" y="208" font-size="17" class="d-muted">One piece of the photo</text>
+          <!-- A strip of the photo: sky, hills and a little sun -->
+          <rect x="372" y="174" width="180" height="46" rx="4" class="d-soft d-stroke-muted" stroke-width="1.5"/>
+          <path d="M372 220 L414 194 L448 208 L496 184 L552 204 L552 220 Z" class="d-green"/>
+          <circle cx="528" cy="188" r="7" class="d-gold"/>
+        </svg>
+        <figcaption>One packet. The header is the gold flap on the envelope: where it's from, where it's going, and which piece it is. The payload is the page inside.</figcaption>
+      </figure>
+
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p>One player photo travels as more than ten packets. Every file your app sends, the HTML, the CSS and the scripts, is cut up the same way.</p>
+      </aside>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>Where are the IP addresses in a packet?</legend>
+          <label><input type="radio" name="p3" value="right"> In the header</label>
+          <label><input type="radio" name="p3" value="wrong"> In the payload</label>
+          <label><input type="radio" name="p3" value="wrong"> In the router</label>
+          <p class="why">The header is the envelope, with the delivery details. The payload is the piece of data inside.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Part 4 -->
+    <section class="part" id="part-4" aria-labelledby="part-4-title">
+      <h2 id="part-4-title"><span class="part-num" aria-hidden="true">4</span> Finding the way</h2>
+      <p>Press the button to send a photo from the server to the browser. Watch packet 4.</p>
+
+      <div class="play" id="packets">
+        <figure class="diagram">
+          <svg viewBox="0 0 640 340" role="img" aria-labelledby="packets-title">
+            <title id="packets-title">A laptop running the browser on the left, with six numbered places on its screen, and a server on the right with a photo under it. The internet is in between, with two routes through it, a straight one and a longer curved one, and routers along them. The server cuts the photo into six numbered packets and sends them by both routes. Packet 4 gets lost on the way. The browser puts the others in their numbered places, the server sends packet 4 again, and the browser rebuilds the photo on the screen.</title>
+            <defs>
+              <marker id="packets-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                <path d="M0 0 L10 5 L0 10 z" class="d-muted"/>
+              </marker>
+            </defs>
+
+            <text x="128" y="36" font-size="24" text-anchor="middle">Browser</text>
+            <text x="540" y="36" font-size="24" text-anchor="middle">Server</text>
+
+            <!-- The internet: a big cloud with both routes inside it -->
+            <g class="d-soft">
+              <circle cx="306" cy="140" r="40"/>
+              <circle cx="362" cy="118" r="48"/>
+              <circle cx="420" cy="146" r="38"/>
+              <rect x="262" y="140" width="200" height="150" rx="56"/>
+              <circle cx="318" cy="286" r="26"/>
+              <circle cx="398" cy="288" r="28"/>
+            </g>
+            <text x="358" y="100" font-size="16" text-anchor="middle" class="d-muted">Internet</text>
+
+            <!-- The two routes, from the server to the browser: straight, and a longer curve. -->
+            <g class="d-stroke-muted d-none" stroke-width="2" stroke-dasharray="6 7">
+              <path d="M466 130 H252" marker-end="url(#packets-arrow)"/>
+              <path d="M466 166 Q358 330 252 166" marker-end="url(#packets-arrow)"/>
+            </g>
+
+            <!-- Routers along the routes -->
+            <g class="d-paper d-stroke-muted" stroke-width="3">
+              <circle cx="358" cy="130" r="7"/>
+              <circle cx="304" cy="228" r="7"/>
+              <circle cx="412" cy="228" r="7"/>
+            </g>
+            <text x="412" y="258" font-size="16" text-anchor="middle" class="d-muted">router</text>
+
+            <!-- Browser: a big laptop, so the packets and the photo fit on its screen -->
+            <rect x="20" y="60" width="216" height="176" rx="8" class="d-paper d-stroke" stroke-width="3"/>
+            <line x1="20" y1="80" x2="236" y2="80" class="d-stroke" stroke-width="3"/>
+            <g class="d-muted">
+              <circle cx="32" cy="70" r="3"/>
+              <circle cx="42" cy="70" r="3"/>
+              <circle cx="52" cy="70" r="3"/>
+            </g>
+            <path d="M8 240 H248 L238 254 H18 Z" class="d-paper d-stroke" stroke-width="3" stroke-linejoin="round"/>
+
+            <!-- Six numbered places for the packets, on the browser's screen. -->
+            <g class="d-stroke-muted d-none" stroke-width="2" stroke-dasharray="5 5">
+              <rect x="36" y="110" width="56" height="44" rx="4"/>
+              <rect x="100" y="110" width="56" height="44" rx="4"/>
+              <rect x="164" y="110" width="56" height="44" rx="4"/>
+              <rect x="36" y="162" width="56" height="44" rx="4"/>
+              <rect x="100" y="162" width="56" height="44" rx="4"/>
+              <rect x="164" y="162" width="56" height="44" rx="4"/>
+            </g>
+            <g font-size="16" text-anchor="middle">
+              <text x="64" y="138" class="d-muted">1</text>
+              <text x="128" y="138" class="d-muted">2</text>
+              <text x="192" y="138" class="d-muted">3</text>
+              <text x="64" y="190" class="d-muted">4</text>
+              <text x="128" y="190" class="d-muted">5</text>
+              <text x="192" y="190" class="d-muted">6</text>
+            </g>
+
+            <!-- The rebuilt photo, shown on the screen at the end. -->
+            <g id="packets-photo-done" class="fade" style="opacity: 0">
+              <rect x="36" y="110" width="184" height="96" rx="6" class="d-soft d-stroke-muted" stroke-width="1.5"/>
+              <path d="M37 205 L84 160 L118 182 L162 140 L219 178 L219 205 Z" class="d-green"/>
+              <circle cx="190" cy="132" r="11" class="d-gold"/>
+            </g>
+
+            <!-- Server: a box with three slots -->
+            <rect x="480" y="60" width="120" height="128" rx="8" class="d-paper d-stroke" stroke-width="3"/>
+            <g class="d-soft d-stroke" stroke-width="1.5">
+              <rect x="492" y="72" width="96" height="28" rx="4"/>
+              <rect x="492" y="110" width="96" height="28" rx="4"/>
+              <rect x="492" y="148" width="96" height="28" rx="4"/>
+            </g>
+            <g class="d-green">
+              <circle cx="574" cy="86" r="4"/>
+              <circle cx="574" cy="124" r="4"/>
+              <circle cx="574" cy="162" r="4"/>
+            </g>
+
+            <!-- The photo on the server -->
+            <g id="packets-photo-server">
+              <rect x="496" y="204" width="88" height="60" rx="4" class="d-soft d-stroke-muted" stroke-width="1.5"/>
+              <path d="M497 263 L520 236 L538 250 L560 224 L583 246 L583 263 Z" class="d-green"/>
+              <circle cx="566" cy="218" r="7" class="d-gold"/>
+            </g>
+            <text x="540" y="288" font-size="16" text-anchor="middle" class="d-muted">photo</text>
+
+            <!-- Where packet 4 gets lost -->
+            <text id="packets-lost" class="fade d-wrong" x="358" y="284" font-size="20" text-anchor="middle" style="opacity: 0">Lost!</text>
+
+            <!-- The six packets: small envelopes with a gold flap (the header) holding the packet's number. -->
+            <g id="pk-1" style="opacity: 0"><rect x="-22" y="-16" width="44" height="32" rx="3" class="d-paper d-stroke" stroke-width="2"/><path d="M-22 -16 H22 V-2 L0 5 L-22 -2 Z" class="d-gold d-stroke" stroke-width="2" stroke-linejoin="round"/><text y="-4" font-size="14" text-anchor="middle" class="d-on-gold">1</text></g>
+            <g id="pk-2" style="opacity: 0"><rect x="-22" y="-16" width="44" height="32" rx="3" class="d-paper d-stroke" stroke-width="2"/><path d="M-22 -16 H22 V-2 L0 5 L-22 -2 Z" class="d-gold d-stroke" stroke-width="2" stroke-linejoin="round"/><text y="-4" font-size="14" text-anchor="middle" class="d-on-gold">2</text></g>
+            <g id="pk-3" style="opacity: 0"><rect x="-22" y="-16" width="44" height="32" rx="3" class="d-paper d-stroke" stroke-width="2"/><path d="M-22 -16 H22 V-2 L0 5 L-22 -2 Z" class="d-gold d-stroke" stroke-width="2" stroke-linejoin="round"/><text y="-4" font-size="14" text-anchor="middle" class="d-on-gold">3</text></g>
+            <g id="pk-4" style="opacity: 0"><rect x="-22" y="-16" width="44" height="32" rx="3" class="d-paper d-stroke" stroke-width="2"/><path d="M-22 -16 H22 V-2 L0 5 L-22 -2 Z" class="d-gold d-stroke" stroke-width="2" stroke-linejoin="round"/><text y="-4" font-size="14" text-anchor="middle" class="d-on-gold">4</text></g>
+            <g id="pk-5" style="opacity: 0"><rect x="-22" y="-16" width="44" height="32" rx="3" class="d-paper d-stroke" stroke-width="2"/><path d="M-22 -16 H22 V-2 L0 5 L-22 -2 Z" class="d-gold d-stroke" stroke-width="2" stroke-linejoin="round"/><text y="-4" font-size="14" text-anchor="middle" class="d-on-gold">5</text></g>
+            <g id="pk-6" style="opacity: 0"><rect x="-22" y="-16" width="44" height="32" rx="3" class="d-paper d-stroke" stroke-width="2"/><path d="M-22 -16 H22 V-2 L0 5 L-22 -2 Z" class="d-gold d-stroke" stroke-width="2" stroke-linejoin="round"/><text y="-4" font-size="14" text-anchor="middle" class="d-on-gold">6</text></g>
+          </svg>
+          <div class="play-controls">
+            <button class="button" type="button">Send the photo</button>
+            <p class="play-status" aria-live="polite">Press Send the photo.</p>
+          </div>
+        </figure>
+      </div>
+
+      <p>Packets are passed along by <strong>routers</strong>, one hop at a time, closer and closer to where they're going. Packets from the same photo can take different routes, so they can arrive in a different order.</p>
+      <p>At the other end, <strong>TCP/IP</strong> puts them back in order using their numbers. If one goes missing, it's asked for again. So the photo always arrives whole, even if it takes a bit longer.</p>
+      <aside class="idea">
+        <p class="idea-name">Router</p>
+        <p>A device that passes packets from one network to the next. Your home Wi-Fi box is one. It only reads the header, to work out where to send the packet next.</p>
+      </aside>
+      <aside class="idea">
+        <p class="idea-name">TCP/IP</p>
+        <p>Two protocols working as a team. IP gets each packet to the right IP address. TCP puts the packets back in order and gets missing ones sent again. HTTP is carried on top of them.</p>
+      </aside>
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p>On bad Wi-Fi, a page can load slowly, but it never shows up with half a photo. The missing packets are just sent again.</p>
+      </aside>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>Some packets go missing on the way. What happens?</legend>
+          <label><input type="radio" name="p4" value="right"> They're sent again, so it's just slower</label>
+          <label><input type="radio" name="p4" value="wrong"> The page shows up with big gaps</label>
+          <label><input type="radio" name="p4" value="wrong"> The browser asks DNS for another address</label>
+          <p class="why">TCP notices the missing packets and gets them sent again. The page takes longer, but it always arrives whole.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Part 5 -->
+    <section class="part" id="part-5" aria-labelledby="part-5-title">
+      <h2 id="part-5-title"><span class="part-num" aria-hidden="true">5</span> The whole trip</h2>
+      <p>Now put it all together. Tap the steps in the order they happen.</p>
+
+      <div class="order-game" data-order-game data-hint="Not yet. What does the browser need before it can do that?">
+        <ol class="order-done"></ol>
+        <ul class="order-pool">
+          <li><button type="button" data-step="1">You type a domain name into the browser, or click a link.</button></li>
+          <li><button type="button" data-step="2">The browser asks DNS for the IP address of that domain name.</button></li>
+          <li><button type="button" data-step="3">DNS sends back the IP address.</button></li>
+          <li><button type="button" data-step="4">The browser sends its request to that IP address.</button></li>
+          <li><button type="button" data-step="5">The server gets the request and gets the page ready.</button></li>
+          <li><button type="button" data-step="6">The page travels back across the network in packets.</button></li>
+          <li><button type="button" data-step="7">The browser puts the packets back together and shows the page.</button></li>
+        </ul>
+        <p class="order-hint" aria-live="polite"></p>
+        <button class="button" type="button" data-game-retry hidden>Play again</button>
+      </div>
+
+      <p>This happens for every request a page makes: the HTML, the CSS, every script and every photo (lesson 1, part 4). DNS is only asked the first time, because the browser remembers the answer for a while.</p>
+    </section>
+
+    <section aria-labelledby="words-heading">
+      <h2 id="words-heading">Key words</h2>
+      <dl class="keywords">
+        <dt>IP address</dt>
+        <dd>The number that picks out a computer on a network.</dd>
+        <dt>IPv4</dt>
+        <dd>Four numbers from 0 to 255 with dots between them, like 192.0.2.25.</dd>
+        <dt>Domain name</dt>
+        <dd>The name of a website, made for people, like bwfbadminton.com.</dd>
+        <dt>DNS</dt>
+        <dd>The Domain Name System: turns a domain name into an IP address, like phone contacts.</dd>
+        <dt>Packet</dt>
+        <dd>A small piece of data sent across the network.</dd>
+        <dt>Header</dt>
+        <dd>The delivery details on a packet: where it's from and where it's going.</dd>
+        <dt>Payload</dt>
+        <dd>The piece of data a packet carries.</dd>
+        <dt>Router</dt>
+        <dd>A device that passes packets on towards where they're going.</dd>
+        <dt>TCP/IP</dt>
+        <dd>The protocols that get packets to the right place, in order, with none missing.</dd>
+      </dl>
+    </section>
+
+    <section class="quiz" aria-labelledby="quiz-heading">
+      <h2 id="quiz-heading">Check yourself</h2>
+      <p>One go at each. Your answer is marked straight away.</p>
+
+      <fieldset>
+        <legend>What does DNS give back to the browser?</legend>
+        <label><input type="radio" name="q1" value="right"> The IP address for a domain name</label>
+        <label><input type="radio" name="q1" value="wrong"> The web page for a domain name</label>
+        <label><input type="radio" name="q1" value="wrong"> The packets that make up the page</label>
+        <p class="why">DNS is the phone contacts: give it a name, get back a number. The page itself comes from the server, once the browser knows where to send the request.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Why is there no DNS lookup when you test your app?</legend>
+        <label><input type="radio" name="q2" value="right"> Its URL already has an IP address</label>
+        <label><input type="radio" name="q2" value="wrong"> Flask looks up the address by itself</label>
+        <label><input type="radio" name="q2" value="wrong"> The service worker answers every DNS lookup</label>
+        <p class="why">DNS turns a domain name into an IP address. http://127.0.0.1:5001 already has the IP address, so there's nothing to look up.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Packets from one photo arrive out of order. What happens?</legend>
+        <label><input type="radio" name="q3" value="right"> They're put back in order by number</label>
+        <label><input type="radio" name="q3" value="wrong"> The photo is shown all mixed up</label>
+        <label><input type="radio" name="q3" value="wrong"> The server sends the whole photo again</label>
+        <p class="why">Each packet's header says which piece it is, so TCP can put them back in the right order.</p>
+      </fieldset>
+
+      <fieldset>
+        <p class="from-earlier">From lesson 1</p>
+        <legend>A page needs HTML, CSS and three photos. How many requests?</legend>
+        <label><input type="radio" name="q4" value="right"> Five, one for each file</label>
+        <label><input type="radio" name="q4" value="wrong"> One, for the whole page</label>
+        <label><input type="radio" name="q4" value="wrong"> Two, one each way across</label>
+        <p class="why">Every file is its own request with its own response: one for the HTML, one for the CSS and one for each photo.</p>
+      </fieldset>
+
+      <p class="quiz-score" aria-live="polite"></p>
+      <button class="button" type="button" data-quiz-retry hidden>Try again</button>
+    </section>
+
+    <div class="done-box">
+      <label class="check">
+        <input type="checkbox" data-done-lesson="b003">
+        I get this lesson
+      </label>
+    </div>
+
+    <footer class="lesson-foot">
+      <p>Read more: <a href="https://developer.mozilla.org/en-US/docs/Learn/Common_questions/Web_mechanics/How_does_the_Internet_work">How does the internet work?</a>, on MDN. Short, with simple pictures of routers and networks joining up.</p>
+      <p class="muted">Stuck on something? Ask Claude to explain it another way.</p>
+      <nav class="pager" aria-label="Lessons">
+        <a href="b002-the-url.html">Previous: The URL, part by part</a>
+        <a href="b004-inside-the-message.html">Next: Inside a request and a response</a>
+      </nav>
+    </footer>
+
+  </main>
+  <script src="../assets/lesson.js"></script>
+  <script src="basics.js"></script>
+  <script>
+    // Part 4: a photo sent as six packets. Packet 4 is lost and sent again.
+    (function () {
+      var B = window.Basics;
+      var box = document.getElementById("packets");
+      var status = box.querySelector(".play-status");
+      var lost = document.getElementById("packets-lost");
+      var photoDone = document.getElementById("packets-photo-done");
+      var packets = [1, 2, 3, 4, 5, 6].map(function (n) {
+        return document.getElementById("pk-" + n);
+      });
+
+      // Where each packet sits once it has arrived: its numbered place on
+      // the laptop screen.
+      function slot(n) {
+        var col = (n - 1) % 3;
+        var row = Math.floor((n - 1) / 3);
+        return { x: 64 + 64 * col, y: 132 + 52 * row };
+      }
+
+      // The curved route bends down through the bottom of the internet cloud.
+      function curveAt(t) {
+        var a = (1 - t) * (1 - t);
+        var b = 2 * (1 - t) * t;
+        var c = t * t;
+        return { x: a * 466 + b * 358 + c * 252, y: a * 166 + b * 330 + c * 166 };
+      }
+
+      async function arrive(n) {
+        var el = packets[n - 1];
+        var to = slot(n);
+        var from = el.getAttribute("transform").match(/-?[\d.]+/g).map(Number);
+        await B.move(el, from[0], from[1], to.x, to.y, 300);
+      }
+
+      // Odd packets take the straight route, even ones the longer curve,
+      // so the even ones arrive later and out of order.
+      async function send(n, delay) {
+        var el = packets[n - 1];
+        await B.wait(delay);
+        B.show(el, true);
+        if (n % 2 === 1) {
+          B.place(el, 466, 130);
+          await B.move(el, 466, 130, 252, 130, 1000);
+        } else if (n === 4) {
+          await B.animate(800, function (t) {
+            var p = curveAt(t * 0.5);
+            B.place(el, p.x, p.y);
+          });
+          B.show(el, false);
+          B.show(lost, true);
+          return;
+        } else {
+          await B.animate(1700, function (t) {
+            var p = curveAt(t);
+            B.place(el, p.x, p.y);
+          });
+        }
+        await arrive(n);
+      }
+
+      async function play() {
+        packets.forEach(function (el) {
+          B.show(el, false);
+          B.place(el, 466, 148);
+        });
+        B.show(lost, false);
+        B.show(photoDone, false);
+
+        status.textContent = "The server cuts the photo into 6 numbered packets and sends them.";
+        await Promise.all(packets.map(function (el, i) {
+          return send(i + 1, i * 280);
+        }));
+
+        status.textContent = "They arrived out of order, so each one goes to its numbered place. But packet 4 is missing!";
+        await B.wait(2200);
+
+        status.textContent = "TCP asks the server to send packet 4 again.";
+        B.show(lost, false);
+        var four = packets[3];
+        B.place(four, 466, 130);
+        B.show(four, true);
+        await B.move(four, 466, 130, 252, 130, 1000);
+        await arrive(4);
+        await B.wait(500);
+
+        packets.forEach(function (el) {
+          B.show(el, false);
+        });
+        B.show(photoDone, true);
+        status.textContent = "All 6 packets are here, in order. The browser rebuilds the photo.";
+      }
+
+      B.playButton(box.querySelector("button"), play, "Send it again");
+    })();
+  </script>
+</body>
+</html>

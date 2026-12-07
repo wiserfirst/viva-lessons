@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Web basics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="basics.css">
+</head>
+<body>
+  <main class="page">
+
+    <header class="lesson-head">
+      <h1>Web basics</h1>
+      <p class="hook">Short lessons on the ideas behind web apps like Shuttle Stars: what happens between clicking something and seeing the page.</p>
+      <p class="meta">Each lesson takes about 5 minutes. It has things to press and play with, a quick question after every part, and links back to your own app.</p>
+    </header>
+
+    <h2>How HTTP works</h2>
+    <p>How the browser and the server talk to each other, from one click to the finished page.</p>
+    <p class="meta"><span data-unit-count="how-http-works">0</span> of 5 lessons done.</p>
+    <ol class="course-list" data-unit="how-http-works">
+      <li>
+        <span class="course-num" aria-hidden="true">1</span>
+        <div>
+          <a href="b001-request-and-response.html">Request and response</a>
+          <span class="done-badge" data-badge-for="b001" hidden>Done</span>
+          <p>The browser, the server, and how they ask and answer.</p>
+        </div>
+      </li>
+      <li>
+        <span class="course-num" aria-hidden="true">2</span>
+        <div>
+          <a href="b002-the-url.html">The URL, part by part</a>
+          <span class="done-badge" data-badge-for="b002" hidden>Done</span>
+          <p>Scheme, host, port, path and query string, taken apart.</p>
+        </div>
+      </li>
+      <li>
+        <span class="course-num" aria-hidden="true">3</span>
+        <div>
+          <a href="b003-across-the-net.html">The journey across the net</a>
+          <span class="done-badge" data-badge-for="b003" hidden>Done</span>
+          <p>IP addresses, DNS, and how data travels in packets.</p>
+        </div>
+      </li>
+      <li>
+        <span class="course-num" aria-hidden="true">4</span>
+        <div>
+          <a href="b004-inside-the-message.html">Inside a request and a response</a>
+          <span class="done-badge" data-badge-for="b004" hidden>Done</span>
+          <p>Methods, headers, status codes, and reading them in DevTools.</p>
+        </div>
+      </li>
+      <li>
+        <span class="course-num" aria-hidden="true">5</span>
+        <div>
+          <a href="b005-http-forgets-you.html">HTTP forgets you: cookies</a>
+          <span class="done-badge" data-badge-for="b005" hidden>Done</span>
+          <p>Why servers forget you, how cookies fix it, and why your app uses localStorage.</p>
+        </div>
+      </li>
+    </ol>
+
+    <h2>Inside the server</h2>
+    <p>What your Python does on the server: functions, lists, tuples and dictionaries, routes, templates, and talking to the database.</p>
+    <p class="meta"><span data-unit-count="inside-the-server">0</span> of 6 lessons done.</p>
+    <ol class="course-list" data-unit="inside-the-server">
+      <li>
+        <span class="course-num" aria-hidden="true">6</span>
+        <div>
+          <a href="b006-functions.html">Functions</a>
+          <span class="done-badge" data-badge-for="b006" hidden>Done</span>
+          <p>Inputs, a result, and how your functions call each other.</p>
+        </div>
+      </li>
+      <li>
+        <span class="course-num" aria-hidden="true">7</span>
+        <div>
+          <a href="b007-lists-and-tuples.html">Lists and tuples</a>
+          <span class="done-badge" data-badge-for="b007" hidden>Done</span>
+          <p>Items in order, found by position, and why each row is a tuple.</p>
+        </div>
+      </li>
+      <li>
+        <span class="course-num" aria-hidden="true">8</span>
+        <div>
+          <a href="b008-dictionaries.html">Dictionaries</a>
+          <span class="done-badge" data-badge-for="b008" hidden>Done</span>
+          <p>Values found by a key, like the contacts on your phone.</p>
+        </div>
+      </li>
+      <li>
+        <span class="course-num" aria-hidden="true">9</span>
+        <div>
+          <a href="b009-flask-routes.html">Flask routes</a>
+          <span class="done-badge" data-badge-for="b009" hidden>Done</span>
+          <p>How a URL picks which of your functions runs.</p>
+        </div>
+      </li>
+      <li>
+        <span class="course-num" aria-hidden="true">10</span>
+        <div>
+          <a href="b010-templates.html">Templates with Jinja</a>
+          <span class="done-badge" data-badge-for="b010" hidden>Done</span>
+          <p>How Flask fills in a page with your players.</p>
+        </div>
+      </li>
+      <li>
+        <span class="course-num" aria-hidden="true">11</span>
+        <div>
+          <a href="b011-python-and-sqlite.html">Python talks to SQLite</a>
+          <span class="done-badge" data-badge-for="b011" hidden>Done</span>
+          <p>Connect, cursor, execute, fetch: getting rows from the database.</p>
+        </div>
+      </li>
+    </ol>
+
+    <footer class="lesson-foot">
+      <p>Your viva lessons are still on the <a href="../index.html">Shuttle Stars viva lessons</a> page.</p>
+    </footer>
+
+  </main>
+  <script src="../assets/lesson.js"></script>
+  <script>
+    // How many lessons in each unit have their badge showing.
+    (function () {
+      document.querySelectorAll("[data-unit]").forEach(function (list) {
+        var shown = list.querySelectorAll("[data-badge-for]:not([hidden])").length;
+        var count = document.querySelector('[data-unit-count="' + list.getAttribute("data-unit") + '"]');
+        if (count) {
+          count.textContent = shown;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

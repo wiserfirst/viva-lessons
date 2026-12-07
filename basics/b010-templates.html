@@ -1,0 +1,904 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Templates with Jinja</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="basics.css">
+  <style>
+    /* ---------- Two cards side by side (one above the other on a phone) ---------- */
+
+    .two-cols {
+      display: grid;
+      gap: 1rem;
+      grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+    }
+
+    .sheet {
+      background: var(--surface);
+      border: 2px solid var(--line);
+      border-radius: var(--radius-large);
+      padding: 0.75rem;
+      min-width: 0;
+    }
+
+    .sheet-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      margin: 0 0 0.5rem;
+    }
+
+    /* Code inside a sheet always wraps, so nothing scrolls sideways. */
+    .sheet pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      margin: 0;
+    }
+
+    /* ---------- Fill the worksheet (part 2) ---------- */
+
+    .fill {
+      margin: 1.25rem 0;
+    }
+
+    /* A blank waiting to be filled: dashed, on light gold. */
+    .blank {
+      background: var(--shuttle-tint);
+      border: 2px dashed var(--ink-soft);
+      border-radius: 4px;
+      padding: 0 0.2em;
+      transition: background 0.3s ease, border-color 0.3s ease;
+    }
+
+    .blank.filled {
+      background: var(--court-tint);
+      border: 2px solid var(--court);
+    }
+
+    /* The blank, or the named value, that Jinja is working on right now.
+       Text on gold is always navy. */
+    .blank.now,
+    .values li.now,
+    .rows li.now {
+      background: var(--shuttle);
+      color: #0b2545;
+      border-color: #0b2545;
+      border-style: solid;
+    }
+
+    .blank.now code,
+    .values li.now code,
+    .rows li.now code {
+      color: #0b2545;
+      background: none;
+    }
+
+    .values,
+    .rows {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 0.4rem;
+    }
+
+    .values li,
+    .rows li {
+      border: 2px solid var(--line);
+      border-radius: var(--radius-small);
+      padding: 0.35rem 0.6rem;
+      overflow-wrap: anywhere;
+      transition: background 0.3s ease;
+    }
+
+    .values .name {
+      font-weight: 700;
+    }
+
+    .rows .empty {
+      font-style: italic;
+      color: var(--ink-soft);
+    }
+
+    /* ---------- The for loop stamper (part 3) ---------- */
+
+    .stamper {
+      margin: 1.25rem 0;
+    }
+
+    .stamp-label {
+      font-weight: 700;
+      margin: 0 0 0.5rem;
+    }
+
+    .stamp-picks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 0 0 1rem;
+    }
+
+    .stamp-picks .button[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .stamp-picks .button:disabled {
+      cursor: default;
+      opacity: 0.55;
+    }
+
+    .stamp-page {
+      display: grid;
+      gap: 0.5rem;
+      grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+      min-height: 5rem;
+    }
+
+    .stamp-card {
+      background: var(--paper);
+      border: 2px solid var(--court);
+      border-radius: var(--radius-small);
+      padding: 0.5rem;
+      font-size: 0.95rem;
+      overflow-wrap: anywhere;
+    }
+
+    .stamp-card p {
+      margin: 0;
+    }
+
+    .stamp-card .who {
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .stamp-card .rank,
+    .stamp-card .from {
+      color: var(--ink-soft);
+    }
+
+    .stamp-none {
+      grid-column: 1 / -1;
+      margin: 0;
+      padding: 0.5rem;
+      background: var(--wrong-tint);
+      border-radius: var(--radius-small);
+      font-weight: 700;
+    }
+
+    /* A new card lands like a stamp: a little big, then pressed flat. */
+    .stamp-in {
+      animation: stamp 0.35s ease-out;
+    }
+
+    @keyframes stamp {
+      from {
+        opacity: 0;
+        transform: scale(1.25);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .stamp-in {
+        animation: none;
+      }
+
+      .blank,
+      .values li,
+      .rows li {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+
+    <header class="lesson-head">
+      <h1>Templates with Jinja</h1>
+      <p class="hook">Your index.html has the HTML for just one player card. But the catalogue shows 20 of them. Where do the other 19 come from?</p>
+      <p class="meta">Lesson 10 of Web basics, in the Inside the server unit. About 5 minutes, in five short parts.</p>
+    </header>
+
+    <!-- Part 1 -->
+    <section class="part" id="part-1" aria-labelledby="part-1-title">
+      <h2 id="part-1-title"><span class="part-num" aria-hidden="true">1</span> A worksheet with blanks</h2>
+      <p>Think of a worksheet from school. The questions are printed, with blank lines for the answers. Write the answers in, and you have a finished sheet. The printed part is the same every time. Only the answers change.</p>
+      <p>A <strong>template</strong> is a web page written like that worksheet: normal HTML, with blanks where the changing bits go. Your templates live in the templates folder of your app.</p>
+      <aside class="idea">
+        <p class="idea-name">Template and Jinja</p>
+        <p>A template is an HTML file with blanks in it. <strong>Jinja</strong> is the program that comes with Flask and fills in the blanks. To <strong>render</strong> a template means to fill it in and make the finished HTML.</p>
+      </aside>
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p>The last line of <code>index()</code> in main.py (trimmed):</p>
+        <pre><code>return <mark>render_template(</mark>
+    <mark>"index.html",</mark>
+    <mark>content=data,</mark>
+    search=search,
+    ...
+)</code></pre>
+        <p><code>render_template</code> is a Flask function. First you tell it which worksheet: <code>"index.html"</code>. Then you give it the answers, each with a name. <code>content=data</code> means: the answer called <code>content</code> is <code>data</code>, the rows that <code>listPlayers()</code> found. <code>search=search</code> means: the answer called <code>search</code> is the text you typed.</p>
+        <p>These answers are called <strong>named values</strong>. Lesson 8 (<a href="b008-dictionaries.html">Dictionaries</a>) covers them.</p>
+      </aside>
+      <p>So <code>render_template</code> hands Jinja the worksheet and the named values. Jinja fills in every blank and gives back the finished HTML. <code>index()</code> returns it, and Flask sends it to the browser as the response.</p>
+
+      <figure class="diagram">
+        <svg viewBox="0 0 640 300" role="img" aria-labelledby="flow-title">
+          <title id="flow-title">On the server, on the right, are two cards: the index.html template with gold blanks in it, and main.py with the named values content=data and search=search. Arrows take both into Jinja, in the middle. Jinja fills in the blanks, and the finished HTML goes left to the browser, a laptop showing two finished player cards.</title>
+          <defs>
+            <marker id="flow-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 z" class="d-muted"/>
+            </marker>
+          </defs>
+
+          <text x="105" y="40" font-size="24" text-anchor="middle">Browser</text>
+          <text x="515" y="40" font-size="24" text-anchor="middle">Server</text>
+
+          <!-- Browser: a laptop showing two finished cards -->
+          <rect x="30" y="64" width="150" height="110" rx="8" class="d-paper d-stroke" stroke-width="3"/>
+          <line x1="30" y1="84" x2="180" y2="84" class="d-stroke" stroke-width="3"/>
+          <g class="d-muted">
+            <circle cx="42" cy="74" r="3"/>
+            <circle cx="52" cy="74" r="3"/>
+            <circle cx="62" cy="74" r="3"/>
+          </g>
+          <path d="M18 178 H192 L182 192 H28 Z" class="d-paper d-stroke" stroke-width="3" stroke-linejoin="round"/>
+          <g class="d-paper d-stroke-muted" stroke-width="1.5">
+            <rect x="46" y="94" width="54" height="72" rx="4"/>
+            <rect x="110" y="94" width="54" height="72" rx="4"/>
+          </g>
+          <g class="d-green">
+            <rect x="52" y="100" width="42" height="30" rx="3"/>
+            <rect x="116" y="100" width="42" height="30" rx="3"/>
+          </g>
+          <g class="d-muted">
+            <rect x="52" y="138" width="40" height="6" rx="3"/>
+            <rect x="52" y="150" width="30" height="6" rx="3"/>
+            <rect x="116" y="138" width="40" height="6" rx="3"/>
+            <rect x="116" y="150" width="30" height="6" rx="3"/>
+          </g>
+          <text x="105" y="220" font-size="16" text-anchor="middle" class="d-muted">Chrome</text>
+
+          <!-- The template: a code card with gold blanks -->
+          <rect x="430" y="60" width="170" height="104" rx="6" class="d-paper d-stroke" stroke-width="2"/>
+          <text x="515" y="84" font-size="16" text-anchor="middle">index.html</text>
+          <g class="d-muted">
+            <rect x="444" y="100" width="40" height="8" rx="4"/>
+            <rect x="512" y="124" width="72" height="8" rx="4"/>
+            <rect x="444" y="148" width="50" height="8" rx="4"/>
+          </g>
+          <g class="d-gold d-stroke" stroke-width="1.5" stroke-dasharray="4 3">
+            <rect x="490" y="96" width="64" height="16" rx="3"/>
+            <rect x="444" y="120" width="60" height="16" rx="3"/>
+            <rect x="500" y="144" width="70" height="16" rx="3"/>
+          </g>
+
+          <!-- The named values: a code card for main.py -->
+          <rect x="430" y="186" width="170" height="90" rx="6" class="d-paper d-stroke" stroke-width="2"/>
+          <text x="515" y="210" font-size="16" text-anchor="middle">main.py</text>
+          <text x="515" y="238" font-size="16" text-anchor="middle" class="d-muted">content=data</text>
+          <text x="515" y="262" font-size="16" text-anchor="middle" class="d-muted">search=search</text>
+
+          <!-- Both go into Jinja, and the finished HTML goes to the browser -->
+          <g class="d-stroke-muted d-none" stroke-width="2" stroke-dasharray="6 7">
+            <path d="M424 112 L362 150" marker-end="url(#flow-arrow)"/>
+            <path d="M424 230 L362 192" marker-end="url(#flow-arrow)"/>
+            <path d="M274 171 H200" marker-end="url(#flow-arrow)"/>
+          </g>
+          <circle cx="318" cy="171" r="42" class="d-gold d-stroke" stroke-width="2"/>
+          <text x="318" y="178" font-size="20" text-anchor="middle" class="d-on-gold">Jinja</text>
+          <text x="318" y="240" font-size="16" text-anchor="middle" class="d-muted">fills every blank</text>
+          <text x="237" y="150" font-size="16" text-anchor="middle" class="d-muted">Finished</text>
+          <text x="237" y="200" font-size="16" text-anchor="middle" class="d-muted">HTML</text>
+        </svg>
+        <figcaption>The template and the named values meet on the server. Only the finished HTML, with every blank filled in, goes to the browser.</figcaption>
+      </figure>
+
+      <p>The browser only ever gets the finished page. It never sees the template, the blanks or your Python.</p>
+      <aside class="try">
+        <p class="box-label">Try it</p>
+        <p>Run your app and search for <code>yu</code>. Press Ctrl + U (Mac: Cmd + Option + U) to open View Page Source. That's exactly what the browser got. Find Chen Yu Fei and Shi Yu Qi: real names, not blanks. Now press Ctrl + F (Mac: Cmd + F) and look for <code>{{</code>. There aren't any.</p>
+      </aside>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>What does <code>render_template</code> give back?</legend>
+          <label><input type="radio" name="p1" value="right"> The finished HTML, every blank filled in</label>
+          <label><input type="radio" name="p1" value="wrong"> The template file, ready for the browser</label>
+          <label><input type="radio" name="p1" value="wrong"> The players, straight from the database file</label>
+          <p class="why">It hands the worksheet and the named values to Jinja, and gets the finished HTML back. The template itself never leaves the server.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Part 2 -->
+    <section class="part" id="part-2" aria-labelledby="part-2-title">
+      <h2 id="part-2-title"><span class="part-num" aria-hidden="true">2</span> Filling in a blank: <code>{{ }}</code></h2>
+      <p>In a template, a blank is two curly brackets on each side, like <code>{{ name }}</code>. Inside goes the name of a named value. Jinja swaps the whole thing, brackets and all, for that value.</p>
+      <p>Here's the smallest worksheet in your app. Sam types her name and the email <code>sam@mail</code>, then clicks Join. There's no dot after the @, so <code>add()</code> finds a problem and sends the page back like this:</p>
+      <pre><code>return render_template("add.html", <mark>error=error, name=name, email=email</mark>)</code></pre>
+      <p>Press the button and watch Jinja fill in the three blanks.</p>
+
+      <div class="fill" id="fill">
+        <div class="two-cols">
+          <div class="sheet">
+            <p class="sheet-title" id="fill-sheet-title">The worksheet: add.html (trimmed)</p>
+            <pre><code>&lt;p class="message error"&gt;Error: <span class="blank" data-blank="error">{{ error }}</span>&lt;/p&gt;
+&lt;input type="text" name="name" value="<span class="blank" data-blank="name">{{ name }}</span>"&gt;
+&lt;input type="email" name="email" value="<span class="blank" data-blank="email">{{ email }}</span>"&gt;</code></pre>
+          </div>
+          <div class="sheet">
+            <p class="sheet-title">The named values, from add()</p>
+            <ul class="values">
+              <li data-value="error"><span class="name">error</span>: "Please enter a valid email address, for example name@example.com."</li>
+              <li data-value="name"><span class="name">name</span>: "Sam"</li>
+              <li data-value="email"><span class="name">email</span>: "sam@mail"</li>
+            </ul>
+          </div>
+        </div>
+        <div class="play-controls">
+          <button class="button" type="button">Fill it in</button>
+          <p class="play-status" aria-live="polite">Press Fill it in.</p>
+        </div>
+      </div>
+
+      <p>That's why the boxes come back filled: Sam fixes the email without typing her name again. If a named value isn't sent at all, Jinja leaves its blank empty. The first time you open Add me, <code>add()</code> runs <code>render_template("add.html")</code> with no named values, so both boxes start empty.</p>
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p>The search box on the catalogue does the same trick:</p>
+        <pre><code>&lt;input type="search" id="search" name="search" value="<mark>{{ search }}</mark>"&gt;</code></pre>
+        <p><code>index()</code> sends <code>search=search</code>, so after you search for <code>yu</code>, the box still says <code>yu</code>.</p>
+      </aside>
+      <p>One safety bonus: before Jinja fills a blank, it makes characters like <code>&lt;</code> safe. So if someone types code into the search box, it shows up as plain text and never runs. <a href="../0020-security.html#step-3">Viva lesson 20, step 3</a> shows it.</p>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>You search for <code>yu</code>. What does <code>value="{{ search }}"</code> become?</legend>
+          <label><input type="radio" name="p2" value="right"> <code>value="yu"</code></label>
+          <label><input type="radio" name="p2" value="wrong"> <code>value="{{ yu }}"</code></label>
+          <label><input type="radio" name="p2" value="wrong"> <code>value="search"</code></label>
+          <p class="why">Jinja swaps the whole blank, brackets and all, for the value of <code>search</code>: the text you typed.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Part 3 -->
+    <section class="part" id="part-3" aria-labelledby="part-3-title">
+      <h2 id="part-3-title"><span class="part-num" aria-hidden="true">3</span> Stamping out cards: <code>{% for %}</code></h2>
+      <p>Picture a rubber stamp with a player card carved on it. You carve it once, then stamp it once for each player. 3 players, 3 stamps. 20 players, 20 stamps.</p>
+      <p>That's a for loop. In Jinja it's written with a curly bracket and a percent sign: <code>{% %}</code>.</p>
+      <aside class="idea">
+        <p class="idea-name"><code>{{ }}</code> and <code>{% %}</code></p>
+        <p><code>{{ }}</code> is a blank: Jinja fills it with a value. <code>{% %}</code> is an instruction: it tells Jinja what to do, like "repeat this piece". Instructions never show up on the finished page.</p>
+      </aside>
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p>The cards in index.html (trimmed):</p>
+        <pre><code><mark>{% for row in content %}</mark>
+&lt;article class="card"&gt;
+  &lt;p class="card-rank"&gt;#{{ row[4] }} {{ row[3] }}&lt;/p&gt;
+  &lt;h3 class="card-name"&gt;<mark>{{ row[1] }}</mark>&lt;/h3&gt;
+  &lt;p class="card-details"&gt;{{ row[2] }} | Born {{ row[5] }} | {{ row[6] }}-handed&lt;/p&gt;
+&lt;/article&gt;
+<mark>{% else %}</mark>
+&lt;p&gt;No players match your search.&lt;/p&gt;
+<mark>{% endfor %}</mark></code></pre>
+        <p><code>content</code> is the list of rows that <code>index()</code> sent, one row per player (<a href="b007-lists-and-tuples.html">lesson 7</a> covers lists and rows). <code>{% for row in content %}</code> means: take each row in <code>content</code>, one at a time, and call it <code>row</code>.</p>
+        <p>Everything down to <code>{% else %}</code> is the card, the piece that gets stamped. <code>{{ row[1] }}</code> is the player's name. The other blanks fill in the rank, event and country the same way.</p>
+        <p><code>{% else %}</code> belongs to the for loop. Its piece only shows when <code>content</code> has no rows at all. <code>{% endfor %}</code> marks the end.</p>
+      </aside>
+
+      <p>Pick how many rows <code>content</code> has, and watch the loop stamp out the cards. Each choice is a real search in your app.</p>
+      <div class="stamper" id="stamper">
+        <p class="stamp-label" id="stamp-label">How many rows?</p>
+        <div class="stamp-picks" role="group" aria-labelledby="stamp-label">
+          <button class="button" type="button" data-rows="0" aria-pressed="false">0 rows</button>
+          <button class="button" type="button" data-rows="1" aria-pressed="false">1 row</button>
+          <button class="button" type="button" data-rows="3" aria-pressed="false">3 rows</button>
+          <button class="button" type="button" data-rows="5" aria-pressed="false">5 rows</button>
+        </div>
+        <div class="two-cols">
+          <div class="sheet">
+            <p class="sheet-title"><code>content</code>, from index()</p>
+            <ul class="rows">
+              <li class="empty">Pick a number above.</li>
+            </ul>
+          </div>
+          <div class="sheet">
+            <p class="sheet-title">The finished page</p>
+            <div class="stamp-page"></div>
+          </div>
+        </div>
+        <p class="play-status" aria-live="polite">Pick a number of rows.</p>
+      </div>
+
+      <p>The card is written once, and the loop makes as many as the search needs. Writing all 20 cards by hand would show the players too, but a search could never change them. <a href="../0008-algorithm-choice.html">Viva lesson 8</a> compares the two.</p>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>A search finds 7 players. How many times is the card written in index.html?</legend>
+          <label><input type="radio" name="p3" value="right"> Once, inside the for loop</label>
+          <label><input type="radio" name="p3" value="wrong"> Seven times, once per player</label>
+          <label><input type="radio" name="p3" value="wrong"> Twenty times, once per row</label>
+          <p class="why">The card is written once. The loop stamps it out 7 times, once for each row in <code>content</code>.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Part 4 -->
+    <section class="part" id="part-4" aria-labelledby="part-4-title">
+      <h2 id="part-4-title"><span class="part-num" aria-hidden="true">4</span> Choosing a piece: <code>{% if %}</code></h2>
+      <p>A shop door has a sign with Open on one side and Closed on the other. Only one side faces out. <code>{% if %}</code> works like that: Jinja shows one piece or the other, never both.</p>
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p>The Add me page, add.html (trimmed):</p>
+        <pre><code><mark>{% if is_done %}</mark>
+&lt;p class="message success"&gt;Thanks, {{ name }}! You have been added to the mailing list.&lt;/p&gt;
+<mark>{% else %}</mark>
+  ... the error message and the name and email boxes ...
+<mark>{% endif %}</mark></code></pre>
+        <p><code>add()</code> only sends <code>is_done=True</code> after it has saved Sam. Then Jinja shows the thanks. Any other time, <code>is_done</code> isn't sent, Jinja counts it as false, and the <code>{% else %}</code> piece shows the boxes instead. <code>{% endif %}</code> marks the end.</p>
+      </aside>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>Sam opens Add me for the first time. <code>add()</code> sends no named values. What shows?</legend>
+          <label><input type="radio" name="p4" value="right"> The empty boxes to fill in</label>
+          <label><input type="radio" name="p4" value="wrong"> The thanks message with her name</label>
+          <label><input type="radio" name="p4" value="wrong"> Both the boxes and the thanks</label>
+          <p class="why"><code>is_done</code> wasn't sent, so Jinja counts it as false and shows the <code>{% else %}</code> piece: the empty boxes.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Part 5 -->
+    <section class="part" id="part-5" aria-labelledby="part-5-title">
+      <h2 id="part-5-title"><span class="part-num" aria-hidden="true">5</span> One frame for every page</h2>
+      <p>Your three pages all have the same menu at the top. Think of school worksheets printed on the same frame: the logo and a name box at the top, and an empty space in the middle. Each worksheet only adds its own questions in the middle.</p>
+      <p>layout.html is that frame. It's a <strong>base template</strong>: the HTML every page shares, with an empty space called a <strong>block</strong>.</p>
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p>layout.html (trimmed):</p>
+        <pre><code>&lt;body&gt;
+  &lt;header&gt;<mark>{% include "partials/menu.html" %}</mark>&lt;/header&gt;
+  &lt;main&gt;<mark>{% block content %}{% endblock %}</mark>&lt;/main&gt;
+  &lt;script src="/static/js/app.js"&gt;&lt;/script&gt;
+&lt;/body&gt;</code></pre>
+        <p><code>{% include "partials/menu.html" %}</code> pastes the menu file in right there. <code>{% block content %}{% endblock %}</code> is an empty block called <code>content</code>. Nothing sits between the two, so it stays empty until a page fills it.</p>
+        <p>index.html (trimmed):</p>
+        <pre><code><mark>{% extends 'layout.html' %}</mark>
+<mark>{% block content %}</mark>
+&lt;section class="intro"&gt;
+  &lt;h2&gt;The world's top badminton singles players&lt;/h2&gt;
+  ...
+<mark>{% endblock %}</mark></code></pre>
+        <p><code>{% extends 'layout.html' %}</code> means "start from layout.html". Then index.html fills the block with the same name, <code>content</code>.</p>
+      </aside>
+
+      <p>People sometimes say "extends means render index in layout". Nearly! Press the button to see the real order.</p>
+
+      <div class="play" id="build">
+        <figure class="diagram">
+          <svg viewBox="0 0 640 390" role="img" aria-labelledby="build-title">
+            <title id="build-title">Three templates on the server. On the left are partials/menu.html, a green menu bar, and below it index.html, with a gold strip saying extends layout.html and its content block of player cards. On the right is layout.html, with an empty space for the menu at the top and an empty block called content in the middle. Jinja opens index.html, sees extends, and starts from layout.html. The menu moves into the space at the top, and index's content block moves into the empty block, making one finished page.</title>
+            <defs>
+              <marker id="build-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                <path d="M0 0 L10 5 L0 10 z" class="d-muted"/>
+              </marker>
+            </defs>
+
+            <!-- Gold glows show which template Jinja is reading -->
+            <rect id="build-glow-index" class="fade d-gold" x="10" y="152" width="240" height="232" rx="14" style="opacity: 0"/>
+            <rect id="build-glow-layout" class="fade d-gold" x="330" y="30" width="260" height="290" rx="14" style="opacity: 0"/>
+
+            <!-- partials/menu.html -->
+            <text x="130" y="28" font-size="16" text-anchor="middle">partials/menu.html</text>
+            <rect x="20" y="40" width="220" height="64" rx="8" class="d-paper d-stroke" stroke-width="2"/>
+
+            <!-- index.html, with its extends line -->
+            <text x="130" y="148" font-size="16" text-anchor="middle" class="d-ink">index.html</text>
+            <rect x="20" y="162" width="220" height="212" rx="8" class="d-paper d-stroke" stroke-width="2"/>
+            <rect x="30" y="172" width="200" height="32" rx="4" class="d-gold"/>
+            <text x="130" y="194" font-size="16" text-anchor="middle" class="d-on-gold">extends layout.html</text>
+
+            <!-- layout.html: the frame with two empty spaces -->
+            <text x="460" y="22" font-size="16" text-anchor="middle">layout.html</text>
+            <rect x="340" y="40" width="240" height="270" rx="8" class="d-paper d-stroke" stroke-width="3"/>
+            <g class="d-none d-stroke-muted" stroke-width="2" stroke-dasharray="6 5">
+              <rect x="360" y="52" width="200" height="40" rx="4"/>
+              <rect x="360" y="112" width="200" height="140" rx="4"/>
+            </g>
+            <text id="build-slot-menu" class="fade d-muted" x="460" y="78" font-size="16" text-anchor="middle">include menu</text>
+            <g id="build-slot-content" class="fade d-muted" font-size="16" text-anchor="middle">
+              <text x="460" y="176">block content</text>
+              <text x="460" y="200">(empty)</text>
+            </g>
+            <g class="d-muted">
+              <rect x="360" y="270" width="150" height="8" rx="4"/>
+              <rect x="360" y="286" width="110" height="8" rx="4"/>
+            </g>
+
+            <!-- Where the pieces will go -->
+            <g class="d-stroke-muted d-none" stroke-width="2" stroke-dasharray="6 7">
+              <path d="M244 72 H352" marker-end="url(#build-arrow)"/>
+              <path d="M244 296 L352 204" marker-end="url(#build-arrow)"/>
+            </g>
+
+            <text id="build-done" class="fade d-green" x="460" y="346" font-size="20" text-anchor="middle" style="opacity: 0">One finished page</text>
+
+            <!-- The menu bar: logo and three links -->
+            <g id="build-menu" transform="translate(30 52)">
+              <rect width="200" height="40" rx="4" class="d-green"/>
+              <circle cx="20" cy="20" r="10" class="d-gold"/>
+              <g class="d-paper">
+                <rect x="88" y="15" width="28" height="10" rx="5"/>
+                <rect x="126" y="15" width="28" height="10" rx="5"/>
+                <rect x="164" y="15" width="28" height="10" rx="5"/>
+              </g>
+            </g>
+
+            <!-- index.html's content block: a heading and three player cards -->
+            <g id="build-content" transform="translate(30 220)">
+              <rect width="200" height="140" rx="4" class="d-soft"/>
+              <rect x="12" y="12" width="110" height="10" rx="5" class="d-muted"/>
+              <g class="d-paper d-stroke-muted" stroke-width="1.5">
+                <rect x="12" y="34" width="52" height="94" rx="4"/>
+                <rect x="74" y="34" width="52" height="94" rx="4"/>
+                <rect x="136" y="34" width="52" height="94" rx="4"/>
+              </g>
+              <g class="d-green">
+                <rect x="18" y="40" width="40" height="34" rx="3"/>
+                <rect x="80" y="40" width="40" height="34" rx="3"/>
+                <rect x="142" y="40" width="40" height="34" rx="3"/>
+              </g>
+              <g class="d-muted">
+                <rect x="18" y="84" width="40" height="6" rx="3"/>
+                <rect x="18" y="98" width="30" height="6" rx="3"/>
+                <rect x="80" y="84" width="40" height="6" rx="3"/>
+                <rect x="80" y="98" width="30" height="6" rx="3"/>
+                <rect x="142" y="84" width="40" height="6" rx="3"/>
+                <rect x="142" y="98" width="30" height="6" rx="3"/>
+              </g>
+            </g>
+          </svg>
+          <div class="play-controls">
+            <button class="button" type="button">Build the page</button>
+            <p class="play-status" aria-live="polite">Press Build the page to watch Jinja put the catalogue together.</p>
+          </div>
+        </figure>
+      </div>
+
+      <p>So Flask renders index.html, the template <code>render_template</code> named. Because its first line says extends, Jinja starts from layout.html and drops index's content block into the layout's empty block. add.html and about.html do exactly the same, so the menu is written once and every page gets it. <a href="../0007-code-structure.html">Viva lesson 7</a> explains why that saves work.</p>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>You add a fourth link to partials/menu.html. Which pages get it?</legend>
+          <label><input type="radio" name="p5" value="right"> All three pages, from one change</label>
+          <label><input type="radio" name="p5" value="wrong"> Only the page you open first</label>
+          <label><input type="radio" name="p5" value="wrong"> None until each page is changed</label>
+          <p class="why">The layout includes the menu, and every page extends the layout. Change the menu file once, and all three pages get it.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <section aria-labelledby="words-heading">
+      <h2 id="words-heading">Key words</h2>
+      <dl class="keywords">
+        <dt>Template</dt>
+        <dd>An HTML file with blanks in it, like a paper worksheet. Yours are in the templates folder.</dd>
+        <dt>Jinja</dt>
+        <dd>The program that comes with Flask and fills in the blanks in a template.</dd>
+        <dt>Render</dt>
+        <dd>Fill in a template to make the finished HTML.</dd>
+        <dt><code>render_template</code></dt>
+        <dd>The Flask function that hands Jinja a template and the named values, and gives back the finished HTML.</dd>
+        <dt>Named value</dt>
+        <dd>An answer for the worksheet, with a name, like <code>content=data</code>.</dd>
+        <dt><code>{{ }}</code></dt>
+        <dd>A blank. Jinja swaps it for a value.</dd>
+        <dt><code>{% %}</code></dt>
+        <dd>An instruction to Jinja, like repeat or choose. It never shows on the page.</dd>
+        <dt>For loop</dt>
+        <dd>Repeats a piece of HTML once for each row. Its else part shows when there are no rows.</dd>
+        <dt>Base template</dt>
+        <dd>The frame every page shares: layout.html.</dd>
+        <dt>Block</dt>
+        <dd>A named empty space in the base template that a page fills.</dd>
+        <dt>Extends</dt>
+        <dd>"Start from this base template, then fill its blocks."</dd>
+        <dt>Include</dt>
+        <dd>Paste another template in right here, like the menu.</dd>
+      </dl>
+    </section>
+
+    <section class="quiz" aria-labelledby="quiz-heading">
+      <h2 id="quiz-heading">Check yourself</h2>
+      <p>One go at each. Your answer is marked straight away.</p>
+
+      <fieldset>
+        <legend>You open View Page Source on the catalogue. What do you see?</legend>
+        <label><input type="radio" name="q1" value="right"> Real player names where the blanks were</label>
+        <label><input type="radio" name="q1" value="wrong"> The template with all its blanks inside</label>
+        <label><input type="radio" name="q1" value="wrong"> The Python code that made the page</label>
+        <p class="why">The browser only gets the finished HTML. Jinja filled in every blank on the server, before the response was sent.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>A search finds no players. What does the for loop do?</legend>
+        <label><input type="radio" name="q2" value="right"> Skips the card and runs the else part</label>
+        <label><input type="radio" name="q2" value="wrong"> Stamps one empty card with no player name</label>
+        <label><input type="radio" name="q2" value="wrong"> Stops, and Flask sends back an error page</label>
+        <p class="why"><code>content</code> has no rows, so there's nothing to repeat. The <code>{% else %}</code> piece shows "No players match your search." instead.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>index.html starts with <code>{% extends 'layout.html' %}</code>. What does Jinja do?</legend>
+        <label><input type="radio" name="q3" value="right"> Fills the layout's empty block with index's content</label>
+        <label><input type="radio" name="q3" value="wrong"> Puts the whole layout inside index's content block</label>
+        <label><input type="radio" name="q3" value="wrong"> Sends the layout first, then index as well</label>
+        <p class="why">Extends means "start from layout.html". The layout is the frame, and index's content block goes into its empty block. It all goes out as one finished page.</p>
+      </fieldset>
+
+      <fieldset>
+        <p class="from-earlier">From lesson 7</p>
+        <legend>Why is the name <code>row[1]</code> and not <code>row[0]</code>?</legend>
+        <label><input type="radio" name="q4" value="right"> Positions start at 0, which is the id</label>
+        <label><input type="radio" name="q4" value="wrong"> Jinja skips the first column in every row</label>
+        <label><input type="radio" name="q4" value="wrong"> Positions in a tuple always start at 1</label>
+        <p class="why">A row is found by position, starting from 0. Position 0 holds <code>player_id</code>, so the name is at position 1.</p>
+      </fieldset>
+
+      <p class="quiz-score" aria-live="polite"></p>
+      <button class="button" type="button" data-quiz-retry hidden>Try again</button>
+    </section>
+
+    <div class="done-box">
+      <label class="check">
+        <input type="checkbox" data-done-lesson="b010">
+        I get this lesson
+      </label>
+    </div>
+
+    <footer class="lesson-foot">
+      <p>Read more: <a href="https://flask.palletsprojects.com/en/stable/quickstart/#rendering-templates">Rendering Templates</a>, in the Flask quickstart. A short section with a tiny template, a blank and a layout.</p>
+      <p class="muted">Stuck on something? Ask Claude to explain it another way.</p>
+      <nav class="pager" aria-label="Lessons">
+        <a href="b009-flask-routes.html">Previous: Flask routes</a>
+        <a href="b011-python-and-sqlite.html">Next: Python talks to SQLite</a>
+      </nav>
+    </footer>
+
+  </main>
+  <script src="../assets/lesson.js"></script>
+  <script src="basics.js"></script>
+  <script>
+    // The three things to play with on this page.
+    (function () {
+      var B = window.Basics;
+
+      // Part 2: Jinja fills the three blanks in add.html, one at a time.
+      (function () {
+        var box = document.getElementById("fill");
+        var title = document.getElementById("fill-sheet-title");
+        var status = box.querySelector(".play-status");
+        var steps = [
+          { name: "error", value: "Please enter a valid email address, for example name@example.com." },
+          { name: "name", value: "Sam" },
+          { name: "email", value: "sam@mail" }
+        ];
+
+        function blankFor(name) {
+          return box.querySelector('[data-blank="' + name + '"]');
+        }
+
+        function valueFor(name) {
+          return box.querySelector('[data-value="' + name + '"]');
+        }
+
+        function reset() {
+          steps.forEach(function (step) {
+            var blank = blankFor(step.name);
+            blank.textContent = "{{ " + step.name + " }}";
+            blank.classList.remove("filled", "now");
+            valueFor(step.name).classList.remove("now");
+          });
+          title.textContent = "The worksheet: add.html (trimmed)";
+        }
+
+        async function play() {
+          reset();
+          for (var i = 0; i < steps.length; i++) {
+            var step = steps[i];
+            var blank = blankFor(step.name);
+            var value = valueFor(step.name);
+            blank.classList.add("now");
+            status.textContent = "Jinja finds the blank {{ " + step.name + " }}.";
+            await B.wait(1100);
+            value.classList.add("now");
+            status.textContent = "It looks up the named value called " + step.name + ".";
+            await B.wait(1100);
+            blank.textContent = step.value;
+            blank.classList.remove("now");
+            blank.classList.add("filled");
+            value.classList.remove("now");
+            status.textContent = "It writes the value in: " + step.value;
+            await B.wait(1300);
+          }
+          title.textContent = "Finished HTML, ready to send";
+          status.textContent = "No blanks left. Flask sends this finished HTML to the browser.";
+        }
+
+        B.playButton(box.querySelector("button"), play, "Play it again");
+      })();
+
+      // Part 3: the for loop stamps one card per row. 0 rows shows the else part.
+      (function () {
+        var box = document.getElementById("stamper");
+        var picks = Array.prototype.slice.call(box.querySelectorAll("[data-rows]"));
+        var rowsList = box.querySelector(".rows");
+        var page = box.querySelector(".stamp-page");
+        var status = box.querySelector(".play-status");
+
+        // Real searches in the app, and the rows listPlayers() gives back.
+        var searches = {
+          "0": { search: "a search for zzz", rows: [] },
+          "1": { search: "a search for popov", rows: [
+            ["Christo Popov", "France", "Men's singles", 1]
+          ] },
+          "3": { search: "a search for ka", rows: [
+            ["Akane Yamaguchi", "Japan", "Women's singles", 2],
+            ["Tomoka Miyazaki", "Japan", "Women's singles", 7],
+            ["Kodai Naraoka", "Japan", "Men's singles", 8]
+          ] },
+          "5": { search: "a search for an, with Event set to Women's singles", rows: [
+            ["An Se Young", "Korea", "Women's singles", 1],
+            ["Akane Yamaguchi", "Japan", "Women's singles", 2],
+            ["Wang Zhi Yi", "China", "Women's singles", 3],
+            ["Ratchanok Intanon", "Thailand", "Women's singles", 5],
+            ["Putri Kusuma Wardani", "Indonesia", "Women's singles", 9]
+          ] }
+        };
+
+        function el(tag, className, text) {
+          var node = document.createElement(tag);
+          if (className) {
+            node.className = className;
+          }
+          if (text !== undefined) {
+            node.textContent = text;
+          }
+          return node;
+        }
+
+        function card(row) {
+          var article = el("article", "stamp-card stamp-in");
+          article.appendChild(el("p", "rank", "#" + row[3] + " " + row[2]));
+          article.appendChild(el("p", "who", row[0]));
+          article.appendChild(el("p", "from", row[1]));
+          return article;
+        }
+
+        function lock(on) {
+          picks.forEach(function (button) {
+            button.disabled = on;
+          });
+        }
+
+        async function run(count) {
+          var chosen = searches[count];
+          var rows = chosen.rows;
+          var items = [];
+          rowsList.textContent = "";
+          page.textContent = "";
+
+          if (rows.length === 0) {
+            rowsList.appendChild(el("li", "empty", "No rows: an empty list"));
+          }
+          rows.forEach(function (row) {
+            var item = el("li", "", row.join(", "));
+            items.push(item);
+            rowsList.appendChild(item);
+          });
+
+          var many = rows.length === 1 ? "1 row" : rows.length + " rows";
+          status.textContent = "In your app, " + chosen.search + " gives " + many + ". index() sends them as content.";
+          await B.wait(1600);
+
+          if (rows.length === 0) {
+            status.textContent = "content has no rows, so there's nothing to stamp. The else part runs instead.";
+            await B.wait(1200);
+            page.appendChild(el("p", "stamp-none stamp-in", "No players match your search."));
+            return;
+          }
+
+          for (var i = 0; i < rows.length; i++) {
+            items.forEach(function (item) {
+              item.classList.remove("now");
+            });
+            items[i].classList.add("now");
+            status.textContent = "Round " + (i + 1) + ": row is " + rows[i][0] + "'s row. Jinja stamps a card and fills {{ row[1] }} with " + rows[i][0] + ".";
+            page.appendChild(card(rows[i]));
+            await B.wait(1500);
+          }
+          items[rows.length - 1].classList.remove("now");
+          status.textContent = many + ", " + (rows.length === 1 ? "1 card" : rows.length + " cards") + ". The card was only written once in the template.";
+        }
+
+        picks.forEach(function (button) {
+          button.addEventListener("click", function () {
+            if (button.disabled) {
+              return;
+            }
+            picks.forEach(function (b) {
+              b.setAttribute("aria-pressed", String(b === button));
+            });
+            lock(true);
+            run(button.dataset.rows).then(function () {
+              lock(false);
+              button.focus();
+            });
+          });
+        });
+      })();
+
+      // Part 5: index.html extends layout.html, the menu is included, and
+      // index's content block drops into the layout's empty block.
+      (function () {
+        var box = document.getElementById("build");
+        var status = box.querySelector(".play-status");
+        var menu = document.getElementById("build-menu");
+        var content = document.getElementById("build-content");
+        var glowIndex = document.getElementById("build-glow-index");
+        var glowLayout = document.getElementById("build-glow-layout");
+        var slotMenu = document.getElementById("build-slot-menu");
+        var slotContent = document.getElementById("build-slot-content");
+        var done = document.getElementById("build-done");
+
+        async function play() {
+          B.place(menu, 30, 52);
+          B.place(content, 30, 220);
+          B.show(slotMenu, true);
+          B.show(slotContent, true);
+          B.show(done, false);
+          B.show(glowLayout, false);
+
+          status.textContent = "index() calls render_template with index.html. So Jinja opens index.html first.";
+          B.show(glowIndex, true);
+          await B.wait(2200);
+
+          status.textContent = "Its first line says extends layout.html: start from layout.html, the frame.";
+          B.show(glowIndex, false);
+          B.show(glowLayout, true);
+          await B.wait(2200);
+
+          status.textContent = "layout.html says include the menu, so Jinja pastes in partials/menu.html.";
+          B.show(slotMenu, false);
+          await B.move(menu, 30, 52, 360, 52, 1200);
+          await B.wait(900);
+
+          status.textContent = "layout.html has an empty block called content. Jinja fills it with index's content block.";
+          B.show(slotContent, false);
+          await B.move(content, 30, 220, 360, 112, 1400);
+          await B.wait(600);
+
+          B.show(glowLayout, false);
+          B.show(done, true);
+          status.textContent = "One finished page: the frame, the menu and the catalogue. Flask sends it to the browser.";
+        }
+
+        B.playButton(box.querySelector("button"), play, "Play it again");
+      })();
+    })();
+  </script>
+</body>
+</html>

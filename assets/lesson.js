@@ -91,8 +91,9 @@
     return list;
   }
 
-  var quiz = document.querySelector(".quiz");
-  if (quiz) {
+  // A page can have more than one quiz: the basics lessons put a one-question
+  // quiz after each part. Each quiz keeps its own score.
+  document.querySelectorAll(".quiz").forEach(function (quiz) {
     var questions = Array.prototype.slice.call(quiz.querySelectorAll("fieldset"));
     var score = quiz.querySelector(".quiz-score");
     var retry = quiz.querySelector("[data-quiz-retry]");
@@ -165,7 +166,7 @@
       retry.addEventListener("click", setUp);
     }
     setUp();
-  }
+  });
 
   // "I can say this answer" tick box, saved per lesson.
   var check = document.querySelector("[data-done-lesson]");
@@ -235,6 +236,30 @@
     ]]
   ];
 
+  // The basics lessons live in basics/ and have their own list. Their file
+  // names start with b001, b002 and so on, so the first four characters
+  // stay a unique progress key.
+  var BASICS_GROUPS = [
+    ["How HTTP works", [
+      ["b001-request-and-response.html", "Request and response"],
+      ["b002-the-url.html", "The URL, part by part"],
+      ["b003-across-the-net.html", "The journey across the net"],
+      ["b004-inside-the-message.html", "Inside a request and a response"],
+      ["b005-http-forgets-you.html", "HTTP forgets you: cookies"]
+    ]],
+    ["Inside the server", [
+      ["b006-functions.html", "Functions"],
+      ["b007-lists-and-tuples.html", "Lists and tuples"],
+      ["b008-dictionaries.html", "Dictionaries"],
+      ["b009-flask-routes.html", "Flask routes"],
+      ["b010-templates.html", "Templates with Jinja"],
+      ["b011-python-and-sqlite.html", "Python talks to SQLite"]
+    ]]
+  ];
+
+  var inBasics = /\/basics\/[^\/]*$/.test(location.pathname);
+  var groups = inBasics ? BASICS_GROUPS : LESSON_GROUPS;
+
   function el(tag, className, text) {
     var node = document.createElement(tag);
     if (className) {
@@ -250,7 +275,7 @@
   // page is the list itself. Netlify serves pages without ".html", so add it
   // back before comparing.
   var here = location.pathname.split("/").pop().replace(/\.html$/, "") + ".html";
-  var isLesson = LESSON_GROUPS.some(function (group) {
+  var isLesson = groups.some(function (group) {
     return group[1].some(function (lesson) {
       return lesson[0] === here;
     });
@@ -263,7 +288,8 @@
     nav.setAttribute("aria-label", "Lessons");
 
     var navTop = el("div", "lesson-nav-top");
-    var home = el("a", "lesson-nav-home", "Back to index");
+    var home = el("a", "lesson-nav-home", inBasics ? "Back to Web basics" : "Back to index");
+    // Basics lessons go back to their own index, basics/index.html.
     home.href = "index.html";
     var closeButton = el("button", "lesson-nav-close", "×");
     closeButton.type = "button";
@@ -274,7 +300,7 @@
 
     var count = 0;
     var current = null;
-    LESSON_GROUPS.forEach(function (group, groupIndex) {
+    groups.forEach(function (group, groupIndex) {
       var label = el("p", "lesson-nav-group", group[0]);
       label.id = "lesson-nav-group-" + groupIndex;
       var list = el("ol", "lesson-nav-list");

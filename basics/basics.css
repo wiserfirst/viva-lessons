@@ -1,0 +1,421 @@
+/*
+  Extra styles for the basics lessons (basics/*.html). They load after
+  ../assets/style.css and reuse its colours, fonts, button, quiz and tick
+  box. (The colour variables are still called --court and so on, after
+  the viva lessons' badminton look. Here they are just the site's greens.) A basics lesson teaches ideas in short parts, each with a
+  picture, a few sentences, an "In your app" note and a quick question.
+*/
+
+/* ---------- Top of the page ---------- */
+
+.hook {
+  font-size: 1.3rem;
+  line-height: 1.5;
+  margin: 1rem 0 0;
+}
+
+.lesson-head .meta {
+  margin-top: 0.5rem;
+}
+
+/* ---------- Parts ---------- */
+
+.part {
+  scroll-margin-top: 1.5rem;
+}
+
+.part > h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+/* The part number, drawn as a gold shuttle-coloured disc. */
+.part-num {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 50%;
+  background: var(--shuttle);
+  color: #0b2545;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+/* ---------- Boxes inside a part ---------- */
+
+/* In your app: links the idea to Shuttle Stars. */
+.in-app {
+  background: var(--court-tint);
+  border-left: 4px solid var(--court);
+  border-radius: 0 var(--radius-small) var(--radius-small) 0;
+  padding: 0.75rem 1rem 0.1rem;
+  margin: 0 0 1rem;
+  font-size: 1rem;
+}
+
+/* Try it: a short task to do. Dashed, so it reads as something to do
+   rather than something to read. */
+.try {
+  background: var(--surface);
+  border: 2px dashed var(--court);
+  border-radius: var(--radius-small);
+  padding: 0.75rem 1rem 0.1rem;
+  margin: 0 0 1rem;
+  font-size: 1rem;
+}
+
+.box-label {
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--court-strong);
+  margin-bottom: 0.25rem;
+}
+
+/* A quick question straight after a part: a quiz with one question. */
+.quiz.quick {
+  margin: 1.25rem 0 0;
+}
+
+.quiz.quick fieldset {
+  border-color: var(--court);
+  border-width: 2px;
+}
+
+.quick-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--court-strong);
+  margin: 0 0 0.3rem;
+}
+
+/* ---------- Diagrams ----------
+   Plain network diagrams on a light panel, like the ones in the course
+   slides. The same few icons are used in every lesson:
+   - browser: a laptop with a browser window (three dots on its top bar)
+   - server: a box with three slots and a green light on each
+   - the internet: a light green cloud in the middle, labelled Internet
+   - a message or packet: an envelope with a gold flap (the header)
+   - DNS: an address book
+   - the database: a cylinder (d-paper body, d-stroke outline, an ellipse
+     on top), labelled SQLite
+   - Python code on the server: a d-paper card with a d-stroke outline
+     and the file name on top (main.py, database_manager.py)
+   Colours come from the classes below, never from hard-coded fill or
+   stroke colours, so every drawing works in light and dark mode. The
+   one exception is text on gold, which is always navy. */
+
+.diagram {
+  margin: 1.25rem 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-large);
+  padding: 1rem;
+}
+
+.diagram svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.diagram figcaption {
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+  margin-top: 0.75rem;
+}
+
+/* The ink colour is set on the whole drawing, not on each text, so a
+   paint class on a group (<g class="d-muted">) still reaches the text
+   inside it. */
+.diagram svg {
+  fill: var(--ink);
+}
+
+.diagram text {
+  font-family: var(--font-body);
+  font-weight: 700;
+}
+
+/* Paint classes. Fills and strokes are separate, so a shape can have
+   both: class="d-paper d-stroke". */
+.diagram .d-paper { fill: var(--surface); }
+.diagram .d-ink { fill: var(--ink); }
+.diagram .d-muted { fill: var(--ink-soft); }
+.diagram .d-soft { fill: var(--court-tint); }
+.diagram .d-green { fill: var(--court); }
+.diagram .d-gold { fill: var(--shuttle); }
+.diagram .d-on-gold { fill: #0b2545; }
+.diagram .d-wrong { fill: var(--wrong); }
+.diagram .d-stroke { stroke: var(--ink); }
+.diagram .d-stroke-muted { stroke: var(--ink-soft); }
+.diagram .d-stroke-green { stroke: var(--court); }
+.diagram .d-stroke-wrong { stroke: var(--wrong); }
+.diagram .d-none { fill: none; }
+
+/* ---------- Things to play with ---------- */
+
+/* A diagram with a button to start it and a line saying what's
+   happening. */
+.play {
+  margin: 1.25rem 0 1.25rem;
+}
+
+.play .diagram {
+  margin: 0;
+}
+
+.play-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.play-status {
+  margin: 0;
+  font-weight: 700;
+  color: var(--ink);
+  min-height: 1.6em;
+}
+
+/* Parts of a drawing that fade in, for example the page filling up. */
+.fade {
+  transition: opacity 0.35s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade {
+    transition: none;
+  }
+}
+
+/* ---------- Sorting game: tap Browser or Server for each job ---------- */
+
+.sort-game {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0;
+}
+
+.sort-game li {
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: var(--radius-large);
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.6rem;
+}
+
+.sort-game li.right {
+  border-color: var(--court);
+  background: var(--court-tint);
+}
+
+.sort-game li.wrong {
+  border-color: var(--wrong);
+  background: var(--wrong-tint);
+}
+
+.sort-job {
+  font-weight: 700;
+  margin: 0 0 0.5rem;
+}
+
+.sort-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.sort-buttons .button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.sort-buttons .button.picked {
+  opacity: 1;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* Code inside a sort button takes the button's own colours, so it stays
+   readable when the button turns dark after it's picked. */
+.sort-buttons .button code {
+  background: none;
+  color: inherit;
+  padding: 0;
+}
+
+/* A play button can't be pressed while its animation runs, so it
+   shouldn't light up gold under the mouse either. */
+.play-controls .button:disabled {
+  cursor: progress;
+}
+
+.play-controls .button:disabled:hover {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+.sort-game .why {
+  font-size: 1rem;
+  margin: 0.5rem 0 0;
+}
+
+.game-score {
+  font-weight: 700;
+}
+
+/* ---------- Order game: tap the steps in the right order ---------- */
+
+.order-game {
+  margin: 1rem 0;
+}
+
+.order-done {
+  padding-left: 1.6rem;
+  margin: 0 0 0.75rem;
+}
+
+.order-done li {
+  background: var(--court-tint);
+  border-left: 4px solid var(--court);
+  border-radius: 0 var(--radius-small) var(--radius-small) 0;
+  padding: 0.4rem 0.75rem;
+  margin-bottom: 0.4rem;
+}
+
+.order-pool {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.order-pool button {
+  font: inherit;
+  font-size: 1rem;
+  text-align: left;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.85rem;
+  color: var(--ink);
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: var(--radius-small);
+  cursor: pointer;
+}
+
+.order-pool button:hover {
+  border-color: var(--court);
+}
+
+.order-pool button.nope {
+  border-color: var(--wrong);
+  background: var(--wrong-tint);
+}
+
+.order-hint {
+  min-height: 1.6em;
+  font-weight: 700;
+  margin-top: 0.6rem;
+}
+
+/* ---------- Phone contacts (DNS) ---------- */
+
+.phone {
+  max-width: 20rem;
+  margin: 1rem auto;
+  background: var(--surface);
+  border: 3px solid var(--ink);
+  border-radius: 2rem;
+  padding: 1.25rem 1rem 1rem;
+}
+
+.phone-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.3rem;
+  text-align: center;
+  margin: 0 0 0.75rem;
+}
+
+.phone-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 0.75rem;
+}
+
+.phone-list button {
+  font: inherit;
+  font-size: 1rem;
+  width: 100%;
+  min-height: 44px;
+  text-align: left;
+  padding: 0.5rem 0.75rem;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+
+.phone-list button:hover,
+.phone-list button[aria-pressed="true"] {
+  background: var(--court-tint);
+}
+
+.phone-answer {
+  min-height: 4.5em;
+  background: var(--paper);
+  border-radius: var(--radius-large);
+  padding: 0.6rem 0.8rem;
+  margin: 0;
+  font-size: 1rem;
+}
+
+.phone-answer.missing {
+  background: var(--wrong-tint);
+}
+
+/* ---------- Key words ---------- */
+
+.keywords {
+  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(7rem, max-content) 1fr;
+  gap: 0.5rem 1rem;
+}
+
+.keywords dt {
+  font-weight: 700;
+}
+
+.keywords dd {
+  margin: 0;
+}
+
+@media (max-width: 30rem) {
+  .keywords {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .keywords dd {
+    margin-bottom: 0.6rem;
+  }
+}
+
+/* ---------- Done ---------- */
+
+.done-box {
+  background: var(--court-tint);
+  border-radius: var(--radius-large);
+  padding: 1rem 1.25rem 0.5rem;
+  margin-top: 2rem;
+}

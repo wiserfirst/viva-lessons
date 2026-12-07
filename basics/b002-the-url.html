@@ -1,0 +1,773 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The URL, part by part</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="basics.css">
+  <style>
+    /* Long URLs in the text may break anywhere, so a phone never has to
+       scroll sideways. */
+    p code,
+    li code,
+    legend code {
+      overflow-wrap: anywhere;
+    }
+
+    /* ---------- URL x-ray: tap a part of the URL to see its job ----------
+       It sits on the same light panel as the diagrams (.diagram), and
+       every colour comes from the site's variables, so it works in light
+       and dark mode. */
+
+    .xray-pick {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 0 0 0.75rem;
+    }
+
+    /* Looks like the URL bar at the top of the browser window: the three
+       dots of the browser icon, then the URL in a rounded box. */
+    .url-window {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.5rem 0.6rem;
+      background: var(--paper);
+      border: 2px solid var(--ink);
+      border-radius: var(--radius-large);
+    }
+
+    .url-dots {
+      flex: none;
+      display: flex;
+      gap: 4px;
+    }
+
+    .url-dots span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ink-soft);
+    }
+
+    .url-bar {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 2px;
+      margin: 0;
+      padding: 0.2rem 0.5rem;
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-large);
+      font-family: var(--font-code);
+    }
+
+    .url-bar .sep {
+      color: var(--ink-soft);
+    }
+
+    .url-part {
+      font: inherit;
+      font-size: 0.95rem;
+      color: var(--ink);
+      background: none;
+      border: 0;
+      border-bottom: 3px dotted var(--court);
+      border-radius: 4px 4px 0 0;
+      padding: 0.2rem 0.25rem;
+      min-height: 44px;
+      min-width: 44px;
+      max-width: 100%;
+      text-align: left;
+      overflow-wrap: anywhere;
+      cursor: pointer;
+    }
+
+    .url-part:hover {
+      background: var(--shuttle-tint);
+    }
+
+    /* A part this URL doesn't write out, like the hidden port. */
+    .url-part.ghost {
+      color: var(--ink-soft);
+      border: 2px dashed var(--ink-soft);
+      border-radius: var(--radius-small);
+    }
+
+    /* The part being looked at turns gold. Text on gold is always navy,
+       as in the site's own mark and button styles. (This rule comes
+       after .ghost so it wins for the dashed parts too.) */
+    .url-part[aria-pressed="true"] {
+      background: var(--shuttle);
+      color: #0b2545;
+      border-color: currentColor;
+    }
+
+    .url-part:focus-visible {
+      outline-offset: 1px;
+    }
+
+    .xray-note {
+      font-size: 0.95rem;
+      color: var(--ink-soft);
+      margin: 0.5rem 0 0;
+    }
+
+    .xray-info {
+      min-height: 4.8em;
+      margin: 0.75rem 0 0.25rem;
+      color: var(--ink);
+    }
+
+    .xray-count {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--court-strong);
+      margin: 0;
+    }
+
+    @media (max-width: 30rem) {
+      .url-dots {
+        display: none;
+      }
+    }
+
+    /* ---------- Build a search: the query string changes as you type ---------- */
+
+    .build {
+      background: var(--surface);
+      border: 2px solid var(--line);
+      border-radius: var(--radius-large);
+      padding: 1rem;
+      margin: 1.25rem 0;
+    }
+
+    .build-label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--court-strong);
+      margin: 0 0 0.75rem;
+    }
+
+    .build-fields {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+      gap: 0.75rem;
+    }
+
+    .build-fields label {
+      display: block;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .build-name {
+      display: block;
+      font-family: var(--font-code);
+      font-size: 0.85rem;
+      color: var(--ink-soft);
+      margin-bottom: 0.25rem;
+    }
+
+    .build-fields input,
+    .build-fields select {
+      font: inherit;
+      font-size: 1rem;
+      width: 100%;
+      min-height: 44px;
+      padding: 0.4rem 0.6rem;
+      color: var(--ink);
+      background: var(--paper);
+      border: 2px solid var(--line);
+      border-radius: var(--radius-small);
+    }
+
+    .build-out-label {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin: 1rem 0 0.25rem;
+    }
+
+    .build pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      margin-bottom: 0.5rem;
+    }
+
+    .build-found {
+      font-weight: 700;
+      margin: 0.75rem 0 0.25rem;
+    }
+
+    .build-note {
+      font-size: 0.95rem;
+      margin: 0;
+    }
+
+    /* ---------- The routes in main.py ---------- */
+
+    .routes {
+      padding-left: 1.25rem;
+    }
+
+    .routes li {
+      margin-bottom: 0.3rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+
+    <header class="lesson-head">
+      <h1>The URL, part by part</h1>
+      <p class="hook">Search your catalogue and look at the top of Chrome. You'll see something like <code>127.0.0.1:5001/?search=yu&amp;country=China</code>. It looks like a jumble, but every piece has a job. Together they tell the browser where to send the request and what to ask for.</p>
+      <p class="meta">Lesson 2 of How HTTP works. About 5 minutes, in five short parts.</p>
+    </header>
+
+    <!-- Part 1 -->
+    <section class="part" id="part-1" aria-labelledby="part-1-title">
+      <h2 id="part-1-title"><span class="part-num" aria-hidden="true">1</span> One URL, five parts</h2>
+      <p>A <strong>URL</strong> is the full name of one thing on the web: a page, a photo or a script. When you click a link or press Enter, the browser reads the URL to work out two things: which computer to send the request to, and what to ask it for.</p>
+      <p>Here's a URL for your catalogue. Tap each part to x-ray it. Then switch to the BWF profile URL and compare.</p>
+
+      <div class="diagram xray" data-xray>
+        <div class="xray-pick" role="group" aria-label="Choose a URL">
+          <button class="button" type="button" data-show-url="xray-app" aria-pressed="true">Your app</button>
+          <button class="button" type="button" data-show-url="xray-bwf" aria-pressed="false">BWF profile</button>
+        </div>
+
+        <div class="xray-url" id="xray-app">
+          <div class="url-window">
+            <span class="url-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+            <p class="url-bar">
+              <button class="url-part" type="button" aria-pressed="false" data-kind="scheme" data-name="Scheme" data-job="The rules to use. http is plain HTTP, and https is the locked version.">http</button><span class="sep" aria-hidden="true">://</span><button class="url-part" type="button" aria-pressed="false" data-kind="host" data-name="Host" data-job="Which computer to send the request to. 127.0.0.1 is an IP address that always means this computer.">127.0.0.1</button><button class="url-part" type="button" aria-pressed="false" data-kind="port" data-name="Port" data-job="Which program on that computer gets the request. Flask is waiting at 5001.">:5001</button><button class="url-part" type="button" aria-pressed="false" data-kind="path" data-name="Path" data-job="Which page you want from the server. A / on its own means the home page, your catalogue.">/</button><button class="url-part" type="button" aria-pressed="false" data-kind="query" data-name="Query string" data-job="Extra details for the page: search for yu, and only show players from China.">?search=yu&amp;country=China</button>
+            </p>
+          </div>
+        </div>
+
+        <div class="xray-url" id="xray-bwf" hidden>
+          <div class="url-window">
+            <span class="url-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+            <p class="url-bar">
+              <button class="url-part" type="button" aria-pressed="false" data-kind="scheme" data-name="Scheme" data-job="The rules to use. The s in https means everything is locked on the way.">https</button><span class="sep" aria-hidden="true">://</span><button class="url-part" type="button" aria-pressed="false" data-kind="host" data-name="Host" data-job="Which computer. bwfbadminton.com is a domain name, so the browser first asks DNS for its IP address.">bwfbadminton.com</button><button class="url-part ghost" type="button" aria-pressed="false" data-kind="port" data-name="Port (hidden)" data-job="It isn't written, but it's there. With https the browser uses port 443 unless the URL says otherwise.">:443</button><button class="url-part" type="button" aria-pressed="false" data-kind="path" data-name="Path" data-job="Which page: the player page for player 72885, Christo Popov.">/player/72885/christo-popov/</button><button class="url-part ghost" type="button" aria-pressed="false" data-kind="query" data-name="Query string (none)" data-job="There's no ? in this URL, so there are no extra details. The path says it all.">no ?</button>
+            </p>
+          </div>
+          <p class="xray-note">The dashed boxes aren't in the URL. They show what's left out.</p>
+        </div>
+
+        <p class="xray-info" aria-live="polite">Tap a part of the URL.</p>
+        <p class="xray-count">Parts x-rayed: 0 of 5</p>
+      </div>
+
+      <aside class="idea">
+        <p class="idea-name">URL</p>
+        <p>URL stands for Uniform Resource Locator. A resource is any one thing on the web, like a page or a photo. A locator says where to find it.</p>
+      </aside>
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p>The BWF profile button on every player card holds a URL from your database, like <code>https://bwfbadminton.com/player/72885/christo-popov/</code>. Clicking it sends a request to a different server: the BWF one.</p>
+      </aside>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>You type a URL and press Enter. What happens next?</legend>
+          <label><input type="radio" name="p1" value="right"> The browser sends a request for that URL</label>
+          <label><input type="radio" name="p1" value="wrong"> The server pushes a page to your screen</label>
+          <label><input type="radio" name="p1" value="wrong"> The browser makes the page all by itself</label>
+          <p class="why">The browser reads the URL to see where to send the request and what to ask for. The server only ever answers (lesson 1).</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Part 2 -->
+    <section class="part" id="part-2" aria-labelledby="part-2-title">
+      <h2 id="part-2-title"><span class="part-num" aria-hidden="true">2</span> Scheme and host: how, and which computer</h2>
+      <p>A URL starts with the <strong>scheme</strong>. It says which rules to use for the conversation. On the web it's nearly always <code>http</code> or <code>https</code>.</p>
+      <p>With <code>http</code>, the request and response travel as plain text, like a postcard: anyone who handles it on the way could read it. With <code>https</code>, the s stands for secure. Everything is locked (encrypted) first, like a locked box that only the server can open. How the lock works is a topic for later.</p>
+      <p>After the <code>://</code> comes the <strong>host</strong>: which computer gets the request. It's either a domain name, like <code>bwfbadminton.com</code>, or an IP address, like <code>127.0.0.1</code>. <a href="b003-across-the-net.html#part-2">Lesson 3, part 2</a> shows how DNS turns a domain name into an IP address.</p>
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p>Your app uses <code>http</code>, and that's fine: the request never leaves your laptop, so there's nobody on the way to read it. The BWF site uses <code>https</code>, because its requests cross the internet. Your host is <code>127.0.0.1</code>, an IP address that always means "this computer".</p>
+      </aside>
+      <aside class="try">
+        <p class="box-label">Try it</p>
+        <p>Run your app and click in Chrome's URL bar. Chrome hides <code>http://</code> until you click, so watch it appear. Then change <code>127.0.0.1</code> to <code>localhost</code> and press Enter. It's the same app: <code>localhost</code> is a name that always means this computer too.</p>
+      </aside>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>What does the s in https tell you?</legend>
+          <label><input type="radio" name="p2" value="right"> The data is locked on the way</label>
+          <label><input type="radio" name="p2" value="wrong"> The site loads faster than with http</label>
+          <label><input type="radio" name="p2" value="wrong"> The page has been checked for viruses</label>
+          <p class="why">The s means secure: the request and response are locked (encrypted), so nobody on the way can read them. It doesn't make anything faster or check for viruses.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Part 3 -->
+    <section class="part" id="part-3" aria-labelledby="part-3-title">
+      <h2 id="part-3-title"><span class="part-num" aria-hidden="true">3</span> The port: which door in the building</h2>
+      <p>Picture a block of flats. The street address gets a letter to the right building. The flat number gets it to the right door.</p>
+      <p>A computer is like that building. Lots of programs live inside it, and each one waits behind its own numbered door, called a <strong>port</strong>. The host gets your request to the computer. The port says which program gets it.</p>
+
+      <figure class="diagram">
+        <svg viewBox="0 0 640 290" role="img" aria-labelledby="flats-title">
+          <title id="flats-title">On the left, a laptop running the browser, with 127.0.0.1:5001 in its URL bar. On the right, the computer at 127.0.0.1, drawn as a block of flats with three numbered doors, one above the other. Nobody waits behind door 80, AirPlay waits behind door 5000, and Flask waits behind door 5001. A dashed arrow takes the request, an envelope labelled 127.0.0.1:5001, to door 5001, which is lit up in gold, so Flask gets it.</title>
+          <defs>
+            <marker id="flats-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 z" class="d-muted"/>
+            </marker>
+          </defs>
+
+          <text x="112" y="36" font-size="24" text-anchor="middle">Browser</text>
+          <text x="504" y="36" font-size="24" text-anchor="middle">127.0.0.1</text>
+
+          <!-- Browser: a laptop with a browser window, the URL in its URL bar -->
+          <rect x="24" y="64" width="176" height="168" rx="8" class="d-paper d-stroke" stroke-width="3"/>
+          <line x1="24" y1="84" x2="200" y2="84" class="d-stroke" stroke-width="3"/>
+          <g class="d-muted">
+            <circle cx="36" cy="74" r="3"/>
+            <circle cx="46" cy="74" r="3"/>
+            <circle cx="56" cy="74" r="3"/>
+          </g>
+          <rect x="34" y="94" width="156" height="28" rx="14" class="d-soft d-stroke-muted" stroke-width="1.5"/>
+          <text x="112" y="114" font-size="16" text-anchor="middle">127.0.0.1:5001</text>
+          <g class="d-muted">
+            <rect x="40" y="138" width="104" height="10" rx="4"/>
+            <rect x="40" y="158" width="144" height="6" rx="3"/>
+            <rect x="40" y="170" width="128" height="6" rx="3"/>
+            <rect x="40" y="182" width="110" height="6" rx="3"/>
+            <rect x="40" y="200" width="144" height="6" rx="3"/>
+            <rect x="40" y="212" width="92" height="6" rx="3"/>
+          </g>
+          <path d="M12 236 H212 L202 250 H22 Z" class="d-paper d-stroke" stroke-width="3" stroke-linejoin="round"/>
+          <text x="112" y="274" font-size="16" text-anchor="middle" class="d-muted">Chrome</text>
+
+          <!-- The way to door 5001 -->
+          <path d="M206 222 H382" class="d-stroke-muted d-none" stroke-width="2" stroke-dasharray="6 7" marker-end="url(#flats-arrow)"/>
+
+          <!-- The computer, as a block of flats with a flat roof and three doors -->
+          <rect x="392" y="60" width="224" height="202" rx="6" class="d-paper d-stroke" stroke-width="3"/>
+          <rect x="384" y="50" width="240" height="12" rx="4" class="d-soft d-stroke" stroke-width="2"/>
+
+          <!-- Door 80: nobody waits here, so it is drawn dashed and faint -->
+          <rect x="404" y="72" width="200" height="52" rx="6" class="d-paper d-stroke-muted" stroke-width="2" stroke-dasharray="5 5"/>
+          <rect x="414" y="80" width="28" height="36" rx="3" class="d-paper d-stroke-muted" stroke-width="2"/>
+          <circle cx="436" cy="99" r="2.5" class="d-muted"/>
+          <text x="452" y="106" font-size="22" class="d-muted">80</text>
+          <text x="592" y="105" font-size="17" text-anchor="end" class="d-muted">nobody</text>
+
+          <!-- Door 5000: AirPlay -->
+          <rect x="404" y="134" width="200" height="52" rx="6" class="d-soft d-stroke" stroke-width="1.5"/>
+          <rect x="414" y="142" width="28" height="36" rx="3" class="d-paper d-stroke" stroke-width="2"/>
+          <circle cx="436" cy="161" r="2.5" class="d-ink"/>
+          <text x="452" y="168" font-size="22">5000</text>
+          <text x="592" y="167" font-size="17" text-anchor="end">AirPlay</text>
+
+          <!-- Door 5001: Flask. The gold rim and gold door show where the request goes. -->
+          <rect x="398" y="190" width="212" height="64" rx="10" class="d-gold"/>
+          <rect x="404" y="196" width="200" height="52" rx="6" class="d-soft d-stroke" stroke-width="1.5"/>
+          <rect x="414" y="204" width="28" height="36" rx="3" class="d-gold d-stroke" stroke-width="2"/>
+          <circle cx="436" cy="223" r="2.5" class="d-on-gold"/>
+          <text x="452" y="230" font-size="22">5001</text>
+          <text x="592" y="229" font-size="17" text-anchor="end">Flask</text>
+
+          <!-- The request: an envelope with a gold flap, and its URL above it -->
+          <g transform="translate(294 222)">
+            <rect x="-20" y="-13" width="40" height="26" rx="3" class="d-paper d-stroke" stroke-width="2"/>
+            <path d="M-20 -13 L0 3 L20 -13 Z" class="d-gold d-stroke" stroke-width="2" stroke-linejoin="round"/>
+            <text y="-22" font-size="16" text-anchor="middle">127.0.0.1:5001</text>
+          </g>
+        </svg>
+        <figcaption>The host gets the request to the right building. The port picks the door. Flask waits behind door <code>5001</code>.</figcaption>
+      </figure>
+
+      <p>Most URLs don't show a port at all. Browsers use 80 for <code>http</code> and 443 for <code>https</code> unless the URL says otherwise, so you only see a port when it's a different one.</p>
+      <aside class="idea">
+        <p class="idea-name">Port</p>
+        <p>A numbered door on a computer that one program waits behind. Some numbers are well known: 80 for http, 443 for https, 53 for DNS and 25 for sending email.</p>
+      </aside>
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p>Your URL says <code>:5001</code>, so the request goes to door 5001, where Flask waits. Flask would normally use 5000, but on a Mac that door is taken by AirPlay Receiver, and two programs can't wait behind the same door. So the last line of main.py says <code>port=5001</code>.</p>
+      </aside>
+      <aside class="try">
+        <p class="box-label">Try it</p>
+        <p>With your app running, change <code>5001</code> to <code>5002</code> in the URL bar and press Enter. Chrome says the site can't be reached. The building is right, but no program waits behind that door.</p>
+      </aside>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>The URL <code>https://bwfbadminton.com/</code> shows no port. Which port does the browser use?</legend>
+          <label><input type="radio" name="p3" value="right"> 443</label>
+          <label><input type="radio" name="p3" value="wrong"> 80</label>
+          <label><input type="radio" name="p3" value="wrong"> 5001</label>
+          <p class="why">With no port written, the browser uses 443 for https and 80 for http. 5001 is only for your app, because its URL says so.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Part 4 -->
+    <section class="part" id="part-4" aria-labelledby="part-4-title">
+      <h2 id="part-4-title"><span class="part-num" aria-hidden="true">4</span> The path: which page</h2>
+      <p>Next comes the <strong>path</strong>. It starts with <code>/</code> and says which page or file you want from that server, a bit like where a file sits in its folders. A <code>/</code> on its own means the home page.</p>
+      <p>In the BWF URL, the path is <code>/player/72885/christo-popov/</code>: the player page for player 72885, Christo Popov.</p>
+      <aside class="idea">
+        <p class="idea-name">Route</p>
+        <p>A rule in main.py that joins a path to a function. Flask looks at the path of every request and runs the function whose route matches.</p>
+      </aside>
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p>In main.py, each route sits just above its function:</p>
+        <pre><code>@app.route(<mark>"/about.html"</mark>, methods=["GET"])
+def <mark>about</mark>():
+    return render_template("about.html")</code></pre>
+        <p>So a request for <code>/about.html</code> runs <code>about()</code>. Ignore <code>methods</code> for now: GET is lesson 4. These are all the paths your app has a route for:</p>
+        <ul class="routes">
+          <li><code>/</code> and <code>/index.html</code> run <code>index()</code>: the catalogue</li>
+          <li><code>/add.html</code> runs <code>add()</code>: the Add me page</li>
+          <li><code>/about.html</code> runs <code>about()</code>: the About page</li>
+          <li><code>/serviceworker.js</code> runs <code>serviceworker()</code>: it sends the service worker file</li>
+        </ul>
+        <p>Paths that start with <code>/static/</code>, like <code>/static/images/logo.png</code>, need no route of your own. Flask sends those files straight from your static folder.</p>
+      </aside>
+      <aside class="try">
+        <p class="box-label">Try it</p>
+        <p>With your app running, change the path to <code>/nothing.html</code> and press Enter. There's no route for it, so Flask answers Not Found. Look in the terminal: that line ends in <code>404</code>. That number is lesson 4.</p>
+      </aside>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>You visit <code>http://127.0.0.1:5001/add.html</code>. Which function does Flask run?</legend>
+          <label><input type="radio" name="p4" value="right"> <code>add()</code></label>
+          <label><input type="radio" name="p4" value="wrong"> <code>index()</code></label>
+          <label><input type="radio" name="p4" value="wrong"> <code>about()</code></label>
+          <p class="why">The path is <code>/add.html</code>, and the route <code>@app.route("/add.html", ...)</code> sits just above <code>add()</code>.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Part 5 -->
+    <section class="part" id="part-5" aria-labelledby="part-5-title">
+      <h2 id="part-5-title"><span class="part-num" aria-hidden="true">5</span> The query string: extra details</h2>
+      <p>The last part is the <strong>query string</strong>: everything after the <code>?</code>. It carries extra details for the page, like what you searched for.</p>
+      <p>It's made of pairs, like <code>search=yu</code>. The part before the <code>=</code> is the <strong>key</strong>: the name of the detail. The part after is the <strong>value</strong>: what you typed or picked. An <code>&amp;</code> joins one pair to the next.</p>
+      <p>Who writes it? Your search form, the boxes at the top of the catalogue. Its method is GET, so when you press Search, the browser takes each box's name and its value, and adds them to the URL as pairs. Type a name or pick a country and watch.</p>
+
+      <div class="build" data-build>
+        <p class="build-label">Pretend search form. Nothing is sent: this page builds the URL the same way the browser does when you press Search.</p>
+        <div class="build-fields">
+          <div>
+            <label for="build-search">Search by name</label>
+            <span class="build-name">name="search"</span>
+            <input type="search" id="build-search" value="yu" autocomplete="off" spellcheck="false">
+          </div>
+          <div>
+            <label for="build-country">Country</label>
+            <span class="build-name">name="country"</span>
+            <select id="build-country">
+              <option value="">All countries</option>
+              <option value="Canada">Canada (1)</option>
+              <option value="China" selected>China (3)</option>
+              <option value="Chinese Taipei">Chinese Taipei (1)</option>
+              <option value="Denmark">Denmark (1)</option>
+              <option value="France">France (2)</option>
+              <option value="India">India (1)</option>
+              <option value="Indonesia">Indonesia (3)</option>
+              <option value="Japan">Japan (4)</option>
+              <option value="Korea">Korea (1)</option>
+              <option value="Thailand">Thailand (3)</option>
+            </select>
+          </div>
+        </div>
+        <p class="build-out-label">The URL the browser builds</p>
+        <pre aria-live="polite"><code id="build-url">http://127.0.0.1:5001/?search=yu&amp;country=China&amp;event=&amp;sort=</code></pre>
+        <p class="build-out-label">What Flask gets in <code>request.args</code></p>
+        <pre><code id="build-args">{"search": "yu", "country": "China", "event": "", "sort": ""}</code></pre>
+        <p class="build-found" id="build-found" aria-live="polite">2 player(s) found: Chen Yu Fei, Shi Yu Qi.</p>
+        <p class="build-note muted" id="build-note"></p>
+      </div>
+
+      <p>Your real form has two more boxes, Event and Sort by. If you leave them alone, they're still sent, just empty: <code>event=</code> and <code>sort=</code> with nothing after them.</p>
+      <aside class="idea">
+        <p class="idea-name">Dictionary</p>
+        <p>A set of keys, each with a value. It works like the contacts on your phone: look up a name (the key) and get the number (the value).</p>
+      </aside>
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p>Flask turns the query string into <code>request.args</code>, a dictionary. Then <code>index()</code> looks up each value by its key:</p>
+        <pre><code># ?search=yu&amp;country=China&amp;event=&amp;sort=
+# becomes the dictionary request.args:
+# {"search": "yu", "country": <mark>"China"</mark>, "event": "", "sort": ""}
+country = request.args.get(<mark>"country"</mark>, "")</code></pre>
+        <p>That gives <code>country</code> the value <code>China</code>. The <code>""</code> is used if the key isn't in the query string at all. Flask only uses the path to pick the route, so <code>/?search=yu</code> still runs <code>index()</code>. <a href="../0006-search-click-to-screen.html">Viva lesson 6</a> follows a search all the way from your click to the cards on screen.</p>
+      </aside>
+      <aside class="try">
+        <p class="box-label">Try it</p>
+        <p>With your app running, type <code>http://127.0.0.1:5001/?search=yu&amp;country=China</code> into the URL bar and press Enter. Two cards, and the form shows yu and China, because Flask sent your values back. Now change the end to <code>?country=Japan</code> and press Enter. You get the four players from Japan, and you never touched the form.</p>
+      </aside>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>In <code>?search=yu&amp;country=China</code>, what is the value of the key <code>country</code>?</legend>
+          <label><input type="radio" name="p5" value="right"> <code>China</code></label>
+          <label><input type="radio" name="p5" value="wrong"> <code>country</code></label>
+          <label><input type="radio" name="p5" value="wrong"> <code>search=yu</code></label>
+          <p class="why">In each pair the key comes before the <code>=</code> and the value comes after it. So the key <code>country</code> has the value <code>China</code>.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <section aria-labelledby="words-heading">
+      <h2 id="words-heading">Key words</h2>
+      <dl class="keywords">
+        <dt>URL</dt>
+        <dd>The full name of one thing on the web, which says where to find it.</dd>
+        <dt>Scheme</dt>
+        <dd>The first part of a URL, like http or https: which rules to use.</dd>
+        <dt>HTTPS</dt>
+        <dd>HTTP with everything locked (encrypted) on the way.</dd>
+        <dt>Host</dt>
+        <dd>Which computer gets the request: a domain name or an IP address.</dd>
+        <dt>Port</dt>
+        <dd>A numbered door on a computer that one program waits behind.</dd>
+        <dt>Path</dt>
+        <dd>Which page or file you want from the server. It starts with /.</dd>
+        <dt>Route</dt>
+        <dd>A rule in main.py that joins a path to a function.</dd>
+        <dt>Query string</dt>
+        <dd>Everything after the ?: key=value pairs joined by &amp;.</dd>
+        <dt>Key, value</dt>
+        <dd>In search=yu, the key is search and the value is yu.</dd>
+        <dt>Dictionary</dt>
+        <dd>A set of keys, each with a value, like phone contacts. request.args is one.</dd>
+      </dl>
+    </section>
+
+    <section class="quiz" aria-labelledby="quiz-heading">
+      <h2 id="quiz-heading">Check yourself</h2>
+      <p>One go at each. Your answer is marked straight away.</p>
+
+      <fieldset>
+        <legend>What does the port in a URL pick?</legend>
+        <label><input type="radio" name="q1" value="right"> Which program on the computer gets it</label>
+        <label><input type="radio" name="q1" value="wrong"> Which computer on the internet gets it</label>
+        <label><input type="radio" name="q1" value="wrong"> Which page on the server to show</label>
+        <p class="why">The host picks the computer and the path picks the page. The port picks the program, like a flat number picks the door.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Your search form uses GET. Where do the values go?</legend>
+        <label><input type="radio" name="q2" value="right"> Into the query string of the URL</label>
+        <label><input type="radio" name="q2" value="wrong"> Straight into the database on the server</label>
+        <label><input type="radio" name="q2" value="wrong"> Into the path before the question mark</label>
+        <p class="why">A GET form adds key=value pairs after the <code>?</code>. That's why you can see your search in the URL bar.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>In Flask, what is <code>request.args</code>?</legend>
+        <label><input type="radio" name="q3" value="right"> A dictionary made from the query string</label>
+        <label><input type="radio" name="q3" value="wrong"> A list of the routes in main.py</label>
+        <label><input type="radio" name="q3" value="wrong"> The template that shows the player cards</label>
+        <p class="why">Flask turns <code>?search=yu&amp;country=China</code> into a dictionary, and <code>index()</code> reads each value with <code>request.args.get()</code>.</p>
+      </fieldset>
+
+      <fieldset>
+        <p class="from-earlier">From lesson 1</p>
+        <legend>The browser sends a request for <code>/about.html</code>. Who answers?</legend>
+        <label><input type="radio" name="q4" value="right"> The server, with exactly one response</label>
+        <label><input type="radio" name="q4" value="wrong"> The browser, from its own memory</label>
+        <label><input type="radio" name="q4" value="wrong"> Nobody, until the page reloads itself</label>
+        <p class="why">The browser always goes first and the server always answers, with one response for each request.</p>
+      </fieldset>
+
+      <p class="quiz-score" aria-live="polite"></p>
+      <button class="button" type="button" data-quiz-retry hidden>Try again</button>
+    </section>
+
+    <div class="done-box">
+      <label class="check">
+        <input type="checkbox" data-done-lesson="b002">
+        I get this lesson
+      </label>
+    </div>
+
+    <footer class="lesson-foot">
+      <p>Read more: <a href="https://developer.mozilla.org/en-US/docs/Learn/Common_questions/Web_mechanics/What_is_a_URL">What is a URL?</a>, on MDN. It goes through the same parts with a colour-coded picture. It calls the query string "parameters".</p>
+      <p class="muted">Stuck on something? Ask Claude to explain it another way.</p>
+      <nav class="pager" aria-label="Lessons">
+        <a href="b001-request-and-response.html">Previous: Request and response</a>
+        <a href="b003-across-the-net.html">Next: The journey across the net</a>
+      </nav>
+    </footer>
+
+  </main>
+  <script src="../assets/lesson.js"></script>
+  <script src="basics.js"></script>
+  <script>
+    // The two interactive parts of this page.
+    (function () {
+      // Part 1: the URL x-ray. Tap a part to see its name and job.
+      (function () {
+        var box = document.querySelector("[data-xray]");
+        var picks = box.querySelectorAll("[data-show-url]");
+        var urls = box.querySelectorAll(".xray-url");
+        var parts = box.querySelectorAll(".url-part");
+        var info = box.querySelector(".xray-info");
+        var count = box.querySelector(".xray-count");
+        var seen = {};
+
+        function unpressParts() {
+          parts.forEach(function (part) {
+            part.setAttribute("aria-pressed", "false");
+          });
+        }
+
+        picks.forEach(function (pick) {
+          pick.addEventListener("click", function () {
+            picks.forEach(function (p) {
+              p.setAttribute("aria-pressed", String(p === pick));
+            });
+            urls.forEach(function (url) {
+              url.hidden = url.id !== pick.dataset.showUrl;
+            });
+            unpressParts();
+            info.textContent = "Tap a part of the URL.";
+          });
+        });
+
+        parts.forEach(function (part) {
+          part.addEventListener("click", function () {
+            unpressParts();
+            part.setAttribute("aria-pressed", "true");
+            info.textContent = "";
+            var name = document.createElement("strong");
+            name.textContent = part.dataset.name + ". ";
+            info.appendChild(name);
+            info.appendChild(document.createTextNode(part.dataset.job));
+
+            seen[part.dataset.kind] = true;
+            var found = Object.keys(seen).length;
+            count.textContent = found < 5 ?
+              "Parts x-rayed: " + found + " of 5" :
+              "All five parts x-rayed. The rest of the lesson takes them one at a time.";
+          });
+        });
+      })();
+
+      // Part 5: build a search. The query string, request.args and the
+      // players found change as you type or pick. Nothing is sent.
+      (function () {
+        var search = document.getElementById("build-search");
+        var country = document.getElementById("build-country");
+        var urlOut = document.getElementById("build-url");
+        var argsOut = document.getElementById("build-args");
+        var found = document.getElementById("build-found");
+        var note = document.getElementById("build-note");
+
+        // The players in Shuttle Stars, in its default order.
+        var players = [
+          ["Christo Popov", "France"], ["An Se Young", "Korea"],
+          ["Kunlavut Vitidsarn", "Thailand"], ["Akane Yamaguchi", "Japan"],
+          ["Anders Antonsen", "Denmark"], ["Wang Zhi Yi", "China"],
+          ["Victor Lai", "Canada"], ["Chen Yu Fei", "China"],
+          ["Chou Tien Chen", "Chinese Taipei"], ["Ratchanok Intanon", "Thailand"],
+          ["Alex Lanier", "France"], ["V. Sindhu Pusarla", "India"],
+          ["Shi Yu Qi", "China"], ["Tomoka Miyazaki", "Japan"],
+          ["Kodai Naraoka", "Japan"], ["Pornpawee Chochuwong", "Thailand"],
+          ["Jonatan Christie", "Indonesia"], ["Putri Kusuma Wardani", "Indonesia"],
+          ["Alwi Farhan", "Indonesia"], ["Nozomi Okuhara", "Japan"]
+        ];
+
+        // Adds text to a code box. Marked text (a value) is highlighted.
+        function add(parent, text, marked) {
+          if (marked) {
+            var mark = document.createElement("mark");
+            mark.textContent = text;
+            parent.appendChild(mark);
+          } else {
+            parent.appendChild(document.createTextNode(text));
+          }
+        }
+
+        function update() {
+          // The real form sends all four boxes. Event and Sort by are left
+          // alone here, so they're sent empty.
+          var pairs = [
+            ["search", search.value],
+            ["country", country.value],
+            ["event", ""],
+            ["sort", ""]
+          ];
+
+          // URLSearchParams writes the pairs the same way a GET form does,
+          // for example a space becomes +.
+          var params = new URLSearchParams();
+          pairs.forEach(function (pair) {
+            params.append(pair[0], pair[1]);
+          });
+          var query = params.toString();
+
+          urlOut.textContent = "";
+          add(urlOut, "http://127.0.0.1:5001/?");
+          query.split("&").forEach(function (pair, i) {
+            var cut = pair.indexOf("=");
+            if (i > 0) {
+              add(urlOut, "&");
+            }
+            add(urlOut, pair.slice(0, cut + 1));
+            if (cut + 1 < pair.length) {
+              add(urlOut, pair.slice(cut + 1), true);
+            }
+          });
+
+          argsOut.textContent = "";
+          add(argsOut, "{");
+          pairs.forEach(function (pair, i) {
+            if (i > 0) {
+              add(argsOut, ", ");
+            }
+            add(argsOut, JSON.stringify(pair[0]) + ": ");
+            add(argsOut, JSON.stringify(pair[1]), pair[1] !== "");
+          });
+          add(argsOut, "}");
+
+          // Like the app: the search text can be anywhere in the name,
+          // and the country must match exactly.
+          var text = search.value.trim().toLowerCase();
+          var matches = players.filter(function (p) {
+            return p[0].toLowerCase().indexOf(text) !== -1 &&
+              (country.value === "" || p[1] === country.value);
+          });
+          if (matches.length === 0) {
+            found.textContent = "No players match your search.";
+          } else if (matches.length <= 5) {
+            found.textContent = matches.length + " player(s) found: " +
+              matches.map(function (p) { return p[0]; }).join(", ") + ".";
+          } else {
+            found.textContent = matches.length + " player(s) found.";
+          }
+
+          note.textContent = /[+%]/.test(query) ?
+            "A space can't go in a URL, so the browser sends it as +. Some other characters become a code that starts with %." :
+            "";
+        }
+
+        search.addEventListener("input", update);
+        country.addEventListener("change", update);
+        update();
+      })();
+    })();
+  </script>
+</body>
+</html>

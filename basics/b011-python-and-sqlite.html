@@ -1,0 +1,699 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Python talks to SQLite</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="basics.css">
+  <style>
+    /* Long code in the text may break anywhere, so a phone never has to
+       scroll sideways. */
+    p code,
+    li code,
+    dd code,
+    legend code {
+      overflow-wrap: anywhere;
+    }
+
+    /* ---------- The six steps of a call ---------- */
+
+    .call-steps {
+      padding-left: 1.6rem;
+      margin: 0 0 1rem;
+    }
+
+    .call-steps li {
+      margin-bottom: 0.35rem;
+    }
+
+    /* ---------- Code lines that light up while a demo plays ---------- */
+
+    .code-demo {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .ln {
+      border-radius: 3px;
+      transition: background-color 0.25s ease, opacity 0.25s ease;
+    }
+
+    .ln.now {
+      background: var(--shuttle);
+      color: #0b2545;
+    }
+
+    /* A line that has been taken out of the code. */
+    .ln.gone {
+      text-decoration: line-through;
+      opacity: 0.45;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ln {
+        transition: none;
+      }
+    }
+
+    /* ---------- Forgot to commit ---------- */
+
+    .commit-demo {
+      margin: 1.25rem 0;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-large);
+      padding: 1rem;
+    }
+
+    .commit-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 1rem;
+      margin: 0 0 0.75rem;
+    }
+
+    .db-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+      margin: 0 0 0.75rem;
+    }
+
+    .db-table caption {
+      text-align: left;
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+    }
+
+    .db-table th,
+    .db-table td {
+      text-align: left;
+      padding: 0.35rem 0.5rem;
+      border-bottom: 1px solid var(--line);
+      overflow-wrap: anywhere;
+    }
+
+    .db-table th {
+      background: var(--code-bg);
+    }
+
+    .db-table .old td {
+      color: var(--ink-soft);
+      font-style: italic;
+    }
+
+    .db-table tr.pending td {
+      background: var(--shuttle-tint);
+    }
+
+    .db-table tr.saved td {
+      background: var(--court-tint);
+    }
+
+    .db-table tr.lost td {
+      background: var(--wrong-tint);
+      text-decoration: line-through;
+    }
+
+    .row-tag {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      font-style: normal;
+      padding: 0 0.45rem;
+      border: 1px solid currentColor;
+      border-radius: 999px;
+      margin-left: 0.35rem;
+    }
+
+    /* Code inside the order game's buttons can be long, so let it wrap. */
+    .order-game code {
+      overflow-wrap: anywhere;
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+
+    <header class="lesson-head">
+      <h1>Python talks to SQLite</h1>
+      <p class="hook">Every time your catalogue loads, your Python code makes three quick phone calls to the database. By the end of this lesson you'll be able to read every line of one of those calls.</p>
+      <p class="meta">Lesson 11 of Web basics, in the Inside the server unit. About 5 minutes, in five short parts.</p>
+    </header>
+
+    <!-- Part 1 -->
+    <section class="part" id="part-1" aria-labelledby="part-1-title">
+      <h2 id="part-1-title"><span class="part-num" aria-hidden="true">1</span> The database is one file</h2>
+      <p>All your players live in one file: <code>database/data_source.db</code>. It's a <strong>SQLite</strong> database, so inside it are tables of rows and columns. <a href="../0009-data-schema.html">Viva lesson 9</a> shows what's in each table.</p>
+      <p>Python can't just open that file and read the players out of it. It needs extra code that knows how to talk to SQLite. That code is <code>sqlite3</code>, and it comes built into Python, so there's nothing to install.</p>
+      <aside class="idea">
+        <p class="idea-name">Module</p>
+        <p>A module is a file of ready-made functions that you bring into your code with <code>import</code>. <code>sqlite3</code> is a module for talking to SQLite databases.</p>
+      </aside>
+      <aside class="idea">
+        <p class="idea-name">Query</p>
+        <p>Databases understand a language called SQL. One question or instruction written in SQL, like a <code>SELECT</code> or an <code>INSERT</code>, is called a query.</p>
+      </aside>
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p>This is the very first line of <code>database_manager.py</code>:</p>
+        <pre><code>import sqlite3 <mark>as sql</mark></code></pre>
+        <p><code>as sql</code> gives the module a short nickname. So when your code says <code>sql.connect(...)</code>, it means <code>sqlite3.connect(...)</code>.</p>
+      </aside>
+      <p>Talking to the database works like a phone call. Every function in <code>database_manager.py</code> makes the same call, in the same order:</p>
+      <ol class="call-steps">
+        <li><strong>Dial the number:</strong> <code>connect()</code></li>
+        <li><strong>Someone picks up:</strong> <code>cursor()</code></li>
+        <li><strong>Ask your question:</strong> <code>execute()</code></li>
+        <li><strong>Write down the answer:</strong> <code>fetchall()</code></li>
+        <li><strong>Say "yes, save it":</strong> <code>commit()</code>, only when you change something</li>
+        <li><strong>Hang up:</strong> <code>close()</code></li>
+      </ol>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>What is <code>sqlite3</code>?</legend>
+          <label><input type="radio" name="p1" value="right"> Python's built-in module for SQLite databases</label>
+          <label><input type="radio" name="p1" value="wrong"> The file that holds your players</label>
+          <label><input type="radio" name="p1" value="wrong"> A program you have to install</label>
+          <p class="why"><code>sqlite3</code> is a module that comes with Python. The file with your players is <code>database/data_source.db</code>.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Part 2 -->
+    <section class="part" id="part-2" aria-labelledby="part-2-title">
+      <h2 id="part-2-title"><span class="part-num" aria-hidden="true">2</span> Dial and pick up: connect and cursor</h2>
+      <p>You can't ask anything until the call goes through. <code>connect()</code> dials: it opens the database file and gives you back a <strong>connection</strong>. The connection is the open line between your code and the database.</p>
+      <p>Next, someone has to pick up and go and look things up for you. That's the <strong>cursor</strong>. You get one from the connection. The cursor carries out your queries, and holds the results until you collect them.</p>
+      <aside class="idea">
+        <p class="idea-name">Connection and cursor</p>
+        <p>The connection is the open phone line to the database file. The cursor is the helper on that line: it runs your SQL and keeps the answer ready for you. First the connection, then a cursor from it.</p>
+      </aside>
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p>Every function in <code>database_manager.py</code> starts with these two lines:</p>
+        <pre><code>con = <mark>sql.connect("database/data_source.db")</mark>
+cur = <mark>con.cursor()</mark></code></pre>
+        <p><code>con</code> is short for connection and <code>cur</code> is short for cursor. <code>con.cursor()</code> means "ask this connection for a cursor".</p>
+        <p>So "connect to the database and make a cursor" means: open the line, then get a cursor on it, someone who can run your query.</p>
+      </aside>
+      <p class="muted">The path <code>database/data_source.db</code> starts from the folder you run the app in. That's why you run <code>main.py</code> from your project folder.</p>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>What does <code>con.cursor()</code> give you?</legend>
+          <label><input type="radio" name="p2" value="right"> A helper that runs your queries</label>
+          <label><input type="radio" name="p2" value="wrong"> The open line to the file</label>
+          <label><input type="radio" name="p2" value="wrong"> A list of all the players</label>
+          <p class="why">The connection is the open line. The cursor is the helper on it that runs your SQL. You only get players later, from <code>fetchall()</code>.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Part 3 -->
+    <section class="part" id="part-3" aria-labelledby="part-3-title">
+      <h2 id="part-3-title"><span class="part-num" aria-hidden="true">3</span> Ask and write it down: execute and fetchall</h2>
+      <p>Now ask your question. <code>execute()</code> hands one query to the cursor, and the cursor runs it.</p>
+      <p>Where the user's text goes, the SQL has a <code>?</code>. The values travel separately, in a list or a tuple, and <code>execute()</code> puts each one in place of its <code>?</code>. So whatever someone types is only ever a value, never part of the command. That's what stops SQL injection (<a href="../0010-two-query-methods.html#step-7">viva lesson 10, step 7</a>).</p>
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p>The end of the search query in <code>listPlayers()</code>, and the line that runs it:</p>
+        <pre><code>    "WHERE player.name LIKE <mark>?</mark>"
+)
+values = <mark>["%" + search + "%"]</mark>
+data = cur.execute(sql_text, <mark>values</mark>).fetchall()</code></pre>
+        <p><code>sql_text</code> is the SQL, with a <code>?</code> for the search. <code>values</code> is a list holding the search text. <code>execute()</code> gets both, side by side.</p>
+      </aside>
+      <p>After <code>execute()</code>, the cursor is holding the answer. <code>fetchall()</code> collects all of it: you write the whole answer down.</p>
+      <p>Your code does both in one line. <code>execute()</code> gives back the cursor, so <code>.fetchall()</code> can go straight on the end. It's the same as writing <code>cur.execute(sql_text, values)</code> and then <code>data = cur.fetchall()</code>.</p>
+
+      <h3>So what is <code>data</code>?</h3>
+      <p><code>fetchall()</code> gives you a <strong>list of rows</strong>, and each row is a <strong>tuple</strong> (<a href="b007-lists-and-tuples.html">lesson 7</a> covers both). One tuple per player, with one value for each column the <code>SELECT</code> asked for, in the same order.</p>
+      <p><code>data</code> is just the name your code gives that list. It <em>is</em> the players, ready to hand back. Here are the first two, cut short:</p>
+      <pre><code>[(1, 'Christo Popov', 'France', "Men's singles", 1, ...),
+ (11, 'An Se Young', 'Korea', "Women's singles", 1, ...),
+ ...]</code></pre>
+      <p>Then <code>return data</code> hands the players back to <code>index()</code>, which passes them to the template as <code>content</code>. So "content is an array, each row is a player" was right: in Python that array is called a list.</p>
+
+      <aside class="try">
+        <p class="box-label">Try it</p>
+        <p>In the terminal, go to your project folder (the one with <code>main.py</code> in it) and type <code>python3</code> (on Windows, <code>python</code>). Then type these lines one at a time. This time it uses the full name, <code>sqlite3</code>, with no nickname.</p>
+        <pre><code>import sqlite3
+con = sqlite3.connect("database/data_source.db")
+cur = con.cursor()
+cur.execute("SELECT name, world_rank FROM player WHERE world_rank = ?", [1]).fetchall()</code></pre>
+        <p>Python prints the list of tuples it got back:</p>
+        <pre><code>[('Christo Popov', 1), ('An Se Young', 1)]</code></pre>
+        <p>Change the <code>1</code> to <code>2</code> and run it again. When you're done, type <code>con.close()</code>, then <code>exit()</code>. If you get an error, check you're in the folder with <code>main.py</code>.</p>
+      </aside>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>What does <code>fetchall()</code> give back?</legend>
+          <label><input type="radio" name="p3" value="right"> A list of rows, each a tuple</label>
+          <label><input type="radio" name="p3" value="wrong"> One dictionary with every player inside it</label>
+          <label><input type="radio" name="p3" value="wrong"> The SQL text that you just sent</label>
+          <p class="why">A list, with one tuple for each row the query found. That list is what your code calls <code>data</code>.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Part 4 -->
+    <section class="part" id="part-4" aria-labelledby="part-4-title">
+      <h2 id="part-4-title"><span class="part-num" aria-hidden="true">4</span> Save and hang up: commit and close</h2>
+      <p>Picture ringing up to put your name on a list. The person writes it down in pencil, then asks: "Shall I make that final?" Only when you say yes does it go in pen. Hang up before you say yes, and the pencil gets rubbed out.</p>
+      <p>A <code>SELECT</code> only reads, so there's nothing to save. But an <code>INSERT</code>, <code>UPDATE</code> or <code>DELETE</code> changes the database. That change only stays for good after <code>commit()</code>. Without it, the change is thrown away when the connection closes.</p>
+      <p><code>close()</code> hangs up: it ends the connection. Every function in <code>database_manager.py</code> closes its own connection before it's done, so no call is left open.</p>
+      <aside class="idea">
+        <p class="idea-name">Commit</p>
+        <p>Saying "yes, save it". <code>commit()</code> makes every change since the last commit permanent. It's only needed when a query changes the database.</p>
+      </aside>
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p><code>insertContact()</code> saves someone on the mailing list. It's the only function in your app that changes the database, so it's the only one with a commit:</p>
+        <pre><code>def insertContact(email, name):
+    con = sql.connect("database/data_source.db")
+    cur = con.cursor()
+    try:
+        cur.execute(
+            "INSERT INTO contact_list (email, name) VALUES (?, ?)",
+            (email, name),
+        )
+        <mark>con.commit()</mark>
+    finally:
+        <mark>con.close()</mark></code></pre>
+        <p>Here the values travel in a tuple, <code>(email, name)</code>. <code>try</code> and <code>finally</code> make sure <code>con.close()</code> still runs if the insert fails, for example when the email is already on the list.</p>
+      </aside>
+
+      <h3>Forgot to commit</h3>
+      <p>Run <code>insertContact()</code> for Sam and watch the table. Then untick the box to take <code>con.commit()</code> out, and run it again.</p>
+      <div class="commit-demo" id="commit-demo">
+        <pre class="code-demo"><code><span class="ln" data-step="connect">con = sql.connect("database/data_source.db")</span>
+<span class="ln" data-step="cursor">cur = con.cursor()</span>
+<span class="ln" data-step="execute">cur.execute(</span>
+<span class="ln" data-step="execute">    "INSERT INTO contact_list (email, name) VALUES (?, ?)",</span>
+<span class="ln" data-step="execute">    (email, name),</span>
+<span class="ln" data-step="execute">)</span>
+<span class="ln" data-step="commit">con.commit()</span>
+<span class="ln" data-step="close">con.close()</span></code></pre>
+        <div class="commit-controls">
+          <label class="check"><input type="checkbox" data-keep-commit checked> Keep the <code>con.commit()</code> line</label>
+          <button class="button" type="button" data-commit-run>Run it for Sam</button>
+        </div>
+        <table class="db-table">
+          <caption>The <code>contact_list</code> table in <code>data_source.db</code></caption>
+          <thead>
+            <tr><th scope="col">email</th><th scope="col">name</th></tr>
+          </thead>
+          <tbody>
+            <tr class="old"><td colspan="2">The people who joined before</td></tr>
+          </tbody>
+        </table>
+        <p class="play-status" aria-live="polite">Press Run it for Sam.</p>
+      </div>
+      <p>The sneaky part: without a commit there's no error. The page still says "Thanks, Sam! You have been added to the mailing list." But Sam was never saved.</p>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>Which of these needs <code>commit()</code>?</legend>
+          <label><input type="radio" name="p4" value="right"> Saving Sam on the mailing list</label>
+          <label><input type="radio" name="p4" value="wrong"> Searching the players for a name</label>
+          <label><input type="radio" name="p4" value="wrong"> Getting the list of all countries</label>
+          <p class="why">Saving Sam is an <code>INSERT</code>: it changes the database, so it needs a commit. Searching and getting the countries are <code>SELECT</code>s, which only read.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Part 5 -->
+    <section class="part" id="part-5" aria-labelledby="part-5-title">
+      <h2 id="part-5-title"><span class="part-num" aria-hidden="true">5</span> One whole call, line by line</h2>
+      <p>Here's a whole function from <code>database_manager.py</code>. <code>listCountries()</code> gets every country that has players, and how many players each one has. Press the button and watch each line light up as the call happens.</p>
+
+      <pre class="code-demo" id="call-code"><code><span class="ln" data-step="def">def listCountries():</span>
+<span class="ln" data-step="connect">    con = sql.connect("database/data_source.db")</span>
+<span class="ln" data-step="cursor">    cur = con.cursor()</span>
+<span class="ln" data-step="execute">    data = cur.execute(</span>
+<span class="ln" data-step="execute">        "SELECT country.name, COUNT(player.player_id) "</span>
+<span class="ln" data-step="execute">        "FROM country "</span>
+<span class="ln" data-step="execute">        "JOIN player ON player.country_id = country.country_id "</span>
+<span class="ln" data-step="execute">        "GROUP BY country.name "</span>
+<span class="ln" data-step="execute">        "ORDER BY country.name"</span>
+<span class="ln" data-step="fetchall">    ).fetchall()</span>
+<span class="ln" data-step="close">    con.close()</span>
+<span class="ln" data-step="return">    return data</span></code></pre>
+
+      <div class="play" id="call">
+        <figure class="diagram">
+          <svg viewBox="0 0 640 300" role="img" aria-labelledby="call-title">
+            <title id="call-title">Python code in database_manager.py on the left and the SQLite database, data_source.db, on the right. connect opens a line between them, and the cursor appears beside the database. execute sends a SELECT along the line and the cursor runs it. fetchall brings the rows back as tuples, which stack up under data in the code. close takes the line away, and return data hands the rows back.</title>
+
+            <text x="130" y="36" font-size="22" text-anchor="middle">Python</text>
+            <text x="550" y="36" font-size="22" text-anchor="middle">Database</text>
+
+            <!-- Python code on the server: a card with the file name on top -->
+            <rect x="30" y="56" width="200" height="226" rx="8" class="d-paper d-stroke" stroke-width="3"/>
+            <line x1="30" y1="88" x2="230" y2="88" class="d-stroke" stroke-width="2"/>
+            <text x="130" y="78" font-size="16" text-anchor="middle">database_manager.py</text>
+            <text id="call-data" class="fade d-muted" x="44" y="120" font-size="16" style="opacity: 0">data =</text>
+            <text id="call-more" class="fade d-muted" x="130" y="232" font-size="16" text-anchor="middle" style="opacity: 0">and 8 more rows</text>
+            <text id="call-return" class="fade d-green" x="130" y="266" font-size="17" text-anchor="middle" style="opacity: 0">return data</text>
+
+            <!-- The connection: the open phone line -->
+            <g id="call-line" class="fade" style="opacity: 0">
+              <path d="M234 120 H414" class="d-stroke-green d-none" stroke-width="3" stroke-dasharray="8 6"/>
+              <text x="324" y="98" font-size="16" text-anchor="middle" class="d-muted">connection</text>
+            </g>
+
+            <!-- The database: a cylinder. The gold glow shows the cursor working. -->
+            <rect id="call-glow" class="fade d-gold" x="488" y="52" width="124" height="180" rx="14" style="opacity: 0"/>
+            <path d="M498 76 V206 A52 15 0 0 0 602 206 V76" class="d-paper d-stroke" stroke-width="3"/>
+            <ellipse cx="550" cy="76" rx="52" ry="15" class="d-soft d-stroke" stroke-width="3"/>
+            <text x="550" y="150" font-size="18" text-anchor="middle">SQLite</text>
+            <text x="550" y="256" font-size="16" text-anchor="middle" class="d-muted">data_source.db</text>
+
+            <!-- The cursor: the helper who picks up -->
+            <g id="call-cursor" class="fade" style="opacity: 0">
+              <circle cx="440" cy="104" r="12" class="d-gold d-stroke" stroke-width="2"/>
+              <path d="M420 146 Q420 122 440 122 Q460 122 460 146 Z" class="d-gold d-stroke" stroke-width="2" stroke-linejoin="round"/>
+              <text x="440" y="170" font-size="16" text-anchor="middle">cursor</text>
+            </g>
+
+            <!-- The query on its way -->
+            <g id="call-sql" style="opacity: 0">
+              <rect x="-46" y="-15" width="92" height="30" rx="6" class="d-gold d-stroke" stroke-width="2"/>
+              <text y="6" font-size="16" text-anchor="middle" class="d-on-gold">SELECT</text>
+            </g>
+
+            <!-- Rows coming back: one tuple each -->
+            <g id="call-row-1" style="opacity: 0">
+              <rect x="-80" y="-15" width="160" height="30" rx="6" class="d-paper d-stroke-green" stroke-width="2"/>
+              <text y="6" font-size="16" text-anchor="middle">('Canada', 1)</text>
+            </g>
+            <g id="call-row-2" style="opacity: 0">
+              <rect x="-80" y="-15" width="160" height="30" rx="6" class="d-paper d-stroke-green" stroke-width="2"/>
+              <text y="6" font-size="16" text-anchor="middle">('China', 3)</text>
+            </g>
+          </svg>
+          <div class="play-controls">
+            <button class="button" type="button">Play the call</button>
+            <p class="play-status" aria-live="polite">Press Play the call.</p>
+          </div>
+        </figure>
+      </div>
+
+      <p>Read it line by line:</p>
+      <ol>
+        <li><code>con = sql.connect(...)</code> dials: it opens the line to the database file.</li>
+        <li><code>cur = con.cursor()</code> makes the cursor: someone picks up.</li>
+        <li><code>cur.execute(...)</code> asks the question. There's no <code>?</code> here, because nothing the user typed goes into this query.</li>
+        <li><code>.fetchall()</code> writes down the answer: a list of 10 tuples, like <code>('Japan', 4)</code>. That list is <code>data</code>.</li>
+        <li><code>con.close()</code> hangs up.</li>
+        <li><code>return data</code> hands the countries back to <code>index()</code> (<a href="b006-functions.html">lesson 6</a> covers return).</li>
+      </ol>
+      <p>No commit, because a <code>SELECT</code> only reads.</p>
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p>The template turns each tuple into one choice in the Country box: <code>('Japan', 4)</code> shows as Japan (4). <a href="b010-templates.html">Lesson 10</a> covers templates.</p>
+      </aside>
+
+      <h3>Your turn</h3>
+      <p>Tap the lines of <code>insertContact()</code> in the order they run.</p>
+      <div class="order-game" data-order-game data-hint="Not yet. Think of the phone call: what has to happen before that?">
+        <ol class="order-done"></ol>
+        <ul class="order-pool">
+          <li><button type="button" data-step="1"><code>con = sql.connect("database/data_source.db")</code> opens the connection.</button></li>
+          <li><button type="button" data-step="2"><code>cur = con.cursor()</code> makes a cursor.</button></li>
+          <li><button type="button" data-step="3"><code>cur.execute("INSERT INTO contact_list ...", (email, name))</code> runs the INSERT.</button></li>
+          <li><button type="button" data-step="4"><code>con.commit()</code> saves the new row for good.</button></li>
+          <li><button type="button" data-step="5"><code>con.close()</code> ends the connection.</button></li>
+        </ul>
+        <p class="order-hint" aria-live="polite"></p>
+        <button class="button" type="button" data-game-retry hidden>Play again</button>
+      </div>
+      <p>Did you spot what's missing? There's no <code>fetchall()</code>. An <code>INSERT</code> doesn't find any rows, so there's nothing to write down.</p>
+    </section>
+
+    <section aria-labelledby="words-heading">
+      <h2 id="words-heading">Key words</h2>
+      <dl class="keywords">
+        <dt>Module</dt>
+        <dd>A file of ready-made functions you bring into your code with import.</dd>
+        <dt>sqlite3</dt>
+        <dd>Python's built-in module for talking to SQLite databases.</dd>
+        <dt>Query</dt>
+        <dd>One question or instruction for the database, written in SQL.</dd>
+        <dt>Connection</dt>
+        <dd>The open line between your code and the database file. <code>connect()</code> makes it.</dd>
+        <dt>Cursor</dt>
+        <dd>The helper on the line: it runs your queries and holds the results until you collect them.</dd>
+        <dt>execute()</dt>
+        <dd>Sends one query, with the values for its <code>?</code> placeholders kept separate.</dd>
+        <dt>fetchall()</dt>
+        <dd>Collects every row the cursor is holding, as a list of tuples.</dd>
+        <dt>commit()</dt>
+        <dd>Saves a change (an INSERT, UPDATE or DELETE) for good.</dd>
+        <dt>close()</dt>
+        <dd>Ends the connection: hangs up.</dd>
+      </dl>
+    </section>
+
+    <section class="quiz" aria-labelledby="quiz-heading">
+      <h2 id="quiz-heading">Check yourself</h2>
+      <p>One go at each. Your answer is marked straight away.</p>
+
+      <fieldset>
+        <legend>What does <code>sql.connect("database/data_source.db")</code> do?</legend>
+        <label><input type="radio" name="q1" value="right"> Opens a connection to the database file</label>
+        <label><input type="radio" name="q1" value="wrong"> Runs the SQL and collects the rows</label>
+        <label><input type="radio" name="q1" value="wrong"> Makes a new table for the players</label>
+        <p class="why"><code>connect()</code> dials: it opens the line to the file. Running the SQL is <code>execute()</code>, and collecting the rows is <code>fetchall()</code>.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Which line collects the rows the cursor is holding?</legend>
+        <label><input type="radio" name="q2" value="right"> <code>cur.fetchall()</code></label>
+        <label><input type="radio" name="q2" value="wrong"> <code>con.close()</code></label>
+        <label><input type="radio" name="q2" value="wrong"> <code>con.cursor()</code></label>
+        <p class="why"><code>fetchall()</code> writes down the whole answer as a list of tuples. <code>con.cursor()</code> makes the cursor, and <code>con.close()</code> hangs up.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Why does <code>insertContact()</code> call <code>con.commit()</code>?</legend>
+        <label><input type="radio" name="q3" value="right"> To save the new row for good</label>
+        <label><input type="radio" name="q3" value="wrong"> To send the INSERT to the database</label>
+        <label><input type="radio" name="q3" value="wrong"> To close the line to the database</label>
+        <p class="why">An <code>INSERT</code> changes the database, and the change only stays after a commit. Without it, the new row is thrown away when the connection closes. Sending the query is <code>execute()</code>, and closing is <code>close()</code>.</p>
+      </fieldset>
+
+      <fieldset>
+        <p class="from-earlier">From lesson 7</p>
+        <legend>Each player row is a tuple. What does <code>row[1]</code> give you?</legend>
+        <label><input type="radio" name="q4" value="right"> The player's name</label>
+        <label><input type="radio" name="q4" value="wrong"> The player's ID</label>
+        <label><input type="radio" name="q4" value="wrong"> The first column</label>
+        <p class="why">Positions count from 0. <code>row[0]</code> is the player_id, so <code>row[1]</code>, the second column, is the name.</p>
+      </fieldset>
+
+      <p class="quiz-score" aria-live="polite"></p>
+      <button class="button" type="button" data-quiz-retry hidden>Try again</button>
+    </section>
+
+    <div class="done-box">
+      <label class="check">
+        <input type="checkbox" data-done-lesson="b011">
+        I get this lesson
+      </label>
+    </div>
+
+    <footer class="lesson-foot">
+      <p>Read more: <a href="https://docs.python.org/3/library/sqlite3.html#tutorial">the sqlite3 tutorial</a>, in the official Python docs. It walks through connect, cursor, execute, fetchall and commit with a small movie database.</p>
+      <p class="muted">Stuck on something? Ask Claude to explain it another way.</p>
+      <nav class="pager" aria-label="Lessons">
+        <a href="b010-templates.html">Previous: Templates with Jinja</a>
+        <a href="index.html">Back to Web basics</a>
+      </nav>
+    </footer>
+
+  </main>
+  <script src="../assets/lesson.js"></script>
+  <script src="basics.js"></script>
+  <script>
+    // The two demos on this page.
+    (function () {
+      var B = window.Basics;
+
+      // Lights up every code line in a block that belongs to one step.
+      function lighter(block) {
+        var lines = Array.prototype.slice.call(block.querySelectorAll(".ln"));
+        return function (step) {
+          lines.forEach(function (line) {
+            line.classList.toggle("now", line.dataset.step === step);
+          });
+        };
+      }
+
+      // Part 4: run insertContact() for Sam, with or without the commit.
+      (function () {
+        var box = document.getElementById("commit-demo");
+        var keep = box.querySelector("[data-keep-commit]");
+        var run = box.querySelector("[data-commit-run]");
+        var commitLine = box.querySelector('.ln[data-step="commit"]');
+        var body = box.querySelector("tbody");
+        var status = box.querySelector(".play-status");
+        var light = lighter(box);
+        var samRow = null;
+
+        keep.addEventListener("change", function () {
+          commitLine.classList.toggle("gone", !keep.checked);
+          status.textContent = keep.checked ?
+            "con.commit() is back in. Press Run it for Sam." :
+            "con.commit() is taken out. Press Run it for Sam and watch the table.";
+        });
+
+        function setTag(text) {
+          samRow.querySelector(".row-tag").textContent = text;
+        }
+
+        async function play() {
+          var saving = keep.checked;
+          keep.disabled = true;
+          if (samRow) {
+            samRow.remove();
+            samRow = null;
+          }
+
+          light("connect");
+          status.textContent = "connect(): the line to data_source.db is open.";
+          await B.wait(1400);
+
+          light("cursor");
+          status.textContent = "cursor(): someone picks up. The cursor is ready to run the SQL.";
+          await B.wait(1400);
+
+          light("execute");
+          samRow = document.createElement("tr");
+          samRow.className = "pending fade";
+          samRow.innerHTML = "<td>sam@example.com</td><td>Sam <span class=\"row-tag\"></span></td>";
+          body.appendChild(samRow);
+          setTag("in pencil");
+          status.textContent = "execute(): the INSERT runs. Sam's row is written in, but only in pencil for now.";
+          await B.wait(2000);
+
+          if (saving) {
+            light("commit");
+            samRow.className = "saved fade";
+            setTag("saved");
+            status.textContent = "commit(): yes, save it. Sam's row is in the database for good.";
+            await B.wait(2000);
+          } else {
+            light(null);
+            status.textContent = "There's no commit() this time, so nobody says save it.";
+            await B.wait(2000);
+          }
+
+          light("close");
+          if (saving) {
+            status.textContent = "close(): hang up. Sam's row stays in the table.";
+          } else {
+            samRow.className = "lost fade";
+            setTag("thrown away");
+            status.textContent = "close(): hang up. The change was never saved, so it's thrown away.";
+            await B.wait(1800);
+            B.show(samRow, false);
+            await B.wait(500);
+            samRow.remove();
+            samRow = null;
+            status.textContent = "Sam's row is gone. Sam is not on the mailing list.";
+          }
+          await B.wait(800);
+          light(null);
+          keep.disabled = false;
+        }
+
+        B.playButton(run, play, "Run it again");
+      })();
+
+      // Part 5: the whole listCountries() call, one line at a time.
+      (function () {
+        var box = document.getElementById("call");
+        var status = box.querySelector(".play-status");
+        var light = lighter(document.getElementById("call-code"));
+        function byId(id) {
+          return document.getElementById(id);
+        }
+        var line = byId("call-line");
+        var helper = byId("call-cursor");
+        var glow = byId("call-glow");
+        var query = byId("call-sql");
+        var dataLabel = byId("call-data");
+        var more = byId("call-more");
+        var ret = byId("call-return");
+        var rows = [byId("call-row-1"), byId("call-row-2")];
+        var spots = [150, 190];
+
+        async function play() {
+          [line, helper, glow, query, dataLabel, more, ret].concat(rows).forEach(function (el) {
+            B.show(el, false);
+          });
+
+          light("def");
+          status.textContent = "index() calls listCountries(), so this function starts.";
+          await B.wait(1400);
+
+          light("connect");
+          status.textContent = "connect(): dial the number. The connection, an open line to data_source.db, is ready.";
+          B.show(line, true);
+          await B.wait(2000);
+
+          light("cursor");
+          status.textContent = "cursor(): someone picks up. The cursor is ready to run your SQL.";
+          B.show(helper, true);
+          await B.wait(2000);
+
+          light("execute");
+          status.textContent = "execute(): ask the question. Which countries have players, and how many each?";
+          // The query travels along the connection line to the cursor.
+          B.place(query, 290, 120);
+          B.show(query, true);
+          await B.move(query, 290, 120, 370, 120, 1200);
+          B.show(query, false);
+          B.show(glow, true);
+          status.textContent = "The cursor runs the SELECT and holds the answer.";
+          await B.wait(1600);
+          B.show(glow, false);
+
+          light("fetchall");
+          status.textContent = "fetchall(): write it all down. The rows come back, one tuple each.";
+          B.show(dataLabel, true);
+          for (var i = 0; i < rows.length; i++) {
+            B.place(rows[i], 480, 210);
+            B.show(rows[i], true);
+            await B.moveCurve(rows[i], 480, 210, 320, 296, 130, spots[i], 1200);
+          }
+          B.show(more, true);
+          status.textContent = "data is now a list of 10 tuples: one row for each country.";
+          await B.wait(2200);
+
+          light("close");
+          status.textContent = "close(): hang up. The call is over.";
+          B.show(line, false);
+          B.show(helper, false);
+          await B.wait(1800);
+
+          light("return");
+          B.show(ret, true);
+          status.textContent = "return data: the countries go back to index(), ready for the template.";
+        }
+
+        B.playButton(box.querySelector("button"), play, "Play the call again");
+      })();
+    })();
+  </script>
+</body>
+</html>

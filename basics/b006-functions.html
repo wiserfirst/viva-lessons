@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Functions</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="basics.css">
+  <style>
+    /* ---------- The vending machine: pick a search, then call listPlayers() ---------- */
+
+    .vend-pick {
+      background: var(--surface);
+      border: 2px dashed var(--court);
+      border-radius: var(--radius-large);
+      padding: 1rem;
+      margin: 0 0 0.75rem;
+    }
+
+    .vend-label {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--court-strong);
+      margin: 0 0 0.5rem;
+    }
+
+    .vend-fields {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+      gap: 0.75rem;
+      margin: 0 0 1rem;
+    }
+
+    .vend-fields label {
+      display: block;
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .vend-fields select {
+      font: inherit;
+      font-size: 1rem;
+      width: 100%;
+      min-height: 44px;
+      padding: 0.4rem 0.6rem;
+      color: var(--ink);
+      background: var(--paper);
+      border: 2px solid var(--line);
+      border-radius: var(--radius-small);
+    }
+
+    .vend-pick pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      margin: 0;
+    }
+
+    .vend-note {
+      font-size: 0.95rem;
+      margin: 0.5rem 0 0;
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+
+    <header class="lesson-head">
+      <h1>Functions</h1>
+      <p class="hook">When you search for yu, one line in main.py hands your search to another file and gets the matching players straight back. That line calls a function, and functions are what your whole server is made of.</p>
+      <p class="meta">Lesson 6 of Web basics, in the Inside the server unit. About 5 minutes, in five short parts.</p>
+    </header>
+
+    <!-- Part 1 -->
+    <section class="part" id="part-1" aria-labelledby="part-1-title">
+      <h2 id="part-1-title"><span class="part-num" aria-hidden="true">1</span> A named set of steps</h2>
+      <p>Think of a vending machine. Every time someone uses it, it does the same steps: check the money, find the snack, drop it in the tray. You don't need to know how. You just press the button.</p>
+      <p>A <strong>function</strong> is the same idea in code: a set of steps with a name. You write the steps once, then run them whenever you like, as often as you like.</p>
+      <p>In Python, a function starts with <code>def</code>, short for define. Then comes its name, then brackets, then a colon. The steps are the indented lines underneath.</p>
+      <aside class="idea">
+        <p class="idea-name">Function</p>
+        <p>A named set of steps you can run whenever you like. Writing <code>def</code> only sets the steps up. Nothing happens until some line runs the function, which is called <strong>calling</strong> it (part 3).</p>
+      </aside>
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p>The simplest function in main.py is the one for the About page:</p>
+        <pre><code><mark>def about():</mark>
+    return render_template("about.html")</code></pre>
+        <p>The name is <code>about</code>. It has just one step, the indented line: send back the About page. Flask calls it every time someone opens the About page. The word <code>return</code> is part 4.</p>
+      </aside>
+      <aside class="try">
+        <p class="box-label">Try it</p>
+        <p>Open main.py and find every line that starts with <code>def</code>. The word after it is the function's name. You'll find four: <code>index</code>, <code>add</code>, <code>about</code> and <code>serviceworker</code>. database_manager.py has four more.</p>
+      </aside>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>What does the line <code>def about():</code> do?</legend>
+          <label><input type="radio" name="p1" value="right"> Sets up the steps, named about</label>
+          <label><input type="radio" name="p1" value="wrong"> Runs the about steps straight away</label>
+          <label><input type="radio" name="p1" value="wrong"> Opens the About page in Chrome</label>
+          <p class="why"><code>def</code> only sets the steps up and gives them a name. They run later, each time something calls <code>about()</code>.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Part 2 -->
+    <section class="part" id="part-2" aria-labelledby="part-2-title">
+      <h2 id="part-2-title"><span class="part-num" aria-hidden="true">2</span> Parameters: what goes in</h2>
+      <p>Before a vending machine can do anything, you have to put something in: your money, and your choice, like B4. Without them, it can't know which snack you want.</p>
+      <p>Lots of functions are the same. They need some details before they can do their job. Those inputs are called <strong>parameters</strong>. They go inside the brackets on the <code>def</code> line, each with a name. The steps inside the function use those names.</p>
+      <aside class="idea">
+        <p class="idea-name">Parameter</p>
+        <p>A named input on a function's <code>def</code> line. It's a slot that gets filled with a value each time the function is called.</p>
+      </aside>
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p>Here's the <code>def</code> line of the function that finds the players, in database_manager.py:</p>
+        <pre><code>def listPlayers(<mark>search=""</mark>, <mark>country=""</mark>, <mark>event=""</mark>, <mark>sort=""</mark>):</code></pre>
+        <p>Four parameters: <code>search</code>, <code>country</code>, <code>event</code> and <code>sort</code>. They're the four details from the search form. The <code>=""</code> after each one is a spare value, empty text, used only if a call leaves that one out. Your app always fills in all four.</p>
+        <p>Further down, the steps use a parameter by its name:</p>
+        <pre><code>    if <mark>country</mark> != "":
+        sql_text = sql_text + " AND country.name = ?"</code></pre>
+        <p>In plain words: if a country was chosen, add a country filter to the SQL.</p>
+        <p>Not every function needs inputs. <code>about()</code> has empty brackets: it does the same thing every time, so it needs nothing put in. And <code>def insertContact(email, name):</code> has two parameters: the email and the name to save on the mailing list.</p>
+      </aside>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>How many parameters does <code>def insertContact(email, name):</code> have?</legend>
+          <label><input type="radio" name="p2" value="right"> Two: email and name</label>
+          <label><input type="radio" name="p2" value="wrong"> One: the name insertContact</label>
+          <label><input type="radio" name="p2" value="wrong"> None: it takes nothing</label>
+          <p class="why">The parameters are the names inside the brackets: <code>email</code> and <code>name</code>. <code>insertContact</code> is the function's own name.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Part 3 -->
+    <section class="part" id="part-3" aria-labelledby="part-3-title">
+      <h2 id="part-3-title"><span class="part-num" aria-hidden="true">3</span> Calling a function</h2>
+      <p>A vending machine sits there doing nothing until someone uses it. A function is the same: the <code>def</code> line only sets it up.</p>
+      <p>To run it, you <strong>call</strong> it: write its name, then brackets. Inside the brackets go the values you pass in, one for each parameter. They fill the parameters in order: the first value goes into the first parameter, the second into the second, and so on.</p>
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p>This is where <code>index()</code> in main.py calls <code>listPlayers()</code>:</p>
+        <pre><code>def index():
+    search = request.args.get("search", "").strip()
+    country = request.args.get("country", "")
+    event = request.args.get("event", "")
+    sort = request.args.get("sort", "")
+    data = <mark>dbHandler.listPlayers(search, country, event, sort)</mark></code></pre>
+        <p>The first four lines get the values from the query string and put each one in a variable, a named box for a value. You saw them in <a href="b002-the-url.html#part-5">lesson 2</a>, and lesson 8 explains <code>.get()</code>.</p>
+        <p>The marked line is the call. <code>dbHandler.</code> at the front says where the function lives: the top of main.py has <code>import database_manager as dbHandler</code>, which gives database_manager.py the short name dbHandler.</p>
+        <p>Your variables have the same names as the parameters. That's handy for reading, but it isn't what matches them up. The order is.</p>
+      </aside>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>A line calls <code>listPlayers("chen", "Japan", "", "")</code>. What does the parameter <code>country</code> get?</legend>
+          <label><input type="radio" name="p3" value="right"> <code>"Japan"</code></label>
+          <label><input type="radio" name="p3" value="wrong"> <code>"chen"</code></label>
+          <label><input type="radio" name="p3" value="wrong"> <code>""</code></label>
+          <p class="why">Values go in by order. <code>country</code> is the second parameter, so it gets the second value, <code>"Japan"</code>.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Part 4 -->
+    <section class="part" id="part-4" aria-labelledby="part-4-title">
+      <h2 id="part-4-title"><span class="part-num" aria-hidden="true">4</span> Return: what comes out</h2>
+      <p>The best bit of a vending machine: your snack drops into the tray. That's what you came for.</p>
+      <p>In a function, <code>return</code> is the tray. It hands a result back to the line that called the function. That line can keep the result with <code>=</code>, so it can use it later.</p>
+      <p>Pick what Sam searched for, then call the function and watch.</p>
+
+      <div class="play" id="vend">
+        <div class="vend-pick">
+          <p class="vend-label">Pretend search form</p>
+          <div class="vend-fields">
+            <div>
+              <label for="vend-search">Search by name</label>
+              <select id="vend-search">
+                <option value="">(left empty)</option>
+                <option value="yu" selected>yu</option>
+                <option value="chen">chen</option>
+                <option value="sindhu">sindhu</option>
+              </select>
+            </div>
+            <div>
+              <label for="vend-country">Country</label>
+              <select id="vend-country">
+                <option value="">All countries</option>
+                <option value="China" selected>China</option>
+                <option value="France">France</option>
+                <option value="India">India</option>
+                <option value="Japan">Japan</option>
+                <option value="Thailand">Thailand</option>
+              </select>
+            </div>
+          </div>
+          <p class="vend-label">The call in <code>index()</code>, with the values filled in</p>
+          <pre><code id="vend-call">data = dbHandler.listPlayers("yu", "China", "", "")</code></pre>
+          <p class="vend-note muted">Sam left Event and Sort by alone, so they're empty.</p>
+        </div>
+
+        <figure class="diagram">
+          <svg viewBox="0 0 640 340" role="img" aria-labelledby="vend-title">
+            <title id="vend-title">On the left, a card for main.py with the index() function and an empty box labelled data. In the middle, listPlayers() drawn as a vending machine, with four labelled slots, search, country, event and sort, and a tray at the bottom labelled return. On the right, the SQLite database. index() passes four values into the slots in order, listPlayers() asks the database for the matching players, and the players drop out of the return tray and go back into the data box in index().</title>
+            <defs>
+              <marker id="vend-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                <path d="M0 0 L10 5 L0 10 z" class="d-muted"/>
+              </marker>
+            </defs>
+
+            <text x="110" y="36" font-size="16" text-anchor="middle" class="d-muted">main.py</text>
+            <text x="360" y="36" font-size="16" text-anchor="middle" class="d-muted">database_manager.py</text>
+
+            <!-- main.py: a code card with index() and the data box -->
+            <rect x="20" y="52" width="180" height="240" rx="8" class="d-paper d-stroke" stroke-width="3"/>
+            <text x="110" y="86" font-size="20" text-anchor="middle">index()</text>
+            <line x1="20" y1="100" x2="200" y2="100" class="d-stroke" stroke-width="2"/>
+            <text x="110" y="200" font-size="16" text-anchor="middle" class="d-muted">data</text>
+            <rect x="36" y="210" width="148" height="56" rx="6" class="d-none d-stroke-muted" stroke-width="2" stroke-dasharray="6 5"/>
+
+            <!-- listPlayers(): the vending machine. The gold glow shows it working. -->
+            <rect id="vend-glow" class="fade d-gold" x="238" y="44" width="244" height="276" rx="16" style="opacity: 0"/>
+            <rect x="246" y="52" width="228" height="260" rx="12" class="d-paper d-stroke" stroke-width="3"/>
+            <text x="360" y="84" font-size="20" text-anchor="middle">listPlayers()</text>
+            <line x1="246" y1="98" x2="474" y2="98" class="d-stroke" stroke-width="2"/>
+            <g font-size="16" class="d-muted">
+              <text x="258" y="130">search</text>
+              <text x="258" y="166">country</text>
+              <text x="258" y="202">event</text>
+              <text x="258" y="238">sort</text>
+            </g>
+            <g class="d-soft d-stroke-muted" stroke-width="1.5">
+              <rect x="338" y="108" width="124" height="32" rx="6"/>
+              <rect x="338" y="144" width="124" height="32" rx="6"/>
+              <rect x="338" y="180" width="124" height="32" rx="6"/>
+              <rect x="338" y="216" width="124" height="32" rx="6"/>
+            </g>
+            <!-- The tray at the bottom: return -->
+            <rect x="300" y="262" width="120" height="38" rx="6" class="d-soft d-stroke" stroke-width="2"/>
+            <text x="360" y="287" font-size="16" text-anchor="middle" class="d-muted">return</text>
+
+            <!-- The database -->
+            <path d="M478 168 H520" class="d-stroke-muted d-none" stroke-width="2" stroke-dasharray="6 7" marker-start="url(#vend-arrow)" marker-end="url(#vend-arrow)"/>
+            <rect id="vend-db-glow" class="fade d-gold" x="518" y="106" width="108" height="124" rx="14" style="opacity: 0"/>
+            <path d="M528 130 V206 A44 12 0 0 0 616 206 V130" class="d-paper d-stroke" stroke-width="3"/>
+            <ellipse cx="572" cy="130" rx="44" ry="12" class="d-paper d-stroke" stroke-width="3"/>
+            <text x="572" y="252" font-size="16" text-anchor="middle" class="d-muted">SQLite</text>
+
+            <!-- The four values, one for each parameter -->
+            <g id="vend-tok-0" style="opacity: 0"><rect x="-55" y="-15" width="110" height="30" rx="6" class="d-paper d-stroke" stroke-width="2"/><text y="6" font-size="16" text-anchor="middle"></text></g>
+            <g id="vend-tok-1" style="opacity: 0"><rect x="-55" y="-15" width="110" height="30" rx="6" class="d-paper d-stroke" stroke-width="2"/><text y="6" font-size="16" text-anchor="middle"></text></g>
+            <g id="vend-tok-2" style="opacity: 0"><rect x="-55" y="-15" width="110" height="30" rx="6" class="d-paper d-stroke" stroke-width="2"/><text y="6" font-size="16" text-anchor="middle"></text></g>
+            <g id="vend-tok-3" style="opacity: 0"><rect x="-55" y="-15" width="110" height="30" rx="6" class="d-paper d-stroke" stroke-width="2"/><text y="6" font-size="16" text-anchor="middle"></text></g>
+
+            <!-- The result: a little stack of player cards -->
+            <g id="vend-players" style="opacity: 0">
+              <rect x="-50" y="-23" width="112" height="34" rx="5" class="d-soft d-stroke" stroke-width="1.5"/>
+              <rect x="-56" y="-17" width="112" height="34" rx="5" class="d-paper d-stroke" stroke-width="2"/>
+              <text y="6" font-size="16" text-anchor="middle" class="d-green"></text>
+            </g>
+          </svg>
+          <div class="play-controls">
+            <button class="button" type="button">Call listPlayers()</button>
+            <p class="play-status" aria-live="polite">Press Call listPlayers() to see it happen.</p>
+          </div>
+        </figure>
+      </div>
+
+      <p>What exactly the players are, and how your template reads each one, is lesson 7, <a href="b007-lists-and-tuples.html">Lists and tuples</a>.</p>
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p>The last lines of <code>listPlayers()</code>:</p>
+        <pre><code>    data = cur.execute(sql_text, values).fetchall()
+    con.close()
+    <mark>return data</mark></code></pre>
+        <p>The first line gets the matching players from the database, and the second closes the connection to it (lesson 11 is all about those two). Then <code>return data</code> hands the players back to <code>index()</code>, where <code>data = dbHandler.listPlayers(...)</code> catches them in its own <code>data</code>.</p>
+        <p>Some functions hand nothing back. <code>insertContact(email, name)</code> just saves a person on the mailing list. So <code>add()</code> calls it on a line of its own, with no <code>=</code>, because there's nothing to keep:</p>
+        <pre><code>dbHandler.insertContact(email, name)</code></pre>
+      </aside>
+      <aside class="try">
+        <p class="box-label">Try it</p>
+        <p>In the terminal, type <code>python3</code> and press Enter (on Windows: <code>python</code>). Type this on one line, then press Enter twice:</p>
+        <pre><code>def cheer(name): return "Go " + name + "!"</code></pre>
+        <p>Now call it: type <code>cheer("Sam")</code> and press Enter. Python shows what it returned: <code>'Go Sam!'</code>. Try it with your own name. To leave, call one more function: <code>exit()</code>.</p>
+      </aside>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>The last line of <code>listPlayers()</code> is <code>return data</code>. Where do the players go?</legend>
+          <label><input type="radio" name="p4" value="right"> Back to the line that called it</label>
+          <label><input type="radio" name="p4" value="wrong"> Straight to the browser as a page</label>
+          <label><input type="radio" name="p4" value="wrong"> Into the database, saved for next time</label>
+          <p class="why"><code>return</code> hands the result back to whoever called the function. Here that's <code>index()</code>, which keeps the players in <code>data</code>.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Part 5 -->
+    <section class="part" id="part-5" aria-labelledby="part-5-title">
+      <h2 id="part-5-title"><span class="part-num" aria-hidden="true">5</span> Functions call functions</h2>
+      <p>The steps inside a function can call another function. When they do, the first function waits until the other one returns, then carries on with its own steps.</p>
+      <p>That's how your server works. It's a chain of calls, and the results come back down the chain.</p>
+
+      <figure class="diagram">
+        <svg viewBox="0 0 640 250" role="img" aria-labelledby="chain-title">
+          <title id="chain-title">Three boxes in a row: Flask, index() in main.py, and listPlayers() in database_manager.py. The top arrows go right and are labelled calls: Flask calls index(), and index() calls listPlayers(). The bottom arrows go back left: listPlayers() returns the players to index(), and index() returns the page to Flask.</title>
+          <defs>
+            <marker id="chain-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 z" class="d-muted"/>
+            </marker>
+          </defs>
+
+          <g font-size="16" text-anchor="middle" class="d-muted">
+            <text x="80" y="40">Flask</text>
+            <text x="320" y="40">main.py</text>
+            <text x="548" y="40">database_manager.py</text>
+          </g>
+
+          <!-- Flask: the server box -->
+          <rect x="20" y="56" width="120" height="144" rx="8" class="d-paper d-stroke" stroke-width="3"/>
+          <g class="d-soft d-stroke" stroke-width="1.5">
+            <rect x="32" y="70" width="96" height="28" rx="4"/>
+            <rect x="32" y="108" width="96" height="28" rx="4"/>
+            <rect x="32" y="146" width="96" height="28" rx="4"/>
+          </g>
+          <g class="d-green">
+            <circle cx="114" cy="84" r="4"/>
+            <circle cx="114" cy="122" r="4"/>
+            <circle cx="114" cy="160" r="4"/>
+          </g>
+
+          <!-- The two functions, as code cards -->
+          <rect x="245" y="64" width="150" height="128" rx="8" class="d-paper d-stroke" stroke-width="3"/>
+          <text x="320" y="134" font-size="20" text-anchor="middle">index()</text>
+          <rect x="475" y="64" width="150" height="128" rx="8" class="d-paper d-stroke" stroke-width="3"/>
+          <text x="550" y="134" font-size="18" text-anchor="middle">listPlayers()</text>
+
+          <!-- Calls go right (top), results come back left (bottom) -->
+          <g class="d-stroke-green d-none" stroke-width="3">
+            <path d="M146 100 H237" marker-end="url(#chain-arrow)"/>
+            <path d="M401 100 H467" marker-end="url(#chain-arrow)"/>
+          </g>
+          <g class="d-stroke-muted d-none" stroke-width="2" stroke-dasharray="6 6">
+            <path d="M467 160 H403" marker-end="url(#chain-arrow)"/>
+            <path d="M237 160 H148" marker-end="url(#chain-arrow)"/>
+          </g>
+          <g font-size="16" text-anchor="middle">
+            <text x="192" y="88" class="d-green">calls</text>
+            <text x="435" y="88" class="d-green">calls</text>
+            <text x="435" y="186" class="d-muted">players</text>
+            <text x="192" y="186" class="d-muted">the page</text>
+          </g>
+          <text x="320" y="234" font-size="16" text-anchor="middle" class="d-muted">Top: who calls whom. Bottom: what each one returns.</text>
+        </svg>
+        <figcaption>Flask calls <code>index()</code>. <code>index()</code> calls <code>listPlayers()</code>. <code>listPlayers()</code> returns the players. <code>index()</code> returns the finished page, and Flask sends it to the browser as the response.</figcaption>
+      </figure>
+
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p>Who calls <code>index()</code>? Flask does, whenever a request comes in for <code>/</code> or <code>/index.html</code>, because of the routes just above it (<a href="b002-the-url.html#part-4">lesson 2</a>; lesson 9 covers routes). Then <code>index()</code> calls four functions of its own:</p>
+        <pre><code>    data = dbHandler.<mark>listPlayers</mark>(search, country, event, sort)
+    countries = dbHandler.<mark>listCountries</mark>()
+    events = dbHandler.<mark>listEvents</mark>()
+    return <mark>render_template</mark>(
+        "index.html",
+        content=data,
+        ...
+    )</code></pre>
+        <p><code>listCountries()</code> and <code>listEvents()</code> get the choices for the form. <code>render_template()</code> is a function that comes with Flask: it puts the players into the catalogue template and returns the finished page (lesson 10). <code>index()</code> returns that page, and Flask sends it as the response.</p>
+      </aside>
+
+      <h3>Trace the calls</h3>
+      <p>Sam searches for yu. Tap the steps in the order they happen.</p>
+      <div class="order-game" data-order-game data-hint="Not yet. A function only runs once something has called it.">
+        <ol class="order-done"></ol>
+        <ul class="order-pool">
+          <li><button type="button" data-step="1">Sam presses Search. The browser sends a request for /?search=yu.</button></li>
+          <li><button type="button" data-step="2">Flask sees the path / and calls index().</button></li>
+          <li><button type="button" data-step="3">index() gets search, country, event and sort from the query string.</button></li>
+          <li><button type="button" data-step="4">index() calls listPlayers() and passes those four values in.</button></li>
+          <li><button type="button" data-step="5">listPlayers() gets the matching players from the database.</button></li>
+          <li><button type="button" data-step="6">listPlayers() returns the players, and index() keeps them in data.</button></li>
+          <li><button type="button" data-step="7">index() returns the finished page, and Flask sends it as the response.</button></li>
+        </ul>
+        <p class="order-hint" aria-live="polite"></p>
+        <button class="button" type="button" data-game-retry hidden>Play again</button>
+      </div>
+    </section>
+
+    <section aria-labelledby="words-heading">
+      <h2 id="words-heading">Key words</h2>
+      <dl class="keywords">
+        <dt>Function</dt>
+        <dd>A named set of steps you can run whenever you like.</dd>
+        <dt><code>def</code></dt>
+        <dd>The word that starts a function: <code>def</code>, the name, brackets, a colon, then the steps indented underneath.</dd>
+        <dt>Parameter</dt>
+        <dd>A named input in the brackets of the <code>def</code> line, like <code>search</code> in <code>listPlayers()</code>.</dd>
+        <dt>Call</dt>
+        <dd>The line that runs a function: its name, then brackets with the values you pass in, in the same order as the parameters.</dd>
+        <dt><code>return</code></dt>
+        <dd>Hands a result back to the line that called the function. That line can keep it with <code>=</code>.</dd>
+      </dl>
+    </section>
+
+    <section class="quiz" aria-labelledby="quiz-heading">
+      <h2 id="quiz-heading">Check yourself</h2>
+      <p>One go at each. Your answer is marked straight away.</p>
+
+      <fieldset>
+        <legend>What is a parameter?</legend>
+        <label><input type="radio" name="q1" value="right"> A named input on the def line</label>
+        <label><input type="radio" name="q1" value="wrong"> The result that the function hands back</label>
+        <label><input type="radio" name="q1" value="wrong"> The one line that runs the function</label>
+        <p class="why">Parameters are the inputs, like <code>search</code> and <code>country</code>. The result is what <code>return</code> hands back, and the line that runs a function is a call.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend><code>def about():</code> has empty brackets. What does that tell you?</legend>
+        <label><input type="radio" name="q2" value="right"> It needs no values passed in</label>
+        <label><input type="radio" name="q2" value="wrong"> It never returns anything at all</label>
+        <label><input type="radio" name="q2" value="wrong"> It can only be called once</label>
+        <p class="why">Empty brackets mean no parameters, so nothing goes in. <code>about()</code> still returns something: the About page.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>In <code>data = dbHandler.listPlayers(search, country, event, sort)</code>, what ends up in <code>data</code>?</legend>
+        <label><input type="radio" name="q3" value="right"> The players listPlayers() hands back</label>
+        <label><input type="radio" name="q3" value="wrong"> The four values passed in</label>
+        <label><input type="radio" name="q3" value="wrong"> The whole finished catalogue page</label>
+        <p class="why">The four values go in. <code>listPlayers()</code> returns the matching players, and <code>data =</code> keeps them. The finished page comes later, from <code>render_template()</code>.</p>
+      </fieldset>
+
+      <fieldset>
+        <p class="from-earlier">From lesson 1</p>
+        <legend>Where do <code>index()</code> and <code>listPlayers()</code> run?</legend>
+        <label><input type="radio" name="q4" value="right"> On the server, in Flask</label>
+        <label><input type="radio" name="q4" value="wrong"> In the browser, in Chrome</label>
+        <label><input type="radio" name="q4" value="wrong"> In the database, in SQLite</label>
+        <p class="why">main.py and database_manager.py are Python on the server. The browser only ever gets the finished page, and the database only stores the data.</p>
+      </fieldset>
+
+      <p class="quiz-score" aria-live="polite"></p>
+      <button class="button" type="button" data-quiz-retry hidden>Try again</button>
+    </section>
+
+    <div class="done-box">
+      <label class="check">
+        <input type="checkbox" data-done-lesson="b006">
+        I get this lesson
+      </label>
+    </div>
+
+    <footer class="lesson-foot">
+      <p>Read more: <a href="https://www.w3schools.com/python/python_functions.asp">Python functions</a>, on W3Schools. Short examples you can run in the browser. It calls the values you pass in "arguments".</p>
+      <p class="muted">Stuck on something? Ask Claude to explain it another way.</p>
+      <nav class="pager" aria-label="Lessons">
+        <a href="b005-http-forgets-you.html">Previous: HTTP forgets you: cookies</a>
+        <a href="b007-lists-and-tuples.html">Next: Lists and tuples</a>
+      </nav>
+    </footer>
+
+  </main>
+  <script src="../assets/lesson.js"></script>
+  <script src="basics.js"></script>
+  <script>
+    // Part 4: index() calls listPlayers(), the four values go into its
+    // parameters, and the players come back out of the return tray.
+    (function () {
+      var B = window.Basics;
+      var box = document.getElementById("vend");
+      var searchBox = document.getElementById("vend-search");
+      var countryBox = document.getElementById("vend-country");
+      var callLine = document.getElementById("vend-call");
+      var status = box.querySelector(".play-status");
+      var glow = document.getElementById("vend-glow");
+      var dbGlow = document.getElementById("vend-db-glow");
+      var result = document.getElementById("vend-players");
+      var resultLabel = result.querySelector("text");
+      var tokens = [0, 1, 2, 3].map(function (i) {
+        return document.getElementById("vend-tok-" + i);
+      });
+
+      var params = ["search", "country", "event", "sort"];
+      var ordinals = ["first", "second", "third", "fourth"];
+      var slotY = [124, 160, 196, 232];
+
+      // The players in the app's database, in its default order (world
+      // ranking, then event).
+      var players = [
+        ["Christo Popov", "France"], ["An Se Young", "Korea"],
+        ["Kunlavut Vitidsarn", "Thailand"], ["Akane Yamaguchi", "Japan"],
+        ["Anders Antonsen", "Denmark"], ["Wang Zhi Yi", "China"],
+        ["Victor Lai", "Canada"], ["Chen Yu Fei", "China"],
+        ["Chou Tien Chen", "Chinese Taipei"], ["Ratchanok Intanon", "Thailand"],
+        ["Alex Lanier", "France"], ["V. Sindhu Pusarla", "India"],
+        ["Shi Yu Qi", "China"], ["Tomoka Miyazaki", "Japan"],
+        ["Kodai Naraoka", "Japan"], ["Pornpawee Chochuwong", "Thailand"],
+        ["Jonatan Christie", "Indonesia"], ["Putri Kusuma Wardani", "Indonesia"],
+        ["Alwi Farhan", "Indonesia"], ["Nozomi Okuhara", "Japan"]
+      ];
+
+      function quoted(value) {
+        return "\"" + value + "\"";
+      }
+
+      function values() {
+        return [searchBox.value, countryBox.value, "", ""];
+      }
+
+      function updateCall() {
+        callLine.textContent = "data = dbHandler.listPlayers(" +
+          values().map(quoted).join(", ") + ")";
+      }
+
+      // Like the SQL: the search text anywhere in the name (any case), and
+      // the country only if one was chosen.
+      function find(search, country) {
+        return players.filter(function (p) {
+          var nameMatch = p[0].toLowerCase().indexOf(search.toLowerCase()) !== -1;
+          var countryMatch = country === "" || p[1] === country;
+          return nameMatch && countryMatch;
+        }).map(function (p) {
+          return p[0];
+        });
+      }
+
+      function describe(names) {
+        if (names.length === 0) {
+          return "No players match, so listPlayers() returns 0 players. index() still keeps the result in data: it's just empty.";
+        }
+        var shown = names.slice(0, 3).join(", ");
+        var rest = names.length > 3 ? " and " + (names.length - 3) + " more" : "";
+        var count = names.length === 1 ? "1 player" : names.length + " players";
+        return "index() keeps the result in data: " + count + ". " + shown + rest + ".";
+      }
+
+      async function play() {
+        var vals = values();
+        searchBox.disabled = true;
+        countryBox.disabled = true;
+        tokens.forEach(function (t) {
+          B.show(t, false);
+        });
+        B.show(result, false);
+        B.show(glow, false);
+        B.show(dbGlow, false);
+
+        status.textContent = "index() calls listPlayers() and passes in four values.";
+        await B.wait(900);
+
+        for (var i = 0; i < 4; i++) {
+          var tok = tokens[i];
+          tok.querySelector("text").textContent = quoted(vals[i]);
+          status.textContent = "The " + ordinals[i] + " value, " + quoted(vals[i]) +
+            ", goes into the " + ordinals[i] + " parameter, " + params[i] + ".";
+          B.place(tok, 110, 150);
+          B.show(tok, true);
+          await B.move(tok, 110, 150, 400, slotY[i], 800);
+          await B.wait(500);
+        }
+
+        status.textContent = "listPlayers() runs its steps. It asks the database for the players that match.";
+        B.show(glow, true);
+        B.show(dbGlow, true);
+        await B.wait(1600);
+        B.show(glow, false);
+        B.show(dbGlow, false);
+
+        var names = find(vals[0], vals[1]);
+        resultLabel.textContent = names.length === 1 ? "1 player" : names.length + " players";
+        status.textContent = "return hands the players back to index(), the line that called it.";
+        B.place(result, 360, 281);
+        B.show(result, true);
+        await B.wait(400);
+        await B.moveCurve(result, 360, 281, 240, 340, 110, 238, 1400);
+
+        status.textContent = describe(names);
+        searchBox.disabled = false;
+        countryBox.disabled = false;
+      }
+
+      searchBox.addEventListener("change", updateCall);
+      countryBox.addEventListener("change", updateCall);
+      updateCall();
+      B.playButton(box.querySelector(".play-controls button"), play, "Call it again");
+    })();
+  </script>
+</body>
+</html>

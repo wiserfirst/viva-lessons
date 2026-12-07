@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Request and response</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="basics.css">
+</head>
+<body>
+  <main class="page">
+
+    <header class="lesson-head">
+      <h1>Request and response</h1>
+      <p class="hook">You click About, and the About page appears almost straight away. In that moment, your browser and a server had a quick conversation. This lesson is about that conversation.</p>
+      <p class="meta">Lesson 1 of How HTTP works. About 5 minutes, in four short parts.</p>
+    </header>
+
+    <!-- Part 1 -->
+    <section class="part" id="part-1" aria-labelledby="part-1-title">
+      <h2 id="part-1-title"><span class="part-num" aria-hidden="true">1</span> The internet and the web</h2>
+      <p>People use these two words as if they mean the same thing. They don't.</p>
+      <p>The <strong>internet</strong> is the network that joins computers all over the world: cables, Wi-Fi and routers. Think of it as the roads.</p>
+      <p>The <strong>web</strong> is the pages and apps that travel over it. They're the deliveries on those roads. Games, email and video calls use the same roads, but they aren't the web.</p>
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p>When you test Shuttle Stars, the browser and the server are both on your laptop, so nothing goes out on the roads at all. But it follows exactly the same rules as a real website.</p>
+      </aside>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>Which of these is the web, not the internet?</legend>
+          <label><input type="radio" name="p1" value="right"> The pages and apps you open</label>
+          <label><input type="radio" name="p1" value="wrong"> The cables and Wi-Fi joining computers</label>
+          <label><input type="radio" name="p1" value="wrong"> The routers passing data between networks</label>
+          <p class="why">The internet is the roads: cables, Wi-Fi and routers. The web is the pages and apps that travel on them.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Part 2 -->
+    <section class="part" id="part-2" aria-labelledby="part-2-title">
+      <h2 id="part-2-title"><span class="part-num" aria-hidden="true">2</span> Two players: browser and server</h2>
+      <p>Every time you use a website, two programs work together: one asks and the other answers.</p>
+      <p>The <strong>browser</strong> is on your device. Chrome and Safari are browsers. It asks for pages and shows them on the screen.</p>
+      <p>The <strong>server</strong> waits for requests and answers them. It's usually on a computer somewhere else. The word means both the program and the computer it runs on.</p>
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p>Chrome is the browser. The server is Flask, running main.py on your laptop.</p>
+      </aside>
+
+      <h3>Who does it?</h3>
+      <p>Tap Browser or Server for each job in Shuttle Stars.</p>
+      <div data-sort-game>
+        <ul class="sort-game">
+          <li data-answer="browser">
+            <p class="sort-job">Shows the player cards on the screen</p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="browser">Browser</button>
+              <button class="button" type="button" data-pick="server">Server</button>
+            </div>
+            <p class="why" hidden>Drawing the page on the screen is the browser's job. The server only sends it.</p>
+          </li>
+          <li data-answer="server">
+            <p class="sort-job">Runs main.py</p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="browser">Browser</button>
+              <button class="button" type="button" data-pick="server">Server</button>
+            </div>
+            <p class="why" hidden>main.py is Flask, your server. The browser never sees your Python.</p>
+          </li>
+          <li data-answer="server">
+            <p class="sort-job">Gets the players from the database</p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="browser">Browser</button>
+              <button class="button" type="button" data-pick="server">Server</button>
+            </div>
+            <p class="why" hidden>database_manager.py runs on the server. The browser never touches the database.</p>
+          </li>
+          <li data-answer="browser">
+            <p class="sort-job">Runs your JavaScript when someone clicks a star</p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="browser">Browser</button>
+              <button class="button" type="button" data-pick="server">Server</button>
+            </div>
+            <p class="why" hidden>Your JavaScript files are sent to the browser, and the browser runs them.</p>
+          </li>
+          <li data-answer="server">
+            <p class="sort-job">Fills in the index.html template with players</p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="browser">Browser</button>
+              <button class="button" type="button" data-pick="server">Server</button>
+            </div>
+            <p class="why" hidden>Flask fills in the template, then sends the finished page. The template itself never reaches the browser.</p>
+          </li>
+          <li data-answer="browser">
+            <p class="sort-job">Keeps your favourites in localStorage</p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="browser">Browser</button>
+              <button class="button" type="button" data-pick="server">Server</button>
+            </div>
+            <p class="why" hidden>localStorage is a small store inside the browser. Your favourites never go to the server.</p>
+          </li>
+          <li data-answer="server">
+            <p class="sort-job">Waits for requests to come in</p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="browser">Browser</button>
+              <button class="button" type="button" data-pick="server">Server</button>
+            </div>
+            <p class="why" hidden>Waiting and answering is what a server does. Flask waits from the moment you run main.py.</p>
+          </li>
+          <li data-answer="browser">
+            <p class="sort-job">Sends a request when you click a link</p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="browser">Browser</button>
+              <button class="button" type="button" data-pick="server">Server</button>
+            </div>
+            <p class="why" hidden>The browser always goes first. The server only answers.</p>
+          </li>
+        </ul>
+        <p class="game-score" aria-live="polite"></p>
+        <button class="button" type="button" data-game-retry hidden>Play again</button>
+      </div>
+
+      <aside class="try">
+        <p class="box-label">Try it</p>
+        <p>Run your app and put the terminal beside Chrome. Click Catalogue, Add me and About in the menu. Every click makes a new line appear in the terminal. That's Flask, the server, saying it got a request.</p>
+      </aside>
+    </section>
+
+    <!-- Part 3 -->
+    <section class="part" id="part-3" aria-labelledby="part-3-title">
+      <h2 id="part-3-title"><span class="part-num" aria-hidden="true">3</span> Asking and answering: HTTP</h2>
+      <p>Press the button and watch what happens when you click About.</p>
+
+      <div class="play" id="rally">
+        <figure class="diagram">
+          <svg viewBox="0 0 640 290" role="img" aria-labelledby="rally-title">
+            <title id="rally-title">A laptop running the browser on the left and a server running Flask on the right, with the internet in between. A request goes from the browser to the server, Flask runs the about() function, and the About page comes back as the response.</title>
+            <defs>
+              <marker id="rally-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                <path d="M0 0 L10 5 L0 10 z" class="d-muted"/>
+              </marker>
+            </defs>
+
+            <text x="105" y="40" font-size="24" text-anchor="middle">Browser</text>
+            <text x="540" y="40" font-size="24" text-anchor="middle">Server</text>
+
+            <!-- The internet -->
+            <g class="d-soft">
+              <circle cx="296" cy="146" r="24"/>
+              <circle cx="326" cy="132" r="32"/>
+              <circle cx="356" cy="148" r="22"/>
+              <rect x="272" y="146" width="108" height="26" rx="13"/>
+            </g>
+            <text x="326" y="202" font-size="16" text-anchor="middle" class="d-muted">Internet</text>
+
+            <!-- The way there (top) and the way back (bottom) -->
+            <g class="d-stroke-muted d-none" stroke-width="2" stroke-dasharray="6 7">
+              <path d="M192 118 H464" marker-end="url(#rally-arrow)"/>
+              <path d="M464 172 H192" marker-end="url(#rally-arrow)"/>
+            </g>
+
+            <!-- Browser: a laptop with a browser window -->
+            <rect x="30" y="64" width="150" height="110" rx="8" class="d-paper d-stroke" stroke-width="3"/>
+            <line x1="30" y1="84" x2="180" y2="84" class="d-stroke" stroke-width="3"/>
+            <g class="d-muted">
+              <circle cx="42" cy="74" r="3"/>
+              <circle cx="52" cy="74" r="3"/>
+              <circle cx="62" cy="74" r="3"/>
+            </g>
+            <path d="M18 178 H192 L182 192 H28 Z" class="d-paper d-stroke" stroke-width="3" stroke-linejoin="round"/>
+            <text x="105" y="220" font-size="16" text-anchor="middle" class="d-muted">Chrome</text>
+            <!-- The page, empty until the response comes back -->
+            <g id="rally-page" class="fade d-muted" style="opacity: 0">
+              <rect x="44" y="96" width="90" height="10" rx="4"/>
+              <rect x="44" y="116" width="112" height="6" rx="3"/>
+              <rect x="44" y="128" width="104" height="6" rx="3"/>
+              <rect x="44" y="140" width="86" height="6" rx="3"/>
+              <rect x="44" y="156" width="112" height="6" rx="3"/>
+            </g>
+
+            <!-- Server: a box with three slots. The gold glow shows it working. -->
+            <rect id="rally-glow" class="fade d-gold" x="472" y="56" width="136" height="160" rx="14" style="opacity: 0"/>
+            <rect x="480" y="64" width="120" height="144" rx="8" class="d-paper d-stroke" stroke-width="3"/>
+            <g class="d-soft d-stroke" stroke-width="1.5">
+              <rect x="492" y="78" width="96" height="28" rx="4"/>
+              <rect x="492" y="116" width="96" height="28" rx="4"/>
+              <rect x="492" y="154" width="96" height="28" rx="4"/>
+            </g>
+            <g class="d-green">
+              <circle cx="574" cy="92" r="4"/>
+              <circle cx="574" cy="130" r="4"/>
+              <circle cx="574" cy="168" r="4"/>
+            </g>
+            <text x="540" y="234" font-size="16" text-anchor="middle" class="d-muted">Flask, main.py</text>
+            <text id="rally-run" class="fade d-green" x="540" y="262" font-size="17" text-anchor="middle" style="opacity: 0">about() runs</text>
+
+            <!-- The message: an envelope with a gold flap, and a label above it -->
+            <g id="rally-msg" style="opacity: 0">
+              <rect x="-20" y="-13" width="40" height="26" rx="3" class="d-paper d-stroke" stroke-width="2"/>
+              <path d="M-20 -13 L0 3 L20 -13 Z" class="d-gold d-stroke" stroke-width="2" stroke-linejoin="round"/>
+              <text class="label" y="-22" font-size="16" text-anchor="middle"></text>
+            </g>
+          </svg>
+          <div class="play-controls">
+            <button class="button" type="button">Click About</button>
+            <p class="play-status" aria-live="polite">Press Click About to see it happen.</p>
+          </div>
+        </figure>
+      </div>
+
+      <p>The browser and the server talk using <strong>HTTP</strong>. The browser sends a <strong>request</strong>, asking for one thing. The server sends back a <strong>response</strong>: that thing, or a message saying what went wrong. Every request gets exactly one response.</p>
+      <aside class="idea">
+        <p class="idea-name">HTTP</p>
+        <p>HTTP stands for HyperText Transfer Protocol. A protocol is a set of agreed rules for how two sides talk. The main rule: the browser always goes first, and the server only ever answers.</p>
+      </aside>
+      <p>It's like ordering at the canteen. You ask for one thing, and they hand back that thing, or tell you it's sold out. They never hand you food you didn't order.</p>
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p>Each line in your terminal is one request and its response:</p>
+        <pre><code>127.0.0.1 - - [05/Dec/2026 16:02:11] "<mark>GET /about.html</mark> HTTP/1.1" <mark>200</mark> -</code></pre>
+        <p>GET /about.html is the request. 200 means the response was OK. Lesson 4 is all about those two.</p>
+      </aside>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>Can the server send you a page without being asked?</legend>
+          <label><input type="radio" name="p3" value="right"> No, it only ever answers</label>
+          <label><input type="radio" name="p3" value="wrong"> Yes, whenever it has news</label>
+          <label><input type="radio" name="p3" value="wrong"> Yes, every few seconds, automatically</label>
+          <p class="why">With HTTP the browser always goes first. That's why new players only show up after the page asks again, for example when you search.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Part 4 -->
+    <section class="part" id="part-4" aria-labelledby="part-4-title">
+      <h2 id="part-4-title"><span class="part-num" aria-hidden="true">4</span> One page, many requests</h2>
+      <p>Here's the surprise: one page isn't one request. Press the button and count.</p>
+
+      <div class="play" id="many">
+        <figure class="diagram">
+          <svg viewBox="0 0 640 310" role="img" aria-labelledby="many-title">
+            <title id="many-title">The browser asks Flask for the catalogue page, then for every file the page needs, one at a time. The page on the laptop builds up as each file arrives, and a counter under the server counts the requests.</title>
+            <defs>
+              <marker id="many-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                <path d="M0 0 L10 5 L0 10 z" class="d-muted"/>
+              </marker>
+            </defs>
+
+            <text x="120" y="40" font-size="24" text-anchor="middle">Browser</text>
+            <text x="530" y="40" font-size="24" text-anchor="middle">Server</text>
+
+            <!-- The internet -->
+            <g class="d-soft">
+              <circle cx="319" cy="140" r="24"/>
+              <circle cx="349" cy="126" r="32"/>
+              <circle cx="379" cy="142" r="22"/>
+              <rect x="295" y="140" width="108" height="26" rx="13"/>
+            </g>
+            <text x="349" y="200" font-size="16" text-anchor="middle" class="d-muted">Internet</text>
+
+            <g class="d-stroke-muted d-none" stroke-width="2" stroke-dasharray="6 7">
+              <path d="M228 112 H456" marker-end="url(#many-arrow)"/>
+              <path d="M456 170 H228" marker-end="url(#many-arrow)"/>
+            </g>
+
+            <!-- Browser: a bigger laptop, so the page can build up on it -->
+            <rect x="24" y="60" width="192" height="160" rx="8" class="d-paper d-stroke" stroke-width="3"/>
+            <line x1="24" y1="80" x2="216" y2="80" class="d-stroke" stroke-width="3"/>
+            <g class="d-muted">
+              <circle cx="36" cy="70" r="3"/>
+              <circle cx="46" cy="70" r="3"/>
+              <circle cx="56" cy="70" r="3"/>
+            </g>
+            <path d="M12 224 H228 L218 238 H22 Z" class="d-paper d-stroke" stroke-width="3" stroke-linejoin="round"/>
+
+            <!-- style.css: a light page and a green menu bar -->
+            <g id="many-css" class="fade" style="opacity: 0">
+              <rect x="26" y="110" width="188" height="108" class="d-soft"/>
+              <rect x="26" y="82" width="188" height="28" class="d-green"/>
+            </g>
+            <!-- The HTML: the words -->
+            <g id="many-html" class="fade d-muted" style="opacity: 0">
+              <rect x="60" y="92" width="70" height="8" rx="4"/>
+              <rect x="38" y="122" width="130" height="7" rx="3.5"/>
+              <rect x="38" y="134" width="96" height="7" rx="3.5"/>
+              <rect x="38" y="196" width="140" height="6" rx="3"/>
+              <rect x="38" y="207" width="110" height="6" rx="3"/>
+            </g>
+            <!-- logo.png -->
+            <circle id="many-logo" class="fade d-gold" cx="42" cy="96" r="8" style="opacity: 0"/>
+            <!-- Four player photos -->
+            <rect id="many-photo-1" class="fade d-green" x="38" y="148" width="36" height="40" rx="4" style="opacity: 0"/>
+            <rect id="many-photo-2" class="fade d-green" x="82" y="148" width="36" height="40" rx="4" style="opacity: 0"/>
+            <rect id="many-photo-3" class="fade d-green" x="126" y="148" width="36" height="40" rx="4" style="opacity: 0"/>
+            <rect id="many-photo-4" class="fade d-green" x="170" y="148" width="36" height="40" rx="4" style="opacity: 0"/>
+            <!-- favourites.js: the star works -->
+            <path id="many-star" class="fade d-gold d-stroke" stroke-width="1" d="M200 192 l4 8 9 1 -7 6 2 9 -8 -5 -8 5 2 -9 -7 -6 9 -1z" style="opacity: 0"/>
+
+            <!-- Server and the request counter -->
+            <rect x="470" y="60" width="120" height="120" rx="8" class="d-paper d-stroke" stroke-width="3"/>
+            <g class="d-soft d-stroke" stroke-width="1.5">
+              <rect x="482" y="72" width="96" height="24" rx="4"/>
+              <rect x="482" y="104" width="96" height="24" rx="4"/>
+              <rect x="482" y="136" width="96" height="24" rx="4"/>
+            </g>
+            <g class="d-green">
+              <circle cx="564" cy="84" r="4"/>
+              <circle cx="564" cy="116" r="4"/>
+              <circle cx="564" cy="148" r="4"/>
+            </g>
+            <text x="530" y="200" font-size="16" text-anchor="middle" class="d-muted">Flask</text>
+            <text x="530" y="246" font-size="18" text-anchor="middle">Requests</text>
+            <text id="many-count" x="530" y="286" font-size="36" text-anchor="middle" class="d-green">0</text>
+
+            <!-- The message: an envelope with a gold flap, and a label above it -->
+            <g id="many-msg" style="opacity: 0">
+              <rect x="-20" y="-13" width="40" height="26" rx="3" class="d-paper d-stroke" stroke-width="2"/>
+              <path d="M-20 -13 L0 3 L20 -13 Z" class="d-gold d-stroke" stroke-width="2" stroke-linejoin="round"/>
+              <text class="label" y="-22" font-size="16" text-anchor="middle"></text>
+            </g>
+          </svg>
+          <div class="play-controls">
+            <button class="button" type="button">Load the catalogue</button>
+            <p class="play-status" aria-live="polite">Press Load the catalogue and count the requests.</p>
+          </div>
+        </figure>
+      </div>
+
+      <p>First the browser gets the HTML. The HTML names other files: the CSS, the scripts and the images. The browser sends a new request for each one, then puts them all together into the page you see.</p>
+      <aside class="idea">
+        <p class="idea-name">HTML, CSS and JavaScript</p>
+        <p>HTML is the skeleton: the structure and the words. CSS is the clothes: colours, sizes and layout. JavaScript is the moves: what happens when you click.</p>
+      </aside>
+      <aside class="try">
+        <p class="box-label">Try it</p>
+        <p>Open DevTools in Chrome (F12, Mac: Cmd + Option + I), click the Network tab and reload your catalogue. Each row is one request. Count them. You'll see a few more than the animation, because the real page also loads things like the icons.</p>
+      </aside>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>The HTML names style.css. What does the browser do next?</legend>
+          <label><input type="radio" name="p4" value="right"> Sends another request for that file</label>
+          <label><input type="radio" name="p4" value="wrong"> Waits until the server pushes it</label>
+          <label><input type="radio" name="p4" value="wrong"> Uses a style it makes up</label>
+          <p class="why">The server never sends anything it wasn't asked for, so the browser sends a new request for style.css.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <section aria-labelledby="words-heading">
+      <h2 id="words-heading">Key words</h2>
+      <dl class="keywords">
+        <dt>Internet</dt>
+        <dd>The network joining computers: cables, Wi-Fi and routers.</dd>
+        <dt>Web</dt>
+        <dd>The pages and apps that travel over the internet.</dd>
+        <dt>Browser</dt>
+        <dd>The program on your device that asks for pages and shows them.</dd>
+        <dt>Server</dt>
+        <dd>The program (and computer) that waits for requests and answers them.</dd>
+        <dt>Request</dt>
+        <dd>The browser's message asking for one thing.</dd>
+        <dt>Response</dt>
+        <dd>The server's answer: the thing asked for, or what went wrong.</dd>
+        <dt>Protocol</dt>
+        <dd>Agreed rules for how two sides talk.</dd>
+        <dt>HTTP</dt>
+        <dd>The protocol browsers and servers use: request first, then one response.</dd>
+        <dt>HTML, CSS, JavaScript</dt>
+        <dd>Structure, style and action: the skeleton, the clothes and the moves.</dd>
+      </dl>
+    </section>
+
+    <section class="quiz" aria-labelledby="quiz-heading">
+      <h2 id="quiz-heading">Check yourself</h2>
+      <p>One go at each. Your answer is marked straight away.</p>
+
+      <fieldset>
+        <legend>What does the server do?</legend>
+        <label><input type="radio" name="q1" value="right"> Waits for requests and answers them</label>
+        <label><input type="radio" name="q1" value="wrong"> Shows the page on the screen</label>
+        <label><input type="radio" name="q1" value="wrong"> Carries the data across the network</label>
+        <p class="why">The server answers requests. The browser shows the page, and the internet carries the data between them.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>In Shuttle Stars, what is the server?</legend>
+        <label><input type="radio" name="q2" value="right"> Flask, running main.py on your laptop</label>
+        <label><input type="radio" name="q2" value="wrong"> Chrome, showing you the catalogue page</label>
+        <label><input type="radio" name="q2" value="wrong"> The service worker inside the browser</label>
+        <p class="why">Flask runs main.py and answers every request. Chrome is the browser, and the service worker runs inside the browser too.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>The browser sends one request. How many responses come back?</legend>
+        <label><input type="radio" name="q3" value="right"> Exactly one, every time</label>
+        <label><input type="radio" name="q3" value="wrong"> One for each file</label>
+        <label><input type="radio" name="q3" value="wrong"> None until it loads</label>
+        <p class="why">One request, one response. Each file gets its own request, so it also gets its own response.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>What is a protocol?</legend>
+        <label><input type="radio" name="q4" value="right"> Agreed rules for how two sides talk</label>
+        <label><input type="radio" name="q4" value="wrong"> A program that shows pages on screen</label>
+        <label><input type="radio" name="q4" value="wrong"> A cable that joins two computers together</label>
+        <p class="why">HTTP is a protocol. Its rules say the browser sends a request and the server sends back one response.</p>
+      </fieldset>
+
+      <p class="quiz-score" aria-live="polite"></p>
+      <button class="button" type="button" data-quiz-retry hidden>Try again</button>
+    </section>
+
+    <div class="done-box">
+      <label class="check">
+        <input type="checkbox" data-done-lesson="b001">
+        I get this lesson
+      </label>
+    </div>
+
+    <footer class="lesson-foot">
+      <p>Read more: <a href="https://developer.mozilla.org/en-US/docs/Learn/Getting_started_with_the_web/How_the_Web_works">How the web works</a>, on MDN. A short page that tells the same story with a shop and a road.</p>
+      <p class="muted">Stuck on something? Ask Claude to explain it another way.</p>
+      <nav class="pager" aria-label="Lessons">
+        <a href="index.html">Back to Web basics</a>
+        <a href="b002-the-url.html">Next: The URL, part by part</a>
+      </nav>
+    </footer>
+
+  </main>
+  <script src="../assets/lesson.js"></script>
+  <script src="basics.js"></script>
+  <script>
+    // The two animations on this page.
+    (function () {
+      var B = window.Basics;
+
+      // Part 3: click About, the request goes over, the response comes back.
+      (function () {
+        var box = document.getElementById("rally");
+        var msg = document.getElementById("rally-msg");
+        var label = msg.querySelector(".label");
+        var page = document.getElementById("rally-page");
+        var glow = document.getElementById("rally-glow");
+        var run = document.getElementById("rally-run");
+        var status = box.querySelector(".play-status");
+
+        async function play() {
+          B.show(page, false);
+          B.show(glow, false);
+          B.show(run, false);
+
+          status.textContent = "You click About. The browser sends a request: GET /about.html";
+          label.textContent = "GET /about.html";
+          B.place(msg, 212, 118);
+          B.show(msg, true);
+          await B.move(msg, 212, 118, 440, 118, 1300);
+          B.show(msg, false);
+
+          status.textContent = "Flask gets the request and runs the about() function.";
+          B.show(glow, true);
+          B.show(run, true);
+          await B.wait(1200);
+          B.show(glow, false);
+
+          status.textContent = "Flask sends back a response: the About page.";
+          label.textContent = "About page";
+          B.place(msg, 440, 172);
+          B.show(msg, true);
+          await B.move(msg, 440, 172, 212, 172, 1300);
+          B.show(msg, false);
+          B.show(run, false);
+
+          B.show(page, true);
+          status.textContent = "The browser shows the page. One request, one response.";
+        }
+
+        B.playButton(box.querySelector("button"), play, "Play it again");
+      })();
+
+      // Part 4: the catalogue needs a request for every file.
+      (function () {
+        var box = document.getElementById("many");
+        var msg = document.getElementById("many-msg");
+        var label = msg.querySelector(".label");
+        var count = document.getElementById("many-count");
+        var status = box.querySelector(".play-status");
+        var parts = ["many-html", "many-css", "many-logo", "many-photo-1",
+          "many-photo-2", "many-photo-3", "many-photo-4", "many-star"];
+
+        // Each file the catalogue asks for, and what it adds to the page.
+        var files = [
+          { name: "the catalogue page (HTML)", label: "HTML", adds: "many-html" },
+          { name: "style.css", label: "style.css", adds: "many-css" },
+          { name: "manifest.json", label: "manifest.json" },
+          { name: "favicon.png", label: "favicon.png" },
+          { name: "logo.png", label: "logo.png", adds: "many-logo" },
+          { name: "a player photo", label: "photo", adds: "many-photo-1" },
+          { name: "a player photo", label: "photo", adds: "many-photo-2" },
+          { name: "a player photo", label: "photo", adds: "many-photo-3" },
+          { name: "a player photo", label: "photo", adds: "many-photo-4" },
+          { name: "app.js", label: "app.js" },
+          { name: "favourites.js", label: "favourites.js", adds: "many-star" }
+        ];
+
+        async function play() {
+          parts.forEach(function (id) {
+            B.show(document.getElementById(id), false);
+          });
+          count.textContent = "0";
+
+          for (var i = 0; i < files.length; i++) {
+            var file = files[i];
+            var speed = i === 0 ? 900 : 420;
+            count.textContent = String(i + 1);
+            status.textContent = "Request " + (i + 1) + ": " + file.name;
+            label.textContent = file.label;
+            B.place(msg, 246, 112);
+            B.show(msg, true);
+            await B.move(msg, 246, 112, 442, 112, speed);
+            await B.move(msg, 442, 170, 246, 170, speed);
+            B.show(msg, false);
+            if (file.adds) {
+              B.show(document.getElementById(file.adds), true);
+            }
+            await B.wait(150);
+          }
+          status.textContent = "11 requests for one page! The other photos load later, as you scroll down.";
+        }
+
+        B.playButton(box.querySelector("button"), play, "Play it again");
+      })();
+    })();
+  </script>
+</body>
+</html>

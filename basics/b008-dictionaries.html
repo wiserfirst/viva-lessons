@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dictionaries</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="basics.css">
+  <style>
+    /* Long code in the text may break anywhere, so a phone never has to
+       scroll sideways. */
+    p code,
+    li code,
+    dd code,
+    legend code,
+    label code {
+      overflow-wrap: anywhere;
+    }
+
+    /* Code inside the SVG drawings uses the code font. */
+    .diagram .code-text {
+      font-family: var(--font-code);
+    }
+
+    /* ---------- The two look-it-up toys (parts 3 and 4) ----------
+       A light panel like the diagrams. Every colour comes from the
+       site's variables, so they work in light and dark mode. */
+
+    .toy {
+      background: var(--surface);
+      border: 2px solid var(--line);
+      border-radius: var(--radius-large);
+      padding: 1rem;
+      margin: 1.25rem 0;
+    }
+
+    .toy-label {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--court-strong);
+      margin: 1rem 0 0.4rem;
+    }
+
+    .toy-label:first-child {
+      margin-top: 0;
+    }
+
+    .pick-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    /* Code in the toys always wraps, at any width. */
+    .toy pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      margin: 0;
+    }
+
+    .toy-result {
+      min-height: 4.5em;
+      background: var(--paper);
+      border: 2px solid var(--line);
+      border-radius: var(--radius-small);
+      padding: 0.6rem 0.8rem;
+      margin: 0.75rem 0 0;
+    }
+
+    .toy-result.error {
+      background: var(--wrong-tint);
+      border-color: var(--wrong);
+    }
+
+    .toy-result.error strong {
+      color: var(--wrong);
+    }
+
+    /* The line of SORT_OPTIONS that .get uses lights up gold, like a
+       mark. Text on gold is always navy. */
+    .sort-line.hit {
+      background: var(--shuttle);
+      color: #0b2545;
+      border-radius: 3px;
+    }
+
+    /* List or dictionary: a short reminder after the game. */
+    .rule {
+      padding-left: 1.25rem;
+    }
+
+    .rule li {
+      margin-bottom: 0.3rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+
+    <header class="lesson-head">
+      <h1>Dictionaries</h1>
+      <p class="hook">Quick: which position in a player's row holds the photo? If you had to go and check, you're not alone. A dictionary lets you find things by name instead of by number.</p>
+      <p class="meta">Lesson 8 of Web basics, in the Inside the server unit. About 5 minutes, in five short parts.</p>
+    </header>
+
+    <!-- Part 1 -->
+    <section class="part" id="part-1" aria-labelledby="part-1-title">
+      <h2 id="part-1-title"><span class="part-num" aria-hidden="true">1</span> Numbers are hard to remember</h2>
+      <p>In <a href="b007-lists-and-tuples.html">lesson 7</a> you met the rows your database sends back. Each row is a tuple, and you find each part by its position, counting from 0.</p>
+      <p>That works, but you have to remember what each number means. Is the photo at 7, 8 or 9? Nobody knows that by heart.</p>
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p>You wrote yourself a cheat sheet, as a comment in <code>database_manager.py</code>:</p>
+        <pre><code># Each row is a tuple, and the templates read it by position:
+#   row[0] = player_id
+#   row[1] = player name
+#   row[2] = country name
+#   ...
+#   <mark>row[8] = image path</mark>
+#   row[9] = BWF profile URL</code></pre>
+        <p>Without that comment, <code>{{ row[8] }}</code> in <code>index.html</code> would just be a mystery number.</p>
+      </aside>
+
+      <p>Your phone solves this problem every day. You never ring "the second number in my phone". You look up a name, like Sam, and the phone finds Sam's number.</p>
+
+      <figure class="diagram">
+        <svg viewBox="0 0 640 344" role="img" aria-labelledby="phones-title">
+          <title id="phones-title">Two phones side by side. The phone on the left, labelled List, shows three phone numbers with only a position in front of each: 0, 1 and 2. Under it, numbers[1] picks the number at position 1, and the question: whose number is that? The phone on the right, labelled Dictionary, shows the same three numbers, each with a name in front of it: Mum, Sam and Dad. Under it, contacts["Sam"] picks Sam's number, for sure.</title>
+
+          <text x="165" y="32" font-size="22" text-anchor="middle">List</text>
+          <text x="475" y="32" font-size="22" text-anchor="middle">Dictionary</text>
+
+          <!-- Left phone: numbers found by position -->
+          <rect x="40" y="46" width="250" height="232" rx="26" class="d-paper d-stroke" stroke-width="3"/>
+          <rect x="140" y="58" width="50" height="7" rx="3.5" class="d-muted"/>
+          <rect x="130" y="258" width="70" height="6" rx="3" class="d-muted"/>
+          <g class="d-stroke-muted" stroke-width="1">
+            <line x1="58" y1="122" x2="272" y2="122"/>
+            <line x1="58" y1="170" x2="272" y2="170"/>
+            <line x1="58" y1="218" x2="272" y2="218"/>
+          </g>
+          <rect x="52" y="128" width="226" height="36" rx="8" class="d-none d-stroke-muted" stroke-width="2" stroke-dasharray="5 5"/>
+          <g class="d-gold">
+            <circle cx="76" cy="98" r="14"/>
+            <circle cx="76" cy="146" r="14"/>
+            <circle cx="76" cy="194" r="14"/>
+          </g>
+          <g class="d-on-gold" font-size="17" text-anchor="middle">
+            <text x="76" y="104">0</text>
+            <text x="76" y="152">1</text>
+            <text x="76" y="200">2</text>
+          </g>
+          <g font-size="18">
+            <text x="102" y="104">0412 345 678</text>
+            <text x="102" y="152">0423 456 789</text>
+            <text x="102" y="200">0434 567 890</text>
+          </g>
+
+          <!-- Right phone: numbers found by name -->
+          <rect x="350" y="46" width="250" height="232" rx="26" class="d-paper d-stroke" stroke-width="3"/>
+          <rect x="450" y="58" width="50" height="7" rx="3.5" class="d-muted"/>
+          <rect x="440" y="258" width="70" height="6" rx="3" class="d-muted"/>
+          <g class="d-stroke-muted" stroke-width="1">
+            <line x1="368" y1="122" x2="582" y2="122"/>
+            <line x1="368" y1="170" x2="582" y2="170"/>
+            <line x1="368" y1="218" x2="582" y2="218"/>
+          </g>
+          <rect x="358" y="126" width="234" height="40" rx="8" class="d-none d-stroke-green" stroke-width="2.5"/>
+          <g class="d-soft d-stroke-green" stroke-width="1.5">
+            <rect x="366" y="82" width="70" height="32" rx="8"/>
+            <rect x="366" y="130" width="70" height="32" rx="8"/>
+            <rect x="366" y="178" width="70" height="32" rx="8"/>
+          </g>
+          <g font-size="18" text-anchor="middle">
+            <text x="401" y="104">Mum</text>
+            <text x="401" y="152">Sam</text>
+            <text x="401" y="200">Dad</text>
+          </g>
+          <g font-size="18" text-anchor="end">
+            <text x="584" y="104">0412 345 678</text>
+            <text x="584" y="152">0423 456 789</text>
+            <text x="584" y="200">0434 567 890</text>
+          </g>
+
+          <!-- How you ask for one number -->
+          <text x="165" y="306" font-size="18" text-anchor="middle" class="code-text">numbers[1]</text>
+          <text x="475" y="306" font-size="18" text-anchor="middle" class="code-text">contacts["Sam"]</text>
+          <text x="165" y="332" font-size="16" text-anchor="middle" class="d-muted">Whose number is that?</text>
+          <text x="475" y="332" font-size="16" text-anchor="middle" class="d-muted">Sam's number, for sure</text>
+        </svg>
+        <figcaption>The same three numbers. On the left you have to know the position. On the right you just say the name.</figcaption>
+      </figure>
+
+      <p>The phone on the right is a <strong>dictionary</strong>. The name you look up is the <strong>key</strong>. What you get back is the <strong>value</strong>.</p>
+      <aside class="idea">
+        <p class="idea-name">Dictionary</p>
+        <p>A set of pairs. Each pair has a key (the name you look up) and a value (what you get back). Like phone contacts: the key is the name, and the value is the number.</p>
+      </aside>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>With a dictionary, how do you find a value?</legend>
+          <label><input type="radio" name="p1" value="right"> By its name, the key</label>
+          <label><input type="radio" name="p1" value="wrong"> By its position, from 0</label>
+          <label><input type="radio" name="p1" value="wrong"> By reading every value first</label>
+          <p class="why">That's the whole point of a dictionary: you ask for a value by its key, like asking your phone for Sam. Position from 0 is how a list or a tuple works.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Part 2 -->
+    <section class="part" id="part-2" aria-labelledby="part-2-title">
+      <h2 id="part-2-title"><span class="part-num" aria-hidden="true">2</span> Writing a dictionary in Python</h2>
+      <p>A list goes in square brackets <code>[ ]</code>. A dictionary goes in <strong>curly brackets</strong> <code>{ }</code>. Here's a small one:</p>
+
+      <figure class="diagram">
+        <svg viewBox="0 0 640 170" role="img" aria-labelledby="parts-title">
+          <title id="parts-title">The dictionary {"search": "yu", "country": "China"} split into its pieces. A curly bracket starts it and another ends it. Inside are two pairs. The first pair is the key "search", a colon, and the value "yu". A comma comes next. The second pair is the key "country", a colon, and the value "China". The keys are green and the values are gold.</title>
+
+          <!-- The two pairs -->
+          <g class="d-none d-stroke-muted" stroke-width="2">
+            <path d="M73 70 V60 H279 V70"/>
+            <path d="M315 70 V60 H567 V70"/>
+          </g>
+          <text x="176" y="48" font-size="18" text-anchor="middle" class="d-muted">pair</text>
+          <text x="441" y="48" font-size="18" text-anchor="middle" class="d-muted">pair</text>
+
+          <!-- What each piece is -->
+          <g font-size="18" text-anchor="middle">
+            <text x="128" y="96" class="d-green">key</text>
+            <text x="249" y="96">value</text>
+            <text x="375" y="96" class="d-green">key</text>
+            <text x="519" y="96">value</text>
+          </g>
+
+          <!-- Punctuation tiles -->
+          <g class="d-paper d-stroke-muted" stroke-width="1.5">
+            <rect x="37" y="106" width="30" height="46" rx="6"/>
+            <rect x="189" y="106" width="24" height="46" rx="6"/>
+            <rect x="285" y="106" width="24" height="46" rx="6"/>
+            <rect x="441" y="106" width="24" height="46" rx="6"/>
+            <rect x="573" y="106" width="30" height="46" rx="6"/>
+          </g>
+          <!-- Key tiles -->
+          <g class="d-soft d-stroke-green" stroke-width="2">
+            <rect x="73" y="106" width="110" height="46" rx="6"/>
+            <rect x="315" y="106" width="120" height="46" rx="6"/>
+          </g>
+          <!-- Value tiles -->
+          <g class="d-gold d-stroke" stroke-width="1.5">
+            <rect x="219" y="106" width="60" height="46" rx="6"/>
+            <rect x="471" y="106" width="96" height="46" rx="6"/>
+          </g>
+
+          <g font-size="18" text-anchor="middle" class="code-text">
+            <text x="52" y="136">{</text>
+            <text x="128" y="136">"search"</text>
+            <text x="201" y="136">:</text>
+            <text x="297" y="136">,</text>
+            <text x="375" y="136">"country"</text>
+            <text x="453" y="136">:</text>
+            <text x="588" y="136">}</text>
+          </g>
+          <g font-size="18" text-anchor="middle" class="code-text d-on-gold">
+            <text x="249" y="136">"yu"</text>
+            <text x="519" y="136">"China"</text>
+          </g>
+        </svg>
+        <figcaption>One dictionary, two pairs. Keys in green, values in gold.</figcaption>
+      </figure>
+
+      <p>Piece by piece:</p>
+      <ul>
+        <li><code>{</code> and <code>}</code> start and end the dictionary.</li>
+        <li><code>"search"</code> is a key. Keys are usually text, so they go in quotes.</li>
+        <li>The colon <code>:</code> joins a key to its value.</li>
+        <li><code>"yu"</code> is the value for the key <code>"search"</code>.</li>
+        <li>A comma <code>,</code> goes between one pair and the next.</li>
+      </ul>
+      <p>Each key appears only once. That's how Python always knows which value you mean. If you write the same key twice, Python just keeps the last value.</p>
+      <p>The name comes from a real dictionary, the book. You look up a word (the key) and read its meaning (the value). Nobody asks for "word number 5,000".</p>
+      <p>A long dictionary can be spread over several lines, one pair per line. It's still the same dictionary:</p>
+      <pre><code>contacts = {
+    "Mum": "0412 345 678",
+    "Sam": "0423 456 789",
+}</code></pre>
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p>You've already written a dictionary. It's in a comment in <code>index()</code>, in <code>main.py</code>:</p>
+        <pre><code># args = <mark>{"search": "yu", "country": "Japan", "event": "", "sort": ""}</mark></code></pre>
+        <p>Four pairs. The keys are the names of the boxes in your search form. The values are what you typed or picked. <code>""</code> is empty text: that box was left alone.</p>
+      </aside>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>In <code>{"search": "yu", "country": "China"}</code>, which are the keys?</legend>
+          <label><input type="radio" name="p2" value="right"> <code>"search"</code> and <code>"country"</code></label>
+          <label><input type="radio" name="p2" value="wrong"> <code>"yu"</code> and <code>"China"</code></label>
+          <label><input type="radio" name="p2" value="wrong"> <code>"search"</code> and <code>"yu"</code></label>
+          <p class="why">The key comes before the colon and the value comes after it. So the keys are <code>"search"</code> and <code>"country"</code>, and their values are <code>"yu"</code> and <code>"China"</code>.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Part 3 -->
+    <section class="part" id="part-3" aria-labelledby="part-3-title">
+      <h2 id="part-3-title"><span class="part-num" aria-hidden="true">3</span> Looking up a value</h2>
+      <p>There are two ways to get a value out of a dictionary.</p>
+      <p><strong>Square brackets.</strong> Put the key inside them: <code>contacts["Sam"]</code> gives <code>"0423 456 789"</code>. It looks like <code>row[1]</code>, but with a key inside instead of a position.</p>
+      <p>But if the key isn't there, Python stops with an error called a <strong>KeyError</strong>. It's like asking your phone for Gran when Gran isn't saved.</p>
+      <p><strong><code>.get</code></strong>. It takes the key, then a second value: <code>contacts.get("Gran", "not saved")</code>. If the key is there, you get its value. If it isn't, you get the second value instead, and the program carries on.</p>
+      <aside class="idea">
+        <p class="idea-name">Default</p>
+        <p>The value you get back when the key isn't there. You choose it: it's the second thing inside <code>.get( )</code>. Your app uses <code>""</code>, empty text, as the default.</p>
+      </aside>
+
+      <p>Try it. Pick a name, then pick a way to look it up. Gran isn't saved, so try Gran both ways.</p>
+      <div class="toy" id="lookup">
+        <p class="toy-label">The dictionary</p>
+        <pre><code>contacts = {
+    "Mum": "0412 345 678",
+    "Sam": "0423 456 789",
+}</code></pre>
+        <p class="toy-label" id="lookup-key-label">1. Who do you want?</p>
+        <div class="pick-row" role="group" aria-labelledby="lookup-key-label">
+          <button class="button" type="button" data-key="Mum" aria-pressed="true">Mum</button>
+          <button class="button" type="button" data-key="Sam" aria-pressed="false">Sam</button>
+          <button class="button" type="button" data-key="Gran" aria-pressed="false">Gran</button>
+        </div>
+        <p class="toy-label" id="lookup-way-label">2. How do you look it up?</p>
+        <div class="pick-row" role="group" aria-labelledby="lookup-way-label">
+          <button class="button" type="button" data-way="brackets" aria-pressed="true">With [ ]</button>
+          <button class="button" type="button" data-way="get" aria-pressed="false">With .get</button>
+        </div>
+        <p class="toy-label">Python runs</p>
+        <pre><code id="lookup-line">contacts["Mum"]</code></pre>
+        <p class="toy-result" id="lookup-result" aria-live="polite">You get <strong>"0412 345 678"</strong>. The key "Mum" is in the dictionary, so you get its value.</p>
+      </div>
+
+      <aside class="try">
+        <p class="box-label">Try it</p>
+        <p>Open the terminal, type <code>python3</code> and press Enter. You'll see <code>&gt;&gt;&gt;</code>. Type each line below and press Enter after each one:</p>
+        <pre><code>contacts = {"Mum": "0412 345 678", "Sam": "0423 456 789"}
+contacts["Sam"]
+contacts["Gran"]
+contacts.get("Gran", "not saved")</code></pre>
+        <p>The third line gives an error that ends in <code>KeyError: 'Gran'</code>. The fourth gives <code>'not saved'</code>. Type <code>exit()</code> to leave.</p>
+      </aside>
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p>Your Python never uses square brackets on a dictionary. It always uses <code>.get</code> with a default, like this line in <code>index()</code>:</p>
+        <pre><code>country = request.args<mark>.get("country", "")</mark></code></pre>
+        <p>The key is <code>"country"</code> and the default is <code>""</code>. Part 4 shows why the default matters.</p>
+      </aside>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend><code>contacts</code> has no key <code>"Gran"</code>. What does <code>contacts.get("Gran", "not saved")</code> give?</legend>
+          <label><input type="radio" name="p3" value="right"> <code>"not saved"</code></label>
+          <label><input type="radio" name="p3" value="wrong"> A KeyError</label>
+          <label><input type="radio" name="p3" value="wrong"> Mum's number</label>
+          <p class="why">The key isn't there, so <code>.get</code> gives the default, the second value you wrote. Only square brackets give a KeyError.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Part 4 -->
+    <section class="part" id="part-4" aria-labelledby="part-4-title">
+      <h2 id="part-4-title"><span class="part-num" aria-hidden="true">4</span> Three dictionaries in your app</h2>
+      <p>Your app uses dictionaries in three places. Here they are, one at a time.</p>
+
+      <h3>1. <code>request.args</code>: a dictionary made from the URL</h3>
+      <p>When you press Search, the browser puts your choices in the query string, like <code>?search=yu&amp;country=China</code> (<a href="b002-the-url.html#part-5">lesson 2, part 5</a>). Flask turns that into a dictionary called <code>request.args</code>. Then <code>index()</code> asks for each value by its key.</p>
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <pre><code># The URL ends with ?search=yu&amp;country=China&amp;event=&amp;sort=
+search = request.args<mark>.get("search", "")</mark>.strip()
+country = request.args.get("country", "")
+event = request.args.get("event", "")
+sort = request.args.get("sort", "")</code></pre>
+        <p>Each line asks for one key and keeps the value in a variable: <code>search</code> gets <code>"yu"</code>, <code>country</code> gets <code>"China"</code>, and <code>event</code> and <code>sort</code> get <code>""</code>, because those boxes were sent empty. (<code>.strip()</code> just takes off spaces typed by accident.)</p>
+      </aside>
+      <p>Now the default earns its place. When the catalogue first opens, the URL is plain <code>/</code>, with no query string at all. So <code>request.args</code> is an empty dictionary, <code>{}</code>. Every <code>.get</code> gives <code>""</code>, and you see all 20 players. With square brackets instead, the very first visit would hit a missing key and show an error page, not your catalogue.</p>
+
+      <h3>2. <code>SORT_OPTIONS</code>: the sort dictionary</h3>
+      <p>At the end of the SQL, <code>ORDER BY</code> says how to sort the rows. Each choice in Sort by needs different SQL words there. Your <code>database_manager.py</code> keeps them in a dictionary: the key is what the form sends, and the value is the SQL text.</p>
+      <p>Pick a Sort by choice and watch which line <code>.get</code> uses.</p>
+
+      <div class="toy" id="sorter">
+        <p class="toy-label">In <code>database_manager.py</code></p>
+        <pre><code>SORT_OPTIONS = {
+<span class="sort-line" data-line="name">    "name": "player.name ASC",</span>
+<span class="sort-line" data-line="name_desc">    "name_desc": "player.name DESC",</span>
+<span class="sort-line" data-line="youngest">    "youngest": "player.date_of_birth DESC, player.name ASC",</span>
+}
+<span class="sort-line" data-line="default">DEFAULT_ORDER = "player.world_rank, player.event"</span></code></pre>
+        <p class="toy-label" id="sorter-pick-label">Sort by</p>
+        <div class="pick-row" role="group" aria-labelledby="sorter-pick-label">
+          <button class="button" type="button" data-sort="" aria-pressed="true">World ranking</button>
+          <button class="button" type="button" data-sort="name" aria-pressed="false">Name A to Z</button>
+          <button class="button" type="button" data-sort="name_desc" aria-pressed="false">Name Z to A</button>
+          <button class="button" type="button" data-sort="youngest" aria-pressed="false">Youngest first</button>
+          <button class="button" type="button" data-sort="DROP TABLE player" aria-pressed="false">A trick typed in the URL</button>
+        </div>
+        <p class="toy-label">In <code>listPlayers()</code></p>
+        <pre><code id="sorter-out"></code></pre>
+        <p class="toy-result" id="sorter-result" aria-live="polite"></p>
+      </div>
+
+      <p>Why a dictionary here? A <code>?</code> placeholder can only hold a value, like <code>"yu"</code>. It can't hold SQL words like <code>player.name ASC</code>. So the code never puts the user's sort choice into the SQL. It looks the choice up in a dictionary you wrote yourself, and only your own SQL text gets in. Anything that isn't a key gets the default order. <a href="../0006-search-click-to-screen.html#step-7">Viva lesson 6, step 7</a> shows this line in the middle of a real search.</p>
+
+      <h3>3. The names you give <code>render_template</code></h3>
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <pre><code>return render_template(
+    "index.html",
+    <mark>content=data</mark>,
+    countries=countries,
+    search=search,
+    ...
+)</code></pre>
+        <p>Each name before an <code>=</code> becomes a key, and what comes after it is the value. Flask hands those pairs to the template, so <code>index.html</code> can look up <code>content</code> (the players) and <code>search</code> (what you typed). <a href="b010-templates.html">Lesson 10</a> covers templates.</p>
+      </aside>
+
+      <aside class="try">
+        <p class="box-label">Try it</p>
+        <p>With your app running, go to <code>http://127.0.0.1:5001/?sort=youngest</code>. The key <code>"youngest"</code> is in <code>SORT_OPTIONS</code>, so the youngest player comes first. Now change <code>youngest</code> to <code>hello</code> and press Enter. That isn't a key, so you get world ranking order, with no error.</p>
+      </aside>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>Someone types <code>?sort=hello</code> into the URL. Which order do the players come in?</legend>
+          <label><input type="radio" name="p4" value="right"> The default: world ranking order</label>
+          <label><input type="radio" name="p4" value="wrong"> An error page from Flask</label>
+          <label><input type="radio" name="p4" value="wrong"> Sorted by the word hello</label>
+          <p class="why"><code>"hello"</code> isn't a key in <code>SORT_OPTIONS</code>, so <code>.get(sort, DEFAULT_ORDER)</code> gives the default, world ranking. The word hello never goes into the SQL.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Part 5 -->
+    <section class="part" id="part-5" aria-labelledby="part-5-title">
+      <h2 id="part-5-title"><span class="part-num" aria-hidden="true">5</span> List or dictionary?</h2>
+      <p>Both hold lots of values. The question is how you want to find them again.</p>
+      <ul class="rule">
+        <li>A <strong>list</strong> keeps things in order. You find each one by its position: first, second, third.</li>
+        <li>A <strong>dictionary</strong> keeps things by name. You find each one by its key.</li>
+      </ul>
+      <p>Tap List or Dictionary for each one.</p>
+
+      <div data-sort-game>
+        <ul class="sort-game">
+          <li data-answer="list">
+            <p class="sort-job">The players a search finds, best ranked first</p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="list">List</button>
+              <button class="button" type="button" data-pick="dictionary">Dictionary</button>
+            </div>
+            <p class="why" hidden>The order matters, so it's a list. Your <code>data</code> is a list of rows (lesson 7).</p>
+          </li>
+          <li data-answer="dictionary">
+            <p class="sort-job">Each friend's phone number, found by their name</p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="list">List</button>
+              <button class="button" type="button" data-pick="dictionary">Dictionary</button>
+            </div>
+            <p class="why" hidden>Phone contacts: the name is the key and the number is the value.</p>
+          </li>
+          <li data-answer="dictionary">
+            <p class="sort-job">The values from the query string, like search and country</p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="list">List</button>
+              <button class="button" type="button" data-pick="dictionary">Dictionary</button>
+            </div>
+            <p class="why" hidden>That's <code>request.args</code>. <code>index()</code> asks for each value by its key, like <code>"search"</code>.</p>
+          </li>
+          <li data-answer="list">
+            <p class="sort-job">The steps of a recipe, first to last</p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="list">List</button>
+              <button class="button" type="button" data-pick="dictionary">Dictionary</button>
+            </div>
+            <p class="why" hidden>Steps only make sense in order, so it's a list.</p>
+          </li>
+          <li data-answer="dictionary">
+            <p class="sort-job">The SQL text for each Sort by choice</p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="list">List</button>
+              <button class="button" type="button" data-pick="dictionary">Dictionary</button>
+            </div>
+            <p class="why" hidden>That's <code>SORT_OPTIONS</code>. The choice, like <code>"name"</code>, is the key and the SQL text is the value.</p>
+          </li>
+          <li data-answer="list">
+            <p class="sort-job">Your top five songs, from number 1 to number 5</p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="list">List</button>
+              <button class="button" type="button" data-pick="dictionary">Dictionary</button>
+            </div>
+            <p class="why" hidden>A top five is all about the order, so it's a list.</p>
+          </li>
+          <li data-answer="dictionary">
+            <p class="sort-job">The meaning of every word in an English dictionary</p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="list">List</button>
+              <button class="button" type="button" data-pick="dictionary">Dictionary</button>
+            </div>
+            <p class="why" hidden>The word is the key and its meaning is the value. That's where the name dictionary comes from.</p>
+          </li>
+          <li data-answer="list">
+            <p class="sort-job">The countries <code>listCountries()</code> gets, from A to Z</p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="list">List</button>
+              <button class="button" type="button" data-pick="dictionary">Dictionary</button>
+            </div>
+            <p class="why" hidden>They come back in A to Z order, one row each, so it's a list of rows, just like the players.</p>
+          </li>
+        </ul>
+        <p class="game-score" aria-live="polite"></p>
+        <button class="button" type="button" data-game-retry hidden>Play again</button>
+      </div>
+
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p>Your app uses both, each where it fits. The players are a list, because the order matters: best ranked first. <code>request.args</code> is a dictionary, because <code>index()</code> wants "the search", not "the first thing in the URL".</p>
+      </aside>
+    </section>
+
+    <section aria-labelledby="words-heading">
+      <h2 id="words-heading">Key words</h2>
+      <dl class="keywords">
+        <dt>Dictionary</dt>
+        <dd>A set of pairs, each a key and a value, written in curly brackets. You find a value by its key.</dd>
+        <dt>Key</dt>
+        <dd>The name you look up, like <code>"search"</code>. Each key appears only once.</dd>
+        <dt>Value</dt>
+        <dd>What you get back for a key, like <code>"yu"</code>.</dd>
+        <dt>Pair</dt>
+        <dd>One key and its value, joined by a colon: <code>"search": "yu"</code>.</dd>
+        <dt>KeyError</dt>
+        <dd>The error Python gives when you use square brackets with a key that isn't there.</dd>
+        <dt><code>.get</code></dt>
+        <dd>Looks up a key, and gives the default instead of an error when the key isn't there.</dd>
+        <dt>Default</dt>
+        <dd>The value <code>.get</code> gives back when the key is missing. Your app uses <code>""</code>.</dd>
+      </dl>
+    </section>
+
+    <section class="quiz" aria-labelledby="quiz-heading">
+      <h2 id="quiz-heading">Check yourself</h2>
+      <p>One go at each. Your answer is marked straight away.</p>
+
+      <fieldset>
+        <legend><code>d = {"search": "yu", "country": "China"}</code>. What does <code>d["country"]</code> give?</legend>
+        <label><input type="radio" name="q1" value="right"> <code>"China"</code></label>
+        <label><input type="radio" name="q1" value="wrong"> <code>"country"</code></label>
+        <label><input type="radio" name="q1" value="wrong"> <code>"yu"</code></label>
+        <p class="why">Square brackets with a key give that key's value. The key <code>"country"</code> has the value <code>"China"</code>.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Why does <code>index()</code> use <code>.get</code> and not square brackets?</legend>
+        <label><input type="radio" name="q2" value="right"> A missing key gives the default</label>
+        <label><input type="radio" name="q2" value="wrong"> It makes the lookup run faster</label>
+        <label><input type="radio" name="q2" value="wrong"> Square brackets only work on lists</label>
+        <p class="why">When the catalogue first opens at plain <code>/</code>, there's no query string, so every key is missing. <code>.get</code> gives <code>""</code> and the page works. Square brackets would give a KeyError and an error page.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Which one is a dictionary?</legend>
+        <label><input type="radio" name="q3" value="right"> <code>{"name": "Sam"}</code></label>
+        <label><input type="radio" name="q3" value="wrong"> <code>["name", "Sam"]</code></label>
+        <label><input type="radio" name="q3" value="wrong"> <code>("name", "Sam")</code></label>
+        <p class="why">Curly brackets with a key, a colon and a value make a dictionary. Square brackets make a list, and round brackets make a tuple (lesson 7).</p>
+      </fieldset>
+
+      <fieldset>
+        <p class="from-earlier">From lesson 7</p>
+        <legend>Each row from your database is a tuple. How do you get the player's name?</legend>
+        <label><input type="radio" name="q4" value="right"> <code>row[1]</code></label>
+        <label><input type="radio" name="q4" value="wrong"> <code>row[0]</code></label>
+        <label><input type="radio" name="q4" value="wrong"> <code>row["name"]</code></label>
+        <p class="why">A tuple is found by position, counting from 0. <code>row[0]</code> is the player_id, so the name is <code>row[1]</code>. A tuple has no keys, so <code>row["name"]</code> doesn't work.</p>
+      </fieldset>
+
+      <p class="quiz-score" aria-live="polite"></p>
+      <button class="button" type="button" data-quiz-retry hidden>Try again</button>
+    </section>
+
+    <div class="done-box">
+      <label class="check">
+        <input type="checkbox" data-done-lesson="b008">
+        I get this lesson
+      </label>
+    </div>
+
+    <footer class="lesson-foot">
+      <p>Read more: <a href="https://www.w3schools.com/python/python_dictionaries.asp">Python Dictionaries</a>, on W3Schools. Short examples, each with a Try it Yourself button so you can run them in the browser.</p>
+      <p class="muted">Stuck on something? Ask Claude to explain it another way.</p>
+      <nav class="pager" aria-label="Lessons">
+        <a href="b007-lists-and-tuples.html">Previous: Lists and tuples</a>
+        <a href="b009-flask-routes.html">Next: Flask routes</a>
+      </nav>
+    </footer>
+
+  </main>
+  <script src="../assets/lesson.js"></script>
+  <script src="basics.js"></script>
+  <script>
+    // The two look-it-up toys on this page. (The sorting game in part 5
+    // comes from basics.js.)
+    (function () {
+      function has(dict, key) {
+        return Object.prototype.hasOwnProperty.call(dict, key);
+      }
+
+      // Presses one button in a group and lets go of the others.
+      function press(buttons, picked) {
+        buttons.forEach(function (b) {
+          b.setAttribute("aria-pressed", String(b === picked));
+        });
+      }
+
+      // Adds text to an element. Strong text is in bold, marked text is
+      // highlighted gold.
+      function add(parent, text, tag) {
+        if (tag) {
+          var el = document.createElement(tag);
+          el.textContent = text;
+          parent.appendChild(el);
+        } else {
+          parent.appendChild(document.createTextNode(text));
+        }
+      }
+
+      // Part 3: look up a name with [ ] or with .get.
+      (function () {
+        var box = document.getElementById("lookup");
+        var contacts = { "Mum": "0412 345 678", "Sam": "0423 456 789" };
+        var keyButtons = Array.prototype.slice.call(box.querySelectorAll("[data-key]"));
+        var wayButtons = Array.prototype.slice.call(box.querySelectorAll("[data-way]"));
+        var line = document.getElementById("lookup-line");
+        var result = document.getElementById("lookup-result");
+        var key = "Mum";
+        var way = "brackets";
+
+        function update() {
+          var q = "\"" + key + "\"";
+          line.textContent = way === "brackets" ?
+            "contacts[" + q + "]" :
+            "contacts.get(" + q + ", \"not saved\")";
+          result.textContent = "";
+          result.classList.remove("error");
+
+          if (has(contacts, key)) {
+            add(result, "You get ");
+            add(result, "\"" + contacts[key] + "\"", "strong");
+            add(result, way === "brackets" ?
+              ". The key " + q + " is in the dictionary, so you get its value." :
+              ". Same as with [ ]: the key " + q + " is there, so you get its value. The default is only for a missing key.");
+          } else if (way === "brackets") {
+            result.classList.add("error");
+            add(result, "KeyError: 'Gran'", "strong");
+            add(result, ". There's no key \"Gran\", so Python stops with an error. Nothing after this line runs.");
+          } else {
+            add(result, "You get ");
+            add(result, "\"not saved\"", "strong");
+            add(result, ". There's no key \"Gran\", so .get gives the default you wrote, and the program carries on.");
+          }
+        }
+
+        keyButtons.forEach(function (button) {
+          button.addEventListener("click", function () {
+            press(keyButtons, button);
+            key = button.dataset.key;
+            update();
+          });
+        });
+        wayButtons.forEach(function (button) {
+          button.addEventListener("click", function () {
+            press(wayButtons, button);
+            way = button.dataset.way;
+            update();
+          });
+        });
+        update();
+      })();
+
+      // Part 4: pick a Sort by choice and see which ORDER BY text
+      // SORT_OPTIONS.get gives. The text matches database_manager.py.
+      (function () {
+        var box = document.getElementById("sorter");
+        var SORT_OPTIONS = {
+          "name": "player.name ASC",
+          "name_desc": "player.name DESC",
+          "youngest": "player.date_of_birth DESC, player.name ASC"
+        };
+        var DEFAULT_ORDER = "player.world_rank, player.event";
+        var buttons = Array.prototype.slice.call(box.querySelectorAll("[data-sort]"));
+        var lines = box.querySelectorAll(".sort-line");
+        var out = document.getElementById("sorter-out");
+        var result = document.getElementById("sorter-result");
+
+        var notes = {
+          "": "World ranking sends sort= with nothing after it, so sort is \"\". That isn't a key, so .get gives the default: world ranking order.",
+          "name": "Name A to Z sends sort=name. \"name\" is a key, so .get gives its value. ASC means going up: A to Z.",
+          "name_desc": "\"name_desc\" is a key, so .get gives its value. DESC means going down: Z to A.",
+          "youngest": "\"youngest\" is a key. Its value sorts by date of birth, newest first, so the youngest player comes first.",
+          "DROP TABLE player": "Someone typed this into the URL to cause trouble. It isn't a key, so .get gives the default. Their text never gets into the SQL."
+        };
+
+        function update(sort) {
+          var found = has(SORT_OPTIONS, sort);
+          var orderBy = found ? SORT_OPTIONS[sort] : DEFAULT_ORDER;
+
+          lines.forEach(function (l) {
+            var hit = found ? l.dataset.line === sort : l.dataset.line === "default";
+            l.classList.toggle("hit", hit);
+          });
+
+          out.textContent = "";
+          add(out, "sort = \"" + sort + "\"\n");
+          add(out, "order_by = SORT_OPTIONS.get(sort, DEFAULT_ORDER)\n");
+          add(out, "# order_by is now ");
+          add(out, "\"" + orderBy + "\"", "mark");
+          add(out, "\n# The SQL ends: ... ORDER BY " + orderBy);
+
+          result.textContent = notes[sort];
+        }
+
+        buttons.forEach(function (button) {
+          button.addEventListener("click", function () {
+            press(buttons, button);
+            update(button.dataset.sort);
+          });
+        });
+        update("");
+      })();
+    })();
+  </script>
+</body>
+</html>

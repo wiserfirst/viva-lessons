@@ -1,0 +1,809 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HTTP forgets you: cookies</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="basics.css">
+  <style>
+    /* Small tables: one stored cookie, and cookie against localStorage. */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0 0 1rem;
+      font-size: 1rem;
+    }
+
+    .data-table caption {
+      text-align: left;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+
+    .data-table th,
+    .data-table td {
+      text-align: left;
+      vertical-align: top;
+      padding: 0.45rem 0.6rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .data-table thead th {
+      border-bottom: 2px solid var(--court);
+    }
+
+    .data-table code {
+      overflow-wrap: anywhere;
+    }
+
+    /* The details are short, so they stay whole: on a phone, canteen.example
+       would otherwise break in the middle of a word. */
+    .data-table th code {
+      display: inline-block;
+      margin-top: 0.2rem;
+      font-weight: 400;
+      overflow-wrap: normal;
+    }
+
+    /* Part 5: Sam's cookies, which he can change, and the staff page. */
+    .hack {
+      background: var(--surface);
+      border: 2px solid var(--ink);
+      border-radius: var(--radius-large);
+      padding: 1rem;
+      margin: 1rem 0 1.25rem;
+    }
+
+    .hack-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      margin: 0 0 0.5rem;
+    }
+
+    .hack .data-table {
+      margin-bottom: 0.25rem;
+    }
+
+    /* Text on gold is always navy, in light and dark mode. */
+    .hack code.edited {
+      background: var(--shuttle);
+      color: #0b2545;
+    }
+
+    .hack-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 0.75rem 0;
+    }
+
+    .hack-screen {
+      min-height: 5.5em;
+      background: var(--paper);
+      border-radius: var(--radius-small);
+      padding: 0.6rem 0.8rem;
+      font-size: 1rem;
+      overflow-wrap: anywhere;
+    }
+
+    .hack-screen p {
+      margin: 0 0 0.35rem;
+    }
+
+    .hack-screen.broken {
+      background: var(--wrong-tint);
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+
+    <header class="lesson-head">
+      <h1>HTTP forgets you: cookies</h1>
+      <p class="hook">Every time you open a new page, the server has already forgotten you. So how does a big site keep you logged in from one page to the next? Your browser carries a small note for it, called a cookie.</p>
+      <p class="meta">Lesson 5 of How HTTP works. About 5 minutes, in five short parts.</p>
+    </header>
+
+    <!-- Part 1 -->
+    <section class="part" id="part-1" aria-labelledby="part-1-title">
+      <h2 id="part-1-title"><span class="part-num" aria-hidden="true">1</span> The server forgets you</h2>
+      <p>Picture a canteen worker who forgets you the moment you step away. You order a pie. You come back a minute later to pay, and they say: "Sorry, who are you? What pie?"</p>
+      <p>HTTP works the same way. Every request is handled on its own, as if the server had never met you. Nothing from your last request is kept. We say HTTP is <strong>stateless</strong>.</p>
+      <aside class="idea">
+        <p class="idea-name">Stateless</p>
+        <p>State means what's remembered from before. Stateless means nothing is: the server treats every request as brand new.</p>
+      </aside>
+      <p>For lots of pages that's fine. The About page is the same for everyone. But think about logging in. You type your password once, then click to the next page. That's a new request, and the server has forgotten you already. You'd have to log in again on every page, and a shopping cart would empty itself every time you clicked.</p>
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p>Search for <code>yu</code> and look at the URL: it has <code>search=yu</code> in it. Now pick a country and press Search again. The new URL still has <code>search=yu</code>, plus the country. Flask doesn't remember your last search, so the browser sends it again each time you press Search.</p>
+      </aside>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>You search for yu, then pick a country. How does Flask know your search?</legend>
+          <label><input type="radio" name="p1" value="right"> The browser sends it in the URL</label>
+          <label><input type="radio" name="p1" value="wrong"> Flask remembers it from the last request</label>
+          <label><input type="radio" name="p1" value="wrong"> Your search is saved in the database</label>
+          <p class="why">Flask forgets every request as soon as it has answered it. The search box still holds yu, so the browser sends it again in the new URL.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Part 2 -->
+    <section class="part" id="part-2" aria-labelledby="part-2-title">
+      <h2 id="part-2-title"><span class="part-num" aria-hidden="true">2</span> Cookies: a wristband for your browser</h2>
+      <p>At a gig, you show your ticket once at the door and they put a wristband on you. After that you don't need your ticket. You just flash the wristband each time you go back in.</p>
+      <p>A <strong>cookie</strong> works the same way. It's a small piece of text the server gives your browser. The browser keeps it and shows it again with every request to that site.</p>
+      <p>Sam is logging in to a canteen site. Play it without a cookie first, then with one.</p>
+
+      <div class="play" id="band">
+        <figure class="diagram">
+          <svg viewBox="0 0 640 310" role="img" aria-labelledby="band-title">
+            <title id="band-title">A laptop running Sam's browser on the left and the canteen server on the right, with the internet in between, and a note card for the server's notes under the server. Three requests go over as envelopes: log in, menu, then orders, and each response comes back as an envelope. Without a cookie, the server answers "Who are you?" after the login. With a cookie, the server writes "81 is Sam" in its notes, and the login response carries a gold Set-Cookie tag: session=81. The browser keeps the cookie under the laptop, like a wristband, and every later request carries it in a gold Cookie tag, so the server recognises Sam each time.</title>
+            <defs>
+              <marker id="band-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                <path d="M0 0 L10 5 L0 10 z" class="d-muted"/>
+              </marker>
+            </defs>
+
+            <text x="105" y="40" font-size="24" text-anchor="middle">Browser</text>
+            <text x="540" y="40" font-size="24" text-anchor="middle">Server</text>
+
+            <!-- The internet -->
+            <g class="d-soft">
+              <circle cx="296" cy="146" r="24"/>
+              <circle cx="326" cy="132" r="32"/>
+              <circle cx="356" cy="148" r="22"/>
+              <rect x="272" y="146" width="108" height="26" rx="13"/>
+            </g>
+            <text x="326" y="202" font-size="16" text-anchor="middle" class="d-muted">Internet</text>
+
+            <!-- The way there (top) and the way back (bottom) -->
+            <g class="d-stroke-muted d-none" stroke-width="2" stroke-dasharray="6 7">
+              <path d="M192 118 H464" marker-end="url(#band-arrow)"/>
+              <path d="M464 172 H192" marker-end="url(#band-arrow)"/>
+            </g>
+
+            <!-- Browser: a laptop with a browser window, showing the last
+                 page it got. -->
+            <rect x="30" y="64" width="150" height="110" rx="8" class="d-paper d-stroke" stroke-width="3"/>
+            <line x1="30" y1="84" x2="180" y2="84" class="d-stroke" stroke-width="3"/>
+            <g class="d-muted">
+              <circle cx="42" cy="74" r="3"/>
+              <circle cx="52" cy="74" r="3"/>
+              <circle cx="62" cy="74" r="3"/>
+            </g>
+            <path d="M18 178 H192 L182 192 H28 Z" class="d-paper d-stroke" stroke-width="3" stroke-linejoin="round"/>
+            <text id="band-page" x="105" y="136" font-size="17" text-anchor="middle"></text>
+
+            <!-- The cookie the browser keeps: the wristband. -->
+            <g id="band-cookie" class="fade" style="opacity: 0">
+              <rect x="35" y="204" width="140" height="34" rx="17" class="d-gold d-stroke" stroke-width="1.5"/>
+              <text x="105" y="227" font-size="17" text-anchor="middle" class="d-on-gold">session=81</text>
+              <text x="105" y="262" font-size="16" text-anchor="middle" class="d-muted">Stored cookie</text>
+            </g>
+
+            <!-- Server: a box with three slots. The gold glow shows it working. -->
+            <rect id="band-glow" class="fade d-gold" x="472" y="56" width="136" height="160" rx="14" style="opacity: 0"/>
+            <rect x="480" y="64" width="120" height="144" rx="8" class="d-paper d-stroke" stroke-width="3"/>
+            <g class="d-soft d-stroke" stroke-width="1.5">
+              <rect x="492" y="78" width="96" height="28" rx="4"/>
+              <rect x="492" y="116" width="96" height="28" rx="4"/>
+              <rect x="492" y="154" width="96" height="28" rx="4"/>
+            </g>
+            <g class="d-green">
+              <circle cx="574" cy="92" r="4"/>
+              <circle cx="574" cy="130" r="4"/>
+              <circle cx="574" cy="168" r="4"/>
+            </g>
+
+            <!-- The server's notes: a note card under the server. -->
+            <rect x="470" y="228" width="140" height="70" rx="6" class="d-paper d-stroke-muted" stroke-width="2"/>
+            <text x="540" y="251" font-size="16" text-anchor="middle" class="d-muted">Notes</text>
+            <line x1="490" y1="260" x2="590" y2="260" class="d-stroke-muted" stroke-width="1.5"/>
+            <text id="band-notes" class="fade d-green" x="540" y="286" font-size="18" text-anchor="middle" style="opacity: 0">81 is Sam</text>
+
+            <!-- The message: an envelope with a gold flap and a label above
+                 it. The gold tag above the label is the cookie header it
+                 carries, if any. -->
+            <g id="band-msg" style="opacity: 0">
+              <g class="tag" style="opacity: 0">
+                <rect x="-95" y="-66" width="190" height="26" rx="13" class="d-gold d-stroke" stroke-width="1.5"/>
+                <text y="-47" font-size="16" text-anchor="middle" class="d-on-gold"></text>
+              </g>
+              <rect x="-20" y="-13" width="40" height="26" rx="3" class="d-paper d-stroke" stroke-width="2"/>
+              <path d="M-20 -13 L0 3 L20 -13 Z" class="d-gold d-stroke" stroke-width="2" stroke-linejoin="round"/>
+              <text class="label" y="-22" font-size="16" text-anchor="middle"></text>
+            </g>
+          </svg>
+          <div class="play-controls">
+            <button class="button" type="button" data-run="without">Without a cookie</button>
+            <button class="button" type="button" data-run="with">With a cookie</button>
+            <p class="play-status" aria-live="polite">Press Without a cookie to start.</p>
+          </div>
+        </figure>
+      </div>
+
+      <p>Here are the six steps you just watched:</p>
+      <ol>
+        <li>The browser sends a request: Sam logs in.</li>
+        <li>The server deals with the request. It checks the password, picks a number for Sam and writes it in its notes.</li>
+        <li>The server sends a response with a <code>Set-Cookie</code> header: <code>session=81</code>.</li>
+        <li>The browser stores the cookie.</li>
+        <li>Every later request to that site carries the cookie back, in a <code>Cookie</code> header.</li>
+        <li>The server reads the cookie and recognises Sam.</li>
+      </ol>
+      <aside class="idea">
+        <p class="idea-name">Cookie</p>
+        <p>A small piece of text, a name and a value like <code>session=81</code>, that a website stores in your browser. The browser sends it back with every request to that website, and only that website. <code>Set-Cookie</code> and <code>Cookie</code> are headers (lesson 4): <code>Set-Cookie</code> comes on a response, <code>Cookie</code> goes on a request.</p>
+      </aside>
+      <p>Notice the cookie only holds a number. The server keeps its own notes saying 81 is Sam. Remember that for part 5.</p>
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p>Flask never sends a <code>Set-Cookie</code> header in Shuttle Stars, so your browser has no wristband for it. You'll check that yourself in part 4.</p>
+      </aside>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>What does the browser do with a Set-Cookie header?</legend>
+          <label><input type="radio" name="p2" value="right"> Stores the cookie and sends it back later</label>
+          <label><input type="radio" name="p2" value="wrong"> Shows the cookie as text on the page</label>
+          <label><input type="radio" name="p2" value="wrong"> Uses it once and then throws it away</label>
+          <p class="why">The browser keeps the cookie, like a wristband, and sends it in a Cookie header with every later request to that site.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Part 3 -->
+    <section class="part" id="part-3" aria-labelledby="part-3-title">
+      <h2 id="part-3-title"><span class="part-num" aria-hidden="true">3</span> What's inside a cookie</h2>
+      <p>Websites use cookies to remember things between requests, like:</p>
+      <ul>
+        <li>that you're signed in, so you stay logged in from page to page</li>
+        <li>what's in your shopping cart</li>
+        <li>which language you picked</li>
+        <li>your settings, like dark mode</li>
+      </ul>
+      <p>Your browser stores each cookie with a few extra details. Here is Sam's cookie from part 2, the way DevTools shows it:</p>
+
+      <table class="data-table">
+        <caption>One stored cookie</caption>
+        <thead>
+          <tr><th scope="col">Detail</th><th scope="col">What it means</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Name and Value<br><code>session</code> <code>81</code></th><td>The data itself: what it's called, and what's saved.</td></tr>
+          <tr><th scope="row">Domain<br><code>canteen.example</code></th><td>Which site it belongs to. It's only sent back to this site.</td></tr>
+          <tr><th scope="row">Path<br><code>/</code></th><td>Which pages on that site get it. <code>/</code> means every page.</td></tr>
+          <tr><th scope="row">Expires<br>a date</th><td>How long it's kept. After that date, the browser throws it away.</td></tr>
+          <tr><th scope="row">Secure<br>Yes</th><td>Only sent over https, so nobody can read it on the way.</td></tr>
+          <tr><th scope="row">HttpOnly<br>Yes</th><td>JavaScript on the page can't read it, so a bad script can't steal it.</td></tr>
+          <tr><th scope="row">SameSite<br><code>Lax</code></th><td>Not sent when another website starts the request, so that site can't use your login.</td></tr>
+        </tbody>
+      </table>
+      <p>The last three are safety settings. A cookie that keeps you signed in is like a key to your account, so it needs all three.</p>
+
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p>Shuttle Stars has no logins, no cart and no language setting, so there's nothing for a cookie to remember. If you ever added a login for the owner, its cookie would need all three safety settings. <a href="../0020-security.html#step-7">Keeping users and their data safe, step 7</a> shows how.</p>
+      </aside>
+      <aside class="try">
+        <p class="box-label">Try it</p>
+        <p>Open a big site you use, like YouTube. Open DevTools, click the Application tab, then Cookies on the left, then the site's name. Each row is one cookie. Find the HttpOnly, Secure and SameSite columns, and see which cookies have a tick.</p>
+      </aside>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>Which setting stops JavaScript on the page from reading a cookie?</legend>
+          <label><input type="radio" name="p3" value="right"> <code>HttpOnly</code></label>
+          <label><input type="radio" name="p3" value="wrong"> <code>Secure</code></label>
+          <label><input type="radio" name="p3" value="wrong"> <code>SameSite</code></label>
+          <p class="why">HttpOnly hides the cookie from JavaScript. Secure means https only, and SameSite stops other websites sending it.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Part 4 -->
+    <section class="part" id="part-4" aria-labelledby="part-4-title">
+      <h2 id="part-4-title"><span class="part-num" aria-hidden="true">4</span> Your app: localStorage, not cookies</h2>
+      <p>Shuttle Stars sets no cookies at all. But it does remember one thing: your stars. Star a player, close Chrome, come back tomorrow, and the star is still there. How?</p>
+      <p>Your <code>favourites.js</code> saves them in <strong>localStorage</strong>. Think of it as a small notebook kept inside the browser, with a separate notebook for each website. The JavaScript on the page writes in it and reads from it. The browser never sends it with a request, so the server never knows your favourites.</p>
+      <aside class="idea">
+        <p class="idea-name">localStorage</p>
+        <p>A small store inside the browser, one for each website. Each item has a key (its label) and a value (the text saved under it). It stays there until it's cleared, and it's never sent to the server.</p>
+      </aside>
+
+      <table class="data-table">
+        <thead>
+          <tr><th scope="col"><span class="visually-hidden">Question</span></th><th scope="col">Cookie</th><th scope="col">localStorage</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Who saves it?</th><td>The server, with <code>Set-Cookie</code></td><td>JavaScript on the page</td></tr>
+          <tr><th scope="row">Sent with requests?</th><td>Yes, with every request to that site</td><td>Never</td></tr>
+          <tr><th scope="row">Server knows it?</th><td>Yes</td><td>No</td></tr>
+          <tr><th scope="row">In Shuttle Stars</th><td>None at all</td><td>Your favourites</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Cookie or localStorage?</h3>
+      <p>Tap Cookie or localStorage for each one.</p>
+      <div data-sort-game>
+        <ul class="sort-game">
+          <li data-answer="cookie">
+            <p class="sort-job">Sent to the server with every request</p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="cookie">Cookie</button>
+              <button class="button" type="button" data-pick="local">localStorage</button>
+            </div>
+            <p class="why" hidden>The browser adds every cookie for that site to each request, in a Cookie header.</p>
+          </li>
+          <li data-answer="local">
+            <p class="sort-job">Never leaves the browser</p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="cookie">Cookie</button>
+              <button class="button" type="button" data-pick="local">localStorage</button>
+            </div>
+            <p class="why" hidden>localStorage stays in the browser. Only the JavaScript on the page reads it.</p>
+          </li>
+          <li data-answer="cookie">
+            <p class="sort-job">Arrives in a Set-Cookie header</p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="cookie">Cookie</button>
+              <button class="button" type="button" data-pick="local">localStorage</button>
+            </div>
+            <p class="why" hidden>The server puts a Set-Cookie header on its response, and the browser stores the cookie.</p>
+          </li>
+          <li data-answer="local">
+            <p class="sort-job">Your favourites in Shuttle Stars</p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="cookie">Cookie</button>
+              <button class="button" type="button" data-pick="local">localStorage</button>
+            </div>
+            <p class="why" hidden>favourites.js saves them in localStorage, under the key favourites.</p>
+          </li>
+          <li data-answer="cookie">
+            <p class="sort-job">Keeps you signed in on a big site</p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="cookie">Cookie</button>
+              <button class="button" type="button" data-pick="local">localStorage</button>
+            </div>
+            <p class="why" hidden>The server has to recognise you on every request, so it needs something that comes with each one: a cookie.</p>
+          </li>
+          <li data-answer="local">
+            <p class="sort-job">The server never finds out what's in it</p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="cookie">Cookie</button>
+              <button class="button" type="button" data-pick="local">localStorage</button>
+            </div>
+            <p class="why" hidden>localStorage is never sent with a request, so the server can't see it.</p>
+          </li>
+          <li data-answer="cookie">
+            <p class="sort-job">Can be hidden from JavaScript with HttpOnly</p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="cookie">Cookie</button>
+              <button class="button" type="button" data-pick="local">localStorage</button>
+            </div>
+            <p class="why" hidden>HttpOnly is a cookie setting. localStorage is there for JavaScript, so it can't be hidden from it.</p>
+          </li>
+        </ul>
+        <p class="game-score" aria-live="polite"></p>
+        <button class="button" type="button" data-game-retry hidden>Play again</button>
+      </div>
+
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p>Your About page already says it, in the privacy statement: the app does not set cookies, and favourites are saved only in your own browser and never sent to the server.</p>
+      </aside>
+      <aside class="try">
+        <p class="box-label">Try it</p>
+        <p>Run your app and open DevTools, then the Application tab. Under Cookies, click <code>http://127.0.0.1:5001</code>: the list is empty. Now star two players and click Local storage, then <code>http://127.0.0.1:5001</code>. You'll see the key <code>favourites</code>, with a value like <code>["3","7"]</code>: the ids of the players you starred. If it doesn't change, press the refresh button above the list.</p>
+      </aside>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>Does Flask ever see your favourites?</legend>
+          <label><input type="radio" name="p4" value="right"> No, localStorage is never sent with requests</label>
+          <label><input type="radio" name="p4" value="wrong"> Yes, they go in a Cookie header</label>
+          <label><input type="radio" name="p4" value="wrong"> Yes, Flask saves them in the database</label>
+          <p class="why">Favourites stay in localStorage inside the browser. No request ever carries them, so Flask never knows who you starred.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Part 5 -->
+    <section class="part" id="part-5" aria-labelledby="part-5-title">
+      <h2 id="part-5-title"><span class="part-num" aria-hidden="true">5</span> Spot the problems</h2>
+      <p>Here's a made-up site with real problems. Northside High's canteen site lets students log in to order lunch. It only uses <code>http://</code>, never <code>https://</code>. After you log in, the response has these headers:</p>
+      <pre><code>Set-Cookie: student_id=s1234567
+Set-Cookie: role=student</code></pre>
+      <p>Neither cookie has Secure, HttpOnly or SameSite. Staff use the same login page, and the staff pages only check whether the role cookie says <code>staff</code>.</p>
+      <p>You're Sam, a student. In Chrome you can double-click any cookie's value under Application, Cookies, and type a new one. Try to get into the staff page.</p>
+
+      <div class="hack" id="hack">
+        <p class="hack-title">Sam's cookies for the canteen site</p>
+        <table class="data-table">
+          <thead>
+            <tr><th scope="col">Name</th><th scope="col">Value</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>student_id</code></td><td><code>s1234567</code></td></tr>
+            <tr><td><code>role</code></td><td><code id="hack-role">student</code></td></tr>
+          </tbody>
+        </table>
+        <div class="hack-buttons">
+          <button class="button" type="button" data-visit>Visit the staff page</button>
+          <button class="button" type="button" data-edit>Change role to staff</button>
+        </div>
+        <div class="hack-screen" aria-live="polite">
+          <p>Press Visit the staff page.</p>
+        </div>
+      </div>
+
+      <p>That was far too easy. Here's what's wrong, and how to fix it:</p>
+      <ul>
+        <li><strong>The server trusts the cookie.</strong> Cookies sit in your own browser, and you can change them. So the server must never trust a cookie that says who you are or what you're allowed to do. Sam could change <code>student_id</code> too, and order on someone else's account. The fix is the wristband from part 2: give the browser just a random number, and keep the name and role in the server's own notes.</li>
+        <li><strong>Plain http.</strong> The cookie travels as readable text, so anyone on the same Wi-Fi could read it and copy it into their own browser. Then the server would think they're Sam. The fix: use https, and set Secure.</li>
+        <li><strong>No HttpOnly.</strong> Any JavaScript on the page can read the cookie, including a bad script someone sneaks in. The fix: set HttpOnly.</li>
+        <li><strong>No SameSite.</strong> Another website can start a request to the canteen site, and Sam's cookie goes along with it. The fix: set SameSite.</li>
+      </ul>
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p>Your Add me page follows the same rule as the first fix. The browser checks the form, but <code>main.py</code> checks the name and email again, because anyone can switch off checks in their own browser. The server must never trust what the browser sends.</p>
+      </aside>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>The canteen cookies go over plain http. Who could read them?</legend>
+          <label><input type="radio" name="p5" value="right"> Anyone on the same Wi-Fi network</label>
+          <label><input type="radio" name="p5" value="wrong"> Only Sam and the canteen server</label>
+          <label><input type="radio" name="p5" value="wrong"> Nobody, because cookies are always hidden</label>
+          <p class="why">Over plain http, every request travels as readable text, cookies included. https scrambles it, and Secure makes sure the cookie only goes over https.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <section aria-labelledby="words-heading">
+      <h2 id="words-heading">Key words</h2>
+      <dl class="keywords">
+        <dt>Stateless</dt>
+        <dd>Every request is handled on its own, and nothing from before is remembered.</dd>
+        <dt>Cookie</dt>
+        <dd>A small piece of text a website stores in your browser, sent back with every request to that site.</dd>
+        <dt>Set-Cookie</dt>
+        <dd>The header on a response that tells the browser to store a cookie.</dd>
+        <dt>Cookie header</dt>
+        <dd>The header on a request that carries the cookie back to the server.</dd>
+        <dt>Domain</dt>
+        <dd>The site a cookie belongs to. It's only sent back to that site.</dd>
+        <dt>Expires</dt>
+        <dd>How long the browser keeps a cookie.</dd>
+        <dt>Secure</dt>
+        <dd>The cookie is only sent over https.</dd>
+        <dt>HttpOnly</dt>
+        <dd>JavaScript on the page can't read the cookie.</dd>
+        <dt>SameSite</dt>
+        <dd>The cookie isn't sent when another website starts the request.</dd>
+        <dt>localStorage</dt>
+        <dd>A small store inside the browser, never sent to the server. Your app keeps favourites there.</dd>
+      </dl>
+    </section>
+
+    <section class="quiz" aria-labelledby="quiz-heading">
+      <h2 id="quiz-heading">Check yourself</h2>
+      <p>One go at each. Your answer is marked straight away.</p>
+
+      <fieldset>
+        <legend>What does it mean that HTTP is stateless?</legend>
+        <label><input type="radio" name="q1" value="right"> Each request is handled on its own</label>
+        <label><input type="radio" name="q1" value="wrong"> The server keeps every page you visited</label>
+        <label><input type="radio" name="q1" value="wrong"> Each request must carry your password again</label>
+        <p class="why">The server forgets you after every request. That's why sites need cookies to remember who you are.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>The browser has stored a cookie. What happens on the next request to that site?</legend>
+        <label><input type="radio" name="q2" value="right"> It goes back in a Cookie header</label>
+        <label><input type="radio" name="q2" value="wrong"> The server sends it again each time</label>
+        <label><input type="radio" name="q2" value="wrong"> It stays in the browser, never sent</label>
+        <p class="why">That's step 5: every later request carries the cookie in a Cookie header, so the server can recognise you.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Where does Shuttle Stars save your favourites?</legend>
+        <label><input type="radio" name="q3" value="right"> In localStorage, inside your own browser</label>
+        <label><input type="radio" name="q3" value="wrong"> In a cookie sent with requests</label>
+        <label><input type="radio" name="q3" value="wrong"> In the database on the server</label>
+        <p class="why">favourites.js saves them in localStorage under the key favourites. The app sets no cookies, and the server never sees them.</p>
+      </fieldset>
+
+      <fieldset>
+        <p class="from-earlier">From lesson 4</p>
+        <legend>Set-Cookie and Cookie are both what kind of thing?</legend>
+        <label><input type="radio" name="q4" value="right"> Headers: extra notes on a message</label>
+        <label><input type="radio" name="q4" value="wrong"> Status codes that say what happened</label>
+        <label><input type="radio" name="q4" value="wrong"> Methods such as GET and POST</label>
+        <p class="why">Both are headers. Set-Cookie is a note on a response, and Cookie is a note on a request.</p>
+      </fieldset>
+
+      <p class="quiz-score" aria-live="polite"></p>
+      <button class="button" type="button" data-quiz-retry hidden>Try again</button>
+    </section>
+
+    <div class="done-box">
+      <label class="check">
+        <input type="checkbox" data-done-lesson="b005">
+        I get this lesson
+      </label>
+    </div>
+
+    <footer class="lesson-foot">
+      <p>Read more: <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Cookies">Using HTTP cookies</a>, on MDN. Read just the top part: it shows the same Set-Cookie and Cookie headers as this lesson.</p>
+      <p class="muted">Stuck on something? Ask Claude to explain it another way.</p>
+      <nav class="pager" aria-label="Lessons">
+        <a href="b004-inside-the-message.html">Previous: Inside a request and a response</a>
+        <a href="b006-functions.html">Next: Functions</a>
+      </nav>
+    </footer>
+
+  </main>
+  <script src="../assets/lesson.js"></script>
+  <script src="basics.js"></script>
+  <script>
+    // The two things to play with on this page.
+    (function () {
+      var B = window.Basics;
+
+      // Part 2: three requests, first without a cookie, then with one.
+      (function () {
+        var box = document.getElementById("band");
+        var msg = document.getElementById("band-msg");
+        var label = msg.querySelector(".label");
+        var tag = msg.querySelector(".tag");
+        var tagBox = tag.querySelector("rect");
+        var tagText = tag.querySelector("text");
+        var page = document.getElementById("band-page");
+        var cookie = document.getElementById("band-cookie");
+        var notes = document.getElementById("band-notes");
+        var glow = document.getElementById("band-glow");
+        var status = box.querySelector(".play-status");
+        var buttons = Array.prototype.slice.call(box.querySelectorAll("button[data-run]"));
+
+        function say(text) {
+          status.textContent = text;
+        }
+
+        var tagWidth = 0;
+
+        // The gold tag on the envelope: the cookie header it carries. The
+        // tag grows to fit its text.
+        function setTag(header) {
+          tagText.textContent = header || "";
+          B.show(tag, Boolean(header));
+          tagWidth = 0;
+          if (header) {
+            tagWidth = (tagText.getComputedTextLength() || 170) + 24;
+            tagBox.setAttribute("x", String(-tagWidth / 2));
+            tagBox.setAttribute("width", String(tagWidth));
+          }
+        }
+
+        // The tag and the label are wider than the envelope. Near the
+        // laptop or the server they slide over a little, so they stay in
+        // the gap between the two (x from 196 to 466) and never cover them.
+        function keepInGap(el, width, x) {
+          var half = width / 2;
+          var want = Math.min(Math.max(x, 196 + half), 466 - half);
+          el.setAttribute("transform", "translate(" + (want - x) + " 0)");
+        }
+
+        // Shows the envelope and moves it along a straight line at height y.
+        function travel(x1, x2, y) {
+          var labelWidth = label.getComputedTextLength() || 0;
+          function draw(t) {
+            var x = x1 + (x2 - x1) * t;
+            B.place(msg, x, y);
+            keepInGap(label, labelWidth, x);
+            keepInGap(tag, tagWidth, x);
+          }
+          draw(0);
+          B.show(msg, true);
+          return B.animate(1300, draw);
+        }
+
+        // Paints a label green (Sam is recognised), red (who are you?) or
+        // in the usual ink.
+        function tone(el, base, kind) {
+          el.setAttribute("class", (base + (kind ? " d-" + kind : "")).trim());
+        }
+
+        // A request from the browser, with the cookie it carries (if any).
+        async function send(text, header) {
+          label.textContent = text;
+          tone(label, "label", "");
+          setTag(header);
+          await travel(212, 440, 118);
+          B.show(msg, false);
+        }
+
+        // A response from the server. The browser shows it as the page.
+        async function reply(text, header, kind) {
+          label.textContent = text;
+          tone(label, "label", kind);
+          setTag(header);
+          await travel(440, 212, 172);
+          B.show(msg, false);
+          page.textContent = text;
+          tone(page, "", kind);
+        }
+
+        async function think(ms) {
+          B.show(glow, true);
+          await B.wait(ms);
+          B.show(glow, false);
+        }
+
+        function reset() {
+          B.show(msg, false);
+          B.show(cookie, false);
+          B.show(notes, false);
+          B.show(glow, false);
+          page.textContent = "";
+        }
+
+        async function playWithout() {
+          reset();
+          say("Sam logs in. The browser sends a request with his password.");
+          await send("POST /login");
+          say("The server checks the password. It's right!");
+          await think(1100);
+          say("The response says hi to Sam.");
+          await reply("Hi Sam!", "", "green");
+          await B.wait(900);
+
+          say("Sam clicks Menu. A new request, with nothing to say who sent it.");
+          await send("GET /menu");
+          say("The server has never met this browser. Who is it?");
+          await think(1100);
+          await reply("Who are you?", "", "wrong");
+          say("The server has forgotten Sam already.");
+          await B.wait(1400);
+
+          say("Sam clicks My orders. Another new request.");
+          await send("GET /orders");
+          await think(700);
+          await reply("Who are you?", "", "wrong");
+          say("Forgotten again. Without a cookie, Sam would have to log in on every page.");
+        }
+
+        async function playWith() {
+          reset();
+          say("Step 1: Sam logs in. The browser sends a request with his password.");
+          await send("POST /login");
+          say("Step 2: The server checks the password, picks a number for Sam (81) and writes it in its notes.");
+          B.show(glow, true);
+          await B.wait(700);
+          B.show(notes, true);
+          await B.wait(1300);
+          B.show(glow, false);
+          say("Step 3: The response has a Set-Cookie header: session=81.");
+          await reply("Hi Sam!", "Set-Cookie: session=81", "green");
+          say("Step 4: The browser stores the cookie. Sam has his wristband.");
+          B.show(cookie, true);
+          await B.wait(1600);
+
+          say("Step 5: Sam clicks Menu. The request carries the cookie in a Cookie header.");
+          await send("GET /menu", "Cookie: session=81");
+          say("Step 6: The server looks up 81 in its notes. It's Sam!");
+          await think(1300);
+          await reply("Menu for Sam", "", "green");
+          await B.wait(900);
+
+          say("Sam clicks My orders. The wristband goes along again.");
+          await send("GET /orders", "Cookie: session=81");
+          await think(700);
+          await reply("Sam's orders", "", "green");
+          say("Every request carries the cookie, so the server knows it's Sam every time.");
+        }
+
+        // Both buttons share one drawing, so neither can start while a run
+        // is still playing.
+        buttons.forEach(function (button) {
+          var play = button.dataset.run === "with" ? playWith : playWithout;
+          button.addEventListener("click", function () {
+            if (button.disabled) {
+              return;
+            }
+            buttons.forEach(function (b) {
+              b.disabled = true;
+            });
+            play().then(function () {
+              buttons.forEach(function (b) {
+                b.disabled = false;
+              });
+            });
+          });
+        });
+      })();
+
+      // Part 5: Sam changes his own role cookie and gets into the staff page.
+      (function () {
+        var box = document.getElementById("hack");
+        var roleValue = document.getElementById("hack-role");
+        var visit = box.querySelector("[data-visit]");
+        var edit = box.querySelector("[data-edit]");
+        var screen = box.querySelector(".hack-screen");
+        var role = "student";
+
+        function line(parts) {
+          var p = document.createElement("p");
+          parts.forEach(function (part) {
+            if (part.code) {
+              var code = document.createElement("code");
+              code.textContent = part.code;
+              p.appendChild(code);
+            } else if (part.strong) {
+              var strong = document.createElement("strong");
+              strong.textContent = part.strong;
+              p.appendChild(strong);
+            } else {
+              p.appendChild(document.createTextNode(part));
+            }
+          });
+          return p;
+        }
+
+        function showLines(lines, broken) {
+          screen.textContent = "";
+          lines.forEach(function (p) {
+            screen.appendChild(p);
+          });
+          screen.classList.toggle("broken", Boolean(broken));
+        }
+
+        edit.addEventListener("click", function () {
+          role = role === "student" ? "staff" : "student";
+          roleValue.textContent = role;
+          roleValue.classList.toggle("edited", role === "staff");
+          if (role === "staff") {
+            edit.textContent = "Change role back to student";
+            showLines([
+              line(["You changed the cookie. It now says ", { code: "role=staff" }, ". Nobody stopped you."]),
+              line(["Now visit the staff page."])
+            ]);
+          } else {
+            edit.textContent = "Change role to staff";
+            showLines([
+              line(["The cookie says ", { code: "role=student" }, " again."])
+            ]);
+          }
+        });
+
+        visit.addEventListener("click", function () {
+          var request = line([
+            "Your request: ", { code: "GET /staff" }, " with ",
+            { code: "Cookie: student_id=s1234567; role=" + role }
+          ]);
+          if (role === "staff") {
+            showLines([
+              request,
+              line([{ strong: "Server: Welcome, staff! Here are today's orders for every student." }]),
+              line(["The server believed the cookie. But you're not staff at all!"])
+            ], true);
+          } else {
+            showLines([
+              request,
+              line([{ strong: "Server: Sorry, staff only." }]),
+              line(["Hmm. The server only checks the role cookie. What's in that cookie?"])
+            ]);
+          }
+        });
+      })();
+    })();
+  </script>
+</body>
+</html>

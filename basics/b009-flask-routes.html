@@ -1,0 +1,774 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flask routes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="basics.css">
+  <style>
+    /* Long code in the text may break anywhere, so a phone never has to
+       scroll sideways. */
+    p code,
+    li code,
+    dd code,
+    legend code,
+    .sort-job code {
+      overflow-wrap: anywhere;
+    }
+
+    /* ---------- Which function runs? ---------- */
+
+    .sw-pick {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 0 0 1rem;
+    }
+
+    .sw-pick .button {
+      font-family: var(--font-code);
+      font-size: 0.9rem;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+      text-align: left;
+    }
+
+    .sw-pick .button[aria-disabled="true"] {
+      cursor: wait;
+    }
+
+    .sw-count {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--court-strong);
+      margin: 0.5rem 0 0;
+    }
+
+    .sw-info {
+      display: grid;
+      grid-template-columns: minmax(5.5rem, max-content) 1fr;
+      gap: 0.4rem 1rem;
+      margin: 0.75rem 0 0;
+      padding: 0.75rem 1rem;
+      background: var(--court-tint);
+      border-left: 4px solid var(--court);
+      border-radius: 0 var(--radius-small) var(--radius-small) 0;
+      font-size: 1rem;
+    }
+
+    .sw-info[hidden] {
+      display: none;
+    }
+
+    .sw-info dt {
+      font-weight: 700;
+    }
+
+    .sw-info dd {
+      margin: 0;
+    }
+
+    @media (max-width: 30rem) {
+      .sw-info {
+        grid-template-columns: 1fr;
+        gap: 0;
+      }
+
+      .sw-info dd {
+        margin-bottom: 0.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+
+    <header class="lesson-head">
+      <h1>Flask routes</h1>
+      <p class="hook">A search, a click on About, a new name for the mailing list, a photo: all sorts of requests hit your app, and each one lands in exactly the right bit of Python. How does Flask know where to send it?</p>
+      <p class="meta">Lesson 9 of Web basics, in the Inside the server unit. About 5 minutes, in five short parts.</p>
+    </header>
+
+    <!-- Part 1 -->
+    <section class="part" id="part-1" aria-labelledby="part-1-title">
+      <h2 id="part-1-title"><span class="part-num" aria-hidden="true">1</span> Flask, the receptionist</h2>
+      <p>Picture the front desk at your school office. Visitors walk in all day. The receptionist reads the slip each visitor hands over, then sends them to the right room. The receptionist doesn't teach any lessons. Their only job is sending people to the right place.</p>
+      <p>On your server, <strong>Flask</strong> is that receptionist. Every request comes in through Flask. Flask reads the path, like <code>/about.html</code>, finds the <strong>route</strong> that matches it, and runs the function that belongs to that route. The function does the real work.</p>
+
+      <figure class="diagram">
+        <svg viewBox="0 0 640 250" role="img" aria-labelledby="desk-title">
+          <title id="desk-title">A request, an envelope labelled GET /about.html, arrives at Flask, drawn as a server box. Three lines go out from Flask to three function cards from main.py: index(), add() and about(). The line to about() is solid green and the about() card has a gold rim, because that is the function Flask runs. The other two lines are faint and dashed.</title>
+          <defs>
+            <marker id="desk-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 z" class="d-muted"/>
+            </marker>
+            <marker id="desk-arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 z" class="d-green"/>
+            </marker>
+          </defs>
+
+          <!-- The request coming in -->
+          <path d="M120 125 H192" class="d-stroke-muted d-none" stroke-width="2" stroke-dasharray="6 7" marker-end="url(#desk-arrow)"/>
+          <g transform="translate(86 125)">
+            <rect x="-20" y="-13" width="40" height="26" rx="3" class="d-paper d-stroke" stroke-width="2"/>
+            <path d="M-20 -13 L0 3 L20 -13 Z" class="d-gold d-stroke" stroke-width="2" stroke-linejoin="round"/>
+            <text y="-24" font-size="16" text-anchor="middle">GET /about.html</text>
+          </g>
+          <text x="86" y="170" font-size="16" text-anchor="middle" class="d-muted">request</text>
+
+          <!-- Flask: a server box with a gold glow, because it is busy -->
+          <rect x="196" y="52" width="132" height="146" rx="14" class="d-gold"/>
+          <rect x="204" y="60" width="116" height="130" rx="8" class="d-paper d-stroke" stroke-width="3"/>
+          <g class="d-soft d-stroke" stroke-width="1.5">
+            <rect x="216" y="72" width="92" height="26" rx="4"/>
+            <rect x="216" y="110" width="92" height="26" rx="4"/>
+            <rect x="216" y="148" width="92" height="26" rx="4"/>
+          </g>
+          <g class="d-green">
+            <circle cx="296" cy="85" r="4"/>
+            <circle cx="296" cy="123" r="4"/>
+            <circle cx="296" cy="161" r="4"/>
+          </g>
+          <text x="262" y="226" font-size="16" text-anchor="middle" class="d-muted">Flask reads the path</text>
+
+          <!-- The lines out to the functions -->
+          <g class="d-stroke-muted d-none" stroke-width="2" stroke-dasharray="6 7">
+            <path d="M332 118 L412 64"/>
+            <path d="M332 125 L412 125"/>
+          </g>
+          <path d="M332 132 L408 186" class="d-stroke-green d-none" stroke-width="4" marker-end="url(#desk-arrow-green)"/>
+
+          <!-- The functions in main.py -->
+          <text x="510" y="24" font-size="16" text-anchor="middle" class="d-muted">Functions in main.py</text>
+          <rect x="414" y="166" width="192" height="56" rx="10" class="d-gold"/>
+          <g class="d-paper d-stroke" stroke-width="2">
+            <rect x="420" y="40" width="180" height="44" rx="6"/>
+            <rect x="420" y="103" width="180" height="44" rx="6"/>
+            <rect x="420" y="172" width="180" height="44" rx="6"/>
+          </g>
+          <g font-size="18">
+            <text x="440" y="69" class="d-muted">index()</text>
+            <text x="440" y="132" class="d-muted">add()</text>
+            <text x="440" y="201">about()</text>
+          </g>
+          <text x="590" y="201" font-size="16" text-anchor="end" class="d-green">runs</text>
+        </svg>
+        <figcaption>Flask reads the path <code>/about.html</code>, finds the route that matches, and runs <code>about()</code>. The other functions just wait for their own requests.</figcaption>
+      </figure>
+
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p>Flask lives in main.py. Near the top, one line makes it, and the very last line starts it:</p>
+        <pre><code>app = <mark>Flask(__name__)</mark>
+...
+app.run(debug=True, host="0.0.0.0", port=5001)</code></pre>
+        <p><code>app</code> is the name your code gives to Flask. You can ignore <code>__name__</code>. <code>app.run(...)</code> starts the receptionist waiting at port 5001 (<a href="b002-the-url.html#part-3">lesson 2, part 3</a>). <a href="b002-the-url.html#part-4">Lesson 2, part 4</a> listed every path your app has a route for. This lesson looks inside those routes.</p>
+      </aside>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>A request arrives. What does Flask read to pick the function?</legend>
+          <label><input type="radio" name="p1" value="right"> The path of the request</label>
+          <label><input type="radio" name="p1" value="wrong"> The name of the template</label>
+          <label><input type="radio" name="p1" value="wrong"> The size of the page</label>
+          <p class="why">Like a receptionist reading a visitor's slip, Flask reads the path, like <code>/about.html</code>, and runs the function whose route matches.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Part 2 -->
+    <section class="part" id="part-2" aria-labelledby="part-2-title">
+      <h2 id="part-2-title"><span class="part-num" aria-hidden="true">2</span> The route is a label on a function</h2>
+      <p>How does Flask know which function goes with which path? You tell it, with a label. The line that starts with <code>@app.route</code> sits straight above a function and says: "Flask, when a request for this path comes in, run the function below me."</p>
+      <p>Python calls a label like this a decorator. You won't need that word again; "route" is enough.</p>
+
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p>Your catalogue function has two labels stacked on top of it:</p>
+        <pre><code><mark>@app.route("/index.html", ...)</mark>
+<mark>@app.route("/", ...)</mark>
+def index():
+    ...</code></pre>
+        <p>So a request for <code>/</code> runs <code>index()</code>, and so does a request for <code>/index.html</code>. Two routes, one function, one catalogue page. The <code>...</code> parts are the methods, which part 3 explains.</p>
+        <p>The function's name doesn't have to match the path. <code>index()</code> answers <code>/</code>, which isn't called index at all. Flask only reads the label.</p>
+      </aside>
+
+      <p>What if no label matches? Then Flask has no function to run, so it answers with its own Not Found page and the status code 404 (<a href="b004-inside-the-message.html#part-4">lesson 4, part 4</a>). None of your Python runs at all.</p>
+
+      <aside class="try">
+        <p class="box-label">Try it</p>
+        <p>In main.py, add a second label straight above <code>def about():</code>, under the one that's already there:</p>
+        <pre><code>@app.route("/info.html", methods=["GET"])</code></pre>
+        <p>Save the file. Your app runs in debug mode, so Flask restarts by itself. Now visit <code>/info.html</code>: it's the About page. Before you added the label, that path gave 404. Delete the line again when you're done.</p>
+      </aside>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>main.py has no route for <code>/players.html</code>. You visit it. What happens?</legend>
+          <label><input type="radio" name="p2" value="right"> Flask answers 404 Not Found</label>
+          <label><input type="radio" name="p2" value="wrong"> Flask runs the <code>index()</code> function</label>
+          <label><input type="radio" name="p2" value="wrong"> Flask makes a new route</label>
+          <p class="why">Flask only runs a function when a route matches the path. No label says <code>/players.html</code>, so nothing runs and Flask sends 404.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Part 3 -->
+    <section class="part" id="part-3" aria-labelledby="part-3-title">
+      <h2 id="part-3-title"><span class="part-num" aria-hidden="true">3</span> One route, two methods</h2>
+      <p>Remember the library from <a href="b004-inside-the-message.html#part-2">lesson 4</a>: GET is asking at the desk, and POST is handing in a form to join. At the joining desk, the same person does both jobs. Ask for a form, and you get a blank one. Hand in a filled one, and they file it and say thanks.</p>
+      <p>Your Add me page works like that desk. One route, one function, two jobs. The route's <code>methods</code> list says which methods it accepts, and inside the function, <code>request.method</code> says which one this request used.</p>
+
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <pre><code>@app.route("/add.html", methods=<mark>["GET", "POST"]</mark>)
+def add():
+    if <mark>request.method == "POST"</mark>:
+        name = request.form.get("name", "").strip()
+        ...
+        return render_template("add.html", is_done=True, name=name)
+    return render_template("add.html")</code></pre>
+        <p>Read it one piece at a time:</p>
+        <ul>
+          <li><code>methods=["GET", "POST"]</code>: this route accepts both methods.</li>
+          <li><code>if request.method == "POST":</code> asks "is this a filled-in form?"</li>
+          <li>If yes, the indented lines run: read the name and email, check them, save them, and send back the thank-you message.</li>
+          <li>If no, it's a GET, so the whole <code>if</code> part is skipped. Only the last line runs: send back the empty form.</li>
+        </ul>
+      </aside>
+      <aside class="idea">
+        <p class="idea-name"><code>request</code> in Flask</p>
+        <p>Flask fills in <code>request</code> with the details of the request that has just arrived: its method, its query string and its body. Every new request gets a fresh one, so a function always reads the request it's answering.</p>
+      </aside>
+
+      <p>A method that isn't in the list is turned away. Your About route says <code>methods=["GET"]</code>, so a POST to <code>/about.html</code> gets the status code 405 Method Not Allowed. It starts with 4, so the request asked for something wrong.</p>
+      <p class="muted">You might spot that your <code>/index.html</code> route lists two extra methods, POST and DELETE. Nothing in your app sends them, and <code>index()</code> never checks <code>request.method</code>, so they would just get the catalogue too.</p>
+
+      <aside class="try">
+        <p class="box-label">Try it</p>
+        <p>Run your app and put the terminal beside Chrome. Click Add me in the menu, then join as Sam. Two new lines appear: <code>"GET /add.html HTTP/1.1" 200</code> and <code>"POST /add.html HTTP/1.1" 200</code>. Same path, same function, two different pages.</p>
+      </aside>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>You click Add me in the menu. Inside <code>add()</code>, is <code>request.method == "POST"</code> true?</legend>
+          <label><input type="radio" name="p3" value="right"> No, clicking a link sends GET</label>
+          <label><input type="radio" name="p3" value="wrong"> Yes, every request is a POST</label>
+          <label><input type="radio" name="p3" value="wrong"> Yes, the page has a form</label>
+          <p class="why">Clicking a link always sends a GET. So the <code>if</code> part is skipped and <code>add()</code> sends back the empty form. Only clicking Join sends a POST.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Part 4 -->
+    <section class="part" id="part-4" aria-labelledby="part-4-title">
+      <h2 id="part-4-title"><span class="part-num" aria-hidden="true">4</span> Reading what the browser sent</h2>
+      <p>Back at the front desk. Some details are written on the outside of a visitor's envelope, where anyone can see them. Others are on the form tucked inside. The receptionist has to look in the right place.</p>
+      <p>It's the same for a request (<a href="b004-inside-the-message.html#part-2">lesson 4, part 2</a>). A GET carries its values in the query string of the URL: the outside. A POST carries them in the body: the inside. Flask puts each one somewhere different:</p>
+      <ul>
+        <li><code>request.args</code> holds the query string.</li>
+        <li><code>request.form</code> holds the body of a POST.</li>
+      </ul>
+      <p>Both are dictionaries: you look up a value by its key, and the key is the box's name on the form. Lesson 8 (<a href="b008-dictionaries.html">Dictionaries</a>) covers dictionaries and <code>.get()</code>.</p>
+
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p>The search form uses GET, so <code>index()</code> reads <code>request.args</code>:</p>
+        <pre><code>search = <mark>request.args</mark>.get("search", "").strip()</code></pre>
+        <p>The Add me form uses POST, so <code>add()</code> reads <code>request.form</code>:</p>
+        <pre><code>name = <mark>request.form</mark>.get("name", "").strip()</code></pre>
+        <p><code>.strip()</code> just takes off any spaces typed by accident. If <code>index()</code> read <code>request.form</code> instead, it would always get <code>""</code>, because a GET has no body. Your search would never find anything.</p>
+      </aside>
+
+      <h3><code>request.args</code> or <code>request.form</code>?</h3>
+      <p>Where does Flask put each of these?</p>
+      <div data-sort-game>
+        <ul class="sort-game">
+          <li data-answer="args">
+            <p class="sort-job">The <code>yu</code> you typed in Search by name</p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="args"><code>request.args</code></button>
+              <button class="button" type="button" data-pick="form"><code>request.form</code></button>
+            </div>
+            <p class="why" hidden>The search form uses GET, so <code>search=yu</code> goes in the query string. That's <code>request.args</code>.</p>
+          </li>
+          <li data-answer="form">
+            <p class="sort-job">The name Sam types on Add me</p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="args"><code>request.args</code></button>
+              <button class="button" type="button" data-pick="form"><code>request.form</code></button>
+            </div>
+            <p class="why" hidden>The Add me form uses POST, so the name travels in the body. That's <code>request.form</code>.</p>
+          </li>
+          <li data-answer="args">
+            <p class="sort-job">The country you picked in the Country box</p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="args"><code>request.args</code></button>
+              <button class="button" type="button" data-pick="form"><code>request.form</code></button>
+            </div>
+            <p class="why" hidden>The Country box is part of the search form, a GET, so it ends up in the query string as <code>country=China</code>.</p>
+          </li>
+          <li data-answer="form">
+            <p class="sort-job">The email Sam types on Add me</p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="args"><code>request.args</code></button>
+              <button class="button" type="button" data-pick="form"><code>request.form</code></button>
+            </div>
+            <p class="why" hidden>Same form as the name, so it's in the body too. <code>add()</code> reads it with <code>request.form.get("email", "")</code>.</p>
+          </li>
+          <li data-answer="args">
+            <p class="sort-job">Youngest first, picked in Sort by</p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="args"><code>request.args</code></button>
+              <button class="button" type="button" data-pick="form"><code>request.form</code></button>
+            </div>
+            <p class="why" hidden>Sort by is on the search form, so it's in the query string, as <code>sort=youngest</code>.</p>
+          </li>
+          <li data-answer="args">
+            <p class="sort-job"><code>?country=Japan</code>, typed straight into the URL bar</p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="args"><code>request.args</code></button>
+              <button class="button" type="button" data-pick="form"><code>request.form</code></button>
+            </div>
+            <p class="why" hidden>Anything after the <code>?</code> is the query string, whether a form wrote it or you did. Flask can't tell the difference.</p>
+          </li>
+        </ul>
+        <p class="game-score" aria-live="polite"></p>
+        <button class="button" type="button" data-game-retry hidden>Play again</button>
+      </div>
+    </section>
+
+    <!-- Part 5 -->
+    <section class="part" id="part-5" aria-labelledby="part-5-title">
+      <h2 id="part-5-title"><span class="part-num" aria-hidden="true">5</span> What you return is the response</h2>
+      <p>Every function in a route ends with <code>return</code>. Whatever it returns, Flask wraps up and sends back to the browser as the response, with the status code 200 OK. The function never talks to the browser itself. It just hands its answer back to the receptionist.</p>
+      <p>Your functions return two kinds of thing:</p>
+      <ul>
+        <li><code>render_template("about.html")</code>: a finished page. Flask fills in the template and sends the HTML. Lesson 10 (<a href="b010-templates.html">Templates with Jinja</a>) covers how the filling in works.</li>
+        <li><code>app.send_static_file(...)</code>: a file, sent exactly as it is.</li>
+      </ul>
+
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <pre><code>@app.route("/serviceworker.js")
+def serviceworker():
+    return <mark>app.send_static_file("js/serviceworker.js")</mark></code></pre>
+        <p>This route has no <code>methods</code> list, so Flask accepts GET only. The function sends the service worker file from your static folder. It gets its own route so it can come from the top of your site, <code>/serviceworker.js</code>, because a service worker only looks after pages in the folder it comes from.</p>
+      </aside>
+      <aside class="idea">
+        <p class="idea-name">Static file</p>
+        <p>A file that is sent exactly as it is, with no Python changing it: CSS, JavaScript, images. Flask has its own built-in route for every path starting with <code>/static/</code>, so <code>style.css</code>, <code>app.js</code> and the player photos need no route of yours.</p>
+      </aside>
+      <aside class="try">
+        <p class="box-label">Try it</p>
+        <p>With your app running, visit <code>127.0.0.1:5001/static/css/style.css</code>. Chrome shows your CSS as plain text. You never wrote a route for it, but Flask's own static route sent it.</p>
+      </aside>
+
+      <h3>Which function runs?</h3>
+      <p>Now put it all together. Pick a request and watch where Flask sends it. Try all eight.</p>
+
+      <div class="play" id="sw">
+        <div class="sw-pick" role="group" aria-label="Choose a request">
+          <button class="button" type="button" data-req="root" aria-pressed="false">GET /</button>
+          <button class="button" type="button" data-req="indexhtml" aria-pressed="false">GET /index.html</button>
+          <button class="button" type="button" data-req="about" aria-pressed="false">GET /about.html</button>
+          <button class="button" type="button" data-req="addget" aria-pressed="false">GET /add.html</button>
+          <button class="button" type="button" data-req="addpost" aria-pressed="false">POST /add.html</button>
+          <button class="button" type="button" data-req="sw" aria-pressed="false">GET /serviceworker.js</button>
+          <button class="button" type="button" data-req="css" aria-pressed="false">GET /static/css/style.css</button>
+          <button class="button" type="button" data-req="nothing" aria-pressed="false">GET /nothing.html</button>
+        </div>
+
+        <figure class="diagram">
+          <svg viewBox="0 0 640 400" role="img" aria-labelledby="sw-title">
+            <title id="sw-title">A laptop running the browser on the left, Flask as a server box in the middle, and on the right the places a request can go: four functions in a main.py card (index(), add(), about() and serviceworker()), the static folder, and a dashed box for no route, which gives 404. Faint dashed lines join Flask to each place. When you pick a request, it travels from the browser to Flask, then along one line to the place that handles it, which lights up gold. The response then travels back, and the laptop screen shows its status code.</title>
+
+            <!-- The request being sent, written large at the top -->
+            <text id="sw-req" x="180" y="44" font-size="20" text-anchor="middle"></text>
+
+            <!-- Browser: a laptop. Its screen shows the status code at the end. -->
+            <rect x="24" y="150" width="120" height="84" rx="8" class="d-paper d-stroke" stroke-width="3"/>
+            <line x1="24" y1="168" x2="144" y2="168" class="d-stroke" stroke-width="3"/>
+            <g class="d-muted">
+              <circle cx="36" cy="159" r="3"/>
+              <circle cx="46" cy="159" r="3"/>
+              <circle cx="56" cy="159" r="3"/>
+            </g>
+            <path d="M12 238 H156 L146 252 H22 Z" class="d-paper d-stroke" stroke-width="3" stroke-linejoin="round"/>
+            <text x="84" y="278" font-size="16" text-anchor="middle" class="d-muted">Browser</text>
+            <text id="sw-code" class="fade d-green" x="84" y="209" font-size="20" text-anchor="middle" style="opacity: 0"></text>
+
+            <!-- The way from the browser to Flask -->
+            <path d="M150 200 H196" class="d-stroke-muted d-none" stroke-width="2" stroke-dasharray="6 7"/>
+
+            <!-- Flask: a server box. The gold glow shows it reading the request. -->
+            <rect id="sw-glow" class="fade d-gold" x="196" y="122" width="132" height="156" rx="14" style="opacity: 0"/>
+            <rect x="204" y="130" width="116" height="140" rx="8" class="d-paper d-stroke" stroke-width="3"/>
+            <g class="d-soft d-stroke" stroke-width="1.5">
+              <rect x="216" y="142" width="92" height="28" rx="4"/>
+              <rect x="216" y="186" width="92" height="28" rx="4"/>
+              <rect x="216" y="230" width="92" height="28" rx="4"/>
+            </g>
+            <g class="d-green">
+              <circle cx="296" cy="156" r="4"/>
+              <circle cx="296" cy="200" r="4"/>
+              <circle cx="296" cy="244" r="4"/>
+            </g>
+            <text x="262" y="298" font-size="16" text-anchor="middle" class="d-muted">Flask</text>
+
+            <!-- The switchboard: a line from Flask to every place a request can go -->
+            <g class="d-stroke-muted d-none" stroke-width="2" stroke-dasharray="5 6">
+              <path d="M324 196 L406 87"/>
+              <path d="M324 198 L406 133"/>
+              <path d="M324 200 L406 179"/>
+              <path d="M324 202 L406 225"/>
+              <path d="M324 204 L406 300"/>
+              <path d="M324 206 L406 360"/>
+            </g>
+
+            <!-- main.py: a code card with four functions -->
+            <rect x="400" y="14" width="224" height="244" rx="8" class="d-paper d-stroke" stroke-width="3"/>
+            <text x="416" y="40" font-size="18" class="d-muted">main.py</text>
+            <line x1="400" y1="52" x2="624" y2="52" class="d-stroke" stroke-width="2"/>
+
+            <!-- Gold rims, one per place, shown when a request lands there -->
+            <rect id="sw-hl-index" class="fade d-gold" x="408" y="62" width="208" height="50" rx="10" style="opacity: 0"/>
+            <rect id="sw-hl-add" class="fade d-gold" x="408" y="108" width="208" height="50" rx="10" style="opacity: 0"/>
+            <rect id="sw-hl-about" class="fade d-gold" x="408" y="154" width="208" height="50" rx="10" style="opacity: 0"/>
+            <rect id="sw-hl-sw" class="fade d-gold" x="408" y="200" width="208" height="50" rx="10" style="opacity: 0"/>
+            <rect id="sw-hl-static" class="fade d-gold" x="408" y="266" width="208" height="60" rx="10" style="opacity: 0"/>
+            <rect id="sw-hl-none" class="fade d-gold" x="408" y="334" width="208" height="52" rx="10" style="opacity: 0"/>
+
+            <g class="d-soft d-stroke-muted" stroke-width="1.5">
+              <rect x="414" y="68" width="196" height="38" rx="6"/>
+              <rect x="414" y="114" width="196" height="38" rx="6"/>
+              <rect x="414" y="160" width="196" height="38" rx="6"/>
+              <rect x="414" y="206" width="196" height="38" rx="6"/>
+            </g>
+            <g font-size="18">
+              <text x="430" y="93">index()</text>
+              <text x="430" y="139">add()</text>
+              <text x="430" y="185">about()</text>
+              <text x="430" y="231">serviceworker()</text>
+            </g>
+
+            <!-- The static folder: a folder with a tab -->
+            <rect x="414" y="272" width="64" height="14" rx="3" class="d-soft d-stroke" stroke-width="2"/>
+            <rect x="414" y="280" width="196" height="40" rx="6" class="d-soft d-stroke" stroke-width="2"/>
+            <text x="430" y="307" font-size="18">static folder</text>
+
+            <!-- No route: nothing runs, Flask sends 404 -->
+            <rect x="414" y="340" width="196" height="40" rx="6" class="d-paper d-stroke-wrong" stroke-width="2" stroke-dasharray="6 5"/>
+            <text x="430" y="366" font-size="18" class="d-wrong">No route: 404</text>
+
+            <!-- The message: an envelope with a gold flap -->
+            <g id="sw-msg" style="opacity: 0">
+              <rect x="-20" y="-13" width="40" height="26" rx="3" class="d-paper d-stroke" stroke-width="2"/>
+              <path d="M-20 -13 L0 3 L20 -13 Z" class="d-gold d-stroke" stroke-width="2" stroke-linejoin="round"/>
+            </g>
+          </svg>
+          <div class="play-controls">
+            <p class="play-status" aria-live="polite">Pick a request above.</p>
+          </div>
+        </figure>
+
+        <dl class="sw-info" id="sw-info" hidden>
+          <dt>Route</dt>
+          <dd data-info="route"></dd>
+          <dt>Function</dt>
+          <dd data-info="fn"></dd>
+          <dt>Reads</dt>
+          <dd data-info="reads"></dd>
+          <dt>Returns</dt>
+          <dd data-info="returns"></dd>
+        </dl>
+        <p class="sw-count">Requests tried: 0 of 8</p>
+      </div>
+
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend><code>about()</code> runs <code>return render_template("about.html")</code>. What does the browser get back?</legend>
+          <label><input type="radio" name="p5" value="right"> The finished About page, ready to show</label>
+          <label><input type="radio" name="p5" value="wrong"> The template file, still with its blanks</label>
+          <label><input type="radio" name="p5" value="wrong"> The Python code of the <code>about()</code> function</label>
+          <p class="why">What the function returns is the response. <code>render_template</code> fills in the template first, so the browser gets a finished page. Your Python never leaves the server.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <section aria-labelledby="words-heading">
+      <h2 id="words-heading">Key words</h2>
+      <dl class="keywords">
+        <dt>Flask</dt>
+        <dd>The receptionist on your server: it reads every request and runs the function whose route matches.</dd>
+        <dt>Route</dt>
+        <dd>A label, <code>@app.route("/path")</code>, straight above a function. It links that path to that function.</dd>
+        <dt><code>methods</code></dt>
+        <dd>The list in a route of the methods it accepts, like <code>["GET", "POST"]</code>. Others get 405.</dd>
+        <dt><code>request.method</code></dt>
+        <dd>Which method this request used: <code>"GET"</code> or <code>"POST"</code>.</dd>
+        <dt><code>request.args</code></dt>
+        <dd>A dictionary of the query string: the values from a GET form.</dd>
+        <dt><code>request.form</code></dt>
+        <dd>A dictionary of the body of a POST: the values from a POST form.</dd>
+        <dt>Return</dt>
+        <dd>What the function sends back. Flask turns it into the response.</dd>
+        <dt>Static file</dt>
+        <dd>A file sent as it is, like CSS, JavaScript or a photo. Flask's own route sends everything in <code>static/</code>.</dd>
+      </dl>
+    </section>
+
+    <section class="quiz" aria-labelledby="quiz-heading">
+      <h2 id="quiz-heading">Check yourself</h2>
+      <p>One go at each. Your answer is marked straight away.</p>
+
+      <fieldset>
+        <legend>What does <code>@app.route("/about.html")</code> do?</legend>
+        <label><input type="radio" name="q1" value="right"> Links the path to the function</label>
+        <label><input type="radio" name="q1" value="wrong"> Sends the browser to another page</label>
+        <label><input type="radio" name="q1" value="wrong"> Creates a new file called about.html</label>
+        <p class="why">A route is a label on the function under it. When a request for <code>/about.html</code> arrives, Flask runs that function.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Sam clicks Join on Add me. Where does <code>add()</code> find the email?</legend>
+        <label><input type="radio" name="q2" value="right"> In <code>request.form</code>, from the body</label>
+        <label><input type="radio" name="q2" value="wrong"> In <code>request.args</code>, from the URL</label>
+        <label><input type="radio" name="q2" value="wrong"> In the database, from SQLite</label>
+        <p class="why">The Add me form uses POST, so the name and email travel in the body, and Flask puts them in <code>request.form</code>.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Why do <code>/</code> and <code>/index.html</code> show the same page?</legend>
+        <label><input type="radio" name="q3" value="right"> Two routes sit above one function</label>
+        <label><input type="radio" name="q3" value="wrong"> The browser treats them the same</label>
+        <label><input type="radio" name="q3" value="wrong"> Flask copies the page to both</label>
+        <p class="why">Both labels are stacked on top of <code>index()</code>, so either path runs the same function and gets the same catalogue.</p>
+      </fieldset>
+
+      <fieldset>
+        <p class="from-earlier">From lesson 4</p>
+        <legend>The Python inside a route crashes halfway. Which status code comes back?</legend>
+        <label><input type="radio" name="q4" value="right"> 500: the server broke while answering</label>
+        <label><input type="radio" name="q4" value="wrong"> 404: there is no such page</label>
+        <label><input type="radio" name="q4" value="wrong"> 200: everything arrived fine and quickly</label>
+        <p class="why">The route matched, so it isn't 404. But the function broke before it could return, so the server sends 500.</p>
+      </fieldset>
+
+      <p class="quiz-score" aria-live="polite"></p>
+      <button class="button" type="button" data-quiz-retry hidden>Try again</button>
+    </section>
+
+    <div class="done-box">
+      <label class="check">
+        <input type="checkbox" data-done-lesson="b009">
+        I get this lesson
+      </label>
+    </div>
+
+    <footer class="lesson-foot">
+      <p>Read more: <a href="https://flask.palletsprojects.com/en/stable/quickstart/">Flask's Quickstart</a>, in the official Flask docs. Read the parts called Routing and HTTP Methods: short examples that look a lot like your main.py.</p>
+      <p class="muted">Stuck on something? Ask Claude to explain it another way.</p>
+      <nav class="pager" aria-label="Lessons">
+        <a href="b008-dictionaries.html">Previous: Dictionaries</a>
+        <a href="b010-templates.html">Next: Templates with Jinja</a>
+      </nav>
+    </footer>
+
+  </main>
+  <script src="../assets/lesson.js"></script>
+  <script src="basics.js"></script>
+  <script>
+    // Part 5: which function runs? Pick a request, watch Flask send it to
+    // the place that handles it, then read what it reads and returns.
+    (function () {
+      var B = window.Basics;
+      var box = document.getElementById("sw");
+      var buttons = Array.prototype.slice.call(box.querySelectorAll("[data-req]"));
+      var reqText = document.getElementById("sw-req");
+      var msg = document.getElementById("sw-msg");
+      var glow = document.getElementById("sw-glow");
+      var code = document.getElementById("sw-code");
+      var status = box.querySelector(".play-status");
+      var info = document.getElementById("sw-info");
+      var count = box.querySelector(".sw-count");
+      var busy = false;
+      var tried = {};
+
+      // Where each place sits on the right: the middle of its row, and the
+      // gold rim that lights it up.
+      var places = {
+        index: { y: 87, rim: "sw-hl-index" },
+        add: { y: 133, rim: "sw-hl-add" },
+        about: { y: 179, rim: "sw-hl-about" },
+        sw: { y: 225, rim: "sw-hl-sw" },
+        "static": { y: 300, rim: "sw-hl-static" },
+        none: { y: 360, rim: "sw-hl-none" }
+      };
+
+      // Text between backticks is shown as code.
+      var requests = {
+        root: {
+          label: "GET /", to: "index", code: "200 OK",
+          route: "`@app.route(\"/\", methods=[\"GET\"])`",
+          fn: "`index()`",
+          reads: "`request.args`, the query string. There isn't one here, so every `.get()` gives its default, `\"\"`, and you get all the players.",
+          returns: "`render_template(\"index.html\", ...)`: the catalogue page.",
+          done: "index() returns the catalogue page, with every player."
+        },
+        indexhtml: {
+          label: "GET /index.html", to: "index", code: "200 OK",
+          route: "`@app.route(\"/index.html\", ...)`, the second label on `index()`.",
+          fn: "`index()`, the same function as for `/`. Two routes, one function.",
+          reads: "`request.args`, the query string. Empty again, so you get all the players.",
+          returns: "`render_template(\"index.html\", ...)`: the same catalogue page.",
+          done: "Same function as GET /, so the same catalogue page comes back."
+        },
+        about: {
+          label: "GET /about.html", to: "about", code: "200 OK",
+          route: "`@app.route(\"/about.html\", methods=[\"GET\"])`",
+          fn: "`about()`",
+          reads: "Nothing. The About page is the same for everyone.",
+          returns: "`render_template(\"about.html\")`: the About page.",
+          done: "about() returns the About page."
+        },
+        addget: {
+          label: "GET /add.html", to: "add", code: "200 OK",
+          route: "`@app.route(\"/add.html\", methods=[\"GET\", \"POST\"])`",
+          fn: "`add()`",
+          reads: "Only `request.method`. It's `\"GET\"`, so the whole `if` part is skipped.",
+          returns: "`render_template(\"add.html\")`: the empty form.",
+          done: "It's a GET, so add() skips the if part and returns the empty form."
+        },
+        addpost: {
+          label: "POST /add.html", to: "add", code: "200 OK",
+          route: "`@app.route(\"/add.html\", methods=[\"GET\", \"POST\"])`, the same route as the GET.",
+          fn: "`add()`, the same function as the GET.",
+          reads: "`request.method` is `\"POST\"`, so the `if` part runs and reads `request.form`: the name and email from the body.",
+          returns: "`render_template(\"add.html\", is_done=True, name=name)`: the thank-you message. With a bad email, it sends the form back with an error instead.",
+          done: "It's a POST, so add() reads request.form, saves Sam, and returns the thank-you message."
+        },
+        sw: {
+          label: "GET /serviceworker.js", to: "sw", code: "200 OK",
+          route: "`@app.route(\"/serviceworker.js\")`. No `methods` list, so GET only.",
+          fn: "`serviceworker()`",
+          reads: "Nothing.",
+          returns: "`app.send_static_file(\"js/serviceworker.js\")`: the service worker file, sent as it is.",
+          done: "serviceworker() returns the service worker file, sent as it is."
+        },
+        css: {
+          label: "GET /static/css/style.css", to: "static", code: "200 OK",
+          route: "None of yours. Flask has its own route for every path starting with `/static/`.",
+          fn: "None of yours. Flask uses its own built-in one.",
+          reads: "Nothing.",
+          returns: "The file `static/css/style.css`, sent as it is.",
+          done: "No route of yours needed: Flask sends the file straight from the static folder."
+        },
+        nothing: {
+          label: "GET /nothing.html", to: "none", code: "404",
+          route: "None. No route matches `/nothing.html`.",
+          fn: "None. Not one line of your Python runs.",
+          reads: "Nothing.",
+          returns: "Flask's own Not Found page, with the status code 404.",
+          done: "No route matches, so no function runs. Flask sends 404 Not Found."
+        }
+      };
+
+      function fill(el, text) {
+        el.textContent = "";
+        text.split("`").forEach(function (piece, i) {
+          if (i % 2 === 1) {
+            var c = document.createElement("code");
+            c.textContent = piece;
+            el.appendChild(c);
+          } else if (piece) {
+            el.appendChild(document.createTextNode(piece));
+          }
+        });
+      }
+
+      function showInfo(req) {
+        ["route", "fn", "reads", "returns"].forEach(function (key) {
+          fill(info.querySelector("[data-info=\"" + key + "\"]"), req[key]);
+        });
+        info.hidden = false;
+      }
+
+      async function play(id) {
+        var req = requests[id];
+        var place = places[req.to];
+        var rim = document.getElementById(place.rim);
+
+        Object.keys(places).forEach(function (key) {
+          B.show(document.getElementById(places[key].rim), false);
+        });
+        B.show(glow, false);
+        B.show(code, false);
+        info.hidden = true;
+
+        // The request goes from the browser to Flask.
+        reqText.textContent = req.label;
+        status.textContent = "The browser sends " + req.label + ".";
+        B.place(msg, 84, 200);
+        B.show(msg, true);
+        await B.move(msg, 84, 200, 262, 200, 900);
+
+        // Flask reads the method and path, then sends it down one line.
+        B.show(glow, true);
+        status.textContent = "Flask reads the method and the path, and looks for a route that matches.";
+        await B.wait(900);
+        await B.move(msg, 262, 200, 384, place.y, 700);
+        B.show(rim, true);
+        status.textContent = req.to === "none" ?
+          "No route matches " + req.label.split(" ")[1] + ", so no function runs." :
+          "It lands here.";
+        await B.wait(900);
+
+        // The response goes back to the browser.
+        await B.move(msg, 384, place.y, 262, 200, 600);
+        B.show(glow, false);
+        await B.move(msg, 262, 200, 84, 200, 800);
+        B.show(msg, false);
+        code.textContent = req.code;
+        code.setAttribute("class", req.to === "none" ? "fade d-wrong" : "fade d-green");
+        B.show(code, true);
+
+        showInfo(req);
+        status.textContent = req.done;
+
+        tried[id] = true;
+        var n = Object.keys(tried).length;
+        count.textContent = n < buttons.length ?
+          "Requests tried: " + n + " of " + buttons.length :
+          "All " + buttons.length + " tried. You can tell where any request goes!";
+      }
+
+      buttons.forEach(function (button) {
+        button.addEventListener("click", function () {
+          // Ignore clicks while a request is still travelling. The buttons
+          // aren't disabled, so keyboard focus stays where it is.
+          if (busy) {
+            return;
+          }
+          busy = true;
+          buttons.forEach(function (b) {
+            b.setAttribute("aria-pressed", String(b === button));
+            b.setAttribute("aria-disabled", "true");
+          });
+          play(button.dataset.req).then(function () {
+            busy = false;
+            buttons.forEach(function (b) {
+              b.removeAttribute("aria-disabled");
+            });
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
