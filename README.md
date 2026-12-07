@@ -162,6 +162,14 @@ Structure:
 - Lesson 22 (dot points) has its own layout and does not need a short
   answer.
 
+## Web basics
+
+`basics/` holds a second course, Web basics: short teaching lessons on
+the ideas behind web apps like Shuttle Stars, grouped into units, with
+their own index at `basics/index.html`. They do not use the viva
+lesson layout described above. Their layout, diagram style, files and
+the units still planned are in the Web basics section of `CLAUDE.md`.
+
 ## Credits
 
 The lesson format is based on Matt Pocock's

@@ -125,3 +125,118 @@ only adds what the README and code don't tell you.
 
 - Lesson 22 (dot points) keeps its own layout.
 - GitHub Pages is not wanted, despite the README's note on it.
+
+## Web basics (`basics/`)
+
+A second course, separate from the viva lessons. Everything above
+about voice, plain words and one term per concept still applies.
+Everything above about viva questions, his answers and the lesson
+layout does not.
+
+### What it is for
+
+- It teaches the ideas behind web apps like Shuttle Stars, from
+  scratch, for a beginner with a short attention span. No lesson
+  answers a viva question.
+- Never use the viva layout here: no viva question, Short answer,
+  Full answer, "They might also ask", Practise mode, `.say` lines or
+  "How it works" folds. A first attempt copied it and was rejected.
+- Pages talk to him as "you". Teach with the best explanation for a
+  beginner, whatever it is. The slides and the past Task 1 and Task 2
+  sheets in `../material` are fair game to teach from.
+- `/teach` workspace files (`MISSION.md`, `NOTES.md`,
+  `RESOURCES.md`, `learning-records/`) sit at this repo's root. His
+  gaps are in `learning-records/`. Dictionaries were the hardest idea
+  for him, so they get the most care.
+
+### A lesson
+
+- `basics/b001-request-and-response.html` and
+  `basics/b003-across-the-net.html` are the models. Copy them.
+- Header: `h1`, a one-line `.hook`, a `.meta` line ("Lesson N of Web
+  basics, in the X unit. About 5 minutes, in N short parts."). Unit 1
+  says "Lesson N of How HTTP works".
+- Three to five numbered `.part` sections. Each has a few plain
+  sentences, an `.in-app` box with real code from the app, sometimes a
+  `.try` box (a task under a minute), an `.idea` box only for a new
+  term, and a quick check (`<div class="quiz quick">` with one
+  fieldset).
+- Then Key words (`dl.keywords`), a 4-question end quiz with one or
+  two "From lesson N" questions, the "I get this lesson" tick
+  (`data-done-lesson="bNNN"`), and the footer: Read more, "Stuck on
+  something?", the pager.
+- One to three interactive bits per lesson. Shared widgets and
+  animation helpers are in `basics/basics.js`. Anything used by one
+  page only goes in that page's `<style>` and inline `<script>`.
+- Quiz rules are the same as the viva lessons (three options, same
+  word count, one `value="right"`, a `.why` each).
+
+### Diagrams
+
+- Plain network diagrams on a light panel (`figure.diagram`), like
+  the course slides. The icon set is listed at the top of the Diagrams
+  section in `basics/basics.css`: laptop browser, server box, Internet
+  cloud, envelope with a gold flap, address book, database cylinder,
+  code card.
+- Colours only through the `d-*` paint classes, never hard-coded, so
+  light and dark mode both work. A paint class on a group reaches the
+  text inside it.
+- No badminton court, net, rally or shuttle imagery. The user found
+  it confusing for teaching.
+- SVG text at least 16 in a 640-wide viewBox. On a phone that is
+  about 9px. Accepted, so don't chase it.
+
+### Files and numbering
+
+- `basics/index.html` lists the units, with a done count per unit.
+  The main `index.html` only links to it.
+- Lessons are `basics/bNNN-name.html`, numbered across units (the
+  sidebar keeps counting), so unit 2 starts at `b006`. The progress
+  key is the first four characters, in the same `localStorage` entry
+  as the viva lessons.
+- Adding a lesson: add it to `BASICS_GROUPS` in `assets/lesson.js`,
+  add a list item (with `data-badge-for`) inside its unit's
+  `data-unit` list on `basics/index.html`, and update the pagers of
+  the lessons before and after it. A new unit gets a new group in
+  `BASICS_GROUPS` and a new `h2` plus list (with `data-unit` and a
+  matching `data-unit-count`) on the index.
+- `netlify.toml` copies `basics/` into the site.
+
+### Units
+
+- Done: How HTTP works (lessons 1 to 5) and Inside the server
+  (lessons 6 to 11).
+- Planned, in this order:
+  1. Keeping the web safe: plain text and encryption, symmetric and
+     asymmetric, HTTPS, certificates and digital signatures, hashing
+     and salting passwords, authentication and authorisation.
+  2. The front end and PWAs: JavaScript in the browser; storing data
+     in the browser (JavaScript arrays, JSON, localStorage, the cache
+     as key-value); what makes a PWA; the three layers of a web app.
+  3. The web at scale: big data and the five Vs; CDNs, load
+     balancers, distributed databases and the cloud; metadata, data
+     mining and streaming.
+- A "speed round" (quick-fire questions until the first wrong answer)
+  per unit is planned but not built. Ask before building it.
+- Left out on purpose: accessibility (viva lesson 4) and SQL itself
+  (viva lessons 9 and 10).
+- Present a unit's lesson plan in chat and get approval before
+  writing any lesson.
+
+### Building and checking
+
+- Writers run on Opus, one per lesson, in parallel. Brief each with:
+  the model lessons, `basics.css`, `basics.js`, `assets/lesson.js`;
+  "don't use the README's viva layout"; the whole unit outline, so
+  lessons don't re-teach each other (link to other lessons in the
+  unit by file name only); the app path; his gaps; the writing rules;
+  `node --check` on inline scripts; no server, commits or temp files.
+  The app's code wins over the outline.
+- Then check every page in a browser before committing. The harness
+  blocks agents from starting a server, so ask the user to run
+  `python3 -m http.server 8765 --directory <this repo>`. Checkers use
+  `playwright-cli` with their own `-s=<name>` session: play every
+  animation and game to the end, at 1280px light and 375px dark, and
+  check that nothing scrolls sideways. They fix bugs in their own
+  pages and report problems in shared files to the main session.
+- Commit straight to `main`. Netlify deploys every push.
