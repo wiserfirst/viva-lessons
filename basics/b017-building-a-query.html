@@ -1,0 +1,804 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Building a query step by step</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="basics.css">
+  <style>
+    /* Long code in the text may break anywhere, so a phone never has to
+       scroll sideways. */
+    p code,
+    li code,
+    dd code,
+    legend code,
+    label code {
+      overflow-wrap: anywhere;
+    }
+
+    /* ---------- Small tables of rows and results ---------- */
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0 0 1rem;
+      font-size: 0.95rem;
+    }
+
+    .data-table caption {
+      text-align: left;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+
+    .data-table th,
+    .data-table td {
+      text-align: left;
+      vertical-align: top;
+      padding: 0.4rem 0.55rem;
+      border-bottom: 1px solid var(--line);
+      overflow-wrap: anywhere;
+    }
+
+    .data-table thead th {
+      font-family: var(--font-code);
+      font-size: 0.85rem;
+      border-bottom: 2px solid var(--court);
+    }
+
+    /* The Issues table has six columns, so it gets smaller text. */
+    .data-table.wide {
+      font-size: 0.85rem;
+    }
+
+    .data-table.wide th,
+    .data-table.wide td {
+      padding: 0.35rem 0.3rem;
+    }
+
+    /* On a phone, words like "Escalated" stay whole. Only the long
+       Response text may break, with a hyphen. */
+    @media (max-width: 40rem) {
+      .data-table.wide {
+        font-size: 0.78rem;
+      }
+
+      .data-table.wide thead th {
+        font-size: 0.72rem;
+      }
+
+      .data-table.wide th,
+      .data-table.wide td {
+        padding: 0.3rem 0.15rem;
+        overflow-wrap: normal;
+        hyphens: auto;
+      }
+    }
+
+    /* ---------- Part 1: the checklist ---------- */
+
+    .plan {
+      padding-left: 1.6rem;
+      margin: 0 0 1rem;
+    }
+
+    .plan li {
+      margin-bottom: 0.5rem;
+    }
+
+    .clue-list li {
+      margin-bottom: 0.35rem;
+    }
+
+    /* ---------- Parts 2 and 3: the checklist stepper ---------- */
+
+    .stepper {
+      margin: 1.25rem 0;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-large);
+      padding: 1rem;
+    }
+
+    .stepper-label {
+      font-weight: 700;
+      margin: 0 0 0.4rem;
+    }
+
+    .stepper-ask {
+      font-size: 1.05rem;
+      margin: 0 0 1rem;
+      padding: 0.6rem 0.8rem;
+      background: var(--paper);
+      border-radius: var(--radius-small);
+    }
+
+    .clue {
+      border-radius: 3px;
+      padding: 0 0.1em;
+      transition: background-color 0.25s ease;
+    }
+
+    /* Text on gold is always navy, in light and dark mode. */
+    .clue.lit {
+      background: var(--shuttle);
+      color: #0b2545;
+    }
+
+    .checklist {
+      padding-left: 1.6rem;
+      margin: 0 0 1rem;
+    }
+
+    .checklist li {
+      padding: 0.35rem 0.6rem;
+      margin-bottom: 0.3rem;
+      border-left: 4px solid transparent;
+      border-radius: 0 var(--radius-small) var(--radius-small) 0;
+    }
+
+    .checklist li.now {
+      background: var(--court-tint);
+      border-left-color: var(--court);
+    }
+
+    .checklist li.todo .ck-q {
+      color: var(--ink-soft);
+      font-weight: 400;
+    }
+
+    .ck-q {
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .ck-a {
+      margin: 0.2rem 0 0;
+    }
+
+    .build {
+      font-family: var(--font-code);
+      font-size: 0.85rem;
+      line-height: 1.55;
+      background: var(--code-bg);
+      border-left: 3px solid var(--court);
+      border-radius: 0 var(--radius-small) var(--radius-small) 0;
+      padding: 0.9rem 1rem;
+      margin: 0 0 0.75rem;
+      min-height: 3.2em;
+    }
+
+    /* One line of the query. A line too long for a phone wraps, and the
+       wrapped part is pushed in a little. */
+    .build .q-line {
+      display: block;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      padding-left: 2ch;
+      text-indent: -2ch;
+      border-radius: 3px;
+      transition: background-color 0.4s ease;
+    }
+
+    .build .q-line.new {
+      background: var(--shuttle-tint);
+    }
+
+    /* display: block above would beat the hidden attribute. */
+    .build .q-line[hidden] {
+      display: none;
+    }
+
+    .build-empty {
+      font-family: var(--font-body);
+      color: var(--ink-soft);
+      margin: 0;
+    }
+
+    .stepper-after {
+      margin-top: 1rem;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .clue,
+      .build .q-line {
+        transition: none;
+      }
+    }
+
+    /* ---------- Folds: exam answers and hints ---------- */
+
+    .answer-fold {
+      margin: 0.5rem 0 1rem;
+    }
+
+    .answer-fold > summary {
+      font-weight: 700;
+      color: var(--court-strong);
+      cursor: pointer;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+    }
+
+    .answer-fold[open] > summary {
+      margin-bottom: 0.5rem;
+    }
+
+    /* ---------- Part 4: Python next to SQL ---------- */
+
+    .side-by-side {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      gap: 0.75rem;
+    }
+
+    @media (max-width: 40rem) {
+      .side-by-side {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+      }
+    }
+
+    /* Python's indents must not wrap onto a line of their own, so on a
+       phone the Python is a little smaller and every line fits. */
+    @media (max-width: 30rem) {
+      .py-code {
+        font-size: 0.72rem;
+        padding-left: 0.75rem;
+        padding-right: 0.5rem;
+      }
+    }
+
+    .side-label {
+      font-weight: 700;
+      margin: 0 0 0.3rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+
+    <header class="lesson-head">
+      <h1>Building a query step by step</h1>
+      <p class="hook">An exam question gives you a sentence in plain English. Six short questions, asked in order, turn it into a query one line at a time.</p>
+      <p class="meta">Lesson 17 of Web basics, in the Asking the database unit. About 5 minutes, in four short parts.</p>
+    </header>
+
+    <!-- Part 1 -->
+    <section class="part" id="part-1" aria-labelledby="part-1-title">
+      <h2 id="part-1-title"><span class="part-num" aria-hidden="true">1</span> Six questions, six parts of a query</h2>
+      <p>You've met every piece now: <code>SELECT</code>, <code>FROM</code>, <code>WHERE</code>, the match, <code>GROUP BY</code> and <code>ORDER BY</code>. The hard part in an exam is knowing where to start.</p>
+      <p>The trick: don't try to write the whole query at once. Fill it in like a form, one box at a time.</p>
+      <aside class="idea">
+        <p class="idea-name">The checklist</p>
+        <p>Six questions you ask about any question in words. Ask them in order. Each answer gives you one part of the query. If the answer is "none", that part is left out.</p>
+      </aside>
+      <ol class="plan">
+        <li><strong>Which columns should the result show?</strong> Include calculated columns and functions too. That's your <code>SELECT</code> line. If the question says "label it", add <code>AS</code>.</li>
+        <li><strong>Which tables hold those columns?</strong> That's <code>FROM</code>.</li>
+        <li><strong>How do the tables match?</strong> That's the match in <code>WHERE</code>. With one table, skip it.</li>
+        <li><strong>Which rows?</strong> More conditions in <code>WHERE</code>, added with <code>AND</code>.</li>
+        <li><strong>One row per what?</strong> That's <code>GROUP BY</code>. Skip it unless there's a count or total for each something.</li>
+        <li><strong>What order?</strong> That's <code>ORDER BY</code>, with <code>ASC</code> or <code>DESC</code>.</li>
+      </ol>
+
+      <h3>Clue words</h3>
+      <p>The question's own words tell you most of the answers. Look out for these:</p>
+      <ul class="clue-list">
+        <li>"each", "for each", "per", "number of": <code>GROUP BY</code>, often with <code>COUNT</code>.</li>
+        <li>"total": <code>SUM</code>. "average": <code>AVG</code>. "highest": <code>MAX</code>. "lowest": <code>MIN</code>.</li>
+        <li>"in order", "from highest to lowest": <code>ORDER BY</code> with <code>DESC</code>. "from lowest to highest", "alphabetical": <code>ASC</code>.</li>
+        <li>"label it", "call it": <code>AS</code>.</li>
+      </ul>
+      <p>Two traps. "Each" only means <code>GROUP BY</code> when there's a count or total for each thing. "Show each item's name" just means show every row. And "the highest price" is one value, <code>MAX</code>, but "from highest to lowest" is a sort.</p>
+
+      <h3>Which part does the clue point to?</h3>
+      <div data-sort-game>
+        <ul class="sort-game">
+          <li data-answer="fn">
+            <p class="sort-job">"the total amount spent"</p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="fn">A function</button>
+              <button class="button" type="button" data-pick="group">GROUP BY</button>
+              <button class="button" type="button" data-pick="order">ORDER BY</button>
+            </div>
+            <p class="why" hidden>"Total" means add them up: <code>SUM</code>, a function in <code>SELECT</code>.</p>
+          </li>
+          <li data-answer="group">
+            <p class="sort-job">"for each category"</p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="fn">A function</button>
+              <button class="button" type="button" data-pick="group">GROUP BY</button>
+              <button class="button" type="button" data-pick="order">ORDER BY</button>
+            </div>
+            <p class="why" hidden>"For each category" means one row per category: <code>GROUP BY Category</code>.</p>
+          </li>
+          <li data-answer="order">
+            <p class="sort-job">"from highest to lowest"</p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="fn">A function</button>
+              <button class="button" type="button" data-pick="group">GROUP BY</button>
+              <button class="button" type="button" data-pick="order">ORDER BY</button>
+            </div>
+            <p class="why" hidden>That's a sort, biggest first: <code>ORDER BY</code> with <code>DESC</code>.</p>
+          </li>
+          <li data-answer="fn">
+            <p class="sort-job">"the highest price"</p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="fn">A function</button>
+              <button class="button" type="button" data-pick="group">GROUP BY</button>
+              <button class="button" type="button" data-pick="order">ORDER BY</button>
+            </div>
+            <p class="why" hidden>One value, the biggest: <code>MAX</code>. Compare it with "from highest to lowest", which is a sort.</p>
+          </li>
+          <li data-answer="order">
+            <p class="sort-job">"in alphabetical order"</p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="fn">A function</button>
+              <button class="button" type="button" data-pick="group">GROUP BY</button>
+              <button class="button" type="button" data-pick="order">ORDER BY</button>
+            </div>
+            <p class="why" hidden>A sort from A to Z: <code>ORDER BY</code> with <code>ASC</code>.</p>
+          </li>
+          <li data-answer="group">
+            <p class="sort-job">"how many items per supplier"</p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="fn">A function</button>
+              <button class="button" type="button" data-pick="group">GROUP BY</button>
+              <button class="button" type="button" data-pick="order">ORDER BY</button>
+            </div>
+            <p class="why" hidden>"Per supplier" means one row per supplier: <code>GROUP BY</code>. "How many" adds a <code>COUNT</code> too.</p>
+          </li>
+        </ul>
+        <p class="game-score" aria-live="polite"></p>
+        <button class="button" type="button" data-game-retry hidden>Play again</button>
+      </div>
+    </section>
+
+    <!-- Part 2 -->
+    <section class="part" id="part-2" aria-labelledby="part-2-title">
+      <h2 id="part-2-title"><span class="part-num" aria-hidden="true">2</span> Work one through</h2>
+      <p>Here's a question about canteen.db. Press Next to answer the checklist one question at a time. The clue words light up, and the query grows a line at a time.</p>
+
+      <div class="stepper" data-stepper>
+        <p class="stepper-label">The question</p>
+        <p class="stepper-ask"><span class="clue" data-clue="5">For each student</span>, show their <span class="clue" data-clue="1 2">first name</span> and <span class="clue" data-clue="1 2">how many items they've bought in total</span>. <span class="clue" data-clue="1">Label it items_bought</span>, and list them <span class="clue" data-clue="6">from most to least</span>.</p>
+        <ol class="checklist">
+          <li>
+            <p class="ck-q">Which columns should the result show?</p>
+            <p class="ck-a">The first name, and the total number of items. "In total" means add up the Qty column: <code>SUM</code>. "Label it" means <code>AS</code>.</p>
+          </li>
+          <li>
+            <p class="ck-q">Which tables hold those columns?</p>
+            <p class="ck-a">First_name is in Students, and Qty is in Purchase_Items. Those two don't share a column. But Purchases shares one with each: Student_ID with Students, and Purchase_ID with Purchase_Items. So it's three tables.</p>
+          </li>
+          <li>
+            <p class="ck-q">How do the tables match?</p>
+            <p class="ck-a">Three tables need two matches, added with <code>AND</code>, as in <a href="b015-two-tables.html">lesson 15</a>.</p>
+          </li>
+          <li>
+            <p class="ck-q">Which rows?</p>
+            <p class="ck-a">None to throw out: the question wants every student. Nothing to add.</p>
+          </li>
+          <li>
+            <p class="ck-q">One row per what?</p>
+            <p class="ck-a">One row per student. First_name is outside a function, so it goes in <code>GROUP BY</code>. Student_ID goes in too, so two students with the same first name stay apart.</p>
+          </li>
+          <li>
+            <p class="ck-q">What order?</p>
+            <p class="ck-a">"From most to least" means biggest first: <code>DESC</code>, sorted by the name from <code>AS</code>.</p>
+          </li>
+        </ol>
+        <p class="stepper-label">The query so far</p>
+        <div class="build">
+          <p class="build-empty" hidden>Nothing yet. Press Next.</p>
+          <span class="q-line" data-step="1">SELECT Students.First_name, SUM(Purchase_Items.Qty) AS items_bought</span>
+          <span class="q-line" data-step="2">FROM Students, Purchases, Purchase_Items</span>
+          <span class="q-line" data-step="3">WHERE Students.Student_ID = Purchases.Student_ID</span>
+          <span class="q-line" data-step="3">AND Purchases.Purchase_ID = Purchase_Items.Purchase_ID</span>
+          <span class="q-line" data-step="5">GROUP BY Students.Student_ID, Students.First_name</span>
+          <span class="q-line" data-step="6">ORDER BY items_bought DESC;</span>
+        </div>
+        <div class="play-controls">
+          <button class="button" type="button" data-next>Next</button>
+          <button class="button" type="button" data-again hidden>Start over</button>
+          <p class="play-status" aria-live="polite"></p>
+        </div>
+        <div class="stepper-after" data-after>
+          <table class="data-table">
+            <caption>The result</caption>
+            <thead>
+              <tr><th scope="col">First_<wbr>name</th><th scope="col">items_<wbr>bought</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Liam</td><td>6</td></tr>
+              <tr><td>Ava</td><td>3</td></tr>
+              <tr><td>Noah</td><td>3</td></tr>
+              <tr><td>Mia</td><td>2</td></tr>
+            </tbody>
+          </table>
+          <p>Liam bought the most. Ava and Noah both have 3, so they can come out either way round.</p>
+        </div>
+      </div>
+
+      <p>Why <code>SUM(Qty)</code> and not <code>COUNT(*)</code>? "How many" sounds like <code>COUNT</code>. But <code>COUNT(*)</code> counts lines on receipts, and Ava's receipt has one line with 2 Muesli Bars. <code>COUNT(*)</code> would give her 2. <code>SUM(Qty)</code> gives the true 3.</p>
+      <aside class="try">
+        <p class="box-label">Try it</p>
+        <p>Open canteen.db in sqlime.org, the way your class does. Type in the finished query and run it. Then change <code>DESC</code> to <code>ASC</code>. Who comes first now?</p>
+      </aside>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>Why does the query use <code>SUM(Qty)</code>, not <code>COUNT(*)</code>?</legend>
+          <label><input type="radio" name="p2" value="right"> One line can hold two items</label>
+          <label><input type="radio" name="p2" value="wrong"> COUNT can't work across three tables</label>
+          <label><input type="radio" name="p2" value="wrong"> SUM always runs faster than COUNT</label>
+          <p class="why"><code>COUNT(*)</code> counts rows, and each row is one line on a receipt. A line with Qty 2 is two items, so you add up Qty instead.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Part 3 -->
+    <section class="part" id="part-3" aria-labelledby="part-3-title">
+      <h2 id="part-3-title"><span class="part-num" aria-hidden="true">3</span> Exam questions</h2>
+      <p>This question was in the 2025 HSC exam, for 4 marks. Run it through the checklist yourself before you open the answer.</p>
+      <aside class="try">
+        <p class="box-label">Try it</p>
+        <p>Below is the Issues table for a technical support company. FixTime, in minutes, is the time taken to complete each job.</p>
+        <table class="data-table wide">
+          <caption>Issues</caption>
+          <thead>
+            <tr><th scope="col">JobID</th><th scope="col">Issue</th><th scope="col">Response</th><th scope="col">Fix<wbr>Time</th><th scope="col">Category</th><th scope="col">Status</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>0001</td><td>Cannot connect to the internet</td><td>Clear cache</td><td>22</td><td>Software</td><td>Pending</td></tr>
+            <tr><td>0002</td><td>Installation failure</td><td>Reinstall the printer drivers</td><td>76</td><td>Hardware</td><td>Pending</td></tr>
+            <tr><td>0004</td><td>Forgot password</td><td>Reset password</td><td>97</td><td>Software</td><td>Resolved</td></tr>
+            <tr><td>0005</td><td>Installation failure</td><td>Follow the installation guide</td><td>110</td><td>Hardware</td><td>Escalated</td></tr>
+            <tr><td>0009</td><td>Blue screen error</td><td>Run a system diagnostic test</td><td>120</td><td>Software</td><td>Pending</td></tr>
+            <tr><td>0011</td><td>Installation failure</td><td>Verify email settings</td><td>45</td><td>Software</td><td>Escalated</td></tr>
+          </tbody>
+        </table>
+        <p>Construct a SQL query that displays:</p>
+        <ul>
+          <li>the number of pending software jobs</li>
+          <li>the number of pending hardware jobs</li>
+          <li>the number of escalated software jobs</li>
+          <li>the number of escalated hardware jobs.</li>
+        </ul>
+        <p>List the results in order from the highest to lowest, based on the number of jobs.</p>
+        <p>Hint: is there a row the question never asks about?</p>
+        <details class="answer-fold">
+          <summary>Check your answer</summary>
+
+          <div class="stepper" data-stepper>
+            <p class="stepper-label">The question, shortened</p>
+            <p class="stepper-ask">From the <span class="clue" data-clue="2">Issues table</span>, display <span class="clue" data-clue="1">the number of</span> <span class="clue" data-clue="1 4 5">pending</span> <span class="clue" data-clue="1 5">software</span> jobs, <span class="clue" data-clue="1">the number of</span> <span class="clue" data-clue="1 4 5">pending</span> <span class="clue" data-clue="1 5">hardware</span> jobs, <span class="clue" data-clue="1">the number of</span> <span class="clue" data-clue="1 4 5">escalated</span> <span class="clue" data-clue="1 5">software</span> jobs and <span class="clue" data-clue="1">the number of</span> <span class="clue" data-clue="1 4 5">escalated</span> <span class="clue" data-clue="1 5">hardware</span> jobs. List the results <span class="clue" data-clue="6">in order from the highest to lowest, based on the number of jobs</span>.</p>
+            <ol class="checklist">
+              <li>
+                <p class="ck-q">Which columns should the result show?</p>
+                <p class="ck-a">Software and hardware are values in the Category column. Pending and escalated are values in Status. "The number of" means <code>COUNT</code>. So show Category, Status and <code>COUNT(*)</code>, and name the count with <code>AS</code> so you can sort by it.</p>
+              </li>
+              <li>
+                <p class="ck-q">Which tables hold those columns?</p>
+                <p class="ck-a">All of them are in Issues.</p>
+              </li>
+              <li>
+                <p class="ck-q">How do the tables match?</p>
+                <p class="ck-a">Only one table, so there's no match. Nothing to add.</p>
+              </li>
+              <li>
+                <p class="ck-q">Which rows?</p>
+                <p class="ck-a">Only pending and escalated jobs. Job 0004 is Resolved, and the question never asks for it, so <code>WHERE</code> must throw it out. Write the values with capitals, exactly as they are in the table.</p>
+              </li>
+              <li>
+                <p class="ck-q">One row per what?</p>
+                <p class="ck-a">One row for each Category and Status pair, like "pending software". Both columns are outside a function, so both go in <code>GROUP BY</code>.</p>
+              </li>
+              <li>
+                <p class="ck-q">What order?</p>
+                <p class="ck-a">"From the highest to lowest, based on the number of jobs": sort by the count, <code>DESC</code>.</p>
+              </li>
+            </ol>
+            <p class="stepper-label">The query so far</p>
+            <div class="build">
+              <p class="build-empty" hidden>Nothing yet. Press Next.</p>
+              <span class="q-line" data-step="1">SELECT Category, Status, COUNT(*) AS Num_jobs</span>
+              <span class="q-line" data-step="2">FROM Issues</span>
+              <span class="q-line" data-step="4">WHERE Status = 'Pending' OR Status = 'Escalated'</span>
+              <span class="q-line" data-step="5">GROUP BY Category, Status</span>
+              <span class="q-line" data-step="6">ORDER BY Num_jobs DESC;</span>
+            </div>
+            <div class="play-controls">
+              <button class="button" type="button" data-next>Next</button>
+              <button class="button" type="button" data-again hidden>Start over</button>
+              <p class="play-status" aria-live="polite"></p>
+            </div>
+            <div class="stepper-after" data-after>
+              <table class="data-table">
+                <caption>The result</caption>
+                <thead>
+                  <tr><th scope="col">Category</th><th scope="col">Status</th><th scope="col">Num_<wbr>jobs</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Software</td><td>Pending</td><td>2</td></tr>
+                  <tr><td>Hardware</td><td>Escalated</td><td>1</td></tr>
+                  <tr><td>Hardware</td><td>Pending</td><td>1</td></tr>
+                  <tr><td>Software</td><td>Escalated</td><td>1</td></tr>
+                </tbody>
+              </table>
+              <p>Four rows, one for each thing the question asked for. The three rows with 1 can come out in any order.</p>
+            </div>
+          </div>
+
+          <p>The trap: leave out the <code>WHERE</code> line and you get a fifth row, Software Resolved, that the question never asked for.</p>
+          <p>The two <code>OR</code> conditions don't need brackets here, because there's no <code>AND</code>. If you ever add an <code>AND</code> condition as well, put brackets around the <code>OR</code> part, so the database checks it as one test.</p>
+        </details>
+      </aside>
+
+      <h3>Now one from your worksheet</h3>
+      <p>One reminder first: exam questions sometimes say <strong>field</strong> for column and <strong>record</strong> for row. They mean the same thing.</p>
+      <aside class="try">
+        <p class="box-label">Try it</p>
+        <p>Do question 7(b) on your SQL worksheet. Run it through the checklist, one question at a time, and write one line for each answer.</p>
+        <details class="answer-fold">
+          <summary>Stuck? Show some hints</summary>
+          <ul>
+            <li><strong>Which columns?</strong> That one's yours. Look for the clue words "total" and "label".</li>
+            <li><strong>Which tables?</strong> Student_ID is in Purchases. Qty and Sale_price are in Purchase_Items. So two tables.</li>
+            <li><strong>How do they match?</strong> Both tables have a Purchase_ID column.</li>
+            <li><strong>Which rows?</strong> None to throw out.</li>
+            <li><strong>One row per what?</strong> One row per Student_ID.</li>
+            <li><strong>What order?</strong> By total_spent, biggest first.</li>
+          </ul>
+          <p>Run your query in sqlime.org to check it. Student 1 should come first, with about $21.</p>
+        </details>
+      </aside>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>In the Issues question, which rows must <code>WHERE</code> throw out?</legend>
+          <label><input type="radio" name="p3" value="right"> The Resolved rows</label>
+          <label><input type="radio" name="p3" value="wrong"> The Hardware rows</label>
+          <label><input type="radio" name="p3" value="wrong"> The Escalated rows</label>
+          <p class="why">The question only asks about pending and escalated jobs. Job 0004 is Resolved, so it has to go before the groups are made.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Part 4 -->
+    <section class="part" id="part-4" aria-labelledby="part-4-title">
+      <h2 id="part-4-title"><span class="part-num" aria-hidden="true">4</span> Another way in: an ORM</h2>
+      <p>Every query in this unit was SQL that you typed yourself. Some programs never write SQL at all. They ask for rows in Python, and a helper writes the SQL for them. Rows come back as objects.</p>
+      <aside class="idea">
+        <p class="idea-name">Object</p>
+        <p>A bundle of named values. You reach each value with a dot: <code>student.First_name</code>. It's a bit like a dictionary from <a href="b008-dictionaries.html">lesson 8</a>, but with a dot instead of <code>student["First_name"]</code>.</p>
+      </aside>
+      <aside class="idea">
+        <p class="idea-name">ORM (Object-Relational Mapping)</p>
+        <p>A layer of code between your program and the database. You ask for rows in your own programming language, and the ORM writes the SQL for you. Each row comes back as an object, and each column is one of its named values.</p>
+      </aside>
+      <aside class="in-app">
+        <p class="box-label">In canteen.db</p>
+        <p>Here are the Year 10 students, sorted by last name. On the left it's written with Peewee, a Python ORM. Someone has already told Peewee about the Students table, so in Python it's called <code>Students</code> too.</p>
+        <div class="side-by-side">
+          <div>
+            <p class="side-label">Python, with an ORM</p>
+            <pre class="py-code"><code>query = (Students
+  .select()
+  .where(Students.Year_group == 10)
+  .order_by(Students.Last_name.asc()))
+
+for student in query:
+    print(student.First_name,
+          student.Last_name)</code></pre>
+          </div>
+          <div>
+            <p class="side-label">The SQL it stands for</p>
+            <pre><code>SELECT *
+FROM Students
+WHERE Year_group = 10
+ORDER BY Last_name ASC;</code></pre>
+          </div>
+        </div>
+        <ul>
+          <li><code>Students</code> is the table: <code>FROM Students</code>.</li>
+          <li><code>.select()</code> with empty brackets means every column: <code>SELECT *</code>.</li>
+          <li><code>.where(...)</code> is the condition. It uses Python's <code>==</code>, not SQL's <code>=</code>.</li>
+          <li><code>.order_by(Students.Last_name.asc())</code> is <code>ORDER BY Last_name ASC</code>.</li>
+          <li>The for loop gets one object per row, called <code>student</code>. <code>student.First_name</code> reads its First_name column.</li>
+        </ul>
+        <p>It prints Liam Chen, then Noah Patel.</p>
+      </aside>
+      <p>What's good about an ORM: you stay in Python the whole time, and you write less SQL, because the ORM writes it for you. You read a column by its name, like <code>student.Last_name</code>, instead of by its position.</p>
+      <p>What SQL is better for: harder questions, with matches across tables and groups, like the one in part 2. Those are easier to write and to read as plain SQL.</p>
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p>Your app doesn't use an ORM. <code>database_manager.py</code> writes plain SQL and hands it to sqlite3 with <code>cur.execute()</code>, as in <a href="b011-python-and-sqlite.html">lesson 11</a>. Each row comes back as a tuple, read by position: <code>row[1]</code> is the player's name.</p>
+      </aside>
+      <aside class="try">
+        <p class="box-label">Try it</p>
+        <p>This question was in the 2025 HSC exam, for 1 mark. Two approaches that can be used when programming databases for use in web applications are Object-Relational Mapping (ORM) and Structured Query Language (SQL). Match each characteristic to the appropriate approach.</p>
+        <ul>
+          <li>Code is focused on object manipulation</li>
+          <li>Tables can be joined to enhance searching</li>
+          <li>Programmers can choose the language used to access the database</li>
+        </ul>
+        <p>"Joined" is the exam's word for using two tables at once, with a match, as in <a href="b015-two-tables.html">lesson 15</a>.</p>
+        <details class="answer-fold">
+          <summary>Check your answer</summary>
+          <ul>
+            <li><strong>Code is focused on object manipulation: ORM.</strong> With an ORM, every row is an object, and your code works with those objects.</li>
+            <li><strong>Tables can be joined to enhance searching: SQL.</strong> Using two tables at once, with a match, is what you've done all unit in SQL.</li>
+            <li><strong>Programmers can choose the language used to access the database: ORM.</strong> You ask for rows in your own language, like Python, and the ORM writes the SQL.</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>In <code>print(student.First_name)</code>, what is <code>student</code>?</legend>
+          <label><input type="radio" name="p4" value="right"> One row as an object</label>
+          <label><input type="radio" name="p4" value="wrong"> All rows of the table</label>
+          <label><input type="radio" name="p4" value="wrong"> One column as a list</label>
+          <p class="why">The for loop gets one object for each row. <code>student.First_name</code> reads that row's First_name column.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <section aria-labelledby="words-heading">
+      <h2 id="words-heading">Key words</h2>
+      <dl class="keywords">
+        <dt>The checklist</dt>
+        <dd>Six questions, asked in order, that turn a question in words into a query: columns, tables, the match, rows, one row per what, order.</dd>
+        <dt>Clue word</dt>
+        <dd>A word in the question that points to part of the query, like "total" for <code>SUM</code> or "for each" for <code>GROUP BY</code>.</dd>
+        <dt>Object</dt>
+        <dd>A bundle of named values that you reach with a dot, like <code>student.First_name</code>.</dd>
+        <dt>ORM</dt>
+        <dd>Object-Relational Mapping. Code that lets you ask for rows in your own programming language. It writes the SQL, and each row comes back as an object.</dd>
+      </dl>
+    </section>
+
+    <section class="quiz" aria-labelledby="quiz-heading">
+      <h2 id="quiz-heading">Check yourself</h2>
+      <p>One go at each. Your answer is marked straight away.</p>
+
+      <fieldset>
+        <legend>Which checklist question gives you the <code>GROUP BY</code> line?</legend>
+        <label><input type="radio" name="q1" value="right"> One row per what?</label>
+        <label><input type="radio" name="q1" value="wrong"> Which rows to keep?</label>
+        <label><input type="radio" name="q1" value="wrong"> What order to sort?</label>
+        <p class="why"><code>GROUP BY</code> decides what each row of the result stands for: one row per student, per category, and so on. Which rows to keep is <code>WHERE</code>, and the order is <code>ORDER BY</code>.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>A question ends "list them from lowest to highest price". What goes at the end?</legend>
+        <label><input type="radio" name="q2" value="right"> <code>ORDER BY Sale_price ASC</code></label>
+        <label><input type="radio" name="q2" value="wrong"> <code>ORDER BY Sale_price DESC</code></label>
+        <label><input type="radio" name="q2" value="wrong"> <code>GROUP BY Sale_price ASC</code></label>
+        <p class="why">Lowest first is <code>ASC</code>. "In order" or "from ... to ..." is a sort, so it's <code>ORDER BY</code>, never <code>GROUP BY</code>.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>What does an ORM give you back for each row?</legend>
+        <label><input type="radio" name="q3" value="right"> An object with named values</label>
+        <label><input type="radio" name="q3" value="wrong"> A tuple read by position</label>
+        <label><input type="radio" name="q3" value="wrong"> A line of SQL text</label>
+        <p class="why">An ORM turns each row into an object, so you read a column by name, like <code>student.Last_name</code>. A tuple read by position is what plain sqlite3 gives you.</p>
+      </fieldset>
+
+      <fieldset>
+        <p class="from-earlier">From lesson 15</p>
+        <legend>A query has <code>FROM Students, Purchases</code> but you forget the match. What happens?</legend>
+        <label><input type="radio" name="q4" value="right"> Every row pairs with every row</label>
+        <label><input type="radio" name="q4" value="wrong"> SQLite adds the match for you</label>
+        <label><input type="radio" name="q4" value="wrong"> Only the first table is used</label>
+        <p class="why">Without the match, the database pairs each student with every purchase, even purchases that aren't theirs. That's why checklist question 3 is there.</p>
+      </fieldset>
+
+      <p class="quiz-score" aria-live="polite"></p>
+      <button class="button" type="button" data-quiz-retry hidden>Try again</button>
+    </section>
+
+    <div class="done-box">
+      <label class="check">
+        <input type="checkbox" data-done-lesson="b017">
+        I get this lesson
+      </label>
+    </div>
+
+    <footer class="lesson-foot">
+      <p>Read more: <a href="https://www.w3schools.com/sql/sql_quickref.asp">SQL Quick Reference</a>, on W3Schools. Every keyword from this unit on one page, each with a short example. Handy to keep open while you do your worksheet.</p>
+      <p class="muted">Stuck on something? Ask Claude to explain it another way.</p>
+      <nav class="pager" aria-label="Lessons">
+        <a href="b016-counting-and-totals.html">Previous: Counting and totals</a>
+        <a href="index.html">Back to Web basics</a>
+      </nav>
+    </footer>
+
+  </main>
+  <script src="../assets/lesson.js"></script>
+  <script src="basics.js"></script>
+  <script>
+    // Parts 2 and 3: the checklist stepper. Each press of Next answers one
+    // checklist question, lights up its clue words in the question and adds
+    // its lines to the query. Without this script, everything just shows.
+    (function () {
+      document.querySelectorAll("[data-stepper]").forEach(function (box) {
+        var items = Array.prototype.slice.call(box.querySelectorAll(".checklist > li"));
+        var clues = Array.prototype.slice.call(box.querySelectorAll("[data-clue]"));
+        var lines = Array.prototype.slice.call(box.querySelectorAll(".q-line"));
+        var empty = box.querySelector(".build-empty");
+        var after = box.querySelector("[data-after]");
+        var next = box.querySelector("[data-next]");
+        var again = box.querySelector("[data-again]");
+        var status = box.querySelector(".play-status");
+        var total = items.length;
+        var at = 0;
+
+        function show() {
+          items.forEach(function (li, i) {
+            var n = i + 1;
+            li.classList.toggle("now", n === at);
+            li.classList.toggle("todo", n > at);
+            li.querySelector(".ck-a").hidden = n > at;
+          });
+          clues.forEach(function (clue) {
+            var steps = clue.dataset.clue.split(" ").map(Number);
+            clue.classList.toggle("lit", steps.indexOf(at) !== -1);
+          });
+          var shown = 0;
+          lines.forEach(function (line) {
+            var n = Number(line.dataset.step);
+            line.hidden = n > at;
+            line.classList.toggle("new", n === at);
+            if (n <= at) {
+              shown += 1;
+            }
+          });
+          empty.hidden = shown > 0;
+          after.hidden = at < total;
+          next.hidden = at === total;
+          again.hidden = at < total;
+
+          if (at === 0) {
+            status.textContent = "Press Next to answer question 1.";
+          } else if (at === total) {
+            status.textContent = "All six answered. The query is finished.";
+          } else {
+            var added = lines.some(function (line) {
+              return Number(line.dataset.step) === at;
+            });
+            status.textContent = "Question " + at + " of " + total + " answered. " +
+              (added ? "New line added to the query." : "Nothing to add this time.");
+          }
+        }
+
+        next.addEventListener("click", function () {
+          if (at < total) {
+            at += 1;
+            show();
+          }
+          if (at === total) {
+            again.focus();
+          }
+        });
+
+        again.addEventListener("click", function () {
+          at = 0;
+          show();
+          next.focus();
+        });
+
+        show();
+      });
+    })();
+  </script>
+</body>
+</html>

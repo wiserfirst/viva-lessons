@@ -1,0 +1,961 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pick the columns, pick the rows</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="basics.css">
+  <style>
+    /* Long code in the text may break anywhere, so a phone never has to
+       scroll sideways. */
+    p code,
+    li code,
+    dd code,
+    td code,
+    legend code,
+    label code {
+      overflow-wrap: anywhere;
+    }
+
+    /* ---------- Tables of real rows from canteen.db ---------- */
+
+    .db-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+      margin: 0 0 1rem;
+      background: var(--surface);
+    }
+
+    .db-table caption {
+      text-align: left;
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+    }
+
+    .db-table th,
+    .db-table td {
+      text-align: left;
+      padding: 0.35rem 0.5rem;
+      border-bottom: 1px solid var(--line);
+      overflow-wrap: anywhere;
+    }
+
+    .db-table th {
+      background: var(--code-bg);
+      font-family: var(--font-code);
+      font-size: 0.85rem;
+      /* Break a heading only at its <wbr>, never mid-word ("Catego-ry"). */
+      overflow-wrap: normal;
+    }
+
+    /* A result is a small table of its own, so it gets a green edge. */
+    .db-table.result {
+      width: auto;
+      min-width: 12rem;
+      max-width: 100%;
+      box-shadow: inset 4px 0 0 var(--court);
+    }
+
+    .db-table.result th:first-child,
+    .db-table.result td:first-child {
+      padding-left: 0.9rem;
+    }
+
+    /* Left out of the result: a column SELECT didn't ask for, or a row
+       that failed the condition in WHERE. It stays in the table, faded. */
+    .db-table .out,
+    .db-table tr.out td {
+      opacity: 0.28;
+    }
+
+    .fade-key {
+      font-size: 0.95rem;
+      color: var(--ink-soft);
+      margin-top: -0.5rem;
+    }
+
+    /* ---------- The query builder (part 3) ---------- */
+
+    .qb,
+    .like-box {
+      margin: 1.25rem 0;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-large);
+      padding: 1rem;
+      font-variant-ligatures: none;
+    }
+
+    .qb-ask {
+      margin: 0 0 0.75rem;
+    }
+
+    .qb-cols {
+      border: 0;
+      padding: 0;
+      margin: 0 0 0.75rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.25rem 1rem;
+    }
+
+    .qb-cols legend,
+    .qb-where-label {
+      font-family: var(--font-code);
+      font-weight: 600;
+      color: var(--court-strong);
+      padding: 0;
+      margin-bottom: 0.25rem;
+    }
+
+    .qb-cols label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      min-height: 44px;
+      font-family: var(--font-code);
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .qb-cols input {
+      width: 1.2rem;
+      height: 1.2rem;
+      accent-color: var(--court);
+    }
+
+    .qb-where {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin: 0 0 1rem;
+    }
+
+    .qb-where-label {
+      width: 100%;
+      margin: 0;
+    }
+
+    .qb select {
+      font: inherit;
+      font-family: var(--font-code);
+      font-size: 0.9rem;
+      /* Show >= as two symbols, the way he types it, not as one. */
+      font-variant-ligatures: none;
+      min-height: 44px;
+      max-width: 100%;
+      padding: 0.3rem 0.5rem;
+      color: var(--ink);
+      background: var(--surface);
+      border: 2px solid var(--court);
+      border-radius: var(--radius-small);
+    }
+
+    /* Purchases has four long headings: make its tables a little
+       smaller on a phone so it fits, and keep each date on one line. */
+    @media (max-width: 30rem) {
+      .purchases th,
+      .purchases td {
+        padding: 0.35rem 0.3rem;
+      }
+
+      .purchases th {
+        font-size: 0.75rem;
+      }
+
+      .purchases td {
+        font-size: 0.85rem;
+        white-space: nowrap;
+      }
+    }
+
+    /* On the narrowest phones, breaking mid-word beats scrolling sideways. */
+    @media (max-width: 21rem) {
+      .db-table th {
+        overflow-wrap: anywhere;
+      }
+
+      .purchases td {
+        white-space: normal;
+      }
+    }
+
+    .qb pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    /* ---------- Does this row pass? (part 4) ---------- */
+
+    .sort-job code {
+      font-size: 0.9em;
+    }
+
+    /* ---------- LIKE tester (part 5) ---------- */
+
+    .like-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+      font-family: var(--font-code);
+      font-size: 0.95rem;
+      margin: 0 0 0.75rem;
+    }
+
+    .like-line input[type="text"] {
+      font: inherit;
+      width: 9rem;
+      max-width: 100%;
+      min-height: 44px;
+      padding: 0.3rem 0.5rem;
+      color: var(--ink);
+      background: var(--surface);
+      border: 2px solid var(--court);
+      border-radius: var(--radius-small);
+    }
+
+    .like-not {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      min-height: 44px;
+      cursor: pointer;
+    }
+
+    .like-not input {
+      width: 1.2rem;
+      height: 1.2rem;
+      accent-color: var(--court);
+    }
+
+    .like-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 0 0 0.75rem;
+    }
+
+    .like-presets .button {
+      font-family: var(--font-code);
+      font-size: 0.9rem;
+    }
+
+    .like-items {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 0.75rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .like-items li {
+      padding: 0.3rem 0.7rem;
+      border: 2px solid var(--line);
+      border-radius: 999px;
+      transition: opacity 0.2s ease;
+    }
+
+    .like-items li.in {
+      border-color: var(--court);
+      background: var(--court-tint);
+      font-weight: 700;
+    }
+
+    .like-items li.out {
+      opacity: 0.35;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .like-items li {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+
+    <header class="lesson-head">
+      <h1>Pick the columns, pick the rows</h1>
+      <p class="hook">Most questions don't want a whole table. They want a few columns and a few rows. <code>SELECT</code> picks the columns. <code>WHERE</code> picks the rows.</p>
+      <p class="meta">Lesson 13 of Web basics, in the Asking the database unit. About 5 minutes, in five short parts.</p>
+    </header>
+
+    <!-- Part 1 -->
+    <section class="part" id="part-1" aria-labelledby="part-1-title">
+      <h2 id="part-1-title"><span class="part-num" aria-hidden="true">1</span> SELECT picks the columns</h2>
+      <p>In <a href="b012-tables-and-keys.html">Tables and keys</a> you ran <code>SELECT * FROM Purchases;</code> and got every column back. Often that's too much. Say the canteen manager asks, "What's each item called, and what kind of food is it?" You only need two columns:</p>
+      <pre><code>SELECT <mark>Item_name, Category</mark>
+FROM Items;</code></pre>
+      <p>Read it out loud: select these columns, from this table. <code>SELECT</code> and <code>FROM</code> are <strong>keywords</strong>, words with a set meaning in SQL. The column names go after <code>SELECT</code>, with a comma between each one (but not after the last). The table name goes after <code>FROM</code>.</p>
+
+      <table class="db-table">
+        <caption>Items, with the columns SELECT didn't ask for faded</caption>
+        <thead>
+          <tr><th scope="col" class="out">Item_<wbr>ID</th><th scope="col">Item_<wbr>name</th><th scope="col">Category</th><th scope="col" class="out">Supplier_<wbr>ID</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="out">1</td><td>Chicken Wrap</td><td>Hot Food</td><td class="out">1</td></tr>
+          <tr><td class="out">2</td><td>Veggie Sushi</td><td>Hot Food</td><td class="out">1</td></tr>
+          <tr><td class="out">3</td><td>Chips</td><td>Snacks</td><td class="out">2</td></tr>
+          <tr><td class="out">4</td><td>Muesli Bar</td><td>Snacks</td><td class="out">2</td></tr>
+          <tr><td class="out">5</td><td>Coca Cola</td><td>Drinks</td><td class="out">3</td></tr>
+          <tr><td class="out">6</td><td>Water Bottle</td><td>Drinks</td><td class="out">3</td></tr>
+          <tr><td class="out">7</td><td>Iced Tea</td><td>Drinks</td><td class="out">3</td></tr>
+        </tbody>
+      </table>
+      <p>It's like hiding columns in a spreadsheet. The faded columns are still in the table. They just aren't in the <strong>result</strong>: 7 rows, 2 columns.</p>
+      <aside class="idea">
+        <p class="idea-name">Result</p>
+        <p>The rows and columns a query gives back. It's a small table of its own. A <code>SELECT</code> query only reads the table, so running one never changes it.</p>
+      </aside>
+      <p>So why not always use <code>*</code>? Because a question tells you which columns to show, and the marks go to showing just those. And when Python reads a result, it reads each row by position, so you need to know which columns come back, in which order.</p>
+      <p>Two small things. End each query with a semicolon, the way you do in sqlime. In an exam answer it's fine to leave it off. And SQL doesn't mind <code>select</code> or <code>SELECT</code>: keywords are written in capitals so they're easy to spot.</p>
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p><code>listPlayers()</code> doesn't use <code>*</code>. Its <code>SELECT</code> names ten columns, one by one, in the order your templates read them. That's why <code>row[1]</code> is always the player's name and <code>row[4]</code> is always the world rank. If the columns came back in another order, every card would show the wrong thing.</p>
+      </aside>
+      <aside class="try">
+        <p class="box-label">Try it</p>
+        <p>Open <code>canteen.db</code> in sqlime.org, the way your class does. Run <code>SELECT Item_name, Supplier_ID FROM Items;</code>. You should get 7 rows and 2 columns. Now swap the two column names around and run it again. What changes?</p>
+      </aside>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>Which query shows only the name of each item?</legend>
+          <label><input type="radio" name="p1" value="right"> <code>SELECT Item_name FROM Items;</code></label>
+          <label><input type="radio" name="p1" value="wrong"> <code>SELECT * FROM Items;</code></label>
+          <label><input type="radio" name="p1" value="wrong"> <code>SELECT Items FROM Item_name;</code></label>
+          <p class="why">The column goes after <code>SELECT</code> and the table goes after <code>FROM</code>. <code>*</code> would show every column, not just the names.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Part 2 -->
+    <section class="part" id="part-2" aria-labelledby="part-2-title">
+      <h2 id="part-2-title"><span class="part-num" aria-hidden="true">2</span> WHERE picks the rows</h2>
+      <p><code>SELECT</code> picks columns. To pick rows, add <code>WHERE</code> and a <strong>condition</strong>. <code>WHERE</code> works like a filter: SQL tests every row against the condition, and only the rows that pass go into the result.</p>
+      <pre><code>SELECT Item_name
+FROM Items
+WHERE <mark>Category = 'Hot Food'</mark>;</code></pre>
+
+      <table class="db-table">
+        <caption>Items, with the left-out columns and rows faded</caption>
+        <thead>
+          <tr><th scope="col" class="out">Item_<wbr>ID</th><th scope="col">Item_<wbr>name</th><th scope="col" class="out">Category</th><th scope="col" class="out">Supplier_<wbr>ID</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="out">1</td><td>Chicken Wrap</td><td class="out">Hot Food</td><td class="out">1</td></tr>
+          <tr><td class="out">2</td><td>Veggie Sushi</td><td class="out">Hot Food</td><td class="out">1</td></tr>
+          <tr class="out"><td>3</td><td>Chips</td><td>Snacks</td><td>2</td></tr>
+          <tr class="out"><td>4</td><td>Muesli Bar</td><td>Snacks</td><td>2</td></tr>
+          <tr class="out"><td>5</td><td>Coca Cola</td><td>Drinks</td><td>3</td></tr>
+          <tr class="out"><td>6</td><td>Water Bottle</td><td>Drinks</td><td>3</td></tr>
+          <tr class="out"><td>7</td><td>Iced Tea</td><td>Drinks</td><td>3</td></tr>
+        </tbody>
+      </table>
+      <p class="fade-key">Two rows pass, so the result is Chicken Wrap and Veggie Sushi. Category isn't in the result, even though <code>WHERE</code> tested it.</p>
+      <aside class="idea">
+        <p class="idea-name">Condition</p>
+        <p>A test in <code>WHERE</code> that each row either passes or fails, like <code>Category = 'Hot Food'</code>. Rows that pass are kept. Rows that fail are left out of the result.</p>
+      </aside>
+      <p>Three rules to remember:</p>
+      <ul>
+        <li>The keywords always come in this order: <code>SELECT</code>, <code>FROM</code>, <code>WHERE</code>.</li>
+        <li>Text goes in single quotes, like <code>'Hot Food'</code>. Numbers don't, like <code>Student_ID = 1</code>.</li>
+        <li>With <code>=</code>, text must match exactly, capitals and all. <code>Category = 'hot food'</code> finds no rows at all.</li>
+      </ul>
+      <p>Here's a number in a condition. Student_ID 1 is Liam, so this gives Liam's purchases:</p>
+      <pre><code>SELECT Purchase_ID, Payment_status
+FROM Purchases
+WHERE <mark>Student_ID = 1</mark>;</code></pre>
+      <table class="db-table result">
+        <caption>Result</caption>
+        <thead>
+          <tr><th scope="col">Purchase_<wbr>ID</th><th scope="col">Payment_<wbr>status</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>Paid</td></tr>
+          <tr><td>3</td><td>Unpaid</td></tr>
+          <tr><td>5</td><td>Paid</td></tr>
+        </tbody>
+      </table>
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p>When someone picks a country in the Country drop-down, the country's name reaches the server. <code>listPlayers()</code> then adds this condition to its query (<code>country.name</code> means the name column of the country table):</p>
+        <pre><code>country.name = ?</code></pre>
+        <p>sqlite3 puts the country's name in place of the <code>?</code>. It uses <code>=</code> because a filter should match exactly. Your database has both China and Chinese Taipei, and picking China must not bring in the players from Chinese Taipei.</p>
+      </aside>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend><code>WHERE Category = 'snacks'</code> gives no rows. Why?</legend>
+          <label><input type="radio" name="p2" value="right"> Capital letters must match exactly</label>
+          <label><input type="radio" name="p2" value="wrong"> Text needs double quotes instead</label>
+          <label><input type="radio" name="p2" value="wrong"> Category is not a column</label>
+          <p class="why">The table says <code>Snacks</code>, with a capital S. With <code>=</code>, text has to match exactly, so <code>'snacks'</code> matches nothing.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Part 3 -->
+    <section class="part" id="part-3" aria-labelledby="part-3-title">
+      <h2 id="part-3-title"><span class="part-num" aria-hidden="true">3</span> Bigger, smaller, before, after</h2>
+      <p><code>=</code> looks for an exact match. Other symbols compare: bigger, smaller, or just different. Exam questions say them in words, so here's how each one turns into SQL:</p>
+      <table class="db-table">
+        <caption>From the question's words to SQL</caption>
+        <thead>
+          <tr><th scope="col">The question says</th><th scope="col">You write</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>equals</td><td><code>=</code></td></tr>
+          <tr><td>not equal to</td><td><code>&lt;&gt;</code></td></tr>
+          <tr><td>greater than (for dates: after)</td><td><code>&gt;</code></td></tr>
+          <tr><td>greater than or equal to</td><td><code>&gt;=</code></td></tr>
+          <tr><td>less than (for dates: before)</td><td><code>&lt;</code></td></tr>
+          <tr><td>less than or equal to</td><td><code>&lt;=</code></td></tr>
+        </tbody>
+      </table>
+      <p>SQLite also accepts <code>!=</code> for not equal, but these lessons use <code>&lt;&gt;</code>. Watch the difference between <code>&gt;</code> and <code>&gt;=</code>: <code>Qty &gt; 1</code> leaves out a Qty of 1, but <code>Qty &gt;= 1</code> keeps it.</p>
+      <pre><code>SELECT Purchase_ID, Item_ID, Qty
+FROM Purchase_Items
+WHERE <mark>Qty &gt; 1</mark>;</code></pre>
+      <p>Only one row passes: purchase 2, item 4, Qty 2. Somebody bought two Muesli Bars.</p>
+
+      <h3>Dates</h3>
+      <p>Dates are TEXT, so they go in quotes. For dates, greater than means after and less than means before. This finds the purchases made before 21 February:</p>
+      <pre><code>SELECT Purchase_ID, Student_ID
+FROM Purchases
+WHERE <mark>Purchase_Date &lt; '2026-02-21'</mark>;</code></pre>
+      <table class="db-table result">
+        <caption>Result</caption>
+        <thead>
+          <tr><th scope="col">Purchase_<wbr>ID</th><th scope="col">Student_<wbr>ID</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>1</td></tr>
+          <tr><td>2</td><td>2</td></tr>
+        </tbody>
+      </table>
+      <p>Both were on the 20th. This only works because the dates are written year, then month, then day. SQL compares text one character at a time from the left, the way you'd put words in A to Z order. Year first means an earlier date always comes first. Written day first, like <code>05-03-2026</code>, a day in March would come before <code>21-02-2026</code>.</p>
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p>Your player table keeps <code>date_of_birth</code> the same way, like Christo Popov's <code>2002-03-08</code>. So <code>WHERE date_of_birth &gt;= '2000-01-01'</code> would find the players born in 2000 or later. That's 10 of your 20 players.</p>
+      </aside>
+
+      <h3>Build your own</h3>
+      <div class="qb" id="qb">
+        <p class="qb-ask"><strong>Build a query on Purchases.</strong> Tick the columns you want, then pick a condition. Columns and rows that aren't in the result fade.</p>
+        <fieldset class="qb-cols">
+          <legend>SELECT</legend>
+          <label><input type="checkbox" value="Purchase_ID" checked> Purchase_ID</label>
+          <label><input type="checkbox" value="Purchase_Date"> Purchase_Date</label>
+          <label><input type="checkbox" value="Payment_status" checked> Payment_status</label>
+          <label><input type="checkbox" value="Student_ID"> Student_ID</label>
+        </fieldset>
+        <div class="qb-where" role="group" aria-labelledby="qb-where-label">
+          <p class="qb-where-label" id="qb-where-label">WHERE</p>
+          <select id="qb-col" aria-label="Column to test">
+            <option value="">(no condition)</option>
+            <option value="Purchase_ID">Purchase_ID</option>
+            <option value="Purchase_Date">Purchase_Date</option>
+            <option value="Payment_status">Payment_status</option>
+            <option value="Student_ID" selected>Student_ID</option>
+          </select>
+          <select id="qb-op" aria-label="Comparison"></select>
+          <select id="qb-val" aria-label="Value"></select>
+        </div>
+        <pre><code id="qb-sql">SELECT Purchase_ID, Payment_status
+FROM Purchases
+WHERE Student_ID = 1;</code></pre>
+        <table class="db-table purchases" id="qb-table">
+          <caption>Purchases</caption>
+          <thead>
+            <tr><th scope="col">Purchase_<wbr>ID</th><th scope="col">Purchase_<wbr>Date</th><th scope="col">Payment_<wbr>status</th><th scope="col">Student_<wbr>ID</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td>2026-02-20</td><td>Paid</td><td>1</td></tr>
+            <tr><td>2</td><td>2026-02-20</td><td>Paid</td><td>2</td></tr>
+            <tr><td>3</td><td>2026-02-21</td><td>Unpaid</td><td>1</td></tr>
+            <tr><td>4</td><td>2026-02-21</td><td>Paid</td><td>3</td></tr>
+            <tr><td>5</td><td>2026-02-22</td><td>Paid</td><td>1</td></tr>
+            <tr><td>6</td><td>2026-02-22</td><td>Paid</td><td>4</td></tr>
+          </tbody>
+        </table>
+        <p class="play-status" id="qb-status" aria-live="polite">The result: 3 rows and 2 columns.</p>
+      </div>
+      <p>Pick Payment_status or Purchase_Date in the WHERE box and watch the quotes appear around the value. Pick Student_ID and they go away, because it's a number.</p>
+
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>Which condition finds purchases made on or after 21 February?</legend>
+          <label><input type="radio" name="p3" value="right"> <code>Purchase_Date &gt;= '2026-02-21'</code></label>
+          <label><input type="radio" name="p3" value="wrong"> <code>Purchase_Date &gt; '2026-02-21'</code></label>
+          <label><input type="radio" name="p3" value="wrong"> <code>Purchase_Date &gt;= 2026-02-21</code></label>
+          <p class="why">"On or after" keeps the 21st itself, so it's <code>&gt;=</code>. The date is TEXT, so it needs quotes. Without them, SQL reads <code>2026-02-21</code> as a sum: 2026 take away 2, take away 21.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Part 4 -->
+    <section class="part" id="part-4" aria-labelledby="part-4-title">
+      <h2 id="part-4-title"><span class="part-num" aria-hidden="true">4</span> AND, OR and NOT</h2>
+      <p>One condition is often not enough. Three keywords combine conditions:</p>
+      <ul>
+        <li><code>AND</code>: the row must pass both. The result gets smaller.</li>
+        <li><code>OR</code>: the row must pass at least one. The result gets bigger.</li>
+        <li><code>NOT</code>: flips a condition, so a pass becomes a fail.</li>
+      </ul>
+      <p>Which of Liam's purchases are paid?</p>
+      <pre><code>SELECT Purchase_ID
+FROM Purchases
+WHERE Student_ID = 1 <mark>AND</mark> Payment_status = 'Paid';</code></pre>
+      <p>The result is purchases 1 and 5. Liam made three purchases, but purchase 3 is unpaid, so it fails the second test.</p>
+      <p>Which items are snacks or drinks?</p>
+      <pre><code>SELECT Item_name
+FROM Items
+WHERE Category = 'Snacks' <mark>OR</mark> Category = 'Drinks';</code></pre>
+      <p>The result is five items: Chips, Muesli Bar and the three drinks. Notice that <code>Category</code> is written twice. <code>WHERE Category = 'Snacks' OR 'Drinks'</code> looks fine, but SQL reads <code>'Drinks'</code> on its own as a test that always fails. You get only the snacks, and no error to warn you.</p>
+      <p><code>NOT</code> goes in front of a condition. <code>WHERE NOT Supplier_ID = 2</code> finds every item that isn't from SnackWorks: Chicken Wrap, Veggie Sushi and the three drinks. Here <code>Supplier_ID &lt;&gt; 2</code> does the same job. <code>NOT</code> is most useful with <code>LIKE</code>, in part 5.</p>
+      <p>Mixing <code>AND</code> and <code>OR</code>? Put brackets around the part that goes together. This finds the paid purchases by Liam or Noah:</p>
+      <pre><code>SELECT Purchase_ID
+FROM Purchases
+WHERE <mark>(Student_ID = 1 OR Student_ID = 3)</mark>
+  AND Payment_status = 'Paid';</code></pre>
+      <p>The result is purchases 1, 4 and 5. Without the brackets, SQL does the <code>AND</code> first, and Liam's unpaid purchase 3 sneaks in.</p>
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p>Each filter the user picks adds another condition with <code>AND</code>. With a search, a country and an event all picked, the <code>WHERE</code> part of the query looks like this:</p>
+        <pre><code>WHERE player.name LIKE ?
+  <mark>AND</mark> country.name = ?
+  <mark>AND</mark> player.event = ?</code></pre>
+        <p>A player has to pass all three to get a card. That's why picking more filters shows fewer players. Part 5 explains the <code>LIKE</code> line.</p>
+      </aside>
+
+      <h3>Does this row pass?</h3>
+      <p>Here's one row from Purchases. Test it against each condition below.</p>
+      <table class="db-table purchases">
+        <caption>Purchases, the row for purchase 5</caption>
+        <thead>
+          <tr><th scope="col">Purchase_<wbr>ID</th><th scope="col">Purchase_<wbr>Date</th><th scope="col">Payment_<wbr>status</th><th scope="col">Student_<wbr>ID</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>5</td><td>2026-02-22</td><td>Paid</td><td>1</td></tr>
+        </tbody>
+      </table>
+      <div data-sort-game>
+        <ul class="sort-game">
+          <li data-answer="fail">
+            <p class="sort-job"><code>Student_ID = 1 AND Payment_status = 'Unpaid'</code></p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="pass">Passes</button>
+              <button class="button" type="button" data-pick="fail">Fails</button>
+            </div>
+            <p class="why" hidden>Student_ID 1 passes, but the purchase is Paid. <code>AND</code> needs both, so the row fails.</p>
+          </li>
+          <li data-answer="pass">
+            <p class="sort-job"><code>Student_ID = 1 OR Payment_status = 'Unpaid'</code></p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="pass">Passes</button>
+              <button class="button" type="button" data-pick="fail">Fails</button>
+            </div>
+            <p class="why" hidden><code>OR</code> needs just one. Student_ID 1 passes, so the row passes.</p>
+          </li>
+          <li data-answer="fail">
+            <p class="sort-job"><code>NOT Payment_status = 'Paid'</code></p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="pass">Passes</button>
+              <button class="button" type="button" data-pick="fail">Fails</button>
+            </div>
+            <p class="why" hidden>The purchase is Paid, so <code>Payment_status = 'Paid'</code> passes. <code>NOT</code> flips that to a fail.</p>
+          </li>
+          <li data-answer="fail">
+            <p class="sort-job"><code>Purchase_Date &lt; '2026-02-22'</code></p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="pass">Passes</button>
+              <button class="button" type="button" data-pick="fail">Fails</button>
+            </div>
+            <p class="why" hidden>The purchase was on the 22nd itself, and <code>&lt;</code> leaves that date out. <code>&lt;=</code> would keep it.</p>
+          </li>
+          <li data-answer="pass">
+            <p class="sort-job"><code>Purchase_Date &gt;= '2026-02-21'</code></p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="pass">Passes</button>
+              <button class="button" type="button" data-pick="fail">Fails</button>
+            </div>
+            <p class="why" hidden>The 22nd is after the 21st, and <code>&gt;=</code> keeps anything on or after it.</p>
+          </li>
+          <li data-answer="fail">
+            <p class="sort-job"><code>Student_ID = 2 OR Student_ID = 4</code></p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="pass">Passes</button>
+              <button class="button" type="button" data-pick="fail">Fails</button>
+            </div>
+            <p class="why" hidden>Its Student_ID is 1, so both tests fail. <code>OR</code> needs at least one to pass.</p>
+          </li>
+        </ul>
+        <p class="game-score" aria-live="polite"></p>
+        <button class="button" type="button" data-game-retry hidden>Play again</button>
+      </div>
+
+      <aside class="try">
+        <p class="box-label">Try it</p>
+        <p>Now try questions 1 and 2 on your SQL worksheet. Each one needs two conditions combined. Read each question's words carefully, and check them against the table in <a href="#part-3">part 3</a>.</p>
+      </aside>
+    </section>
+
+    <!-- Part 5 -->
+    <section class="part" id="part-5" aria-labelledby="part-5-title">
+      <h2 id="part-5-title"><span class="part-num" aria-hidden="true">5</span> LIKE finds text inside text</h2>
+      <p><code>=</code> only finds exact matches. To find text inside text, use <code>LIKE</code> with <code>%</code>. In <code>LIKE</code>, <code>%</code> stands for any letters, or none at all.</p>
+      <ul>
+        <li><code>LIKE 'C%'</code> means starts with C: a C, then anything.</li>
+        <li><code>LIKE '%c%'</code> means contains c: anything, a c, then anything.</li>
+      </ul>
+      <pre><code>SELECT Item_name
+FROM Items
+WHERE Item_name <mark>LIKE 'C%'</mark>;</code></pre>
+      <p>The result is Chicken Wrap, Chips and Coca Cola. Change it to <code>LIKE '%c%'</code> and Iced Tea comes back too, because it has a c in the middle. Notice that <code>LIKE</code> doesn't care about capitals, unlike <code>=</code>.</p>
+      <p>Put <code>NOT</code> in front for "does not contain". <code>WHERE Item_name NOT LIKE '%c%'</code> gives Veggie Sushi, Muesli Bar and Water Bottle: the items with no c anywhere.</p>
+      <table class="db-table">
+        <caption>More of the question's words in SQL</caption>
+        <thead>
+          <tr><th scope="col">The question says</th><th scope="col">You write</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>contains Bar</td><td><code>LIKE '%Bar%'</code></td></tr>
+          <tr><td>does not contain Bar</td><td><code>NOT LIKE '%Bar%'</code></td></tr>
+          <tr><td>starts with Bar</td><td><code>LIKE 'Bar%'</code></td></tr>
+        </tbody>
+      </table>
+      <p>Exam questions say CONTAINS, but that isn't a real SQL keyword. It describes what you want. You write <code>LIKE</code>.</p>
+
+      <div class="like-box" id="like">
+        <p class="qb-ask"><strong>Try a pattern.</strong> Type one, or tap a button. The items that pass light up.</p>
+        <div class="like-line">
+          <label for="like-pattern">WHERE Item_name</label>
+          <label class="like-not"><input type="checkbox" id="like-not"> NOT</label>
+          <span aria-hidden="true">LIKE '</span>
+          <input type="text" id="like-pattern" value="C%" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="like-status">
+          <span aria-hidden="true">'</span>
+        </div>
+        <div class="like-presets">
+          <button class="button" type="button" data-pattern="C%">C%</button>
+          <button class="button" type="button" data-pattern="%c%">%c%</button>
+          <button class="button" type="button" data-pattern="%Bar">%Bar</button>
+          <button class="button" type="button" data-pattern="Chips">Chips</button>
+          <button class="button" type="button" data-pattern="Chip">Chip</button>
+        </div>
+        <ul class="like-items" aria-label="The seven items">
+          <li>Chicken Wrap</li>
+          <li>Veggie Sushi</li>
+          <li>Chips</li>
+          <li>Muesli Bar</li>
+          <li>Coca Cola</li>
+          <li>Water Bottle</li>
+          <li>Iced Tea</li>
+        </ul>
+        <p class="play-status" id="like-status" aria-live="polite"></p>
+      </div>
+
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p>Your search box uses <code>LIKE</code>. The query has this condition:</p>
+        <pre><code>WHERE player.name LIKE ?</code></pre>
+        <p>Whatever is typed in "Search by name" reaches the server as <code>search</code>. Before the query runs, your Python sticks a <code>%</code> on each side of it, and sqlite3 puts the result in place of the <code>?</code>:</p>
+        <pre><code>values = [<mark>"%"</mark> + search + <mark>"%"</mark>]</code></pre>
+        <p>So typing <code>chen</code> becomes <code>%chen%</code>: contains chen. That finds Chou Tien Chen and Chen Yu Fei. An empty search becomes <code>%%</code>, which every name passes, so you see all 20 players.</p>
+      </aside>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>Which condition finds items whose name starts with Water?</legend>
+          <label><input type="radio" name="p5" value="right"> <code>Item_name LIKE 'Water%'</code></label>
+          <label><input type="radio" name="p5" value="wrong"> <code>Item_name LIKE '%Water'</code></label>
+          <label><input type="radio" name="p5" value="wrong"> <code>Item_name = 'Water%'</code></label>
+          <p class="why">Water first, then anything: <code>'Water%'</code>. <code>'%Water'</code> means ends with Water. And <code>=</code> doesn't use <code>%</code>, so it looks for an item really called Water%.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <section aria-labelledby="words-heading">
+      <h2 id="words-heading">Key words</h2>
+      <dl class="keywords">
+        <dt>Keyword</dt>
+        <dd>A word with a set meaning in SQL, like <code>SELECT</code>, <code>FROM</code> and <code>WHERE</code>.</dd>
+        <dt>SELECT</dt>
+        <dd>Picks the columns for the result. <code>*</code> means every column.</dd>
+        <dt>FROM</dt>
+        <dd>Names the table to read.</dd>
+        <dt>WHERE</dt>
+        <dd>Picks the rows: only rows that pass its condition go into the result.</dd>
+        <dt>Result</dt>
+        <dd>The rows and columns a query gives back.</dd>
+        <dt>Condition</dt>
+        <dd>A test in <code>WHERE</code> that each row passes or fails, like <code>Category = 'Snacks'</code>.</dd>
+        <dt>AND, OR, NOT</dt>
+        <dd>Combine conditions. AND: pass both. OR: pass at least one. NOT: flip it.</dd>
+        <dt>LIKE</dt>
+        <dd>Matches text with a pattern, for "contains" and "starts with". <code>NOT LIKE</code> is "does not contain".</dd>
+        <dt>%</dt>
+        <dd>In <code>LIKE</code>, stands for any letters, or none at all.</dd>
+      </dl>
+    </section>
+
+    <section class="quiz" aria-labelledby="quiz-heading">
+      <h2 id="quiz-heading">Check yourself</h2>
+      <p>One go at each. Your answer is marked straight away.</p>
+
+      <fieldset>
+        <legend>Which keyword picks the rows that go into the result?</legend>
+        <label><input type="radio" name="q1" value="right"> <code>WHERE</code></label>
+        <label><input type="radio" name="q1" value="wrong"> <code>SELECT</code></label>
+        <label><input type="radio" name="q1" value="wrong"> <code>FROM</code></label>
+        <p class="why"><code>WHERE</code> tests every row against its condition. <code>SELECT</code> picks the columns, and <code>FROM</code> names the table.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>What's wrong with <code>WHERE Category = 'Snacks' OR 'Drinks'</code>?</legend>
+        <label><input type="radio" name="q2" value="right"> Category must be repeated</label>
+        <label><input type="radio" name="q2" value="wrong"> Drinks needs different quotes</label>
+        <label><input type="radio" name="q2" value="wrong"> OR only combines numbers</label>
+        <p class="why">Each side of <code>OR</code> is its own condition: <code>Category = 'Snacks' OR Category = 'Drinks'</code>. Written the short way, you only get the snacks, with no error.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>A question asks for items whose name does not contain Bar. Which condition fits?</legend>
+        <label><input type="radio" name="q3" value="right"> <code>Item_name NOT LIKE '%Bar%'</code></label>
+        <label><input type="radio" name="q3" value="wrong"> <code>NOT Item_name = '%Bar%'</code></label>
+        <label><input type="radio" name="q3" value="wrong"> <code>Item_name NOT LIKE 'Bar'</code></label>
+        <p class="why">"Contains" needs <code>LIKE</code> with a <code>%</code> on each side, and <code>NOT</code> flips it. Without the <code>%</code> signs, <code>LIKE 'Bar'</code> only matches a name that is exactly Bar.</p>
+      </fieldset>
+
+      <fieldset>
+        <p class="from-earlier">From lesson 12</p>
+        <legend>In <code>SELECT * FROM Purchases WHERE Student_ID = 3</code>, what kind of column is Student_ID?</legend>
+        <label><input type="radio" name="q4" value="right"> A foreign key</label>
+        <label><input type="radio" name="q4" value="wrong"> A primary key</label>
+        <label><input type="radio" name="q4" value="wrong"> A TEXT column</label>
+        <p class="why">In Purchases, Student_ID holds the primary key of a row in Students, so it points there. Student_ID 3 is Noah, so this query finds Noah's purchases.</p>
+      </fieldset>
+
+      <p class="quiz-score" aria-live="polite"></p>
+      <button class="button" type="button" data-quiz-retry hidden>Try again</button>
+    </section>
+
+    <div class="done-box">
+      <label class="check">
+        <input type="checkbox" data-done-lesson="b013">
+        I get this lesson
+      </label>
+    </div>
+
+    <footer class="lesson-foot">
+      <p>Read more: <a href="https://www.w3schools.com/sql/sql_where.asp">SQL WHERE</a>, on W3Schools. It uses a Customers table instead of canteen.db, and has its own table of the comparison symbols. Each "Try it Yourself" button lets you run the example in your browser.</p>
+      <p class="muted">Stuck on something? Ask Claude to explain it another way.</p>
+      <nav class="pager" aria-label="Lessons">
+        <a href="b012-tables-and-keys.html">Previous: Tables and keys</a>
+        <a href="b014-sort-rename-calculate.html">Next: Sort, rename and calculate</a>
+      </nav>
+    </footer>
+
+  </main>
+  <script src="../assets/lesson.js"></script>
+  <script src="basics.js"></script>
+  <script>
+    // Part 3: build a query on Purchases. Ticked columns stay, the others
+    // fade. Rows that pass the condition stay, the others fade. The SQL
+    // text updates as you go.
+    (function () {
+      var box = document.getElementById("qb");
+      var checks = Array.prototype.slice.call(box.querySelectorAll(".qb-cols input"));
+      var colPick = document.getElementById("qb-col");
+      var opPick = document.getElementById("qb-op");
+      var valPick = document.getElementById("qb-val");
+      var sqlBox = document.getElementById("qb-sql");
+      var status = document.getElementById("qb-status");
+      var table = document.getElementById("qb-table");
+      var heads = Array.prototype.slice.call(table.querySelectorAll("thead th"));
+      var rows = Array.prototype.slice.call(table.querySelectorAll("tbody tr"));
+
+      var COLUMNS = ["Purchase_ID", "Purchase_Date", "Payment_status", "Student_ID"];
+      var IS_TEXT = { Purchase_Date: true, Payment_status: true };
+      var VALUES = {
+        Purchase_ID: ["1", "2", "3", "4", "5", "6"],
+        Purchase_Date: ["2026-02-20", "2026-02-21", "2026-02-22"],
+        Payment_status: ["Paid", "Unpaid"],
+        Student_ID: ["1", "2", "3", "4"]
+      };
+      // Bigger and smaller don't mean much for Paid and Unpaid, so that
+      // column only gets = and <>.
+      var ALL_OPS = ["=", "<>", ">", ">=", "<", "<="];
+      var OPS = {
+        Purchase_ID: ALL_OPS,
+        Purchase_Date: ALL_OPS,
+        Payment_status: ["=", "<>"],
+        Student_ID: ALL_OPS
+      };
+
+      function fill(select, list, wanted) {
+        select.innerHTML = "";
+        list.forEach(function (text) {
+          var option = document.createElement("option");
+          option.value = text;
+          option.textContent = text;
+          select.appendChild(option);
+        });
+        select.value = list.indexOf(wanted) >= 0 ? wanted : list[0];
+      }
+
+      function setUpCondition() {
+        var col = colPick.value;
+        var on = col !== "";
+        opPick.hidden = !on;
+        valPick.hidden = !on;
+        if (on) {
+          fill(opPick, OPS[col], opPick.value);
+          fill(valPick, VALUES[col], valPick.value);
+        }
+      }
+
+      function passes(cellText, col, op, value) {
+        var a = IS_TEXT[col] ? cellText : Number(cellText);
+        var b = IS_TEXT[col] ? value : Number(value);
+        if (op === "=") { return a === b; }
+        if (op === "<>") { return a !== b; }
+        if (op === ">") { return a > b; }
+        if (op === ">=") { return a >= b; }
+        if (op === "<") { return a < b; }
+        return a <= b;
+      }
+
+      function update() {
+        var chosen = COLUMNS.filter(function (col, i) {
+          return checks[i].checked;
+        });
+        var col = colPick.value;
+        var op = opPick.value;
+        var value = valPick.value;
+        var colIndex = COLUMNS.indexOf(col);
+
+        // The SQL text, with the value marked so the quotes stand out.
+        sqlBox.textContent = "";
+        sqlBox.appendChild(document.createTextNode(
+          "SELECT " + (chosen.length ? chosen.join(", ") : "...") + "\nFROM Purchases"
+        ));
+        if (col) {
+          sqlBox.appendChild(document.createTextNode("\nWHERE " + col + " " + op + " "));
+          var mark = document.createElement("mark");
+          mark.textContent = IS_TEXT[col] ? "'" + value + "'" : value;
+          sqlBox.appendChild(mark);
+        }
+        sqlBox.appendChild(document.createTextNode(";"));
+
+        // Fade the columns SELECT leaves out.
+        COLUMNS.forEach(function (name, i) {
+          var out = chosen.indexOf(name) < 0;
+          heads[i].classList.toggle("out", out);
+          rows.forEach(function (row) {
+            row.cells[i].classList.toggle("out", out);
+          });
+        });
+
+        // Fade the rows that fail the condition.
+        var kept = 0;
+        rows.forEach(function (row) {
+          var pass = !col || passes(row.cells[colIndex].textContent, col, op, value);
+          row.classList.toggle("out", !pass);
+          if (pass) {
+            kept += 1;
+          }
+        });
+
+        if (!chosen.length) {
+          status.textContent = "Tick at least one column. With none, the query has nothing to show.";
+        } else if (!kept) {
+          status.textContent = "No row passes the condition, so the result is empty.";
+        } else {
+          status.textContent = "The result: " + kept + (kept === 1 ? " row" : " rows") +
+            " and " + chosen.length + (chosen.length === 1 ? " column." : " columns.");
+        }
+      }
+
+      checks.forEach(function (check) {
+        check.addEventListener("change", update);
+      });
+      colPick.addEventListener("change", function () {
+        setUpCondition();
+        update();
+      });
+      opPick.addEventListener("change", update);
+      valPick.addEventListener("change", update);
+
+      setUpCondition();
+      update();
+    })();
+
+    // Part 5: type a LIKE pattern and see which items pass.
+    (function () {
+      var box = document.getElementById("like");
+      var input = document.getElementById("like-pattern");
+      var notBox = document.getElementById("like-not");
+      var status = document.getElementById("like-status");
+      var items = Array.prototype.slice.call(box.querySelectorAll(".like-items li"));
+
+      // Turns a LIKE pattern into a test: % becomes "anything", and the
+      // match ignores capitals, like LIKE does in SQLite.
+      function toTest(pattern) {
+        var parts = pattern.split("%").map(function (piece) {
+          return piece.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/_/g, ".");
+        });
+        return new RegExp("^" + parts.join(".*") + "$", "i");
+      }
+
+      function update() {
+        // Quotes are already drawn around the box, so drop any typed ones.
+        var pattern = input.value.replace(/^'+|'+$/g, "");
+        var test = toTest(pattern);
+        var flip = notBox.checked;
+        var passed = [];
+        items.forEach(function (item) {
+          var pass = test.test(item.textContent) !== flip;
+          item.classList.toggle("in", pass);
+          item.classList.toggle("out", !pass);
+          if (pass) {
+            passed.push(item.textContent);
+          }
+        });
+
+        if (!passed.length) {
+          status.textContent = pattern.indexOf("%") < 0 && !flip ?
+            "No item passes. Without a %, LIKE has to match the whole name." :
+            "No item passes.";
+        } else {
+          status.textContent = passed.length + (passed.length === 1 ? " item passes: " : " items pass: ") +
+            passed.join(", ") + ".";
+        }
+      }
+
+      input.addEventListener("input", update);
+      notBox.addEventListener("change", update);
+      box.querySelectorAll("[data-pattern]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          input.value = button.dataset.pattern;
+          update();
+        });
+      });
+      update();
+    })();
+  </script>
+</body>
+</html>

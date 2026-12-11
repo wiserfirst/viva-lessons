@@ -18,6 +18,8 @@ in exams.
 - He can read his own `main.py` and `database_manager.py` and say
   what each line does: functions, lists, tuples, dictionaries, routes,
   templates and the database calls.
+- He can write HSC-style SQL queries: pick columns and rows, sort,
+  calculate, link two tables, count and total by group.
 - He can answer HSC-style questions on securing the web and on big
   data and web architecture, using the terms correctly.
 
@@ -33,7 +35,7 @@ in exams.
 ## Out of scope
 
 - Rehearsing viva answers: that is done (the viva lessons at the root).
-- SQL syntax (viva lessons 9 and 10) and accessibility (viva lesson
-  4), which the viva lessons already teach.
+- Accessibility (viva lesson 4), which the viva lessons already
+  teach.
 - Deep internals, such as memory layout or how a service worker is
   scheduled.

@@ -1,0 +1,783 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tables and keys</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="basics.css">
+  <style>
+    /* Long code in the text may break anywhere, so a phone never has to
+       scroll sideways. */
+    p code,
+    li code,
+    dd code,
+    legend code {
+      overflow-wrap: anywhere;
+    }
+
+    /* ---------- Tables of real rows from canteen.db ---------- */
+
+    .db-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+      margin: 0 0 1rem;
+      background: var(--surface);
+    }
+
+    .db-table caption {
+      text-align: left;
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+    }
+
+    .db-table th,
+    .db-table td {
+      text-align: left;
+      padding: 0.35rem 0.5rem;
+      border-bottom: 1px solid var(--line);
+      overflow-wrap: anywhere;
+    }
+
+    .db-table th {
+      background: var(--code-bg);
+      font-family: var(--font-code);
+      font-size: 0.85rem;
+      /* Break a heading only at its <wbr>, never mid-word ("Catego-ry"). */
+      overflow-wrap: normal;
+    }
+
+    /* On the narrowest phones, breaking mid-word beats scrolling sideways. */
+    @media (max-width: 21rem) {
+      .db-table th {
+        overflow-wrap: anywhere;
+      }
+    }
+
+    /* A made-up row, added to show what could go wrong. */
+    .db-table tr.made-up td {
+      background: var(--shuttle-tint);
+    }
+
+    .row-tag {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0 0.45rem;
+      border: 1px solid currentColor;
+      border-radius: 999px;
+      margin-left: 0.35rem;
+    }
+
+    /* ---------- Follow the foreign key ---------- */
+
+    .fk-demo {
+      margin: 1.25rem 0;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-large);
+      padding: 1rem;
+    }
+
+    .fk-ask {
+      margin: 0 0 0.75rem;
+    }
+
+    .fk-tables {
+      display: grid;
+      grid-template-columns: 3fr 2fr;
+      gap: 1rem;
+      align-items: start;
+    }
+
+    @media (max-width: 40rem) {
+      .fk-tables {
+        grid-template-columns: 1fr;
+        gap: 0;
+      }
+    }
+
+    .fk-key {
+      font: inherit;
+      font-weight: 700;
+      min-width: 2.75rem;
+      min-height: 2.25rem;
+      padding: 0.1rem 0.6rem;
+      color: var(--ink);
+      background: var(--surface);
+      border: 2px solid var(--court);
+      border-radius: var(--radius-small);
+      cursor: pointer;
+    }
+
+    .fk-key:hover {
+      background: var(--court-tint);
+    }
+
+    .fk-key[aria-pressed="true"] {
+      background: var(--court);
+      color: var(--paper);
+    }
+
+    .db-table tr.is-from td {
+      background: var(--shuttle-tint);
+    }
+
+    .db-table tr.is-to td {
+      background: var(--court-tint);
+      font-weight: 700;
+    }
+
+    .db-table tr.is-to td:first-child {
+      box-shadow: inset 4px 0 0 var(--court);
+    }
+
+    /* ---------- A receipt next to its rows ---------- */
+
+    .receipt-pair {
+      display: grid;
+      grid-template-columns: minmax(0, 15rem) 1fr;
+      gap: 1rem;
+      align-items: start;
+      margin: 1.25rem 0;
+    }
+
+    @media (max-width: 40rem) {
+      .receipt-pair {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .receipt {
+      font-family: var(--font-code);
+      font-size: 0.85rem;
+      background: var(--surface);
+      border: 2px dashed var(--ink-soft);
+      border-radius: var(--radius-small);
+      padding: 0.75rem 0.9rem;
+    }
+
+    .receipt p {
+      margin: 0 0 0.3rem;
+    }
+
+    .receipt-title {
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .receipt ul {
+      list-style: none;
+      padding: 0.4rem 0 0;
+      margin: 0.4rem 0 0;
+      border-top: 1px dashed var(--ink-soft);
+    }
+
+    .receipt li {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.15rem 0;
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+
+    <header class="lesson-head">
+      <h1>Tables and keys</h1>
+      <p class="hook">A school canteen sells wraps, chips and drinks. One small database keeps track of who bought what, and who supplied it. Open it up and you'll find five tables, linked by keys.</p>
+      <p class="meta">Lesson 12 of Web basics, in the Asking the database unit. About 5 minutes, in five short parts.</p>
+    </header>
+
+    <!-- Part 1 -->
+    <section class="part" id="part-1" aria-labelledby="part-1-title">
+      <h2 id="part-1-title"><span class="part-num" aria-hidden="true">1</span> A database is a set of tables</h2>
+      <p>A <strong>database</strong> is an organised store of data that a program can search and change. This whole unit uses one called <code>canteen.db</code>. Like your app's database, it's one SQLite file.</p>
+      <p>Inside it are five <strong>tables</strong>. A table is like one tab in a spreadsheet, and each table is about one kind of thing: students, suppliers, items, purchases, and the items in each purchase.</p>
+
+      <figure class="diagram">
+        <svg viewBox="0 0 640 250" role="img" aria-labelledby="inside-title">
+          <title id="inside-title">The SQLite database canteen.db, drawn as a cylinder, with the five tables inside it: Students, Suppliers, Items, Purchases and Purchase_Items.</title>
+
+          <!-- The database: a cylinder -->
+          <path d="M58 64 V184 A52 15 0 0 0 162 184 V64" class="d-paper d-stroke" stroke-width="3"/>
+          <ellipse cx="110" cy="64" rx="52" ry="15" class="d-soft d-stroke" stroke-width="3"/>
+          <text x="110" y="134" font-size="18" text-anchor="middle">SQLite</text>
+          <text x="110" y="228" font-size="16" text-anchor="middle" class="d-muted">canteen.db</text>
+
+          <!-- What's inside -->
+          <path d="M170 124 H216" class="d-stroke-muted d-none" stroke-width="2" stroke-dasharray="6 6"/>
+          <rect x="220" y="14" width="404" height="222" rx="12" class="d-soft"/>
+
+          <!-- Five small tables: a header bar, then rows and columns -->
+          <g transform="translate(244 30)">
+            <rect width="104" height="56" rx="4" class="d-paper d-stroke" stroke-width="2"/>
+            <rect x="1" y="1" width="102" height="14" class="d-green"/>
+            <g class="d-stroke-muted" stroke-width="1.5">
+              <line x1="0" y1="29" x2="104" y2="29"/>
+              <line x1="0" y1="43" x2="104" y2="43"/>
+              <line x1="35" y1="15" x2="35" y2="56"/>
+              <line x1="70" y1="15" x2="70" y2="56"/>
+            </g>
+            <text x="52" y="80" font-size="16" text-anchor="middle">Students</text>
+          </g>
+          <g transform="translate(370 30)">
+            <rect width="104" height="56" rx="4" class="d-paper d-stroke" stroke-width="2"/>
+            <rect x="1" y="1" width="102" height="14" class="d-green"/>
+            <g class="d-stroke-muted" stroke-width="1.5">
+              <line x1="0" y1="29" x2="104" y2="29"/>
+              <line x1="0" y1="43" x2="104" y2="43"/>
+              <line x1="52" y1="15" x2="52" y2="56"/>
+            </g>
+            <text x="52" y="80" font-size="16" text-anchor="middle">Suppliers</text>
+          </g>
+          <g transform="translate(496 30)">
+            <rect width="104" height="56" rx="4" class="d-paper d-stroke" stroke-width="2"/>
+            <rect x="1" y="1" width="102" height="14" class="d-green"/>
+            <g class="d-stroke-muted" stroke-width="1.5">
+              <line x1="0" y1="29" x2="104" y2="29"/>
+              <line x1="0" y1="43" x2="104" y2="43"/>
+              <line x1="35" y1="15" x2="35" y2="56"/>
+              <line x1="70" y1="15" x2="70" y2="56"/>
+            </g>
+            <text x="52" y="80" font-size="16" text-anchor="middle">Items</text>
+          </g>
+          <g transform="translate(300 136)">
+            <rect width="104" height="56" rx="4" class="d-paper d-stroke" stroke-width="2"/>
+            <rect x="1" y="1" width="102" height="14" class="d-green"/>
+            <g class="d-stroke-muted" stroke-width="1.5">
+              <line x1="0" y1="29" x2="104" y2="29"/>
+              <line x1="0" y1="43" x2="104" y2="43"/>
+              <line x1="35" y1="15" x2="35" y2="56"/>
+              <line x1="70" y1="15" x2="70" y2="56"/>
+            </g>
+            <text x="52" y="80" font-size="16" text-anchor="middle">Purchases</text>
+          </g>
+          <g transform="translate(440 136)">
+            <rect width="104" height="56" rx="4" class="d-paper d-stroke" stroke-width="2"/>
+            <rect x="1" y="1" width="102" height="14" class="d-green"/>
+            <g class="d-stroke-muted" stroke-width="1.5">
+              <line x1="0" y1="29" x2="104" y2="29"/>
+              <line x1="0" y1="43" x2="104" y2="43"/>
+              <line x1="35" y1="15" x2="35" y2="56"/>
+              <line x1="70" y1="15" x2="70" y2="56"/>
+            </g>
+            <text x="52" y="80" font-size="16" text-anchor="middle">Purchase_Items</text>
+          </g>
+        </svg>
+        <figcaption>One database file, five tables inside it.</figcaption>
+      </figure>
+
+      <p>Here's the whole Students table. Each <strong>row</strong> goes across: everything about one student. Each <strong>column</strong> goes down: one kind of detail, like every student's last name.</p>
+      <table class="db-table">
+        <caption>Students</caption>
+        <thead>
+          <tr><th scope="col">Student_<wbr>ID</th><th scope="col">First_<wbr>name</th><th scope="col">Last_<wbr>name</th><th scope="col">Year_<wbr>group</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>Liam</td><td>Chen</td><td>10</td></tr>
+          <tr><td>2</td><td>Ava</td><td>Nguyen</td><td>9</td></tr>
+          <tr><td>3</td><td>Noah</td><td>Patel</td><td>10</td></tr>
+          <tr><td>4</td><td>Mia</td><td>Smith</td><td>11</td></tr>
+        </tbody>
+      </table>
+      <p>Exam questions sometimes call a column a <strong>field</strong> and a row a <strong>record</strong>. They mean the same thing. These lessons always say column and row.</p>
+      <aside class="idea">
+        <p class="idea-name">Relational database</p>
+        <p>A database that keeps its data in tables, and links the tables to each other. The tables are related, which is where the name comes from. SQLite is one. Parts 4 and 5 show how the links work.</p>
+      </aside>
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p><code>database/data_source.db</code> has three tables: <code>player</code> (one row for each of your 20 players), <code>country</code> and <code>contact_list</code> (the mailing list).</p>
+      </aside>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>In the Students table, what is one row?</legend>
+          <label><input type="radio" name="p1" value="right"> Everything about one student</label>
+          <label><input type="radio" name="p1" value="wrong"> Every student's first name</label>
+          <label><input type="radio" name="p1" value="wrong"> The whole canteen database</label>
+          <p class="why">A row goes across: Noah, Patel, Year 10 and his Student_ID, 3. Every student's first name is a column, going down.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Part 2 -->
+    <section class="part" id="part-2" aria-labelledby="part-2-title">
+      <h2 id="part-2-title"><span class="part-num" aria-hidden="true">2</span> Every column has a data type</h2>
+      <p>A column only holds one kind of value. Year_group is always a whole number. Last_name is always words. That kind is the column's <strong>data type</strong>.</p>
+      <aside class="idea">
+        <p class="idea-name">Data type</p>
+        <p>The kind of value a column holds. In SQLite you'll meet three: <code>INTEGER</code> (a whole number), <code>TEXT</code> (words and letters) and <code>REAL</code> (a number with a decimal point).</p>
+      </aside>
+      <p>You choose the data types when the table is made. Tables are made with <strong>SQL</strong>, the language databases understand. Here's the SQL query that made the Students table:</p>
+      <pre><code>CREATE TABLE Students (
+  Student_ID   INTEGER PRIMARY KEY AUTOINCREMENT,
+  First_name   <mark>TEXT</mark> NOT NULL,
+  Last_name    <mark>TEXT</mark> NOT NULL,
+  Year_group   <mark>INTEGER</mark> NOT NULL
+);</code></pre>
+      <p>Each line names a column, then its data type. <code>NOT NULL</code> means the column can't be left empty: every student must have a first name. You'll meet <code>PRIMARY KEY</code> in part 3.</p>
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p>Your tables were made the same way. The queries are kept, with notes, in <code>database/my_queries.sql</code>. In <code>player</code>, <code>world_rank</code> is <code>INTEGER</code>, and <code>name</code> and <code>date_of_birth</code> are <code>TEXT</code>. Your app has no <code>REAL</code> column, because nothing in it needs a decimal point.</p>
+      </aside>
+
+      <h3>Which data type?</h3>
+      <p>Each value below is real, from <code>canteen.db</code>. Tap its data type.</p>
+      <div data-sort-game>
+        <ul class="sort-game">
+          <li data-answer="real">
+            <p class="sort-job">7.5, a Sale_price</p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="integer">INTEGER</button>
+              <button class="button" type="button" data-pick="text">TEXT</button>
+              <button class="button" type="button" data-pick="real">REAL</button>
+            </div>
+            <p class="why" hidden>It has a decimal point, so it's REAL. Every price in canteen.db is REAL.</p>
+          </li>
+          <li data-answer="text">
+            <p class="sort-job">Chicken Wrap, an Item_name</p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="integer">INTEGER</button>
+              <button class="button" type="button" data-pick="text">TEXT</button>
+              <button class="button" type="button" data-pick="real">REAL</button>
+            </div>
+            <p class="why" hidden>Words are TEXT.</p>
+          </li>
+          <li data-answer="integer">
+            <p class="sort-job">10, a Year_group</p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="integer">INTEGER</button>
+              <button class="button" type="button" data-pick="text">TEXT</button>
+              <button class="button" type="button" data-pick="real">REAL</button>
+            </div>
+            <p class="why" hidden>A whole number, so it's INTEGER. Nobody is in Year 10.5.</p>
+          </li>
+          <li data-answer="text">
+            <p class="sort-job">2026-02-20, a Purchase_Date</p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="integer">INTEGER</button>
+              <button class="button" type="button" data-pick="text">TEXT</button>
+              <button class="button" type="button" data-pick="real">REAL</button>
+            </div>
+            <p class="why" hidden>Surprise: SQLite has no date type, so dates are kept as TEXT, written year, then month, then day.</p>
+          </li>
+          <li data-answer="integer">
+            <p class="sort-job">2, a Qty (how many were bought)</p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="integer">INTEGER</button>
+              <button class="button" type="button" data-pick="text">TEXT</button>
+              <button class="button" type="button" data-pick="real">REAL</button>
+            </div>
+            <p class="why" hidden>You can't buy half a muesli bar, so Qty is a whole number: INTEGER.</p>
+          </li>
+          <li data-answer="text">
+            <p class="sort-job">Unpaid, a Payment_status</p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="integer">INTEGER</button>
+              <button class="button" type="button" data-pick="text">TEXT</button>
+              <button class="button" type="button" data-pick="real">REAL</button>
+            </div>
+            <p class="why" hidden>A word, so it's TEXT. Payment_status is always Paid or Unpaid.</p>
+          </li>
+          <li data-answer="real">
+            <p class="sort-job">2.0, a Sale_price</p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="integer">INTEGER</button>
+              <button class="button" type="button" data-pick="text">TEXT</button>
+              <button class="button" type="button" data-pick="real">REAL</button>
+            </div>
+            <p class="why" hidden>It looks like a whole number, but Sale_price is a REAL column, so every price keeps its decimal point.</p>
+          </li>
+        </ul>
+        <p class="game-score" aria-live="polite"></p>
+        <button class="button" type="button" data-game-retry hidden>Play again</button>
+      </div>
+    </section>
+
+    <!-- Part 3 -->
+    <section class="part" id="part-3" aria-labelledby="part-3-title">
+      <h2 id="part-3-title"><span class="part-num" aria-hidden="true">3</span> A primary key picks out one row</h2>
+      <p>Names can repeat. Say a second Liam Chen starts in Year 10. Now two rows look almost the same:</p>
+      <table class="db-table">
+        <caption>Students, with one made-up row</caption>
+        <thead>
+          <tr><th scope="col">Student_<wbr>ID</th><th scope="col">First_<wbr>name</th><th scope="col">Last_<wbr>name</th><th scope="col">Year_<wbr>group</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><mark>1</mark></td><td>Liam</td><td>Chen</td><td>10</td></tr>
+          <tr class="made-up"><td><mark>5</mark></td><td>Liam</td><td>Chen <span class="row-tag">made up</span></td><td>10</td></tr>
+        </tbody>
+      </table>
+      <p>"Liam Chen in Year 10" could be either of them. But Student_ID 1 is only ever one student. That's why every table has a <strong>primary key</strong>: a column whose value is different in every row and never empty. Give the database a primary key value, and it finds exactly one row.</p>
+      <p>It works like the number on a school ID card. Two students can share a name, but never a number.</p>
+      <aside class="idea">
+        <p class="idea-name">Primary key</p>
+        <p>The column that picks out one row. Its value is different in every row, and it can't be empty. Diagrams and exam questions often write it as PK.</p>
+      </aside>
+      <p>Back in part 2, Student_ID was <code>INTEGER PRIMARY KEY AUTOINCREMENT</code>. <code>AUTOINCREMENT</code> means the database hands each new row the next number up, so you never pick one yourself. Four students so far, so the next one gets 5.</p>
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p>The first column of <code>player</code> is its primary key:</p>
+        <pre><code>player_id INTEGER NOT NULL <mark>PRIMARY KEY</mark>,</code></pre>
+        <p>Christo Popov is player 1. Even if two players had the same name, their <code>player_id</code> would still be different.</p>
+      </aside>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>Why isn't First_name the primary key of Students?</legend>
+          <label><input type="radio" name="p3" value="right"> Two students could share a name</label>
+          <label><input type="radio" name="p3" value="wrong"> Names take up too much space</label>
+          <label><input type="radio" name="p3" value="wrong"> Text columns can never be keys</label>
+          <p class="why">A primary key must be different in every row. Two students called Liam would break that rule, so the table uses Student_ID instead.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Part 4 -->
+    <section class="part" id="part-4" aria-labelledby="part-4-title">
+      <h2 id="part-4-title"><span class="part-num" aria-hidden="true">4</span> A foreign key points to another table</h2>
+      <p>Every item in the canteen comes from a supplier. You could type the supplier's name on every item's row. But CoolDrinks Pty sells three of the items, so its name would be typed three times, and one typo would look like a new supplier.</p>
+      <p>So the Items table has a Supplier_ID column instead. It holds the primary key of one row in the Suppliers table. That makes it a <strong>foreign key</strong>: it points to a row in another table.</p>
+
+      <div class="fk-demo" id="fk-demo">
+        <p class="fk-ask"><strong>Tap a Supplier_ID in the Items table.</strong> The row it points to in Suppliers lights up.</p>
+        <div class="fk-tables">
+          <table class="db-table">
+            <caption>Items</caption>
+            <thead>
+              <tr><th scope="col">Item_<wbr>ID</th><th scope="col">Item_<wbr>name</th><th scope="col">Category</th><th scope="col">Supplier_<wbr>ID</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td>Chicken Wrap</td><td>Hot Food</td><td><button class="fk-key" type="button" data-to="1">1</button></td></tr>
+              <tr><td>2</td><td>Veggie Sushi</td><td>Hot Food</td><td><button class="fk-key" type="button" data-to="1">1</button></td></tr>
+              <tr><td>3</td><td>Chips</td><td>Snacks</td><td><button class="fk-key" type="button" data-to="2">2</button></td></tr>
+              <tr><td>4</td><td>Muesli Bar</td><td>Snacks</td><td><button class="fk-key" type="button" data-to="2">2</button></td></tr>
+              <tr><td>5</td><td>Coca Cola</td><td>Drinks</td><td><button class="fk-key" type="button" data-to="3">3</button></td></tr>
+              <tr><td>6</td><td>Water Bottle</td><td>Drinks</td><td><button class="fk-key" type="button" data-to="3">3</button></td></tr>
+              <tr><td>7</td><td>Iced Tea</td><td>Drinks</td><td><button class="fk-key" type="button" data-to="3">3</button></td></tr>
+            </tbody>
+          </table>
+          <table class="db-table">
+            <caption>Suppliers</caption>
+            <thead>
+              <tr><th scope="col">Supplier_<wbr>ID</th><th scope="col">Supplier_<wbr>name</th></tr>
+            </thead>
+            <tbody>
+              <tr data-key="1"><td>1</td><td>FreshBites Co</td></tr>
+              <tr data-key="2"><td>2</td><td>SnackWorks</td></tr>
+              <tr data-key="3"><td>3</td><td>CoolDrinks Pty</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="play-status" aria-live="polite">Nothing tapped yet.</p>
+      </div>
+
+      <p>Now each supplier's name is written once. If CoolDrinks Pty changes its name, you change one row, and all three drinks still point to it.</p>
+      <aside class="idea">
+        <p class="idea-name">Foreign key</p>
+        <p>A column that holds the primary key of a row in another table, so it points to that row. Diagrams and exam questions often write it as FK. These links are what make a database relational.</p>
+      </aside>
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p>In <code>player</code>, <code>country_id</code> is a foreign key. This line in <code>my_queries.sql</code> says where it points:</p>
+        <pre><code>FOREIGN KEY (<mark>country_id</mark>) REFERENCES <mark>country(country_id)</mark></code></pre>
+        <p>Christo Popov's row has <code>country_id</code> 5, and the row in <code>country</code> with <code>country_id</code> 5 is France. So France is written once, not on every French player's row. That's also why showing "France" on a player card needs both tables. The lesson <a href="b015-two-tables.html">Using two tables at once</a> shows how.</p>
+      </aside>
+      <aside class="try">
+        <p class="box-label">Try it</p>
+        <p>Open <code>canteen.db</code> in sqlime.org, the way your class does. Type <code>SELECT * FROM Purchases;</code> and run it. (The <code>*</code> means every column. The next lesson explains the rest.) Find the foreign key column. Which student made the most purchases?</p>
+      </aside>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>A row in Purchases has Student_ID 1. Using the <a href="#part-1">Students table</a>, who made that purchase?</legend>
+          <label><input type="radio" name="p4" value="right"> Liam Chen</label>
+          <label><input type="radio" name="p4" value="wrong"> Ava Nguyen</label>
+          <label><input type="radio" name="p4" value="wrong"> Mia Smith</label>
+          <p class="why">Student_ID is a foreign key, so follow it: the row in Students with Student_ID 1 is Liam Chen.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Part 5 -->
+    <section class="part" id="part-5" aria-labelledby="part-5-title">
+      <h2 id="part-5-title"><span class="part-num" aria-hidden="true">5</span> One line on a receipt</h2>
+      <p>Noah buys a Chicken Wrap, Chips and a Coca Cola in one go. That's purchase 4: one row in Purchases. But one row can't hold three items. So <code>canteen.db</code> has one more table, Purchase_Items, and each of its rows is one line on a receipt.</p>
+
+      <div class="receipt-pair">
+        <div class="receipt" role="img" aria-label="A receipt for purchase 4, on 2026-02-21, for Noah Patel, paid. Three lines: 1 Chicken Wrap for 7 dollars 50, 1 Chips for 2 dollars 50, 1 Coca Cola for 2 dollars.">
+          <p class="receipt-title">Canteen receipt</p>
+          <p>Purchase 4, 2026-02-21</p>
+          <p>Noah Patel, Paid</p>
+          <ul>
+            <li><span>1 x Chicken Wrap</span><span>$7.50</span></li>
+            <li><span>1 x Chips</span><span>$2.50</span></li>
+            <li><span>1 x Coca Cola</span><span>$2.00</span></li>
+          </ul>
+        </div>
+        <table class="db-table">
+          <caption>Purchase_Items, the rows for purchase 4</caption>
+          <thead>
+            <tr><th scope="col">Purchase_<wbr>ID</th><th scope="col">Item_<wbr>ID</th><th scope="col">Qty</th><th scope="col">Sale_<wbr>price</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>4</td><td>1</td><td>1</td><td>7.5</td></tr>
+            <tr><td>4</td><td>3</td><td>1</td><td>2.5</td></tr>
+            <tr><td>4</td><td>5</td><td>1</td><td>2.0</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Each row has two foreign keys. Purchase_ID points to the purchase in Purchases. Item_ID points to the item in Items: item 1 is the Chicken Wrap.</p>
+      <p>So what's its primary key? Purchase_ID repeats (4, 4, 4). Item_ID repeats too, because Chicken Wrap is also in purchase 1. But the pair of them together, purchase 4 with item 1, only appears once. So the primary key is both columns together.</p>
+
+      <figure class="diagram">
+        <svg viewBox="0 0 640 368" role="img" aria-labelledby="map-title">
+          <title id="map-title">The five tables of canteen.db with their columns. The primary keys are Student_ID in Students, Supplier_ID in Suppliers, Purchase_ID in Purchases, Item_ID in Items, and the pair Purchase_ID and Item_ID in Purchase_Items. Arrows go from each foreign key to the primary key it matches: Student_ID in Purchases points to Students, Supplier_ID in Items points to Suppliers, Purchase_ID in Purchase_Items points to Purchases, and Item_ID in Purchase_Items points to Items.</title>
+          <defs>
+            <marker id="map-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 z" class="d-green"/>
+            </marker>
+          </defs>
+
+          <!-- Arrows: from each foreign key to the primary key it matches -->
+          <g class="d-stroke-green d-none" stroke-width="2.5" stroke-linejoin="round">
+            <path d="M24 338 H12 V64 H20" marker-end="url(#map-arrow)"/>
+            <path d="M616 338 H628 V64 H620" marker-end="url(#map-arrow)"/>
+            <path d="M216 158 H200 V254 H188" marker-end="url(#map-arrow)"/>
+            <path d="M424 186 H440 V254 H452" marker-end="url(#map-arrow)"/>
+          </g>
+
+          <!-- Students -->
+          <g transform="translate(24 16)">
+            <rect width="160" height="146" rx="6" class="d-paper d-stroke" stroke-width="2"/>
+            <rect x="1" y="1" width="158" height="40" rx="5" class="d-soft"/>
+            <rect x="1" y="34" width="158" height="28" class="d-gold"/>
+            <line x1="0" y1="34" x2="160" y2="34" class="d-stroke" stroke-width="2"/>
+            <text x="10" y="24" font-size="17">Students</text>
+            <g font-size="16">
+              <text x="10" y="53" class="d-on-gold">Student_ID</text>
+              <text x="150" y="53" text-anchor="end" class="d-on-gold">PK</text>
+              <text x="10" y="81">First_name</text>
+              <text x="10" y="109">Last_name</text>
+              <text x="10" y="137">Year_group</text>
+            </g>
+          </g>
+
+          <!-- Suppliers -->
+          <g transform="translate(456 16)">
+            <rect width="160" height="90" rx="6" class="d-paper d-stroke" stroke-width="2"/>
+            <rect x="1" y="1" width="158" height="40" rx="5" class="d-soft"/>
+            <rect x="1" y="34" width="158" height="28" class="d-gold"/>
+            <line x1="0" y1="34" x2="160" y2="34" class="d-stroke" stroke-width="2"/>
+            <text x="10" y="24" font-size="17">Suppliers</text>
+            <g font-size="16">
+              <text x="10" y="53" class="d-on-gold">Supplier_ID</text>
+              <text x="150" y="53" text-anchor="end" class="d-on-gold">PK</text>
+              <text x="10" y="81">Supplier_name</text>
+            </g>
+          </g>
+
+          <!-- Purchase_Items -->
+          <g transform="translate(216 110)">
+            <rect width="208" height="146" rx="6" class="d-paper d-stroke" stroke-width="2"/>
+            <rect x="1" y="1" width="206" height="40" rx="5" class="d-soft"/>
+            <rect x="1" y="34" width="206" height="56" class="d-gold"/>
+            <line x1="0" y1="34" x2="208" y2="34" class="d-stroke" stroke-width="2"/>
+            <text x="10" y="24" font-size="17">Purchase_Items</text>
+            <g font-size="16">
+              <text x="10" y="53" class="d-on-gold">Purchase_ID</text>
+              <text x="198" y="53" text-anchor="end" class="d-on-gold">PK FK</text>
+              <text x="10" y="81" class="d-on-gold">Item_ID</text>
+              <text x="198" y="81" text-anchor="end" class="d-on-gold">PK FK</text>
+              <text x="10" y="109">Qty</text>
+              <text x="10" y="137">Sale_price</text>
+            </g>
+          </g>
+
+          <!-- Purchases -->
+          <g transform="translate(24 206)">
+            <rect width="160" height="146" rx="6" class="d-paper d-stroke" stroke-width="2"/>
+            <rect x="1" y="1" width="158" height="40" rx="5" class="d-soft"/>
+            <rect x="1" y="34" width="158" height="28" class="d-gold"/>
+            <line x1="0" y1="34" x2="160" y2="34" class="d-stroke" stroke-width="2"/>
+            <text x="10" y="24" font-size="17">Purchases</text>
+            <g font-size="16">
+              <text x="10" y="53" class="d-on-gold">Purchase_ID</text>
+              <text x="150" y="53" text-anchor="end" class="d-on-gold">PK</text>
+              <text x="10" y="81">Purchase_Date</text>
+              <text x="10" y="109">Payment_status</text>
+              <text x="10" y="137">Student_ID</text>
+              <text x="150" y="137" text-anchor="end" class="d-green">FK</text>
+            </g>
+          </g>
+
+          <!-- Items -->
+          <g transform="translate(456 206)">
+            <rect width="160" height="146" rx="6" class="d-paper d-stroke" stroke-width="2"/>
+            <rect x="1" y="1" width="158" height="40" rx="5" class="d-soft"/>
+            <rect x="1" y="34" width="158" height="28" class="d-gold"/>
+            <line x1="0" y1="34" x2="160" y2="34" class="d-stroke" stroke-width="2"/>
+            <text x="10" y="24" font-size="17">Items</text>
+            <g font-size="16">
+              <text x="10" y="53" class="d-on-gold">Item_ID</text>
+              <text x="150" y="53" text-anchor="end" class="d-on-gold">PK</text>
+              <text x="10" y="81">Item_name</text>
+              <text x="10" y="109">Category</text>
+              <text x="10" y="137">Supplier_ID</text>
+              <text x="150" y="137" text-anchor="end" class="d-green">FK</text>
+            </g>
+          </g>
+        </svg>
+        <figcaption>All five tables. Gold rows are primary keys (PK). Each green arrow starts at a foreign key (FK) and points to the primary key it matches.</figcaption>
+      </figure>
+
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>Why does Purchase_Items need two columns for its primary key?</legend>
+          <label><input type="radio" name="p5" value="right"> Each column on its own repeats</label>
+          <label><input type="radio" name="p5" value="wrong"> Two columns are quicker to search</label>
+          <label><input type="radio" name="p5" value="wrong"> Every table must have two keys</label>
+          <p class="why">Purchase 4 has three rows, and item 1 is in two purchases, so neither column is different in every row. The pair of them together is.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <section aria-labelledby="words-heading">
+      <h2 id="words-heading">Key words</h2>
+      <dl class="keywords">
+        <dt>Database</dt>
+        <dd>An organised store of data that a program can search and change.</dd>
+        <dt>Relational database</dt>
+        <dd>A database that keeps its data in tables and links the tables with keys.</dd>
+        <dt>Table</dt>
+        <dd>Data about one kind of thing, in rows and columns, like a spreadsheet tab.</dd>
+        <dt>Row</dt>
+        <dd>One line across a table: everything about one thing. Exam questions may say record.</dd>
+        <dt>Column</dt>
+        <dd>One kind of detail, going down a table. Exam questions may say field.</dd>
+        <dt>Data type</dt>
+        <dd>The kind of value a column holds: INTEGER (whole number), TEXT (words) or REAL (number with a decimal point).</dd>
+        <dt>NOT NULL</dt>
+        <dd>The column can't be left empty.</dd>
+        <dt>SQL</dt>
+        <dd>The language databases understand. One SQL command is a query.</dd>
+        <dt>Primary key (PK)</dt>
+        <dd>The column that picks out one row. Different in every row, never empty.</dd>
+        <dt>Foreign key (FK)</dt>
+        <dd>A column holding another table's primary key, so it points to a row there.</dd>
+      </dl>
+    </section>
+
+    <section class="quiz" aria-labelledby="quiz-heading">
+      <h2 id="quiz-heading">Check yourself</h2>
+      <p>One go at each. Your answer is marked straight away.</p>
+
+      <fieldset>
+        <legend>What does a primary key do?</legend>
+        <label><input type="radio" name="q1" value="right"> Picks out exactly one row</label>
+        <label><input type="radio" name="q1" value="wrong"> Points to another table's row</label>
+        <label><input type="radio" name="q1" value="wrong"> Sets the column's data type</label>
+        <p class="why">A primary key is different in every row, so one value finds exactly one row. Pointing to a row in another table is a foreign key's job.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Which column in Purchases is a foreign key?</legend>
+        <label><input type="radio" name="q2" value="right"> Student_ID</label>
+        <label><input type="radio" name="q2" value="wrong"> Purchase_ID</label>
+        <label><input type="radio" name="q2" value="wrong"> Payment_status</label>
+        <p class="why">Student_ID holds the primary key of a row in Students, so it points there. Purchase_ID is the primary key of Purchases itself, and Payment_status is just TEXT.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Which data type is Purchase_Date, like 2026-02-20?</legend>
+        <label><input type="radio" name="q3" value="right"> TEXT</label>
+        <label><input type="radio" name="q3" value="wrong"> INTEGER</label>
+        <label><input type="radio" name="q3" value="wrong"> REAL</label>
+        <p class="why">SQLite has no date type, so dates are kept as TEXT, written year, then month, then day.</p>
+      </fieldset>
+
+      <fieldset>
+        <p class="from-earlier">From lesson 11</p>
+        <legend><code>fetchall()</code> gives back a list of tuples. What is each tuple?</legend>
+        <label><input type="radio" name="q4" value="right"> One row from the table</label>
+        <label><input type="radio" name="q4" value="wrong"> One column from the table</label>
+        <label><input type="radio" name="q4" value="wrong"> One table from the database</label>
+        <p class="why">Each tuple is one row, with one value for each column the query asked for, in the same order.</p>
+      </fieldset>
+
+      <p class="quiz-score" aria-live="polite"></p>
+      <button class="button" type="button" data-quiz-retry hidden>Try again</button>
+    </section>
+
+    <div class="done-box">
+      <label class="check">
+        <input type="checkbox" data-done-lesson="b012">
+        I get this lesson
+      </label>
+    </div>
+
+    <footer class="lesson-foot">
+      <p>Read more: <a href="https://www.w3schools.com/sql/sql_foreignkey.asp">SQL FOREIGN KEY</a>, on W3Schools. The top of the page shows two small tables, Persons and Orders, linked by a foreign key, just like Items and Suppliers. You can stop once the CREATE TABLE examples start.</p>
+      <p class="muted">Stuck on something? Ask Claude to explain it another way.</p>
+      <nav class="pager" aria-label="Lessons">
+        <a href="b011-python-and-sqlite.html">Previous: Python talks to SQLite</a>
+        <a href="b013-pick-columns-and-rows.html">Next: Pick the columns, pick the rows</a>
+      </nav>
+    </footer>
+
+  </main>
+  <script src="../assets/lesson.js"></script>
+  <script src="basics.js"></script>
+  <script>
+    // Part 4: tap a Supplier_ID in Items, and the Suppliers row it points
+    // to lights up.
+    (function () {
+      var B = window.Basics;
+      var box = document.getElementById("fk-demo");
+      var status = box.querySelector(".play-status");
+      var keys = Array.prototype.slice.call(box.querySelectorAll(".fk-key"));
+      var targets = Array.prototype.slice.call(box.querySelectorAll("[data-key]"));
+
+      keys.forEach(function (key) {
+        key.setAttribute("aria-pressed", "false");
+        key.addEventListener("click", function () {
+          var id = key.dataset.to;
+          var match = null;
+
+          keys.forEach(function (k) {
+            var on = k === key;
+            k.setAttribute("aria-pressed", String(on));
+            k.closest("tr").classList.toggle("is-from", on);
+          });
+          targets.forEach(function (row) {
+            var on = row.dataset.key === id;
+            row.classList.toggle("is-to", on);
+            if (on) {
+              match = row;
+            }
+          });
+
+          var item = key.closest("tr").cells[1].textContent;
+          var supplier = match.cells[1].textContent;
+          status.textContent = item + " has Supplier_ID " + id +
+            ". In Suppliers, the row with Supplier_ID " + id + " is " +
+            supplier + ". So " + item + " comes from " + supplier + ".";
+
+          // On a phone the Suppliers table sits below Items, so bring the
+          // lit-up row into view.
+          match.scrollIntoView({ block: "nearest", behavior: B.reduced ? "auto" : "smooth" });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

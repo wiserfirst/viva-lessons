@@ -254,6 +254,14 @@
       ["b009-flask-routes.html", "Flask routes"],
       ["b010-templates.html", "Templates with Jinja"],
       ["b011-python-and-sqlite.html", "Python talks to SQLite"]
+    ]],
+    ["Asking the database", [
+      ["b012-tables-and-keys.html", "Tables and keys"],
+      ["b013-pick-columns-and-rows.html", "Pick the columns, pick the rows"],
+      ["b014-sort-rename-calculate.html", "Sort, rename and calculate"],
+      ["b015-two-tables.html", "Using two tables at once"],
+      ["b016-counting-and-totals.html", "Counting and totals"],
+      ["b017-building-a-query.html", "Building a query step by step"]
     ]]
   ];
 

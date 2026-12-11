@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sort, rename and calculate</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="basics.css">
+  <style>
+    /* Long code in the text may break anywhere, so a phone never has to
+       scroll sideways. */
+    p code,
+    li code,
+    dd code,
+    legend code,
+    label code {
+      overflow-wrap: anywhere;
+    }
+
+    /* ---------- Tables of real rows from canteen.db ---------- */
+
+    .db-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+      margin: 0 0 1rem;
+      background: var(--surface);
+    }
+
+    .db-table caption {
+      text-align: left;
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+    }
+
+    .db-table th,
+    .db-table td {
+      text-align: left;
+      padding: 0.35rem 0.5rem;
+      border-bottom: 1px solid var(--line);
+      overflow-wrap: anywhere;
+    }
+
+    .db-table th {
+      background: var(--code-bg);
+      font-family: var(--font-code);
+      font-size: 0.85rem;
+    }
+
+    /* On a phone, smaller text and padding let a four-column table fit
+       without breaking dates and headings in the middle of a word. */
+    @media (max-width: 40rem) {
+      .db-table {
+        font-size: 0.85rem;
+      }
+
+      .db-table th,
+      .db-table td {
+        padding: 0.3rem 0.25rem;
+        overflow-wrap: normal;
+      }
+
+      .db-table th {
+        font-size: 0.8rem;
+      }
+    }
+
+    /* Rows that tie, or rows the text is talking about. */
+    .db-table tr.tie td {
+      background: var(--shuttle-tint);
+    }
+
+    /* A heading renamed with AS, or a calculated column. */
+    .db-table th.new-name {
+      background: var(--shuttle);
+      color: #0b2545;
+    }
+
+    /* ---------- Part 1: sort the Students table ---------- */
+
+    .sort-demo,
+    .calc-demo {
+      margin: 1.25rem 0;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-large);
+      padding: 1rem;
+    }
+
+    .sort-ask {
+      margin: 0 0 0.75rem;
+    }
+
+    .pick-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--court-strong);
+      margin: 0 0 0.3rem;
+    }
+
+    .pick-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 0 0 0.75rem;
+    }
+
+    .pick-row .button code {
+      background: none;
+      color: inherit;
+      padding: 0;
+    }
+
+    .sort-demo pre,
+    .calc-demo pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .sort-demo tbody tr {
+      position: relative;
+    }
+
+    /* The column the rows are sorted by. */
+    .sort-demo td.sorted-by,
+    .sort-demo th.sorted-by {
+      font-weight: 700;
+      box-shadow: inset 0 -3px 0 var(--court);
+    }
+
+    /* ---------- Part 4: fill in a calculated column ---------- */
+
+    .calc-demo .play-controls {
+      margin: 0 0 0.75rem;
+    }
+
+    .calc-demo td.calc-cell {
+      font-family: var(--font-code);
+      font-size: 0.9rem;
+      min-width: 6rem;
+    }
+
+    .calc-demo tr.is-now td {
+      background: var(--court-tint);
+    }
+
+    .calc-demo td.calc-cell.filled {
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+
+    <header class="lesson-head">
+      <h1>Sort, rename and calculate</h1>
+      <p class="hook">So far your queries pick rows. Now you'll put them in order, give columns better names, and work out new values from old ones.</p>
+      <p class="meta">Lesson 14 of Web basics, in the Asking the database unit. About 5 minutes, in five short parts.</p>
+    </header>
+
+    <!-- Part 1 -->
+    <section class="part" id="part-1" aria-labelledby="part-1-title">
+      <h2 id="part-1-title"><span class="part-num" aria-hidden="true">1</span> ORDER BY sorts the result</h2>
+      <p>Without ORDER BY, the result comes back in whatever order the database finds the rows. Usually that's the order they were saved, but nothing promises it.</p>
+      <p>When the order matters, add <code>ORDER BY</code> at the end of the query. It's the sort button in a spreadsheet: pick a column, then pick a direction.</p>
+      <aside class="idea">
+        <p class="idea-name">ORDER BY, ASC and DESC</p>
+        <p><code>ORDER BY</code> sorts the result by a column. After the column, write <code>ASC</code> (ascending: A to Z for text, small to big for numbers) or <code>DESC</code> (descending: Z to A, big to small).</p>
+      </aside>
+
+      <div class="sort-demo" id="sort-demo">
+        <p class="sort-ask"><strong>Tap a column, then ASC or DESC.</strong> Watch the rows move, and the query change.</p>
+        <p class="pick-label" id="sort-col-label">Sort by</p>
+        <div class="pick-row" role="group" aria-labelledby="sort-col-label">
+          <button class="button" type="button" data-col="First_name"><code>First_name</code></button>
+          <button class="button" type="button" data-col="Last_name"><code>Last_name</code></button>
+          <button class="button" type="button" data-col="Year_group"><code>Year_group</code></button>
+        </div>
+        <p class="pick-label" id="sort-dir-label">Direction</p>
+        <div class="pick-row" role="group" aria-labelledby="sort-dir-label">
+          <button class="button" type="button" data-dir="ASC"><code>ASC</code></button>
+          <button class="button" type="button" data-dir="DESC"><code>DESC</code></button>
+        </div>
+        <pre><code id="sort-sql">SELECT * FROM Students;</code></pre>
+        <table class="db-table">
+          <caption>The result</caption>
+          <thead>
+            <tr><th scope="col">Student_<wbr>ID</th><th scope="col">First_<wbr>name</th><th scope="col">Last_<wbr>name</th><th scope="col">Year_<wbr>group</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td>Liam</td><td>Chen</td><td>10</td></tr>
+            <tr><td>2</td><td>Ava</td><td>Nguyen</td><td>9</td></tr>
+            <tr><td>3</td><td>Noah</td><td>Patel</td><td>10</td></tr>
+            <tr><td>4</td><td>Mia</td><td>Smith</td><td>11</td></tr>
+          </tbody>
+        </table>
+        <p class="play-status" aria-live="polite">No ORDER BY yet. Tap a column to sort by.</p>
+      </div>
+
+      <p>If you leave off ASC and DESC, you get ASC. But the HSC course always writes one of them, so in an exam answer, always write <code>ASC</code> or <code>DESC</code>.</p>
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p>Your Sort drop-down uses ORDER BY. When you pick Name Z to A, the query string says <code>sort=name_desc</code>, and <code>listPlayers()</code> looks that key up in this dictionary (<a href="b008-dictionaries.html">lesson 8</a> showed how):</p>
+        <pre><code>SORT_OPTIONS = {
+    "name": "player.name <mark>ASC</mark>",
+    "name_desc": "player.name <mark>DESC</mark>",
+    ...
+}</code></pre>
+        <p>Each value is the end of an ORDER BY. <code>player.name</code> means the <code>name</code> column of the <code>player</code> table. So Name A to Z is ASC, and Name Z to A is DESC. Then this line adds the value to the end of the query:</p>
+        <pre><code>sql_text = sql_text + <mark>" ORDER BY "</mark> + order_by</code></pre>
+      </aside>
+      <aside class="try">
+        <p class="box-label">Try it</p>
+        <p>Open <code>canteen.db</code> in sqlime.org, the way your class does. Now try question 7(a) on your SQL worksheet. You'll need WHERE from <a href="b013-pick-columns-and-rows.html">lesson 13</a>, then ORDER BY at the end.</p>
+      </aside>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend><code>ORDER BY First_name</code>, with no ASC or DESC. What order do you get?</legend>
+          <label><input type="radio" name="p1" value="right"> Ava, then Liam, Mia, Noah</label>
+          <label><input type="radio" name="p1" value="wrong"> Noah, then Mia, Liam, Ava</label>
+          <label><input type="radio" name="p1" value="wrong"> Liam, then Ava, Noah, Mia</label>
+          <p class="why">With no ASC or DESC you get ASC, so first names go A to Z. Liam, Ava, Noah, Mia is just the order they were saved in.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Part 2 -->
+    <section class="part" id="part-2" aria-labelledby="part-2-title">
+      <h2 id="part-2-title"><span class="part-num" aria-hidden="true">2</span> Dates, ties and two columns</h2>
+      <p>Dates in <code>canteen.db</code> are TEXT. But they're written year, then month, then day, so A to Z order is also earliest first. DESC puts the newest first:</p>
+      <pre><code>SELECT Purchase_ID, Purchase_Date
+FROM Purchases
+ORDER BY <mark>Purchase_Date DESC</mark>;</code></pre>
+      <table class="db-table">
+        <caption>The result</caption>
+        <thead>
+          <tr><th scope="col">Purchase_<wbr>ID</th><th scope="col">Purchase_<wbr>Date</th></tr>
+        </thead>
+        <tbody>
+          <tr class="tie"><td>5</td><td>2026-02-22</td></tr>
+          <tr class="tie"><td>6</td><td>2026-02-22</td></tr>
+          <tr><td>3</td><td>2026-02-21</td></tr>
+          <tr><td>4</td><td>2026-02-21</td></tr>
+          <tr><td>1</td><td>2026-02-20</td></tr>
+          <tr><td>2</td><td>2026-02-20</td></tr>
+        </tbody>
+      </table>
+      <p>Purchases 5 and 6 were both on 2026-02-22, so they tie. Sorting by one column doesn't say which of them goes first.</p>
+      <p>To settle ties, add a second column after a comma. The database sorts by the first column, and only looks at the second one when two rows tie. Here's each student's purchases, with their newest first:</p>
+      <pre><code>SELECT Purchase_ID, Student_ID, Purchase_Date
+FROM Purchases
+ORDER BY <mark>Student_ID ASC, Purchase_Date DESC</mark>;</code></pre>
+      <table class="db-table">
+        <caption>The result</caption>
+        <thead>
+          <tr><th scope="col">Purchase_<wbr>ID</th><th scope="col">Student_<wbr>ID</th><th scope="col">Purchase_<wbr>Date</th></tr>
+        </thead>
+        <tbody>
+          <tr class="tie"><td>5</td><td>1</td><td>2026-02-22</td></tr>
+          <tr class="tie"><td>3</td><td>1</td><td>2026-02-21</td></tr>
+          <tr class="tie"><td>1</td><td>1</td><td>2026-02-20</td></tr>
+          <tr><td>2</td><td>2</td><td>2026-02-20</td></tr>
+          <tr><td>4</td><td>3</td><td>2026-02-21</td></tr>
+          <tr><td>6</td><td>4</td><td>2026-02-22</td></tr>
+        </tbody>
+      </table>
+      <p>Liam (Student_ID 1) made three purchases, so his rows tie on Student_ID. Purchase_Date DESC breaks the tie and puts his newest one first.</p>
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p>World ranking, the order you see when you don't pick a sort, uses two columns:</p>
+        <pre><code>DEFAULT_ORDER = "player.world_rank<mark>,</mark> player.event"</code></pre>
+        <p>Christo Popov and An Se Young are both world number 1, so they tie on <code>world_rank</code>. Then <code>event</code> breaks the tie: Men's singles comes before Women's singles, A to Z. There's no ASC here, and it still sorts small to big, because ASC is the default.</p>
+        <p>Youngest first sorts <code>player.date_of_birth DESC</code>, so the latest birthday, the youngest player, comes first.</p>
+      </aside>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>In <code>ORDER BY Student_ID ASC, Purchase_Date DESC</code>, when does Purchase_Date matter?</legend>
+          <label><input type="radio" name="p2" value="right"> When two rows share a Student_ID</label>
+          <label><input type="radio" name="p2" value="wrong"> For every row in the result</label>
+          <label><input type="radio" name="p2" value="wrong"> Only when the Student_ID is empty</label>
+          <p class="why">The second column only breaks ties. Liam's three rows all have Student_ID 1, so Purchase_Date decides their order.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Part 3 -->
+    <section class="part" id="part-3" aria-labelledby="part-3-title">
+      <h2 id="part-3-title"><span class="part-num" aria-hidden="true">3</span> AS gives a column a new name</h2>
+      <p>The headings in a result are the column names, like First_name. Writing <code>AS</code> after a column gives it a new name in the result. It's like sticking a new label over the heading.</p>
+      <pre><code>SELECT First_name <mark>AS student</mark>, Year_group <mark>AS year</mark>
+FROM Students;</code></pre>
+      <table class="db-table">
+        <caption>The result</caption>
+        <thead>
+          <tr><th scope="col" class="new-name">student</th><th scope="col" class="new-name">year</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Liam</td><td>10</td></tr>
+          <tr><td>Ava</td><td>9</td></tr>
+          <tr><td>Noah</td><td>10</td></tr>
+          <tr><td>Mia</td><td>11</td></tr>
+        </tbody>
+      </table>
+      <p>Only the result changes. In the Students table, the column is still called First_name.</p>
+      <p>Keep the new name to one word, so it needs no quotes. For two words, join them with an underscore, like <code>line_total</code>.</p>
+      <aside class="idea">
+        <p class="idea-name">AS</p>
+        <p>A keyword that renames a column in the result. Write it straight after the column in SELECT, then the new name. The table itself doesn't change.</p>
+      </aside>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>After <code>SELECT First_name AS student</code>, what has changed?</legend>
+          <label><input type="radio" name="p3" value="right"> Only the heading in the result</label>
+          <label><input type="radio" name="p3" value="wrong"> The column name in the table</label>
+          <label><input type="radio" name="p3" value="wrong"> The order of the result rows</label>
+          <p class="why">AS only changes the label you see on the result. The Students table still has a column called First_name, and the rows stay in the same order.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Part 4 -->
+    <section class="part" id="part-4" aria-labelledby="part-4-title">
+      <h2 id="part-4-title"><span class="part-num" aria-hidden="true">4</span> Work out a new column</h2>
+      <p>In a spreadsheet, you can add a column with a formula, and it fills in for every row. SQL can do the same inside SELECT. You write the calculation using columns, and the database works it out for each row.</p>
+      <p>Say the canteen puts every price up by 50 cents. What would each item on Noah's receipt from <a href="b012-tables-and-keys.html">lesson 12</a> (purchase 4) cost now?</p>
+
+      <div class="calc-demo" id="calc-demo">
+        <pre><code>SELECT Item_ID, Sale_price,
+       <mark>Sale_price + 0.5 AS new_price</mark>
+FROM Purchase_Items
+WHERE Purchase_ID = 4;</code></pre>
+        <div class="play-controls">
+          <button class="button" type="button" id="calc-run">Run the query</button>
+        </div>
+        <table class="db-table">
+          <caption>The result</caption>
+          <thead>
+            <tr><th scope="col">Item_<wbr>ID</th><th scope="col">Sale_<wbr>price</th><th scope="col" class="new-name">new_<wbr>price</th></tr>
+          </thead>
+          <tbody>
+            <tr data-item="Chicken Wrap" data-price="7.5" data-new="8.0"><td>1</td><td>7.5</td><td class="calc-cell"></td></tr>
+            <tr data-item="Chips" data-price="2.5" data-new="3.0"><td>3</td><td>2.5</td><td class="calc-cell"></td></tr>
+            <tr data-item="Coca Cola" data-price="2.0" data-new="2.5"><td>5</td><td>2.0</td><td class="calc-cell"></td></tr>
+          </tbody>
+        </table>
+        <p class="play-status" aria-live="polite">Press Run the query to fill in new_price, one row at a time.</p>
+      </div>
+
+      <aside class="idea">
+        <p class="idea-name">Calculated column</p>
+        <p>A column in the result that's worked out from other columns. It isn't saved in any table. The database works it out again every time the query runs.</p>
+      </aside>
+      <p>You can use <code>+</code> (add), <code>-</code> (take away), <code>*</code> (times) and <code>/</code> (divide). In <code>SELECT *</code> the star means every column, but between two values it means times.</p>
+      <p>You can use two columns, too. <code>Qty * Sale_price</code> is how many were bought times the price: what one line on the receipt costs. Name it with AS, like <code>line_total</code>.</p>
+      <p>ORDER BY can use the new name. This puts the cheapest new price first:</p>
+      <pre><code>SELECT Item_ID, Sale_price + 0.5 AS new_price
+FROM Purchase_Items
+WHERE Purchase_ID = 4
+ORDER BY <mark>new_price ASC</mark>;</code></pre>
+      <p>You get item 5 (2.5), then item 3 (3.0), then item 1 (8.0).</p>
+      <aside class="try">
+        <p class="box-label">Try it</p>
+        <p>Now try question 4 on your SQL worksheet in sqlime.org. Check that your result has a column called <code>line_total</code>.</p>
+      </aside>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>Does <code>Sale_price + 0.5</code> change the prices saved in Purchase_Items?</legend>
+          <label><input type="radio" name="p4" value="right"> No, only the result shows it</label>
+          <label><input type="radio" name="p4" value="wrong"> Yes, every saved price goes up</label>
+          <label><input type="radio" name="p4" value="wrong"> Yes, but only for purchase 4</label>
+          <p class="why">SELECT only reads. The new prices are worked out for the result, and the table still says 7.5, 2.5 and 2.0.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Part 5 -->
+    <section class="part" id="part-5" aria-labelledby="part-5-title">
+      <h2 id="part-5-title"><span class="part-num" aria-hidden="true">5</span> The parts go in a fixed order</h2>
+      <p>A query's parts always go in this order:</p>
+      <ol>
+        <li><code>SELECT</code>: the columns to show, including calculated columns.</li>
+        <li><code>FROM</code>: the table.</li>
+        <li><code>WHERE</code>: the condition. Leave it out to keep every row.</li>
+        <li><code>ORDER BY</code>: the column to sort by, then ASC or DESC.</li>
+      </ol>
+      <p>In <a href="b016-counting-and-totals.html">lesson 16</a> you'll meet GROUP BY. It goes between WHERE and ORDER BY.</p>
+      <p>Here's a query from the HSC course specifications:</p>
+      <pre><code>SELECT Name, Release_date
+FROM Games
+WHERE Release_date &gt;= '01/03/2022' AND Release_date &lt;= '31/03/2023'
+ORDER BY Name ASC</code></pre>
+      <p>It shows each game's name and release date, keeps only the games released from 1 March 2022 to 31 March 2023, and lists them A to Z by name. (Exam papers write dates day first, like this. In <code>canteen.db</code>, always write them year first, because, as part 2 explained, that order is what makes A to Z also earliest first.) ASC is there even though it's the default, because the course always writes it.</p>
+
+      <h3>Build a query</h3>
+      <p>This query shows the students in Year 10 and up, highest year first. Tap its parts in the order you'd write them.</p>
+      <div class="order-game" data-order-game data-hint="Not yet. Which part comes before that one?">
+        <ol class="order-done"></ol>
+        <ul class="order-pool">
+          <li><button type="button" data-step="1"><code>SELECT First_name AS student, Year_group</code></button></li>
+          <li><button type="button" data-step="2"><code>FROM Students</code></button></li>
+          <li><button type="button" data-step="3"><code>WHERE Year_group &gt;= 10</code></button></li>
+          <li><button type="button" data-step="4"><code>ORDER BY Year_group DESC;</code></button></li>
+        </ul>
+        <p class="order-hint" aria-live="polite"></p>
+        <button class="button" type="button" data-game-retry hidden>Play again</button>
+      </div>
+      <p>Run it and you get Mia (Year 11) first, then Liam and Noah, who tie on Year 10.</p>
+    </section>
+
+    <section aria-labelledby="words-heading">
+      <h2 id="words-heading">Key words</h2>
+      <dl class="keywords">
+        <dt>ORDER BY</dt>
+        <dd>Sorts the result by a column. It goes at the end of the query.</dd>
+        <dt>ASC</dt>
+        <dd>Ascending: A to Z, small to big, earliest date first. You get it if you leave the direction off, but write it in exams.</dd>
+        <dt>DESC</dt>
+        <dd>Descending: Z to A, big to small, newest date first.</dd>
+        <dt>AS</dt>
+        <dd>Renames a column in the result. The table doesn't change.</dd>
+        <dt>Calculated column</dt>
+        <dd>A column in the result worked out from other columns, like <code>Sale_price + 0.5</code>. It isn't saved in any table.</dd>
+      </dl>
+    </section>
+
+    <section class="quiz" aria-labelledby="quiz-heading">
+      <h2 id="quiz-heading">Check yourself</h2>
+      <p>One go at each. Your answer is marked straight away.</p>
+
+      <fieldset>
+        <legend>Which line puts the newest purchases first?</legend>
+        <label><input type="radio" name="q1" value="right"> <code>ORDER BY Purchase_Date DESC</code></label>
+        <label><input type="radio" name="q1" value="wrong"> <code>ORDER BY Purchase_Date ASC</code></label>
+        <label><input type="radio" name="q1" value="wrong"> <code>SORT BY Purchase_Date DESC</code></label>
+        <p class="why">DESC puts the latest date first. ASC would put the oldest first, and SQL has no SORT BY: the keyword is ORDER BY.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>What does AS do in a SELECT?</legend>
+        <label><input type="radio" name="q2" value="right"> Gives a result column a new name</label>
+        <label><input type="radio" name="q2" value="wrong"> Renames the column inside the table itself</label>
+        <label><input type="radio" name="q2" value="wrong"> Sorts the result rows by that column</label>
+        <p class="why">AS is a new label on the result's heading. The table keeps its own column name, and sorting is ORDER BY's job.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>In <code>SELECT Sale_price + 0.5 AS new_price</code>, what is <code>new_price</code>?</legend>
+        <label><input type="radio" name="q3" value="right"> A calculated column in the result</label>
+        <label><input type="radio" name="q3" value="wrong"> A new column saved in Purchase_Items</label>
+        <label><input type="radio" name="q3" value="wrong"> The table the prices come from</label>
+        <p class="why">The database works it out from Sale_price for each row of the result. Nothing is saved, and the table is Purchase_Items, named after FROM.</p>
+      </fieldset>
+
+      <fieldset>
+        <p class="from-earlier">From lesson 13</p>
+        <legend>What does WHERE do in a query?</legend>
+        <label><input type="radio" name="q4" value="right"> Keeps only rows that match</label>
+        <label><input type="radio" name="q4" value="wrong"> Picks which columns to show</label>
+        <label><input type="radio" name="q4" value="wrong"> Puts the rows in order</label>
+        <p class="why">WHERE keeps the rows that pass its condition. SELECT picks the columns, and ORDER BY puts the rows in order.</p>
+      </fieldset>
+
+      <p class="quiz-score" aria-live="polite"></p>
+      <button class="button" type="button" data-quiz-retry hidden>Try again</button>
+    </section>
+
+    <div class="done-box">
+      <label class="check">
+        <input type="checkbox" data-done-lesson="b014">
+        I get this lesson
+      </label>
+    </div>
+
+    <footer class="lesson-foot">
+      <p>Read more: <a href="https://www.w3schools.com/sql/sql_orderby.asp">SQL ORDER BY Keyword</a>, on W3Schools. It sorts a table of products with ASC and DESC, and then by two columns, just like part 2.</p>
+      <p class="muted">Stuck on something? Ask Claude to explain it another way.</p>
+      <nav class="pager" aria-label="Lessons">
+        <a href="b013-pick-columns-and-rows.html">Previous: Pick the columns, pick the rows</a>
+        <a href="b015-two-tables.html">Next: Using two tables at once</a>
+      </nav>
+    </footer>
+
+  </main>
+  <script src="../assets/lesson.js"></script>
+  <script src="basics.js"></script>
+  <script>
+    // Part 1: tap a column and a direction, and the Students rows slide
+    // into their new order while the ORDER BY line changes.
+    (function () {
+      var B = window.Basics;
+      var box = document.getElementById("sort-demo");
+      var code = document.getElementById("sort-sql");
+      var status = box.querySelector(".play-status");
+      var tbody = box.querySelector("tbody");
+      var headCells = Array.prototype.slice.call(box.querySelectorAll("thead th"));
+      var colButtons = Array.prototype.slice.call(box.querySelectorAll("[data-col]"));
+      var dirButtons = Array.prototype.slice.call(box.querySelectorAll("[data-dir]"));
+      // The rows in the order they were saved, so ties keep that order.
+      var rows = Array.prototype.slice.call(tbody.rows);
+      var COLUMNS = {
+        First_name: { cell: 1, number: false },
+        Last_name: { cell: 2, number: false },
+        Year_group: { cell: 3, number: true }
+      };
+      var col = null;
+      var dir = "ASC";
+      var run = 0;
+
+      function valueOf(row) {
+        var text = row.cells[COLUMNS[col].cell].textContent;
+        return COLUMNS[col].number ? Number(text) : text;
+      }
+
+      function setPressed() {
+        colButtons.forEach(function (b) {
+          b.setAttribute("aria-pressed", String(b.dataset.col === col));
+        });
+        dirButtons.forEach(function (b) {
+          b.setAttribute("aria-pressed", String(b.dataset.dir === dir));
+        });
+      }
+
+      function showQuery() {
+        code.textContent = "SELECT * FROM Students\nORDER BY ";
+        var mark = document.createElement("mark");
+        mark.textContent = col + " " + dir;
+        code.appendChild(mark);
+        code.appendChild(document.createTextNode(";"));
+      }
+
+      function describe(sorted) {
+        var number = COLUMNS[col].number;
+        var way = dir === "ASC" ?
+          (number ? "small to big" : "A to Z") :
+          (number ? "big to small" : "Z to A");
+        var first = sorted[0].cells[1].textContent;
+        var last = sorted[sorted.length - 1].cells[1].textContent;
+        var text = "Sorted by " + col + ", " + way + ". " + first +
+          " comes first and " + last + " comes last.";
+        for (var i = 1; i < sorted.length; i++) {
+          var a = sorted[i - 1];
+          var b = sorted[i];
+          if (valueOf(a) === valueOf(b)) {
+            text += " " + a.cells[1].textContent + " and " + b.cells[1].textContent +
+              (number ? " are both in Year " : " both have ") + valueOf(a) +
+              ", so they tie. Part 2 shows how to break a tie.";
+          }
+        }
+        return text;
+      }
+
+      function sortRows() {
+        run += 1;
+        var thisRun = run;
+        var before = rows.map(function (r) {
+          return r.getBoundingClientRect().top;
+        });
+        // Drop any slide still running, so the new places are measured
+        // without it.
+        rows.forEach(function (r) {
+          r.style.transform = "";
+        });
+        var sorted = rows.slice().sort(function (a, b) {
+          var x = valueOf(a);
+          var y = valueOf(b);
+          var d = x < y ? -1 : (x > y ? 1 : 0);
+          return dir === "DESC" ? -d : d;
+        });
+        sorted.forEach(function (r) {
+          tbody.appendChild(r);
+        });
+
+        // Slide each row from where it was to where it is now.
+        var shifts = rows.map(function (r, i) {
+          return before[i] - r.getBoundingClientRect().top;
+        });
+        B.animate(500, function (t) {
+          if (thisRun !== run) {
+            return;
+          }
+          rows.forEach(function (r, i) {
+            var y = shifts[i] * (1 - t);
+            r.style.transform = y ? "translateY(" + y + "px)" : "";
+          });
+        });
+
+        var cell = COLUMNS[col].cell;
+        headCells.forEach(function (th, i) {
+          th.classList.toggle("sorted-by", i === cell);
+        });
+        rows.forEach(function (r) {
+          Array.prototype.forEach.call(r.cells, function (td, i) {
+            td.classList.toggle("sorted-by", i === cell);
+          });
+        });
+
+        showQuery();
+        status.textContent = describe(sorted);
+      }
+
+      colButtons.forEach(function (b) {
+        b.addEventListener("click", function () {
+          col = b.dataset.col;
+          setPressed();
+          sortRows();
+        });
+      });
+      dirButtons.forEach(function (b) {
+        b.addEventListener("click", function () {
+          dir = b.dataset.dir;
+          setPressed();
+          if (col) {
+            sortRows();
+          } else {
+            status.textContent = dir + " chosen. Now tap a column to sort by.";
+          }
+        });
+      });
+      setPressed();
+    })();
+
+    // Part 4: run the query, and new_price fills in one row at a time.
+    (function () {
+      var B = window.Basics;
+      var box = document.getElementById("calc-demo");
+      var button = document.getElementById("calc-run");
+      var status = box.querySelector(".play-status");
+      var rows = Array.prototype.slice.call(box.querySelectorAll("tbody tr"));
+
+      function play() {
+        rows.forEach(function (r) {
+          var cell = r.querySelector(".calc-cell");
+          cell.textContent = "";
+          cell.classList.remove("filled");
+          r.classList.remove("is-now");
+        });
+        status.textContent = "Running the query.";
+        var chain = B.wait(300);
+        rows.forEach(function (r, i) {
+          var cell = r.querySelector(".calc-cell");
+          chain = chain.then(function () {
+            r.classList.add("is-now");
+            cell.textContent = r.dataset.price + " + 0.5";
+            status.textContent = "Row " + (i + 1) + ", the " + r.dataset.item +
+              ": its Sale_price is " + r.dataset.price + ", so new_price is " +
+              r.dataset.price + " + 0.5.";
+            return B.wait(1400);
+          }).then(function () {
+            cell.textContent = r.dataset.new;
+            cell.classList.add("filled");
+            return B.wait(600);
+          }).then(function () {
+            r.classList.remove("is-now");
+          });
+        });
+        return chain.then(function () {
+          status.textContent = "Done. new_price is only in the result. The prices saved in Purchase_Items haven't changed.";
+        });
+      }
+
+      B.playButton(button, play, "Run it again");
+    })();
+  </script>
+</body>
+</html>

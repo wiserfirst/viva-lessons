@@ -204,22 +204,40 @@ layout does not.
 
 ### Units
 
-- Done: How HTTP works (lessons 1 to 5) and Inside the server
-  (lessons 6 to 11).
-- Planned, in this order:
-  1. Keeping the web safe: plain text and encryption, symmetric and
-     asymmetric, HTTPS, certificates and digital signatures, hashing
-     and salting passwords, authentication and authorisation.
-  2. The front end and PWAs: JavaScript in the browser; storing data
+- Done: How HTTP works (lessons 1 to 5), Inside the server (lessons
+  6 to 11) and Asking the database (lessons 12 to 17).
+- Asking the database: SQL in the HSC syntax only (SELECT, FROM,
+  WHERE, GROUP BY, ORDER BY, AS, the five functions). Two tables are
+  linked in `WHERE` ("the match"), never with `JOIN`, as in the course
+  specifications; avoid the word "join" in prose too. Examples use
+  the class's `canteen.db` (`~/Dropbox/kenneth/Software Engineering/`),
+  in the main text or in boxes labelled "In canteen.db". Every query
+  shown was run against the real data. Lessons never answer the
+  teacher's `SQL_Questions.docx`; they point to its question numbers.
+  HSC past questions show their answer in a closed "Check your answer"
+  fold.
+- Planned, in this order (the first two follow Secure Software
+  Architecture, Term 1 2027; their lesson lists are drafts in
+  `NOTES.md`, not yet approved):
+  1. Keeping the web safe (lessons 18 to 22): plain text and
+     encryption, symmetric and asymmetric, HTTPS and TLS,
+     certificates and digital signatures, protocols and their ports,
+     hashing and salting passwords, authentication, authorisation and
+     accountability, confidentiality, integrity and availability.
+  2. Writing secure code (lessons 23 to 28): the rest of Secure
+     Software Architecture (see `NOTES.md`).
+  3. The front end and PWAs: JavaScript in the browser; storing data
      in the browser (JavaScript arrays, JSON, localStorage, the cache
      as key-value); what makes a PWA; the three layers of a web app.
-  3. The web at scale: big data and the five Vs; CDNs, load
+  4. The web at scale: big data and the five Vs; CDNs, load
      balancers, distributed databases and the cloud; metadata, data
-     mining and streaming.
+     mining and streaming. HSC revision questions test this now, so
+     it may move up.
 - A "speed round" (quick-fire questions until the first wrong answer)
   per unit is planned but not built. Ask before building it.
-- Left out on purpose: accessibility (viva lesson 4) and SQL itself
-  (viva lessons 9 and 10).
+- Left out on purpose: accessibility (viva lesson 4).
+- New lessons stand on their own: no links to or reliance on the viva
+  lessons.
 - Present a unit's lesson plan in chat and get approval before
   writing any lesson.
 

@@ -1,0 +1,880 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Counting and totals</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="basics.css">
+  <style>
+    /* Long code in the text may break anywhere, so a phone never has to
+       scroll sideways. */
+    p code,
+    li code,
+    dd code,
+    legend code,
+    label code {
+      overflow-wrap: anywhere;
+    }
+
+    /* ---------- Small tables of rows and results ---------- */
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0 0 1rem;
+      font-size: 0.95rem;
+    }
+
+    .data-table caption {
+      text-align: left;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+    }
+
+    .data-table th,
+    .data-table td {
+      text-align: left;
+      vertical-align: top;
+      padding: 0.4rem 0.55rem;
+      border-bottom: 1px solid var(--line);
+      overflow-wrap: anywhere;
+    }
+
+    .data-table thead th {
+      font-family: var(--font-code);
+      font-size: 0.85rem;
+      border-bottom: 2px solid var(--court);
+    }
+
+    /* On a phone, keep dates and column names whole. A column name only
+       breaks after its underscore. */
+    @media (max-width: 30rem) {
+      .data-table th,
+      .data-table td {
+        padding-left: 0.3rem;
+        padding-right: 0.3rem;
+        overflow-wrap: normal;
+      }
+
+      .data-table td {
+        white-space: nowrap;
+      }
+    }
+
+    /* Part 3: the lines of each receipt, tinted by group. */
+    .data-table tr.group-a td {
+      background: var(--court-tint);
+    }
+
+    .data-table tr.group-b td {
+      background: var(--shuttle-tint);
+    }
+
+    /* ---------- Part 1: tap a function ---------- */
+
+    .fn-box {
+      margin: 1.25rem 0;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-large);
+      padding: 1rem;
+    }
+
+    .fn-label {
+      font-weight: 700;
+      margin: 0 0 0.5rem;
+    }
+
+    .qty-list {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .qty-list li {
+      display: grid;
+      place-items: center;
+      width: 2.4rem;
+      height: 2.4rem;
+      font-family: var(--font-code);
+      font-weight: 600;
+      background: var(--paper);
+      border: 2px solid var(--line);
+      border-radius: var(--radius-small);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    /* Text on gold is always navy, in light and dark mode. */
+    .qty-list li.hit {
+      background: var(--shuttle);
+      border-color: var(--shuttle);
+      color: #0b2545;
+    }
+
+    .pick-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 0 0 0.75rem;
+    }
+
+    .pick-buttons .button {
+      font-family: var(--font-code);
+      font-size: 0.9rem;
+    }
+
+    .pick-buttons .button:disabled {
+      cursor: default;
+      opacity: 0.55;
+    }
+
+    .fn-out {
+      min-height: 5.5em;
+      background: var(--paper);
+      border-radius: var(--radius-small);
+      padding: 0.6rem 0.8rem;
+      font-size: 1rem;
+    }
+
+    .fn-out p {
+      margin: 0 0 0.4rem;
+    }
+
+    .fn-out .fn-answer {
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .qty-list li {
+        transition: none;
+      }
+    }
+
+    /* ---------- Part 2: rows into groups ---------- */
+
+    .pick-label {
+      font-weight: 700;
+      margin: 0 0 0.4rem;
+    }
+
+    .piles-sql {
+      margin: 0 0 0.75rem;
+    }
+
+    /* ---------- Part 5: the exam answer fold ---------- */
+
+    .answer-fold {
+      margin: 0.5rem 0 1rem;
+    }
+
+    .answer-fold > summary {
+      font-weight: 700;
+      color: var(--court-strong);
+      cursor: pointer;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+    }
+
+    .answer-fold[open] > summary {
+      margin-bottom: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+
+    <header class="lesson-head">
+      <h1>Counting and totals</h1>
+      <p class="hook">How many purchases were paid? How much was each receipt? You don't have to count the rows yourself: the database can count and add up for you.</p>
+      <p class="meta">Lesson 16 of Web basics, in the Asking the database unit. About 5 minutes, in five short parts.</p>
+    </header>
+
+    <!-- Part 1 -->
+    <section class="part" id="part-1" aria-labelledby="part-1-title">
+      <h2 id="part-1-title"><span class="part-num" aria-hidden="true">1</span> One answer from a whole column</h2>
+      <p>Picture the canteen's receipts in a stack on the desk. Someone asks, "How many purchases were there?" You don't read each one out. You count the stack and say one number.</p>
+      <p>SQL can do the same. <code>COUNT(*)</code> counts the rows, and the result is just one row with one number in it.</p>
+      <aside class="idea">
+        <p class="idea-name">Function (in SQL)</p>
+        <p><code>COUNT</code>, <code>SUM</code>, <code>AVG</code>, <code>MAX</code> and <code>MIN</code> are SQL functions. They work like a Python function (<a href="b006-functions.html">lesson 6</a>): you give one a column in its brackets, and it gives back one value. <code>COUNT(*)</code> is special: the <code>*</code> means "just count the rows".</p>
+      </aside>
+      <aside class="in-app">
+        <p class="box-label">In canteen.db</p>
+        <p>The Purchases table has one row for each purchase. This query counts them:</p>
+        <pre><code>SELECT <mark>COUNT(*)</mark> AS num_purchases
+FROM Purchases;</code></pre>
+        <p>The result is one row: <code>num_purchases</code> is <code>6</code>. <code>AS</code> names the result column, like you saw in <a href="b014-sort-rename-calculate.html">lesson 14</a>. Without it, the column would just be called <code>COUNT(*)</code>.</p>
+      </aside>
+      <p>Here are all five functions:</p>
+      <ul>
+        <li><code>COUNT</code> counts the rows.</li>
+        <li><code>SUM</code> adds up every value in a column.</li>
+        <li><code>AVG</code> works out the average.</li>
+        <li><code>MAX</code> finds the biggest value.</li>
+        <li><code>MIN</code> finds the smallest value.</li>
+      </ul>
+      <p>Each row of Purchase_Items is one line on a receipt, and <code>Qty</code> says how many of that item were bought. Tap a function to see what it gives back for the <code>Qty</code> column.</p>
+
+      <div class="fn-box" id="fn">
+        <p class="fn-label">The <code>Qty</code> column of Purchase_Items: 13 rows</p>
+        <ul class="qty-list" aria-label="The 13 Qty values, one per row">
+          <li>1</li><li>1</li><li>1</li><li>2</li><li>1</li><li>1</li><li>1</li><li>1</li><li>1</li><li>1</li><li>1</li><li>1</li><li>1</li>
+        </ul>
+        <div class="pick-buttons">
+          <button class="button" type="button" aria-pressed="false" data-fn="count">COUNT(*)</button>
+          <button class="button" type="button" aria-pressed="false" data-fn="sum">SUM(Qty)</button>
+          <button class="button" type="button" aria-pressed="false" data-fn="avg">AVG(Qty)</button>
+          <button class="button" type="button" aria-pressed="false" data-fn="max">MAX(Qty)</button>
+          <button class="button" type="button" aria-pressed="false" data-fn="min">MIN(Qty)</button>
+        </div>
+        <div class="fn-out" aria-live="polite">
+          <p>Tap a function above.</p>
+        </div>
+      </div>
+
+      <aside class="try">
+        <p class="box-label">Try it</p>
+        <p>Open canteen.db in sqlime.org and run <code>SELECT SUM(Qty) AS items_sold FROM Purchase_Items;</code>. You should get one row with <code>14</code>. Then try question 6 on your SQL worksheet: you can put three functions in one <code>SELECT</code>, with commas between them.</p>
+      </aside>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>What does <code>SUM(Qty)</code> give back?</legend>
+          <label><input type="radio" name="p1" value="right"> One number, every Qty added up</label>
+          <label><input type="radio" name="p1" value="wrong"> Every Qty value, one per row</label>
+          <label><input type="radio" name="p1" value="wrong"> The biggest Qty in the column</label>
+          <p class="why">A function squashes the whole column into one value. <code>SUM</code> adds them all up. The biggest value is <code>MAX</code>.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Part 2 -->
+    <section class="part" id="part-2" aria-labelledby="part-2-title">
+      <h2 id="part-2-title"><span class="part-num" aria-hidden="true">2</span> Sort the rows into groups</h2>
+      <p>Now a harder question: how many purchases were paid, and how many unpaid? One count for the whole table isn't enough. You want one count for each.</p>
+      <p>Back at the desk, you'd sort the receipts into piles: a Paid pile and an Unpaid pile. Then you'd count each pile and stick the number on top.</p>
+      <p>That's what <code>GROUP BY</code> does. It sorts the rows into piles, one pile for each different value in a column. Then the function squashes each pile into one row of the result.</p>
+      <aside class="idea">
+        <p class="idea-name">Group</p>
+        <p>SQL's name for one pile: all the rows that have the same value in the <code>GROUP BY</code> column. Each group becomes one row in the result.</p>
+      </aside>
+      <p>Here are the six rows of the Purchases table:</p>
+      <table class="data-table">
+        <caption>Purchases</caption>
+        <thead>
+          <tr><th scope="col">Purchase_<wbr>ID</th><th scope="col">Purchase_<wbr>Date</th><th scope="col">Payment_<wbr>status</th><th scope="col">Student_<wbr>ID</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>2026-02-20</td><td>Paid</td><td>1</td></tr>
+          <tr><td>2</td><td>2026-02-20</td><td>Paid</td><td>2</td></tr>
+          <tr><td>3</td><td>2026-02-21</td><td>Unpaid</td><td>1</td></tr>
+          <tr><td>4</td><td>2026-02-21</td><td>Paid</td><td>3</td></tr>
+          <tr><td>5</td><td>2026-02-22</td><td>Paid</td><td>1</td></tr>
+          <tr><td>6</td><td>2026-02-22</td><td>Paid</td><td>4</td></tr>
+        </tbody>
+      </table>
+      <p>Pick a column to group by, then press the button and watch the rows sort into groups.</p>
+
+      <div class="play" id="piles">
+        <p class="pick-label">Group by:</p>
+        <div class="pick-buttons" role="group" aria-label="Column to group by">
+          <button class="button" type="button" aria-pressed="true" data-col="status">Payment_status</button>
+          <button class="button" type="button" aria-pressed="false" data-col="date">Purchase_Date</button>
+          <button class="button" type="button" aria-pressed="false" data-col="student">Student_ID</button>
+        </div>
+        <pre class="piles-sql"><code>SELECT <mark class="col-name">Payment_status</mark>, COUNT(*) AS num_purchases
+FROM Purchases
+GROUP BY <mark class="col-name">Payment_status</mark>;</code></pre>
+
+        <figure class="diagram">
+          <svg viewBox="0 0 640 470" role="img" aria-labelledby="piles-title">
+            <title id="piles-title">The six rows of Purchases, drawn as cards. The gold end of each card is its Purchase_ID, and the white part is its value in the chosen column. When you press the button, a space appears for each different value, and each card drops onto the pile for its value. Then each pile is squashed into one result row, showing the value and how many rows were in the pile.</title>
+
+            <text x="20" y="32" font-size="18">Purchases: 6 rows</text>
+            <rect x="420" y="18" width="18" height="18" rx="3" class="d-gold d-stroke" stroke-width="1.5"/>
+            <text x="446" y="33" font-size="16" class="d-muted">= Purchase_ID</text>
+            <text id="piles-groups-label" class="fade d-muted" x="20" y="190" font-size="16" style="opacity: 0">Groups</text>
+
+            <!-- A space for each group, with its value underneath -->
+            <g id="gs-0" style="opacity: 0"><rect x="-75" y="-19" width="150" height="38" rx="6" class="d-none d-stroke-muted" stroke-width="2" stroke-dasharray="6 5"/><text y="44" font-size="16" text-anchor="middle" class="d-muted"></text></g>
+            <g id="gs-1" style="opacity: 0"><rect x="-75" y="-19" width="150" height="38" rx="6" class="d-none d-stroke-muted" stroke-width="2" stroke-dasharray="6 5"/><text y="44" font-size="16" text-anchor="middle" class="d-muted"></text></g>
+            <g id="gs-2" style="opacity: 0"><rect x="-75" y="-19" width="150" height="38" rx="6" class="d-none d-stroke-muted" stroke-width="2" stroke-dasharray="6 5"/><text y="44" font-size="16" text-anchor="middle" class="d-muted"></text></g>
+            <g id="gs-3" style="opacity: 0"><rect x="-75" y="-19" width="150" height="38" rx="6" class="d-none d-stroke-muted" stroke-width="2" stroke-dasharray="6 5"/><text y="44" font-size="16" text-anchor="middle" class="d-muted"></text></g>
+
+            <!-- The six rows: a gold end with the Purchase_ID, then the value in the chosen column -->
+            <g id="gc-1"><rect x="-75" y="-19" width="150" height="38" rx="6" class="d-paper d-stroke" stroke-width="2"/><path d="M-69 -19 H-37 V19 H-69 Q-75 19 -75 13 V-13 Q-75 -19 -69 -19 Z" class="d-gold d-stroke" stroke-width="2"/><text x="-56" y="6" font-size="16" text-anchor="middle" class="d-on-gold">1</text><text class="gc-val" x="19" y="6" font-size="16" text-anchor="middle">Paid</text></g>
+            <g id="gc-2"><rect x="-75" y="-19" width="150" height="38" rx="6" class="d-paper d-stroke" stroke-width="2"/><path d="M-69 -19 H-37 V19 H-69 Q-75 19 -75 13 V-13 Q-75 -19 -69 -19 Z" class="d-gold d-stroke" stroke-width="2"/><text x="-56" y="6" font-size="16" text-anchor="middle" class="d-on-gold">2</text><text class="gc-val" x="19" y="6" font-size="16" text-anchor="middle">Paid</text></g>
+            <g id="gc-3"><rect x="-75" y="-19" width="150" height="38" rx="6" class="d-paper d-stroke" stroke-width="2"/><path d="M-69 -19 H-37 V19 H-69 Q-75 19 -75 13 V-13 Q-75 -19 -69 -19 Z" class="d-gold d-stroke" stroke-width="2"/><text x="-56" y="6" font-size="16" text-anchor="middle" class="d-on-gold">3</text><text class="gc-val" x="19" y="6" font-size="16" text-anchor="middle">Unpaid</text></g>
+            <g id="gc-4"><rect x="-75" y="-19" width="150" height="38" rx="6" class="d-paper d-stroke" stroke-width="2"/><path d="M-69 -19 H-37 V19 H-69 Q-75 19 -75 13 V-13 Q-75 -19 -69 -19 Z" class="d-gold d-stroke" stroke-width="2"/><text x="-56" y="6" font-size="16" text-anchor="middle" class="d-on-gold">4</text><text class="gc-val" x="19" y="6" font-size="16" text-anchor="middle">Paid</text></g>
+            <g id="gc-5"><rect x="-75" y="-19" width="150" height="38" rx="6" class="d-paper d-stroke" stroke-width="2"/><path d="M-69 -19 H-37 V19 H-69 Q-75 19 -75 13 V-13 Q-75 -19 -69 -19 Z" class="d-gold d-stroke" stroke-width="2"/><text x="-56" y="6" font-size="16" text-anchor="middle" class="d-on-gold">5</text><text class="gc-val" x="19" y="6" font-size="16" text-anchor="middle">Paid</text></g>
+            <g id="gc-6"><rect x="-75" y="-19" width="150" height="38" rx="6" class="d-paper d-stroke" stroke-width="2"/><path d="M-69 -19 H-37 V19 H-69 Q-75 19 -75 13 V-13 Q-75 -19 -69 -19 Z" class="d-gold d-stroke" stroke-width="2"/><text x="-56" y="6" font-size="16" text-anchor="middle" class="d-on-gold">6</text><text class="gc-val" x="19" y="6" font-size="16" text-anchor="middle">Paid</text></g>
+
+            <!-- One result row per group: the value, then the count -->
+            <g id="gr-0" class="fade" style="opacity: 0"><rect x="-75" y="-19" width="150" height="38" rx="6" class="d-soft d-stroke-green" stroke-width="3"/><line x1="36" y1="-19" x2="36" y2="19" class="d-stroke-green" stroke-width="2"/><text class="gr-val" x="-68" y="6" font-size="16"></text><text class="gr-num" x="56" y="7" font-size="20" text-anchor="middle"></text></g>
+            <g id="gr-1" class="fade" style="opacity: 0"><rect x="-75" y="-19" width="150" height="38" rx="6" class="d-soft d-stroke-green" stroke-width="3"/><line x1="36" y1="-19" x2="36" y2="19" class="d-stroke-green" stroke-width="2"/><text class="gr-val" x="-68" y="6" font-size="16"></text><text class="gr-num" x="56" y="7" font-size="20" text-anchor="middle"></text></g>
+            <g id="gr-2" class="fade" style="opacity: 0"><rect x="-75" y="-19" width="150" height="38" rx="6" class="d-soft d-stroke-green" stroke-width="3"/><line x1="36" y1="-19" x2="36" y2="19" class="d-stroke-green" stroke-width="2"/><text class="gr-val" x="-68" y="6" font-size="16"></text><text class="gr-num" x="56" y="7" font-size="20" text-anchor="middle"></text></g>
+            <g id="gr-3" class="fade" style="opacity: 0"><rect x="-75" y="-19" width="150" height="38" rx="6" class="d-soft d-stroke-green" stroke-width="3"/><line x1="36" y1="-19" x2="36" y2="19" class="d-stroke-green" stroke-width="2"/><text class="gr-val" x="-68" y="6" font-size="16"></text><text class="gr-num" x="56" y="7" font-size="20" text-anchor="middle"></text></g>
+          </svg>
+          <div class="play-controls">
+            <button class="button" type="button" data-play>Make the groups</button>
+            <p class="play-status" aria-live="polite">Press Make the groups.</p>
+          </div>
+        </figure>
+      </div>
+
+      <table class="data-table" id="piles-result">
+        <caption>The result</caption>
+        <thead>
+          <tr><th scope="col" id="piles-head">Payment_status</th><th scope="col">num_<wbr>purchases</th></tr>
+        </thead>
+        <tbody id="piles-body">
+          <tr><td colspan="2" class="muted">Press Make the groups to fill this in.</td></tr>
+        </tbody>
+      </table>
+      <p>The result always has one row for each group. Two different values, two rows.</p>
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p>The Country drop-down on your catalogue shows choices like Japan (4). To get that 4, <code>listCountries()</code> in database_manager.py asks the database to group the players by country, one group for each country, and count each group. Japan's group has 4 players, so the result has a row for Japan with 4 in it.</p>
+      </aside>
+      <aside class="try">
+        <p class="box-label">Try it</p>
+        <p>Run the query above in sqlime.org. Then change <code>Payment_status</code> to <code>Purchase_Date</code> in both places, and run it again. Now try question 5 on your SQL worksheet.</p>
+      </aside>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>The purchases were made on three different dates. How many rows does <code>GROUP BY Purchase_Date</code> give?</legend>
+          <label><input type="radio" name="p2" value="right"> Three, one for each date</label>
+          <label><input type="radio" name="p2" value="wrong"> Six, one for each purchase</label>
+          <label><input type="radio" name="p2" value="wrong"> One, for the whole table</label>
+          <p class="why">There's one group for each different date, and each group becomes one row. Three dates, three rows.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Part 3 -->
+    <section class="part" id="part-3" aria-labelledby="part-3-title">
+      <h2 id="part-3-title"><span class="part-num" aria-hidden="true">3</span> A total for each group</h2>
+      <p><code>GROUP BY</code> works with every function, not just <code>COUNT</code>. Swap in <code>SUM</code> and you get a total for each group.</p>
+      <p>Here's a good one: how much was each receipt? Every row of Purchase_Items is one line on a receipt. So group the rows by <code>Purchase_ID</code>, and all the lines of one receipt land in the same group. Here are the first two receipts:</p>
+      <table class="data-table">
+        <caption>Purchase_Items, the lines of receipts 1 and 2</caption>
+        <thead>
+          <tr><th scope="col">Purchase_<wbr>ID</th><th scope="col">Item_<wbr>ID</th><th scope="col">Qty</th><th scope="col">Sale_<wbr>price</th></tr>
+        </thead>
+        <tbody>
+          <tr class="group-a"><td>1</td><td>1</td><td>1</td><td>7.5</td></tr>
+          <tr class="group-a"><td>1</td><td>5</td><td>1</td><td>2.0</td></tr>
+          <tr class="group-b"><td>2</td><td>2</td><td>1</td><td>6.8</td></tr>
+          <tr class="group-b"><td>2</td><td>4</td><td>2</td><td>2.2</td></tr>
+        </tbody>
+      </table>
+      <aside class="in-app">
+        <p class="box-label">In canteen.db</p>
+        <pre><code>SELECT <mark>Purchase_ID</mark>, SUM(Qty * Sale_price) AS receipt_total
+FROM Purchase_Items
+GROUP BY <mark>Purchase_ID</mark>;</code></pre>
+        <p><code>Qty * Sale_price</code> is the cost of one line, like <code>line_total</code> in <a href="b014-sort-rename-calculate.html">lesson 14</a>. <code>SUM</code> adds up the lines in each group. Receipt 1 is a Chicken Wrap for $7.50 and a Coca Cola for $2, so its total is $9.50.</p>
+        <table class="data-table">
+          <caption>The result: one row per receipt</caption>
+          <thead>
+            <tr><th scope="col">Purchase_<wbr>ID</th><th scope="col">receipt_<wbr>total</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td>9.5</td></tr>
+            <tr><td>2</td><td>11.2</td></tr>
+            <tr><td>3</td><td>6.0</td></tr>
+            <tr><td>4</td><td>12.0</td></tr>
+            <tr><td>5</td><td>5.7</td></tr>
+            <tr><td>6</td><td>8.8</td></tr>
+          </tbody>
+        </table>
+      </aside>
+
+      <h3>The rule for <code>GROUP BY</code></h3>
+      <p>Every column in <code>SELECT</code> that isn't inside a function goes in <code>GROUP BY</code>.</p>
+      <p>In the query above, <code>Purchase_ID</code> is on its own, so it's in <code>GROUP BY</code>. <code>Qty</code> and <code>Sale_price</code> are inside <code>SUM</code>, so they're not.</p>
+      <p>Why? Say you add <code>Item_ID</code> to the <code>SELECT</code> and leave it out of <code>GROUP BY</code>. Receipt 1's group has two Item_IDs, 1 and 5. But the result has only one row for receipt 1, with room for one Item_ID. Most databases stop with an error. SQLite quietly shows one of them, so the result looks fine but means nothing.</p>
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p><code>listCountries()</code> counts the players in each country, for the Country drop-down. Your app's real code matches the two tables in a different way. Here is the same question written the way this unit writes it, with the tables matched in <code>WHERE</code> (<a href="b015-two-tables.html">lesson 15</a>):</p>
+        <pre><code>SELECT <mark>country.name</mark>, COUNT(player.player_id)
+FROM country, player
+WHERE player.country_id = country.country_id
+GROUP BY <mark>country.name</mark>
+ORDER BY country.name;</code></pre>
+        <p><code>country.name</code> is on its own, so it goes in <code>GROUP BY</code>. <code>COUNT(player.player_id)</code> counts the player IDs in each group. Every player has an ID, so it gives the same number as <code>COUNT(*)</code>.</p>
+      </aside>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>What's wrong with <code>SELECT Purchase_ID, Item_ID, SUM(Qty) FROM Purchase_Items GROUP BY Purchase_ID;</code>?</legend>
+          <label><input type="radio" name="p3" value="right"> Item_ID is missing from GROUP BY</label>
+          <label><input type="radio" name="p3" value="wrong"> SUM can't be used after SELECT</label>
+          <label><input type="radio" name="p3" value="wrong"> Purchase_ID shouldn't be in GROUP BY</label>
+          <p class="why"><code>Item_ID</code> isn't inside a function, so the rule says it must go in <code>GROUP BY</code> too. <code>Purchase_ID</code> is fine where it is.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Part 4 -->
+    <section class="part" id="part-4" aria-labelledby="part-4-title">
+      <h2 id="part-4-title"><span class="part-num" aria-hidden="true">4</span> Filter first, sort last</h2>
+      <p>You can use <code>WHERE</code> and <code>ORDER BY</code> with groups too. What matters is when each one happens.</p>
+      <p><code>WHERE</code> happens <strong>before</strong> the groups are made. Rows that fail the condition are thrown out first, so they never land in a group.</p>
+      <aside class="in-app">
+        <p class="box-label">In canteen.db</p>
+        <p>How many paid purchases were there on each day?</p>
+        <pre><code>SELECT Purchase_Date, COUNT(*) AS num_purchases
+FROM Purchases
+<mark>WHERE Payment_status = 'Paid'</mark>
+GROUP BY Purchase_Date;</code></pre>
+        <table class="data-table">
+          <caption>The result</caption>
+          <thead>
+            <tr><th scope="col">Purchase_<wbr>Date</th><th scope="col">num_<wbr>purchases</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>2026-02-20</td><td>2</td></tr>
+            <tr><td>2026-02-21</td><td>1</td></tr>
+            <tr><td>2026-02-22</td><td>2</td></tr>
+          </tbody>
+        </table>
+        <p>Every day had two purchases, but purchase 3 on the 21st was unpaid. <code>WHERE</code> threw it out before the groups were made, so the 21st only counts 1.</p>
+      </aside>
+      <p><code>ORDER BY</code> happens <strong>last</strong>. It sorts the result rows, and it can sort by the count or total you just named with <code>AS</code>.</p>
+      <aside class="in-app">
+        <p class="box-label">In canteen.db</p>
+        <p>Which student makes the most purchases?</p>
+        <pre><code>SELECT Student_ID, COUNT(*) AS num_purchases
+FROM Purchases
+GROUP BY Student_ID
+<mark>ORDER BY num_purchases DESC</mark>;</code></pre>
+        <table class="data-table">
+          <caption>The result</caption>
+          <thead>
+            <tr><th scope="col">Student_<wbr>ID</th><th scope="col">num_<wbr>purchases</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td>3</td></tr>
+            <tr><td>4</td><td>1</td></tr>
+            <tr><td>3</td><td>1</td></tr>
+            <tr><td>2</td><td>1</td></tr>
+          </tbody>
+        </table>
+        <p>Student 1 (Liam) comes first with 3. The other three have 1 each, so they can come out in any order.</p>
+      </aside>
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p><code>listCountries()</code> ends with <code>ORDER BY country.name</code>, so the countries in your drop-down go from A to Z: Canada first, Thailand last.</p>
+      </aside>
+
+      <p>Tap what happens to the rows, in order.</p>
+      <div class="order-game" data-order-game data-hint="Not yet. What has to happen to the rows before that?">
+        <ol class="order-done"></ol>
+        <ul class="order-pool">
+          <li><button type="button" data-step="1"><code>FROM</code> starts with every row of the table.</button></li>
+          <li><button type="button" data-step="2"><code>WHERE</code> throws out the rows that fail the condition.</button></li>
+          <li><button type="button" data-step="3"><code>GROUP BY</code> sorts the rows that are left into groups.</button></li>
+          <li><button type="button" data-step="4"><code>SELECT</code> squashes each group into one row, with its count or total.</button></li>
+          <li><button type="button" data-step="5"><code>ORDER BY</code> sorts the rows of the result.</button></li>
+        </ul>
+        <p class="order-hint" aria-live="polite"></p>
+        <button class="button" type="button" data-game-retry hidden>Play again</button>
+      </div>
+      <p>You write them in the same order, except that <code>SELECT</code> goes at the top.</p>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>A query ends with <code>ORDER BY num_purchases DESC</code>. Which row comes first?</legend>
+          <label><input type="radio" name="p4" value="right"> The group with the most purchases</label>
+          <label><input type="radio" name="p4" value="wrong"> The group with the fewest purchases</label>
+          <label><input type="radio" name="p4" value="wrong"> The purchase with the lowest ID</label>
+          <p class="why"><code>DESC</code> sorts from biggest to smallest, so the group with the biggest count comes first.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Part 5 -->
+    <section class="part" id="part-5" aria-labelledby="part-5-title">
+      <h2 id="part-5-title"><span class="part-num" aria-hidden="true">5</span> An exam question</h2>
+      <p>This question was in the 2026 HSC exam. It's worth 3 marks.</p>
+      <aside class="try">
+        <p class="box-label">Try it</p>
+        <p>A zoo uses a database for its collection of over 30 different animals. It stores information on animal type and location on a map in a table called Zoo. Running <code>SELECT * FROM Zoo</code> displays the full contents. Write the SQL query that produces the following output.</p>
+        <table class="data-table">
+          <thead>
+            <tr><th scope="col">Animal</th><th scope="col">Location</th><th scope="col">TOTAL_<wbr>NUM</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Elephant</td><td>A3</td><td>2</td></tr>
+            <tr><td>Elephant</td><td>A4</td><td>2</td></tr>
+            <tr><td>Elephant</td><td>A5</td><td>1</td></tr>
+            <tr><td>Goat</td><td>B7</td><td>4</td></tr>
+          </tbody>
+        </table>
+        <p>Hint: one row per group, and there are two columns outside a function.</p>
+        <details class="answer-fold">
+          <summary>Check your answer</summary>
+          <pre><code>SELECT Animal, Location, COUNT(*) AS TOTAL_NUM
+FROM Zoo
+GROUP BY Animal, Location;</code></pre>
+          <p>The question doesn't list the Zoo table's columns, so assume it has <code>Animal</code> and <code>Location</code> columns and one row for each animal.</p>
+          <ul>
+            <li><code>Animal</code> and <code>Location</code> are both outside a function, so by the rule both go in <code>GROUP BY</code>.</li>
+            <li>With two columns in <code>GROUP BY</code>, there's one group for each Animal and Location pair. The two elephants in A3 share a group. The elephant in A5 is in a group of its own.</li>
+            <li><code>COUNT(*)</code> counts the rows in each group, and <code>AS TOTAL_NUM</code> names the column to match the output.</li>
+          </ul>
+          <p>You can add <code>ORDER BY Animal, Location</code> at the end. It sorts by Animal, then by Location when the Animal is the same, so the order is sure to match.</p>
+        </details>
+      </aside>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>With <code>GROUP BY Animal, Location</code>, when do two rows land in the same group?</legend>
+          <label><input type="radio" name="p5" value="right"> When both Animal and Location match</label>
+          <label><input type="radio" name="p5" value="wrong"> When their Animal is the same</label>
+          <label><input type="radio" name="p5" value="wrong"> When their Location is the same</label>
+          <p class="why">Each group is one Animal and Location pair. Two elephants in different places are in different groups.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <section aria-labelledby="words-heading">
+      <h2 id="words-heading">Key words</h2>
+      <dl class="keywords">
+        <dt>Function</dt>
+        <dd>In SQL, something like <code>COUNT</code> or <code>SUM</code>: give it a column, and it gives back one value.</dd>
+        <dt>COUNT</dt>
+        <dd>Counts the rows. <code>COUNT(*)</code> counts every row.</dd>
+        <dt>SUM</dt>
+        <dd>Adds up every value in a column.</dd>
+        <dt>AVG</dt>
+        <dd>Works out the average of a column.</dd>
+        <dt>MAX and MIN</dt>
+        <dd>Find the biggest and the smallest value in a column.</dd>
+        <dt>GROUP BY</dt>
+        <dd>Sorts the rows into groups, one for each different value. Each group becomes one row of the result.</dd>
+        <dt>Group</dt>
+        <dd>All the rows with the same value in the <code>GROUP BY</code> column.</dd>
+      </dl>
+    </section>
+
+    <section class="quiz" aria-labelledby="quiz-heading">
+      <h2 id="quiz-heading">Check yourself</h2>
+      <p>One go at each. Your answer is marked straight away.</p>
+
+      <fieldset>
+        <legend>How many rows does <code>SELECT COUNT(*) FROM Purchases;</code> give back?</legend>
+        <label><input type="radio" name="q1" value="right"> One row with one number</label>
+        <label><input type="radio" name="q1" value="wrong"> One row for each purchase</label>
+        <label><input type="radio" name="q1" value="wrong"> Six rows, each with 1</label>
+        <p class="why">With no <code>GROUP BY</code>, the function squashes the whole table into one row. Here it holds 6.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Five purchases are Paid and one is Unpaid. How many rows does <code>GROUP BY Payment_status</code> give?</legend>
+        <label><input type="radio" name="q2" value="right"> Two, one for each group</label>
+        <label><input type="radio" name="q2" value="wrong"> Six, one for each purchase</label>
+        <label><input type="radio" name="q2" value="wrong"> Five, one for each Paid</label>
+        <p class="why">There are two different values, Paid and Unpaid, so there are two groups. Each group becomes one row.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>A query has <code>WHERE</code> and <code>GROUP BY</code>. Which happens first?</legend>
+        <label><input type="radio" name="q3" value="right"> WHERE first, then the groups</label>
+        <label><input type="radio" name="q3" value="wrong"> The groups first, then WHERE</label>
+        <label><input type="radio" name="q3" value="wrong"> Both happen at one time</label>
+        <p class="why"><code>WHERE</code> throws out rows before the groups are made, so a thrown-out row is never counted.</p>
+      </fieldset>
+
+      <fieldset>
+        <p class="from-earlier">From lesson 14</p>
+        <legend>What does <code>AS</code> do in <code>COUNT(*) AS num_purchases</code>?</legend>
+        <label><input type="radio" name="q4" value="right"> Names the result column num_purchases</label>
+        <label><input type="radio" name="q4" value="wrong"> Saves the count in Purchases</label>
+        <label><input type="radio" name="q4" value="wrong"> Counts only the num_purchases column</label>
+        <p class="why"><code>AS</code> gives a column in the result a new name. Nothing is saved, and no column called num_purchases exists before the query.</p>
+      </fieldset>
+
+      <p class="quiz-score" aria-live="polite"></p>
+      <button class="button" type="button" data-quiz-retry hidden>Try again</button>
+    </section>
+
+    <div class="done-box">
+      <label class="check">
+        <input type="checkbox" data-done-lesson="b016">
+        I get this lesson
+      </label>
+    </div>
+
+    <footer class="lesson-foot">
+      <p>Read more: <a href="https://www.w3schools.com/sql/sql_groupby.asp">SQL GROUP BY</a>, on W3Schools. Short examples you can run and change in the browser.</p>
+      <p class="muted">Stuck on something? Ask Claude to explain it another way.</p>
+      <nav class="pager" aria-label="Lessons">
+        <a href="b015-two-tables.html">Previous: Using two tables at once</a>
+        <a href="b017-building-a-query.html">Next: Building a query step by step</a>
+      </nav>
+    </footer>
+
+  </main>
+  <script src="../assets/lesson.js"></script>
+  <script src="basics.js"></script>
+  <script>
+    // Part 1: tap a function and see the one value it gives back.
+    (function () {
+      var box = document.getElementById("fn");
+      var cells = Array.prototype.slice.call(box.querySelectorAll(".qty-list li"));
+      var buttons = Array.prototype.slice.call(box.querySelectorAll("[data-fn]"));
+      var out = box.querySelector(".fn-out");
+
+      // The real results from canteen.db. which() says which Qty boxes to
+      // light up.
+      var FUNCS = {
+        count: {
+          query: "SELECT COUNT(*) FROM Purchase_Items;",
+          answer: "13",
+          why: "COUNT counts the rows. There are 13 lines on all the receipts put together.",
+          which: function () { return true; }
+        },
+        sum: {
+          query: "SELECT SUM(Qty) FROM Purchase_Items;",
+          answer: "14",
+          why: "SUM adds up every Qty: 14 things sold in all. That's one more than the number of rows, because one line has a Qty of 2.",
+          which: function () { return true; }
+        },
+        avg: {
+          query: "SELECT AVG(Qty) FROM Purchase_Items;",
+          answer: "about 1.1",
+          why: "AVG is the average. Nearly every line is 1 of something, so the average is just over 1. SQLite shows it with a long tail of decimals: 1.0769230769230769.",
+          which: function () { return true; }
+        },
+        max: {
+          query: "SELECT MAX(Qty) FROM Purchase_Items;",
+          answer: "2",
+          why: "MAX finds the biggest value. The most of one item on a single line is 2.",
+          which: function (q) { return q === 2; }
+        },
+        min: {
+          query: "SELECT MIN(Qty) FROM Purchase_Items;",
+          answer: "1",
+          why: "MIN finds the smallest value. Lots of lines have a Qty of 1, but the answer is still just one value: 1.",
+          which: function (q) { return q === 1; }
+        }
+      };
+
+      function para(className, text) {
+        var p = document.createElement("p");
+        if (className) {
+          p.className = className;
+        }
+        p.textContent = text;
+        return p;
+      }
+
+      buttons.forEach(function (button) {
+        button.addEventListener("click", function () {
+          var f = FUNCS[button.dataset.fn];
+          buttons.forEach(function (b) {
+            b.setAttribute("aria-pressed", String(b === button));
+          });
+          cells.forEach(function (cell) {
+            cell.classList.toggle("hit", f.which(Number(cell.textContent)));
+          });
+          out.textContent = "";
+          var first = document.createElement("p");
+          var code = document.createElement("code");
+          code.textContent = f.query;
+          first.appendChild(code);
+          first.appendChild(document.createTextNode(" gives back one value:"));
+          out.appendChild(first);
+          out.appendChild(para("fn-answer", f.answer));
+          out.appendChild(para("", f.why));
+        });
+      });
+    })();
+
+    // Part 2: the six purchases drop into groups, then each group is
+    // squashed into one result row with its COUNT(*).
+    (function () {
+      var B = window.Basics;
+      var box = document.getElementById("piles");
+      var status = box.querySelector(".play-status");
+      var playButton = box.querySelector("[data-play]");
+      var pickButtons = Array.prototype.slice.call(box.querySelectorAll("[data-col]"));
+      var colMarks = Array.prototype.slice.call(box.querySelectorAll(".col-name"));
+      var groupsLabel = document.getElementById("piles-groups-label");
+      var resultHead = document.getElementById("piles-head");
+      var resultBody = document.getElementById("piles-body");
+
+      // The six rows of Purchases in canteen.db.
+      var ROWS = [
+        { id: 1, date: "2026-02-20", status: "Paid", student: 1 },
+        { id: 2, date: "2026-02-20", status: "Paid", student: 2 },
+        { id: 3, date: "2026-02-21", status: "Unpaid", student: 1 },
+        { id: 4, date: "2026-02-21", status: "Paid", student: 3 },
+        { id: 5, date: "2026-02-22", status: "Paid", student: 1 },
+        { id: 6, date: "2026-02-22", status: "Paid", student: 4 }
+      ];
+
+      // show() is the text on a card. A Student_ID card says "Student 1",
+      // so it isn't mixed up with the Purchase_ID on the gold end.
+      var COLS = {
+        status: { name: "Payment_status", show: function (v) { return v; } },
+        date: { name: "Purchase_Date", show: function (v) { return v; } },
+        student: { name: "Student_ID", show: function (v) { return "Student " + v; } }
+      };
+
+      function byId(id) {
+        return document.getElementById(id);
+      }
+      var cards = ROWS.map(function (r) { return byId("gc-" + r.id); });
+      var spaces = [0, 1, 2, 3].map(function (k) { return byId("gs-" + k); });
+      var results = [0, 1, 2, 3].map(function (k) { return byId("gr-" + k); });
+
+      // Where things sit in the 640-wide drawing.
+      var GROUP_X = { 2: [200, 440], 3: [110, 320, 530], 4: [85, 240, 395, 550] };
+      var BASE_Y = 410;
+      var STACK = 44;
+      function lineUp(i) {
+        return { x: 110 + 210 * (i % 3), y: 70 + 50 * Math.floor(i / 3) };
+      }
+
+      var col = "status";
+      var where = [];
+
+      // The different values in a column, in the order SQLite gives them.
+      function groupsFor(key) {
+        var values = [];
+        ROWS.forEach(function (r) {
+          if (values.indexOf(r[key]) === -1) {
+            values.push(r[key]);
+          }
+        });
+        return values.sort(function (a, b) {
+          return a < b ? -1 : a > b ? 1 : 0;
+        });
+      }
+
+      function waitingRow() {
+        resultBody.innerHTML = "";
+        var tr = document.createElement("tr");
+        var td = document.createElement("td");
+        td.colSpan = 2;
+        td.className = "muted";
+        td.textContent = "Press Make the groups to fill this in.";
+        tr.appendChild(td);
+        resultBody.appendChild(tr);
+      }
+
+      function reset() {
+        var c = COLS[col];
+        cards.forEach(function (card, i) {
+          card.querySelector(".gc-val").textContent = c.show(ROWS[i][col]);
+          where[i] = lineUp(i);
+          B.place(card, where[i].x, where[i].y);
+          B.show(card, true);
+        });
+        spaces.concat(results).forEach(function (el) {
+          B.show(el, false);
+        });
+        B.show(groupsLabel, false);
+        colMarks.forEach(function (m) {
+          m.textContent = c.name;
+        });
+        resultHead.textContent = c.name;
+        waitingRow();
+      }
+
+      pickButtons.forEach(function (button) {
+        button.addEventListener("click", function () {
+          col = button.dataset.col;
+          pickButtons.forEach(function (b) {
+            b.setAttribute("aria-pressed", String(b === button));
+          });
+          reset();
+          playButton.textContent = "Make the groups";
+          status.textContent = "Press Make the groups.";
+        });
+      });
+
+      async function play() {
+        pickButtons.forEach(function (b) {
+          b.disabled = true;
+        });
+        reset();
+        var c = COLS[col];
+        var groups = groupsFor(col);
+        var xs = GROUP_X[groups.length];
+
+        status.textContent = "GROUP BY " + c.name + ": one group for each different " + c.name + ". That makes " + groups.length + " groups.";
+        groups.forEach(function (g, k) {
+          spaces[k].querySelector("text").textContent = c.show(g);
+          B.place(spaces[k], xs[k], BASE_Y);
+          B.show(spaces[k], true);
+        });
+        B.show(groupsLabel, true);
+        await B.wait(1800);
+
+        status.textContent = "Each row drops onto the group for its " + c.name + ".";
+        var counts = groups.map(function () { return 0; });
+        for (var i = 0; i < ROWS.length; i++) {
+          var k = groups.indexOf(ROWS[i][col]);
+          var to = { x: xs[k], y: BASE_Y - STACK * counts[k] };
+          counts[k] += 1;
+          await B.move(cards[i], where[i].x, where[i].y, to.x, to.y, 650);
+          where[i] = to;
+          await B.wait(150);
+        }
+        await B.wait(1200);
+
+        status.textContent = "Now COUNT(*) squashes each group into one row: how many rows were in it.";
+        await Promise.all(cards.map(function (card, j) {
+          var from = where[j];
+          return B.move(card, from.x, from.y, from.x, BASE_Y, 600);
+        }));
+        cards.forEach(function (card) {
+          B.show(card, false);
+        });
+        spaces.forEach(function (el) {
+          B.show(el, false);
+        });
+        resultBody.innerHTML = "";
+        groups.forEach(function (g, k) {
+          var r = results[k];
+          r.querySelector(".gr-val").textContent = String(g);
+          r.querySelector(".gr-num").textContent = String(counts[k]);
+          B.place(r, xs[k], BASE_Y);
+          B.show(r, true);
+
+          var tr = document.createElement("tr");
+          [String(g), String(counts[k])].forEach(function (text) {
+            var td = document.createElement("td");
+            td.textContent = text;
+            tr.appendChild(td);
+          });
+          resultBody.appendChild(tr);
+        });
+        await B.wait(400);
+        status.textContent = groups.length + " groups, so the result has " + groups.length + " rows. Each row shows the " + c.name + ", then its count.";
+
+        pickButtons.forEach(function (b) {
+          b.disabled = false;
+        });
+      }
+
+      reset();
+      B.playButton(playButton, play, "Play it again");
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Using two tables at once</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="basics.css">
+  <style>
+    /* Long code in the text may break anywhere, so a phone never has to
+       scroll sideways. */
+    p code,
+    li code,
+    dd code,
+    legend code,
+    label code {
+      overflow-wrap: anywhere;
+    }
+
+    /* ---------- Tables of real rows from canteen.db ---------- */
+
+    .db-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+      margin: 0 0 1rem;
+      background: var(--surface);
+    }
+
+    .db-table caption {
+      text-align: left;
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+    }
+
+    .db-table th,
+    .db-table td {
+      text-align: left;
+      padding: 0.35rem 0.5rem;
+      border-bottom: 1px solid var(--line);
+      overflow-wrap: anywhere;
+    }
+
+    .db-table th {
+      background: var(--code-bg);
+      font-family: var(--font-code);
+      font-size: 0.85rem;
+    }
+
+    /* On a phone, smaller text and padding let a four-column table fit
+       without breaking dates and headings in the middle of a word. */
+    @media (max-width: 40rem) {
+      .db-table {
+        font-size: 0.85rem;
+      }
+
+      .db-table th,
+      .db-table td {
+        padding: 0.3rem 0.25rem;
+        overflow-wrap: normal;
+      }
+
+      .db-table th {
+        font-size: 0.8rem;
+      }
+    }
+
+    /* A pair from the mess that is really true. */
+    .db-table tr.is-real td {
+      background: var(--court-tint);
+      font-weight: 700;
+    }
+
+    .db-table tr.is-real td:first-child {
+      box-shadow: inset 4px 0 0 var(--court);
+    }
+
+    .db-table .more-rows td {
+      color: var(--ink-soft);
+      font-style: italic;
+    }
+
+    /* Two tables side by side, one under the other on a phone. */
+    .two-tables {
+      display: grid;
+      grid-template-columns: 3fr 2fr;
+      gap: 1rem;
+      align-items: start;
+    }
+
+    @media (max-width: 40rem) {
+      .two-tables {
+        grid-template-columns: 1fr;
+        gap: 0;
+      }
+    }
+
+    /* ---------- Part 4: with and without the match ---------- */
+
+    .pairs pre {
+      margin-bottom: 0.75rem;
+    }
+
+    .pairs .play-status {
+      margin-top: 0.6rem;
+    }
+
+    /* The button for the version that is showing stays dark, even while
+       the animation runs. */
+    .pairs .play-controls .button[aria-pressed="true"],
+    .pairs .play-controls .button[aria-pressed="true"]:disabled:hover {
+      background: var(--ink);
+      color: var(--paper);
+      border-color: var(--ink);
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+
+    <header class="lesson-head">
+      <h1>Using two tables at once</h1>
+      <p class="hook">Purchase 3 still hasn't been paid. The Purchases table says Student_ID 1 made it. But who is Student_ID 1? To get a name, one query has to use two tables at once.</p>
+      <p class="meta">Lesson 15 of Web basics, in the Asking the database unit. About 5 minutes, in five short parts.</p>
+    </header>
+
+    <!-- Part 1 -->
+    <section class="part" id="part-1" aria-labelledby="part-1-title">
+      <h2 id="part-1-title"><span class="part-num" aria-hidden="true">1</span> One table only has the number</h2>
+      <p>Say you want a list of every purchase with the first name of the student who made it. The Purchases table has no names. It only has Student_ID, a foreign key that points to a row in Students (you met it in <a href="b012-tables-and-keys.html">Tables and keys</a>). The names are in the Students table.</p>
+
+      <div class="two-tables">
+        <table class="db-table">
+          <caption>Purchases</caption>
+          <thead>
+            <tr><th scope="col">Purchase_<wbr>ID</th><th scope="col">Purchase_<wbr>Date</th><th scope="col">Payment_<wbr>status</th><th scope="col">Student_<wbr>ID</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td>2026-02-20</td><td>Paid</td><td><mark>1</mark></td></tr>
+            <tr><td>2</td><td>2026-02-20</td><td>Paid</td><td><mark>2</mark></td></tr>
+            <tr><td>3</td><td>2026-02-21</td><td>Unpaid</td><td><mark>1</mark></td></tr>
+            <tr><td>4</td><td>2026-02-21</td><td>Paid</td><td><mark>3</mark></td></tr>
+            <tr><td>5</td><td>2026-02-22</td><td>Paid</td><td><mark>1</mark></td></tr>
+            <tr><td>6</td><td>2026-02-22</td><td>Paid</td><td><mark>4</mark></td></tr>
+          </tbody>
+        </table>
+        <table class="db-table">
+          <caption>Students</caption>
+          <thead>
+            <tr><th scope="col">Student_<wbr>ID</th><th scope="col">First_<wbr>name</th><th scope="col">Last_<wbr>name</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><mark>1</mark></td><td>Liam</td><td>Chen</td></tr>
+            <tr><td><mark>2</mark></td><td>Ava</td><td>Nguyen</td></tr>
+            <tr><td><mark>3</mark></td><td>Noah</td><td>Patel</td></tr>
+            <tr><td><mark>4</mark></td><td>Mia</td><td>Smith</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Picture both tables printed out on your desk. You take a purchase, read its Student_ID, find that number in Students, and draw a line between the two rows. Purchase 3 has Student_ID 1, and Student_ID 1 is Liam. So purchase 3 is Liam's.</p>
+      <p>A query can draw those lines for you. It takes two steps: name both tables, then say how their rows match. The rest of this lesson shows both.</p>
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p>Every player card shows the player's country, like France. But a row in <code>player</code> doesn't hold the word France. It holds <code>country_id</code> 5, a foreign key. The word France is in the <code>country</code> table. So to show it on the card, your app's query has to use both tables at once.</p>
+      </aside>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>Purchase 6 has Student_ID 4. Who made it?</legend>
+          <label><input type="radio" name="p1" value="right"> Mia Smith</label>
+          <label><input type="radio" name="p1" value="wrong"> Noah Patel</label>
+          <label><input type="radio" name="p1" value="wrong"> Ava Nguyen</label>
+          <p class="why">Find Student_ID 4 in the Students table: it's Mia Smith. That's the line you'd draw on your desk.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Part 2 -->
+    <section class="part" id="part-2" aria-labelledby="part-2-title">
+      <h2 id="part-2-title"><span class="part-num" aria-hidden="true">2</span> Name both tables after FROM</h2>
+      <p>To use two tables in one query, list both after <code>FROM</code>, with a comma between them:</p>
+      <pre><code>FROM <mark>Purchases, Students</mark></code></pre>
+      <p>Now <code>SELECT</code> can pick columns from either table. But there's a snag. Both tables have a column called Student_ID. If you just write <code>Student_ID</code>, SQLite can't tell which one you mean, so it stops with an error: <code>ambiguous column name: Student_ID</code>. (Ambiguous means it could mean more than one thing.)</p>
+      <p>So you put the table's name in front, with a dot. <code>Purchases.Student_ID</code> is the Student_ID in Purchases. <code>Students.Student_ID</code> is the one in Students. It's like two classes that both have a student called Liam: you say which class you mean.</p>
+      <aside class="idea">
+        <p class="idea-name">Table.Column</p>
+        <p>A column's full name: the table's name, a dot, then the column's name. <code>Students.First_name</code> means the First_name column in Students. You need it when two tables have a column with the same name. It's fine to use it every time, and this lesson does, so you can always see which table a column comes from.</p>
+      </aside>
+      <p>Here's a first try at the query:</p>
+      <pre><code>SELECT Purchases.Purchase_ID,
+       Students.First_name
+FROM Purchases, Students;</code></pre>
+      <p>It runs. But part 3 shows that it isn't finished yet.</p>
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p>Your <code>player</code> and <code>country</code> tables both have a column called <code>name</code>: the player's name, and the country's name. That's why your app's query writes <code>player.name</code> and <code>country.name</code>, never just <code>name</code>.</p>
+      </aside>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>In a query that uses <code>FROM Purchases, Students</code>, what does <code>Students.Student_ID</code> mean?</legend>
+          <label><input type="radio" name="p2" value="right"> The Student_ID column in Students</label>
+          <label><input type="radio" name="p2" value="wrong"> The Student_ID column in Purchases</label>
+          <label><input type="radio" name="p2" value="wrong"> All of the Students table</label>
+          <p class="why">The part before the dot is the table, and the part after it is the column. So it's the Student_ID column in the Students table.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Part 3 -->
+    <section class="part" id="part-3" aria-labelledby="part-3-title">
+      <h2 id="part-3-title"><span class="part-num" aria-hidden="true">3</span> Forget the match, get a mess</h2>
+      <p>Run that first try, and you get 24 rows back. Here are the first eight:</p>
+      <table class="db-table">
+        <caption>The result, first 8 of 24 rows</caption>
+        <thead>
+          <tr><th scope="col">Purchase_<wbr>ID</th><th scope="col">First_<wbr>name</th></tr>
+        </thead>
+        <tbody>
+          <tr class="is-real"><td>1</td><td>Liam</td></tr>
+          <tr><td>1</td><td>Ava</td></tr>
+          <tr><td>1</td><td>Noah</td></tr>
+          <tr><td>1</td><td>Mia</td></tr>
+          <tr><td>2</td><td>Liam</td></tr>
+          <tr class="is-real"><td>2</td><td>Ava</td></tr>
+          <tr><td>2</td><td>Noah</td></tr>
+          <tr><td>2</td><td>Mia</td></tr>
+          <tr class="more-rows"><td colspan="2">... and 16 more rows, for purchases 3 to 6</td></tr>
+        </tbody>
+      </table>
+      <p>Purchase 1 was Liam's. But here it comes back four times, once with each student. Purchase 2 does the same, and so on down the list.</p>
+      <p>Nothing in the query says which rows belong together. So SQLite pairs every row of Purchases with every row of Students: 6 purchases times 4 students makes 24 rows. Only 6 of the 24 are true (the two green rows above are two of them). The rest are nonsense, like purchase 1 with Ava. Do the same with Items and Suppliers, and you'd get 7 times 3, which is 21 rows, most of them nonsense too.</p>
+
+      <h3>Real or nonsense?</h3>
+      <p>Each line below is one row from those 24, with both Student_IDs shown. Did that student really make that purchase?</p>
+      <div data-sort-game>
+        <ul class="sort-game">
+          <li data-answer="real">
+            <p class="sort-job">Purchase 1 (Student_ID 1) with Liam (Student_ID 1)</p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="real">Real</button>
+              <button class="button" type="button" data-pick="nonsense">Nonsense</button>
+            </div>
+            <p class="why" hidden>Both Student_IDs are 1, so Liam really made purchase 1.</p>
+          </li>
+          <li data-answer="nonsense">
+            <p class="sort-job">Purchase 1 (Student_ID 1) with Ava (Student_ID 2)</p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="real">Real</button>
+              <button class="button" type="button" data-pick="nonsense">Nonsense</button>
+            </div>
+            <p class="why" hidden>1 and 2 aren't the same. Purchase 1 was Liam's, not Ava's.</p>
+          </li>
+          <li data-answer="real">
+            <p class="sort-job">Purchase 4 (Student_ID 3) with Noah (Student_ID 3)</p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="real">Real</button>
+              <button class="button" type="button" data-pick="nonsense">Nonsense</button>
+            </div>
+            <p class="why" hidden>Both Student_IDs are 3, so Noah really made purchase 4.</p>
+          </li>
+          <li data-answer="nonsense">
+            <p class="sort-job">Purchase 6 (Student_ID 4) with Liam (Student_ID 1)</p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="real">Real</button>
+              <button class="button" type="button" data-pick="nonsense">Nonsense</button>
+            </div>
+            <p class="why" hidden>4 and 1 aren't the same. Purchase 6 was Mia's.</p>
+          </li>
+          <li data-answer="nonsense">
+            <p class="sort-job">Purchase 3 (Student_ID 1) with Mia (Student_ID 4)</p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="real">Real</button>
+              <button class="button" type="button" data-pick="nonsense">Nonsense</button>
+            </div>
+            <p class="why" hidden>1 and 4 aren't the same. Purchase 3 was Liam's, and he still owes for it.</p>
+          </li>
+          <li data-answer="real">
+            <p class="sort-job">Purchase 2 (Student_ID 2) with Ava (Student_ID 2)</p>
+            <div class="sort-buttons">
+              <button class="button" type="button" data-pick="real">Real</button>
+              <button class="button" type="button" data-pick="nonsense">Nonsense</button>
+            </div>
+            <p class="why" hidden>Both Student_IDs are 2, so Ava really made purchase 2.</p>
+          </li>
+        </ul>
+        <p class="game-score" aria-live="polite"></p>
+        <button class="button" type="button" data-game-retry hidden>Play again</button>
+      </div>
+      <p>Did you spot the rule? A pair is real only when its two Student_IDs are the same. Part 4 puts that rule into the query.</p>
+    </section>
+
+    <!-- Part 4 -->
+    <section class="part" id="part-4" aria-labelledby="part-4-title">
+      <h2 id="part-4-title"><span class="part-num" aria-hidden="true">4</span> The match keeps the real pairs</h2>
+      <p>You tell SQLite which pairs to keep with a condition in <code>WHERE</code>: keep a pair only when the Student_ID in Purchases is the same as the Student_ID in Students.</p>
+      <pre><code>SELECT Purchases.Purchase_ID,
+       Students.First_name
+FROM Purchases, Students
+<mark>WHERE Purchases.Student_ID = Students.Student_ID</mark>;</code></pre>
+      <p>That condition is called the match. It's the line you drew on your desk, written in SQL: the foreign key on one side, the primary key it points to on the other.</p>
+      <aside class="idea">
+        <p class="idea-name">The match</p>
+        <p>The condition in <code>WHERE</code> that links two tables. It says a column in one table must equal a column in the other, usually a foreign key and the primary key it points to. Only pairs of rows that pass it stay in the result.</p>
+      </aside>
+
+      <p>Press each button to watch SQLite run the query without the match, then with it.</p>
+      <div class="play pairs" id="pairs">
+        <pre><code>SELECT Purchases.Purchase_ID,
+       Students.First_name
+FROM Purchases, Students<span class="where-lines" hidden>
+<mark>WHERE Purchases.Student_ID
+    = Students.Student_ID</mark></span>;</code></pre>
+        <figure class="diagram">
+          <svg viewBox="0 0 640 416" role="img" aria-labelledby="pairs-title">
+            <title id="pairs-title">The Purchases table on the left, showing each Purchase_ID and its Student_ID, and the Students table on the right, showing each Student_ID and First_name. Without the match, a line is drawn from every purchase to every student: 24 lines. With the match, only the lines where both Student_IDs are the same stay: 6 lines, one from each purchase to the student who made it. The rest fade away.</title>
+
+            <text x="8" y="34" font-size="20">Purchases</text>
+            <text x="632" y="34" font-size="20" text-anchor="end">Students</text>
+            <text id="pairs-count" x="320" y="34" font-size="22" text-anchor="middle" class="d-green">0 pairs</text>
+
+            <!-- Column names -->
+            <rect x="8" y="48" width="236" height="32" rx="4" class="d-soft"/>
+            <rect x="396" y="48" width="236" height="32" rx="4" class="d-soft"/>
+            <g font-size="16">
+              <text x="18" y="70">Purchase_ID</text>
+              <text x="234" y="70" text-anchor="end">Student_ID</text>
+              <text x="406" y="70">Student_ID</text>
+              <text x="622" y="70" text-anchor="end">First_name</text>
+            </g>
+
+            <!-- The pairs, one line each. Filled in by the script. -->
+            <g id="pairs-lines" stroke-linecap="round"></g>
+
+            <!-- Purchases rows: Purchase_ID, then Student_ID on a gold chip -->
+            <g data-p="0" transform="translate(8 88)"><rect width="236" height="46" rx="6" class="d-paper d-stroke" stroke-width="2"/><text x="62" y="30" font-size="18" text-anchor="middle">1</text><rect x="156" y="8" width="44" height="30" rx="6" class="d-gold"/><text x="178" y="30" font-size="18" text-anchor="middle" class="d-on-gold">1</text></g>
+            <g data-p="1" transform="translate(8 142)"><rect width="236" height="46" rx="6" class="d-paper d-stroke" stroke-width="2"/><text x="62" y="30" font-size="18" text-anchor="middle">2</text><rect x="156" y="8" width="44" height="30" rx="6" class="d-gold"/><text x="178" y="30" font-size="18" text-anchor="middle" class="d-on-gold">2</text></g>
+            <g data-p="2" transform="translate(8 196)"><rect width="236" height="46" rx="6" class="d-paper d-stroke" stroke-width="2"/><text x="62" y="30" font-size="18" text-anchor="middle">3</text><rect x="156" y="8" width="44" height="30" rx="6" class="d-gold"/><text x="178" y="30" font-size="18" text-anchor="middle" class="d-on-gold">1</text></g>
+            <g data-p="3" transform="translate(8 250)"><rect width="236" height="46" rx="6" class="d-paper d-stroke" stroke-width="2"/><text x="62" y="30" font-size="18" text-anchor="middle">4</text><rect x="156" y="8" width="44" height="30" rx="6" class="d-gold"/><text x="178" y="30" font-size="18" text-anchor="middle" class="d-on-gold">3</text></g>
+            <g data-p="4" transform="translate(8 304)"><rect width="236" height="46" rx="6" class="d-paper d-stroke" stroke-width="2"/><text x="62" y="30" font-size="18" text-anchor="middle">5</text><rect x="156" y="8" width="44" height="30" rx="6" class="d-gold"/><text x="178" y="30" font-size="18" text-anchor="middle" class="d-on-gold">1</text></g>
+            <g data-p="5" transform="translate(8 358)"><rect width="236" height="46" rx="6" class="d-paper d-stroke" stroke-width="2"/><text x="62" y="30" font-size="18" text-anchor="middle">6</text><rect x="156" y="8" width="44" height="30" rx="6" class="d-gold"/><text x="178" y="30" font-size="18" text-anchor="middle" class="d-on-gold">4</text></g>
+
+            <!-- Students rows: Student_ID on a gold chip, then First_name -->
+            <g data-s="0" transform="translate(396 88)"><rect width="236" height="46" rx="6" class="d-paper d-stroke" stroke-width="2"/><rect x="34" y="8" width="44" height="30" rx="6" class="d-gold"/><text x="56" y="30" font-size="18" text-anchor="middle" class="d-on-gold">1</text><text x="179" y="30" font-size="18" text-anchor="middle">Liam</text></g>
+            <g data-s="1" transform="translate(396 178)"><rect width="236" height="46" rx="6" class="d-paper d-stroke" stroke-width="2"/><rect x="34" y="8" width="44" height="30" rx="6" class="d-gold"/><text x="56" y="30" font-size="18" text-anchor="middle" class="d-on-gold">2</text><text x="179" y="30" font-size="18" text-anchor="middle">Ava</text></g>
+            <g data-s="2" transform="translate(396 268)"><rect width="236" height="46" rx="6" class="d-paper d-stroke" stroke-width="2"/><rect x="34" y="8" width="44" height="30" rx="6" class="d-gold"/><text x="56" y="30" font-size="18" text-anchor="middle" class="d-on-gold">3</text><text x="179" y="30" font-size="18" text-anchor="middle">Noah</text></g>
+            <g data-s="3" transform="translate(396 358)"><rect width="236" height="46" rx="6" class="d-paper d-stroke" stroke-width="2"/><rect x="34" y="8" width="44" height="30" rx="6" class="d-gold"/><text x="56" y="30" font-size="18" text-anchor="middle" class="d-on-gold">4</text><text x="179" y="30" font-size="18" text-anchor="middle">Mia</text></g>
+          </svg>
+          <figcaption>Gold shows the Student_ID in each table. Each line is one pair of rows, so one row in the result.</figcaption>
+        </figure>
+        <div class="play-controls">
+          <button class="button" type="button" aria-pressed="false" data-mode="without">Without the match</button>
+          <button class="button" type="button" aria-pressed="false" data-mode="with">With the match</button>
+        </div>
+        <p class="play-status" aria-live="polite">Press Without the match first.</p>
+      </div>
+
+      <p>With the match, you get 6 rows, one for each purchase:</p>
+      <table class="db-table">
+        <caption>The result</caption>
+        <thead>
+          <tr><th scope="col">Purchase_<wbr>ID</th><th scope="col">First_<wbr>name</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>Liam</td></tr>
+          <tr><td>2</td><td>Ava</td></tr>
+          <tr><td>3</td><td>Liam</td></tr>
+          <tr><td>4</td><td>Noah</td></tr>
+          <tr><td>5</td><td>Liam</td></tr>
+          <tr><td>6</td><td>Mia</td></tr>
+        </tbody>
+      </table>
+      <aside class="try">
+        <p class="box-label">Try it</p>
+        <p>Open <code>canteen.db</code> in sqlime.org, the way your class does. Type the query with the match and run it. Then delete the <code>WHERE</code> line, run it again, and count the rows. Now try question 3 on your worksheet. It's the same idea, with Items and Suppliers.</p>
+      </aside>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>Which pairs of rows does the match keep?</legend>
+          <label><input type="radio" name="p4" value="right"> Pairs whose Student_IDs are equal</label>
+          <label><input type="radio" name="p4" value="wrong"> Pairs whose Purchase_IDs are equal</label>
+          <label><input type="radio" name="p4" value="wrong"> Pairs where the student paid</label>
+          <p class="why">The match is <code>Purchases.Student_ID = Students.Student_ID</code>. A pair stays only when the two Student_IDs are the same, which means that student really made that purchase.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Part 5 -->
+    <section class="part" id="part-5" aria-labelledby="part-5-title">
+      <h2 id="part-5-title"><span class="part-num" aria-hidden="true">5</span> More conditions, and a third table</h2>
+      <p>Once the match is in, you can add more conditions with <code>AND</code>, the same way as in <a href="b013-pick-columns-and-rows.html">Pick the columns, pick the rows</a>. Who still owes the canteen money?</p>
+      <pre><code>SELECT Purchases.Purchase_ID,
+       Purchases.Purchase_Date,
+       Students.First_name
+FROM Purchases, Students
+WHERE Purchases.Student_ID = Students.Student_ID
+  <mark>AND Purchases.Payment_status = 'Unpaid'</mark>;</code></pre>
+      <table class="db-table">
+        <caption>The result</caption>
+        <thead>
+          <tr><th scope="col">Purchase_<wbr>ID</th><th scope="col">Purchase_<wbr>Date</th><th scope="col">First_<wbr>name</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>3</td><td>2026-02-21</td><td>Liam</td></tr>
+        </tbody>
+      </table>
+      <p>Putting the match first is a good habit, so you never forget it. Each extra condition then gets its own <code>AND</code>.</p>
+      <aside class="in-app">
+        <p class="box-label">In your app</p>
+        <p>Your app's real query links <code>player</code> and <code>country</code> in a different way, which this unit doesn't use. Here is the same question, written the way this lesson writes it: every French player, with their country's name.</p>
+        <pre><code>SELECT player.name, country.name
+FROM player, country
+WHERE player.country_id = country.country_id
+  AND country.name = 'France';</code></pre>
+        <p>It gives back two rows: Christo Popov, France, and Alex Lanier, France.</p>
+      </aside>
+
+      <h3>Three tables</h3>
+      <p>What did Noah (Student_ID 3) buy? His purchases are in Purchases, the lines on each receipt are in Purchase_Items, and the item names are in Items. That's three tables, so you need two matches, with <code>AND</code> between them:</p>
+      <pre><code>SELECT Purchases.Purchase_ID,
+       Items.Item_name
+FROM Purchases, Purchase_Items, Items
+WHERE <mark>Purchases.Purchase_ID = Purchase_Items.Purchase_ID</mark>
+  AND <mark>Purchase_Items.Item_ID = Items.Item_ID</mark>
+  AND Purchases.Student_ID = 3;</code></pre>
+      <table class="db-table">
+        <caption>The result</caption>
+        <thead>
+          <tr><th scope="col">Purchase_<wbr>ID</th><th scope="col">Item_<wbr>name</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>4</td><td>Chicken Wrap</td></tr>
+          <tr><td>4</td><td>Chips</td></tr>
+          <tr><td>4</td><td>Coca Cola</td></tr>
+        </tbody>
+      </table>
+      <p>The first match links each purchase to its receipt lines. The second links each receipt line to its item. The rule: each table you add needs one more match. Two tables, one match. Three tables, two matches.</p>
+      <p>The HSC course specifications have an example like this, with three tables: Games, Publishers and Developers. Here are its <code>FROM</code> and <code>WHERE</code> lines. (The full query also adds up costs, which is the next lesson.)</p>
+      <pre><code>FROM Games, Publishers, Developers
+WHERE Publishers.Name = 'Games Inc'
+AND Publishers.Publisher_ID = Games.Publisher_ID
+AND Developers.Developer_ID = Games.Developer_ID</code></pre>
+      <p>One ordinary condition, then two matches. Games is in the middle: it has a foreign key to each of the other two tables. The primary key is written first here, but it doesn't matter which side of <code>=</code> comes first.</p>
+      <aside class="try">
+        <p class="box-label">Try it</p>
+        <p>In sqlime.org, run the Noah query. Then change the <code>3</code> to <code>1</code> to see what Liam bought. How many receipt lines does he have?</p>
+      </aside>
+      <div class="quiz quick">
+        <p class="quick-label">Quick check</p>
+        <fieldset>
+          <legend>A query lists three tables after <code>FROM</code>. How many matches does it need?</legend>
+          <label><input type="radio" name="p5" value="right"> Two, with AND between</label>
+          <label><input type="radio" name="p5" value="wrong"> One, covering all three</label>
+          <label><input type="radio" name="p5" value="wrong"> Three, one per table</label>
+          <p class="why">Each match links two tables. The first links tables one and two, the second links tables two and three. That's every table linked.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <section aria-labelledby="words-heading">
+      <h2 id="words-heading">Key words</h2>
+      <dl class="keywords">
+        <dt>Two tables in FROM</dt>
+        <dd>List both after <code>FROM</code>, with a comma between them, like <code>FROM Purchases, Students</code>.</dd>
+        <dt>Table.Column</dt>
+        <dd>A column's full name, like <code>Students.Student_ID</code>. Needed when two tables have a column with the same name.</dd>
+        <dt>The match</dt>
+        <dd>The condition in <code>WHERE</code> that links two tables, like <code>Purchases.Student_ID = Students.Student_ID</code>. Usually a foreign key equals the primary key it points to.</dd>
+        <dt>No match</dt>
+        <dd>Every row of one table is paired with every row of the other. 6 purchases and 4 students give 24 rows, most of them nonsense.</dd>
+        <dt>Three tables</dt>
+        <dd>Two matches, with <code>AND</code> between them. Each table you add needs one more match.</dd>
+      </dl>
+    </section>
+
+    <section class="quiz" aria-labelledby="quiz-heading">
+      <h2 id="quiz-heading">Check yourself</h2>
+      <p>One go at each. Your answer is marked straight away.</p>
+
+      <fieldset>
+        <legend>You list two tables after <code>FROM</code> but leave out the match. What happens?</legend>
+        <label><input type="radio" name="q1" value="right"> Every row pairs with every row</label>
+        <label><input type="radio" name="q1" value="wrong"> SQLite stops with an error message</label>
+        <label><input type="radio" name="q1" value="wrong"> Only the matching rows come back</label>
+        <p class="why">The query still runs, but nothing says which rows belong together. So every row of one table is paired with every row of the other, and most pairs are nonsense.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>You want each receipt line with its item's name. Which match links Purchase_Items to Items?</legend>
+        <label><input type="radio" name="q2" value="right"> <code>Purchase_Items.Item_ID = Items.Item_ID</code></label>
+        <label><input type="radio" name="q2" value="wrong"> <code>Purchase_Items.Purchase_ID = Items.Item_ID</code></label>
+        <label><input type="radio" name="q2" value="wrong"> <code>Purchase_Items.Qty = Items.Item_ID</code></label>
+        <p class="why">Item_ID in Purchase_Items is a foreign key that points to Item_ID in Items, so those two must be equal. A Purchase_ID or a Qty has nothing to do with which item it is.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Why write <code>Purchases.Student_ID</code> instead of just <code>Student_ID</code>?</legend>
+        <label><input type="radio" name="q3" value="right"> Both tables have that column</label>
+        <label><input type="radio" name="q3" value="wrong"> It makes the query faster</label>
+        <label><input type="radio" name="q3" value="wrong"> SQL needs capital letters there</label>
+        <p class="why">Purchases and Students both have a Student_ID column. The table name in front says which one you mean. Without it, SQLite stops with "ambiguous column name".</p>
+      </fieldset>
+
+      <fieldset>
+        <p class="from-earlier">From lesson 12</p>
+        <legend><code>Purchases.Student_ID</code> is a foreign key. What does it point to?</legend>
+        <label><input type="radio" name="q4" value="right"> A row in Students</label>
+        <label><input type="radio" name="q4" value="wrong"> A row in Items</label>
+        <label><input type="radio" name="q4" value="wrong"> A row in Suppliers</label>
+        <p class="why">It holds the primary key of a row in Students, so it points to the student who made the purchase. That's exactly why the match uses it.</p>
+      </fieldset>
+
+      <p class="quiz-score" aria-live="polite"></p>
+      <button class="button" type="button" data-quiz-retry hidden>Try again</button>
+    </section>
+
+    <div class="done-box">
+      <label class="check">
+        <input type="checkbox" data-done-lesson="b015">
+        I get this lesson
+      </label>
+    </div>
+
+    <footer class="lesson-foot">
+      <p>Read more: <a href="https://www.w3schools.com/sql/sql_alias.asp">SQL Aliases</a>, on W3Schools. Scroll down to Alias for Tables. Its examples use two tables, Customers and Orders, listed after FROM with the match in WHERE, just like this lesson. The short names like c and o are a shortcut you don't need.</p>
+      <p class="muted">Stuck on something? Ask Claude to explain it another way.</p>
+      <nav class="pager" aria-label="Lessons">
+        <a href="b014-sort-rename-calculate.html">Previous: Sort, rename and calculate</a>
+        <a href="b016-counting-and-totals.html">Next: Counting and totals</a>
+      </nav>
+    </footer>
+
+  </main>
+  <script src="../assets/lesson.js"></script>
+  <script src="basics.js"></script>
+  <script>
+    // Part 4: pair every purchase with every student, then let the match
+    // keep only the pairs whose Student_IDs are the same.
+    (function () {
+      var B = window.Basics;
+      var NS = "http://www.w3.org/2000/svg";
+      var box = document.getElementById("pairs");
+      var status = box.querySelector(".play-status");
+      var counter = document.getElementById("pairs-count");
+      var whereLines = box.querySelector(".where-lines");
+      var layer = document.getElementById("pairs-lines");
+      var buttons = Array.prototype.slice.call(box.querySelectorAll(".play-controls button"));
+      var busy = false;
+
+      // [Purchase_ID, Student_ID] and [Student_ID, First_name], from canteen.db.
+      var purchases = [[1, 1], [2, 2], [3, 1], [4, 3], [5, 1], [6, 4]];
+      var students = [[1, "Liam"], [2, "Ava"], [3, "Noah"], [4, "Mia"]];
+
+      var pRows = purchases.map(function (p, i) {
+        return box.querySelector('[data-p="' + i + '"] rect');
+      });
+      var sRows = students.map(function (s, j) {
+        return box.querySelector('[data-s="' + j + '"] rect');
+      });
+
+      // One line for every purchase and student pair: lines[i][j].
+      var lines = purchases.map(function (p, i) {
+        return students.map(function (s, j) {
+          var line = document.createElementNS(NS, "line");
+          line.setAttribute("x1", "244");
+          line.setAttribute("y1", String(111 + 54 * i));
+          line.setAttribute("x2", "396");
+          line.setAttribute("y2", String(111 + 90 * j));
+          layer.appendChild(line);
+          return line;
+        });
+      });
+
+      // muted: a pair with no match yet. check: being checked now.
+      // keep: the match kept it.
+      function paint(line, kind) {
+        var stroke = { muted: "d-stroke-muted", check: "d-stroke", keep: "d-stroke-green" }[kind];
+        line.setAttribute("class", "fade " + stroke);
+        line.setAttribute("stroke-width", kind === "muted" ? "2" : "4");
+      }
+
+      function lightRow(rect, on) {
+        rect.setAttribute("class", on ? "d-soft d-stroke" : "d-paper d-stroke");
+        rect.setAttribute("stroke-width", on ? "3" : "2");
+      }
+
+      function count(n) {
+        counter.textContent = n + (n === 1 ? " pair" : " pairs");
+      }
+
+      function reset() {
+        lines.forEach(function (row) {
+          row.forEach(function (line) {
+            paint(line, "muted");
+            B.show(line, false);
+          });
+        });
+        pRows.concat(sRows).forEach(function (rect) {
+          lightRow(rect, false);
+        });
+        count(0);
+      }
+
+      // Draws a line from each purchase to every student, one at a time.
+      async function pairAll(ms) {
+        var n = 0;
+        for (var i = 0; i < purchases.length; i++) {
+          lightRow(pRows[i], true);
+          for (var j = 0; j < students.length; j++) {
+            B.show(lines[i][j], true);
+            n += 1;
+            count(n);
+            await B.wait(ms);
+          }
+          lightRow(pRows[i], false);
+        }
+      }
+
+      async function withoutMatch() {
+        whereLines.hidden = true;
+        reset();
+        status.textContent = "No match, so SQLite pairs every purchase with every student.";
+        await pairAll(110);
+        status.textContent = "24 pairs: 6 purchases times 4 students. Most of them are nonsense.";
+      }
+
+      async function withMatch() {
+        whereLines.hidden = false;
+        reset();
+        status.textContent = "First, every purchase is paired with every student.";
+        await pairAll(35);
+        await B.wait(700);
+
+        var left = 24;
+        for (var i = 0; i < purchases.length; i++) {
+          var id = purchases[i][1];
+          var j = students.findIndex(function (s) {
+            return s[0] === id;
+          });
+          lightRow(pRows[i], true);
+          lines[i].forEach(function (line) {
+            paint(line, "check");
+          });
+          status.textContent = "Purchase " + purchases[i][0] + " has Student_ID " + id +
+            ". Which student has Student_ID " + id + "?";
+          await B.wait(800);
+
+          lightRow(sRows[j], true);
+          lines[i].forEach(function (line, k) {
+            if (k === j) {
+              paint(line, "keep");
+            } else {
+              B.show(line, false);
+            }
+          });
+          left -= students.length - 1;
+          count(left);
+          status.textContent = "Only " + students[j][1] + " has Student_ID " + id +
+            ". That pair stays, and the other 3 go.";
+          await B.wait(1000);
+          lightRow(pRows[i], false);
+          lightRow(sRows[j], false);
+        }
+        status.textContent = "6 pairs left, one for each purchase. They are the 6 rows in the result.";
+      }
+
+      buttons.forEach(function (button) {
+        button.addEventListener("click", function () {
+          if (busy) {
+            return;
+          }
+          busy = true;
+          buttons.forEach(function (b) {
+            b.disabled = true;
+            b.setAttribute("aria-pressed", String(b === button));
+          });
+          var play = button.dataset.mode === "with" ? withMatch : withoutMatch;
+          play().then(function () {
+            busy = false;
+            buttons.forEach(function (b) {
+              b.disabled = false;
+            });
+          });
+        });
+      });
+
+      reset();
+    })();
+  </script>
+</body>
+</html>
