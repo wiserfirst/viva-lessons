@@ -1,0 +1,1821 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Skill check</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="basics.css">
+  <style>
+    /* ---------- Screens ---------- */
+
+    .sc-screen h2 {
+      margin-top: 2rem;
+    }
+
+    /* basics.css gives .hook no space below, because it usually sits
+       last in the header. Here a paragraph follows it. */
+    .sc-screen .hook {
+      margin-bottom: 1rem;
+    }
+
+    /* Headings get focus when a new screen appears, so screen readers
+       start there. No ring, because nobody tabbed to them. */
+    .sc-screen [tabindex="-1"]:focus {
+      outline: none;
+    }
+
+    .sc-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 1.25rem;
+    }
+
+    /* The main button on a screen: gold, like a button under the mouse. */
+    .button.sc-main {
+      background: var(--shuttle);
+      color: #0b2545;
+      border-color: #0b2545;
+    }
+
+    .button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .button:disabled:hover {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--ink);
+    }
+
+    .button.sc-main:disabled:hover {
+      background: var(--shuttle);
+      color: #0b2545;
+      border-color: #0b2545;
+    }
+
+    /* A quiet button that reads like a link. */
+    .sc-quiet {
+      font: inherit;
+      font-size: 1rem;
+      color: var(--court-strong);
+      background: none;
+      border: 0;
+      padding: 0.5rem 0.25rem;
+      min-height: 44px;
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+      cursor: pointer;
+    }
+
+    .sc-hint {
+      color: var(--ink-soft);
+      font-size: 0.95rem;
+      margin: 0.75rem 0 0;
+      min-height: 1.5em;
+    }
+
+    .sc-message {
+      font-weight: 700;
+      background: var(--shuttle-tint);
+      border-left: 4px solid var(--shuttle);
+      border-radius: 0 var(--radius-small) var(--radius-small) 0;
+      padding: 0.6rem 1rem;
+    }
+
+    .sc-message:empty {
+      display: none;
+    }
+
+    /* ---------- Section menu ---------- */
+
+    .sc-menu {
+      list-style: none;
+      padding: 0;
+      margin: 1rem 0 0;
+    }
+
+    .sc-menu li {
+      display: grid;
+      grid-template-columns: 2.5rem 1fr auto;
+      gap: 0.4rem 0.75rem;
+      align-items: center;
+      border-top: 1px solid var(--line);
+      padding: 1rem 0;
+    }
+
+    .sc-menu li:last-child {
+      border-bottom: 1px solid var(--line);
+    }
+
+    .sc-menu-name {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.2rem;
+      margin: 0;
+    }
+
+    .sc-menu-status {
+      color: var(--ink-soft);
+      font-size: 1rem;
+      margin: 0;
+    }
+
+    .sc-menu .done-badge {
+      margin-left: 0;
+    }
+
+    @media (max-width: 30rem) {
+      .sc-menu li {
+        grid-template-columns: 2.5rem 1fr;
+      }
+
+      .sc-menu li > :last-child {
+        grid-column: 2;
+        justify-self: start;
+      }
+    }
+
+    /* ---------- A question ---------- */
+
+    .sc-crumb {
+      font-weight: 700;
+      color: var(--court-strong);
+      margin: 2rem 0 0.4rem;
+    }
+
+    .sc-progress {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin: 0 0 1rem;
+      font-size: 0.95rem;
+      color: var(--ink-soft);
+    }
+
+    .sc-progress p {
+      margin: 0;
+      flex: none;
+    }
+
+    .sc-bar {
+      flex: 1;
+      height: 0.5rem;
+      background: var(--line);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .sc-bar span {
+      display: block;
+      height: 100%;
+      background: var(--shuttle);
+    }
+
+    .sc-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-large);
+      padding: 1.25rem 1.25rem 1rem;
+    }
+
+    @media (max-width: 30rem) {
+      .sc-card {
+        padding: 1rem 0.85rem 0.75rem;
+      }
+    }
+
+    .sc-screen .sc-stem {
+      font-family: var(--font-body);
+      font-size: 1.25rem;
+      font-weight: 700;
+      line-height: 1.4;
+      letter-spacing: 0;
+      margin: 0 0 1rem;
+    }
+
+    .sc-card pre {
+      margin-bottom: 1rem;
+    }
+
+    /* On a phone, long code lines wrap. Each line is its own block, and
+       the wrapped part is pushed in, so it never looks like a new line. */
+    .sc-line {
+      display: block;
+      padding-left: 2ch;
+      text-indent: -2ch;
+    }
+
+    .sc-fieldset {
+      border: 0;
+      padding: 0;
+      margin: 0;
+      min-width: 0;
+    }
+
+    /* Answer options. The one he picks gets a dark edge and a soft gold
+       fill: never green or red, so nothing looks right or wrong. */
+    .sc-options label {
+      display: flex;
+      gap: 0.7rem;
+      align-items: flex-start;
+      min-height: 44px;
+      padding: 0.65rem 0.8rem;
+      margin-bottom: 0.5rem;
+      background: var(--surface);
+      border: 2px solid var(--line);
+      border-radius: var(--radius-small);
+      cursor: pointer;
+    }
+
+    .sc-options label:hover {
+      border-color: var(--ink-soft);
+    }
+
+    .sc-options label.chosen {
+      border-color: var(--ink);
+      background: var(--shuttle-tint);
+    }
+
+    .sc-options input {
+      flex: none;
+      width: 1.2rem;
+      height: 1.2rem;
+      margin: 0.2rem 0 0;
+      accent-color: var(--ink);
+    }
+
+    /* How sure: three buttons. The picked one fills dark (from
+       .button[aria-pressed="true"] in style.css). */
+    .sc-sure {
+      border-top: 1px solid var(--line);
+      padding-top: 1rem;
+      margin-top: 1.25rem;
+    }
+
+    .sc-sure-label {
+      font-weight: 700;
+      margin: 0 0 0.5rem;
+    }
+
+    .sc-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    /* Less side padding, so all three fit in one row on a phone and
+       read as a scale from Sure to Guessed. */
+    .sc-sure .sc-row .button {
+      flex: 1 1 5rem;
+      padding-left: 0.5rem;
+      padding-right: 0.5rem;
+    }
+
+    .sc-row .button code {
+      background: none;
+      color: inherit;
+      padding: 0;
+    }
+
+    /* ---------- Put in order ---------- */
+
+    .sc-order {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 0.5rem;
+    }
+
+    .sc-order li {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: var(--surface);
+      border: 2px solid var(--line);
+      border-radius: var(--radius-small);
+      padding: 0.4rem 0.4rem 0.4rem 0.75rem;
+      margin-bottom: 0.5rem;
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    .sc-order li.moved {
+      background: var(--shuttle-tint);
+      border-color: var(--ink);
+    }
+
+    .sc-step-num {
+      flex: none;
+      min-width: 1.4rem;
+      font-family: var(--font-display);
+      font-weight: 800;
+      color: var(--ink-soft);
+    }
+
+    .sc-step-text {
+      flex: 1;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .sc-move {
+      flex: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .sc-move button {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      font: inherit;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--surface);
+      border: 2px solid var(--ink);
+      border-radius: 50%;
+      cursor: pointer;
+    }
+
+    .sc-move button:hover:not(:disabled) {
+      background: var(--shuttle);
+      color: #0b2545;
+      border-color: #0b2545;
+    }
+
+    .sc-move button:disabled {
+      opacity: 0.25;
+      cursor: default;
+    }
+
+    /* ---------- Match and sort ---------- */
+
+    .sc-match {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .sc-match li {
+      border: 2px solid var(--line);
+      border-radius: var(--radius-large);
+      padding: 0.75rem 0.9rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .sc-match-item {
+      font-weight: 700;
+      margin: 0 0 0.5rem;
+      overflow-wrap: anywhere;
+    }
+
+    /* ---------- Typed answers ---------- */
+
+    .sc-label {
+      display: block;
+      font-weight: 700;
+      margin: 0 0 0.4rem;
+    }
+
+    .sc-text {
+      display: block;
+      width: 100%;
+      min-height: 8rem;
+      font: inherit;
+      font-size: 1rem;
+      line-height: 1.5;
+      color: var(--ink);
+      background: var(--paper);
+      border: 2px solid var(--line);
+      border-radius: var(--radius-small);
+      padding: 0.6rem 0.75rem;
+      resize: vertical;
+    }
+
+    .sc-text:focus {
+      border-color: var(--ink);
+    }
+
+    .sc-text.sc-sql {
+      font-family: var(--font-code);
+      font-variant-ligatures: none;
+    }
+
+    /* ---------- canteen.db tables ---------- */
+
+    .sc-table-wrap {
+      overflow-x: auto;
+      margin: 0 0 1rem;
+    }
+
+    .db-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+      background: var(--surface);
+    }
+
+    .db-table caption {
+      text-align: left;
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+    }
+
+    .db-table th,
+    .db-table td {
+      text-align: left;
+      padding: 0.35rem 0.5rem;
+      border-bottom: 1px solid var(--line);
+      overflow-wrap: anywhere;
+    }
+
+    /* Column names break only after an underscore (a <wbr> is added
+       there), never in the middle of a word. */
+    .db-table th {
+      background: var(--code-bg);
+      font-family: var(--font-code);
+      font-size: 0.85rem;
+      overflow-wrap: normal;
+    }
+
+    @media (max-width: 30rem) {
+      .db-table {
+        font-size: 0.85rem;
+      }
+
+      .db-table th,
+      .db-table td {
+        padding: 0.3rem 0.3rem;
+      }
+
+      .db-table th {
+        font-size: 0.75rem;
+      }
+    }
+
+    .sc-cols {
+      font-size: 1rem;
+      overflow-wrap: anywhere;
+    }
+
+    /* ---------- Report ---------- */
+
+    .sc-done-list {
+      padding-left: 1.25rem;
+    }
+
+    .sc-report {
+      min-height: 18rem;
+      font-family: var(--font-code);
+      font-size: 1rem;
+      font-variant-ligatures: none;
+      white-space: pre-wrap;
+    }
+
+    .sc-copied {
+      font-weight: 700;
+      margin: 0.75rem 0 0;
+      min-height: 1.6em;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .sc-order li {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+
+    <header class="lesson-head">
+      <h1>Skill check</h1>
+      <p class="meta">Web basics. Seven short sections, about 5 minutes each.</p>
+    </header>
+
+    <div id="sc" class="sc-screen">
+      <noscript>
+        <p>This skill check needs JavaScript. Turn it on and reload the page.</p>
+      </noscript>
+    </div>
+
+    <footer class="lesson-foot">
+      <p class="muted">Your answers stay in this browser. This page sends nothing anywhere: you copy the report and send it yourself.</p>
+      <nav class="pager" aria-label="Lessons">
+        <a href="index.html">Back to Web basics</a>
+      </nav>
+    </footer>
+
+  </main>
+  <script src="../assets/lesson.js"></script>
+  <script src="basics.js"></script>
+  <script>
+    // The skill check. One question at a time, answers saved straight away,
+    // and a plain-text report at the end. The page never shows whether an
+    // answer is right: only the report does.
+    (function () {
+      "use strict";
+
+      // ---------- The questions ----------
+      // Types:
+      //   mc, read: three options; right is the index of the right one.
+      //             read also has code shown above the options.
+      //   order:    steps, written in the right order. Shown shuffled.
+      //   match:    items, each with the index of its right choice.
+      //   sql:      typed query, marked by hand against expected.
+      //   explain:  typed sentences, marked by hand. No "how sure".
+      // Text in options, steps, items and choices can put code in
+      // `backticks`. Stems and notes are HTML.
+      /* DATA START */
+      var SECTIONS = [
+        {
+          id: "1",
+          name: "How data travels",
+          items: [
+            { id: "1.1", type: "mc", label: "Data packet",
+              stem: "What is a data packet?",
+              options: [
+                "The whole web page, sent all together in one go",
+                "A small piece of a message, sent on its own",
+                "The cable or Wi-Fi signal that carries the whole message"
+              ], right: 1 },
+            { id: "1.2", type: "mc", label: "IPv4 address",
+              stem: "Which of these is an IPv4 address?",
+              options: [
+                "example.com:5001",
+                "http://example.com",
+                "203.0.113.7"
+              ], right: 2 },
+            { id: "1.3", type: "mc", label: "What DNS does",
+              stem: "What does DNS do?",
+              options: [
+                "Turns a domain name into an IP address",
+                "Splits a message into packets and numbers them",
+                "Keeps the data secret while it is travelling"
+              ], right: 0 },
+            { id: "1.4", type: "order", label: "Order: Enter to page",
+              stem: "You type <code>google.com</code> into the browser and press Enter. Put what happens next in order, first at the top.",
+              steps: [
+                "DNS turns the domain name into an IP address",
+                "The request is cut into packets and sent across the internet",
+                "The server gets the request and builds the response",
+                "The response travels back in packets",
+                "The browser puts the page together and shows it"
+              ] },
+            { id: "1.5", type: "mc", label: "Lost and mixed-up packets",
+              stem: "Two packets arrive in the wrong order, and one goes missing. What fixes this?",
+              options: [
+                "The router keeps a copy of each packet to send again",
+                "DNS finds a faster route for all the packets to take",
+                "TCP numbers the packets and asks again for the missing one"
+              ], right: 2 },
+            { id: "1.6", type: "match", label: "Match protocols to jobs",
+              stem: "Match each protocol to its job.",
+              choices: ["Secure web pages", "Sending email", "Secure file transfer", "Domain names to IP addresses"],
+              items: [
+                { text: "HTTPS", right: 0 },
+                { text: "SMTP", right: 1 },
+                { text: "SFTP", right: 2 },
+                { text: "DNS", right: 3 }
+              ] },
+            { id: "1.7", type: "mc", label: "HTTPS port",
+              stem: "Which port does HTTPS use?",
+              options: ["80", "443", "5001"], right: 1 },
+            { id: "1.8", type: "explain", label: "Explain: how a request gets there",
+              stem: "Your request goes to a server in another country. How does it find its way there?" }
+          ]
+        },
+        {
+          id: "2",
+          name: "Securing the web",
+          items: [
+            { id: "2.1", type: "mc", label: "Cipher text",
+              stem: "What is cipher text?",
+              options: [
+                "The scrambled message after it has been encrypted",
+                "The secret key used to scramble the message",
+                "The readable message before it has been encrypted"
+              ], right: 0 },
+            { id: "2.2", type: "mc", label: "Encryption key",
+              stem: "What does an encryption key do?",
+              options: [
+                "It shows which website the message really came from",
+                "It splits the message into small packets to send",
+                "It is used to lock and unlock the message"
+              ], right: 2 },
+            { id: "2.3", type: "mc", label: "Two keys: which kind",
+              stem: "One key locks a message, and a different key unlocks it. What kind of encryption is that?",
+              options: ["Symmetric", "Asymmetric", "Hashing"], right: 1 },
+            { id: "2.4", type: "mc", label: "What TLS does",
+              stem: "What does TLS do for a website?",
+              options: [
+                "Turns the domain name into the server's real IP address",
+                "Checks each user's password before it shows them a page",
+                "Encrypts what is sent, and proves who the server is"
+              ], right: 2 },
+            { id: "2.5", type: "mc", label: "Certificate",
+              stem: "What does a website's certificate prove?",
+              options: [
+                "The site really belongs to that domain name",
+                "The site has no viruses and is safe",
+                "The site was checked and approved by government"
+              ], right: 0 },
+            { id: "2.6", type: "mc", label: "Password plus phone code",
+              stem: "You log in with your password, then type a code sent to your phone. What is this an example of?",
+              options: ["Authorisation", "Authentication", "Encryption"], right: 1 },
+            { id: "2.7", type: "mc", label: "Can't open admin page",
+              stem: "A student is logged in, but they can't open the teacher's admin page. What is that?",
+              options: ["Authentication", "Accountability", "Authorisation"], right: 2 },
+            { id: "2.8", type: "mc", label: "Why hash passwords",
+              stem: "Why does a website save a hash of each password, not the password itself?",
+              options: [
+                "A hash can't be turned back into the password",
+                "A hash is shorter, so it saves database space",
+                "A hash can be unlocked later with a key"
+              ], right: 0 },
+            { id: "2.9", type: "mc", label: "Digital signature",
+              stem: "What does a digital signature tell you?",
+              options: [
+                "That nobody else can ever read the message",
+                "Who sent it, and that nobody changed it",
+                "That the message came through a secure server"
+              ], right: 1 },
+            { id: "2.10", type: "explain", label: "Explain: authentication vs authorisation",
+              stem: "How is authentication different from authorisation? Give an example of each." }
+          ]
+        },
+        {
+          id: "3",
+          name: "Big data and web architecture",
+          items: [
+            { id: "3.1", type: "mc", label: "Metadata",
+              stem: "What is metadata?",
+              options: [
+                "A huge amount of data",
+                "Data that has been encrypted",
+                "Data that describes other data"
+              ], right: 2 },
+            { id: "3.2", type: "mc", label: "Photo metadata",
+              stem: "Which of these is metadata for a photo?",
+              options: [
+                "The date and place it was taken",
+                "The sky and trees shown in it",
+                "The colours of every dot in it"
+              ], right: 0 },
+            { id: "3.3", type: "mc", label: "Data mining",
+              stem: "What is data mining?",
+              options: [
+                "Copying data from one database to another",
+                "Finding patterns in large sets of data",
+                "Deleting old data to free up space"
+              ], right: 1 },
+            { id: "3.4", type: "mc", label: "Big data example",
+              stem: "Which of these is big data?",
+              options: [
+                "A school newsletter, emailed every week",
+                "A class list of thirty students",
+                "Millions of viewing records every hour"
+              ], right: 2 },
+            { id: "3.5", type: "mc", label: "Huge Sunday crowd",
+              stem: "A streaming service expects a huge crowd on Sunday night. What helps most?",
+              options: [
+                "One much bigger server holding every video in one place",
+                "More servers ready, and copies of videos close to viewers",
+                "Turning off the cache so every viewer gets fresh video"
+              ], right: 1 },
+            { id: "3.6", type: "match", label: "Sort files into layers",
+              stem: "A web app has three layers: presentation, application and data. Which layer is each Shuttle Stars file in?",
+              choices: ["Presentation", "Application", "Data"],
+              items: [
+                { text: "`main.py`", right: 1 },
+                { text: "`templates/index.html`", right: 0 },
+                { text: "`database/data_source.db`", right: 2 },
+                { text: "`static/css/style.css`", right: 0 }
+              ] },
+            { id: "3.7", type: "explain", label: "Explain: viewing records vs buffering",
+              stem: "How could a streaming service use its viewing records to stop videos buffering?" }
+          ]
+        },
+        {
+          id: "4",
+          name: "The front end",
+          items: [
+            { id: "4.1", type: "mc", label: "Runs in the browser",
+              stem: "Which of these runs in the browser?",
+              options: ["Python", "JavaScript", "SQL"], right: 1 },
+            { id: "4.2", type: "read", label: "Read a CSS rule",
+              stem: "Here is a CSS rule for a heading. How does the heading look?",
+              code: "h2 {\n  color: navy;\n  background-color: gold;\n  font-size: 2rem;\n  text-align: center;\n  padding: 10px;\n  border-radius: 8px;\n}",
+              options: [
+                "Large gold text, centred, on a navy box with rounded corners",
+                "Large navy text, on the left, with a gold rounded border",
+                "Large navy text, centred, on a gold box with rounded corners"
+              ], right: 2 },
+            { id: "4.3", type: "mc", label: "One CSS file",
+              stem: "Why keep all the styles in one CSS file?",
+              options: [
+                "Every page looks the same, and you change it once",
+                "Each page gets its own look, different from the others",
+                "CSS only works when it is all in one file"
+              ], right: 0 },
+            { id: "4.4", type: "mc", label: "Phone and laptop",
+              stem: "What makes one web page fit both a phone and a laptop?",
+              options: [
+                "Making two websites, one for each kind of device",
+                "CSS that changes the layout with the screen width",
+                "The server shrinks the page before it sends it"
+              ], right: 1 },
+            { id: "4.5", type: "mc", label: "W3C",
+              stem: "What does the W3C do?",
+              options: [
+                "Hands out all domain names and IP addresses worldwide",
+                "Checks each new website before it can go online",
+                "Sets web standards, such as HTML, CSS and accessibility"
+              ], right: 2 },
+            { id: "4.6", type: "mc", label: "See requests and errors",
+              stem: "What would you open to see a page's requests and errors?",
+              options: [
+                "DevTools in your browser",
+                "The website's CSS file",
+                "The browser's history page"
+              ], right: 0 },
+            { id: "4.7", type: "mc", label: "Bootstrap",
+              stem: "Bootstrap gives you ready-made what?",
+              options: ["Python functions", "Database tables", "CSS classes"], right: 2 },
+            { id: "4.8", type: "mc", label: "PWA vs website",
+              stem: "What makes a PWA different from a normal website?",
+              options: [
+                "It is written in a different programming language",
+                "It can be installed and can work offline",
+                "It only works on phones, never on laptops"
+              ], right: 1 },
+            { id: "4.9", type: "mc", label: "Faster loading",
+              stem: "Which of these makes a page load faster?",
+              options: [
+                "Smaller images, and using the cache",
+                "More JavaScript files, one per feature",
+                "Always asking the server for everything"
+              ], right: 0 },
+            { id: "4.10", type: "explain", label: "Explain: why it opens offline",
+              stem: "A friend asks how a PWA can still open with no internet. What do you tell them?" }
+          ]
+        },
+        {
+          id: "5",
+          name: "The back end",
+          items: [
+            { id: "5.1", type: "mc", label: "Why a server",
+              stem: "Why does Shuttle Stars need a server at all?",
+              options: [
+                "To draw the pages on each user's phone screen",
+                "To make the app work when it is offline",
+                "To read the database and save the mailing list"
+              ], right: 2 },
+            { id: "5.2", type: "order", label: "Order: request to response",
+              stem: "You click Catalogue, and a request for <code>/</code> reaches the server. Put what happens next in order, first at the top.",
+              steps: [
+                "Flask matches the path `/` to a route",
+                "The `index()` function runs",
+                "`listPlayers()` asks the database for the players",
+                "Flask fills in the `index.html` template with the players",
+                "The finished page is sent back as the response"
+              ] },
+            { id: "5.3", type: "mc", label: "Flask",
+              stem: "What is Flask?",
+              options: ["A web framework", "A database program", "A web browser"], right: 0 },
+            { id: "5.4", type: "mc", label: "Shell script",
+              stem: "What is a shell script good for?",
+              options: [
+                "Drawing the page in the browser for each user",
+                "Making folders and files, and searching text in files",
+                "Storing all of the players in rows and columns"
+              ], right: 1 },
+            { id: "5.5", type: "mc", label: "mkdir static",
+              stem: "What does <code>mkdir static</code> do?",
+              options: [
+                "Deletes the folder called static forever",
+                "Moves you into the static folder",
+                "Makes a new folder called static"
+              ], right: 2 },
+            { id: "5.6", type: "mc", label: "Version control",
+              stem: "Why use version control?",
+              options: [
+                "It saves every change, so you can go back and share work",
+                "It makes your code run a lot faster on the web server",
+                "It checks all of your code for mistakes before it ever runs"
+              ], right: 0 },
+            { id: "5.7", type: "mc", label: "Open source",
+              stem: "What does open-source software mean?",
+              options: [
+                "It is free, but the code stays secret",
+                "Anyone can read, use and change the code",
+                "The software works on every kind of computer"
+              ], right: 1 },
+            { id: "5.8", type: "mc", label: "Shop owner's tool",
+              stem: "A shop owner who can't code wants an online store. What is the best tool?",
+              options: ["Flask and SQLite code", "Plain HTML and CSS", "A CMS, like WordPress"], right: 2 },
+            { id: "5.9", type: "explain", label: "Explain: what happens after Join",
+              stem: "On the Add me page, you type a name and email and press Join. What does the server do next?" }
+          ]
+        },
+        {
+          id: "6",
+          name: "Databases",
+          note: "This section uses <code>canteen.db</code>, your class database: students buying food and drinks at the school canteen.",
+          items: [
+            { id: "6.1", type: "mc", label: "Primary key",
+              stem: "What is a primary key?",
+              options: [
+                "A column that links each row to another table",
+                "A column whose value is different for every row",
+                "The first column of every table in the database"
+              ], right: 1 },
+            { id: "6.2", type: "read", label: "Read: WHERE with OR",
+              stem: "Here is the whole Students table, and a query. Which students come back?",
+              tables: [
+                { name: "Students",
+                  cols: ["Student_ID", "First_name", "Last_name", "Year_group"],
+                  rows: [
+                    ["1", "Liam", "Chen", "10"],
+                    ["2", "Ava", "Nguyen", "9"],
+                    ["3", "Noah", "Patel", "10"],
+                    ["4", "Mia", "Smith", "11"]
+                  ] }
+              ],
+              code: "SELECT First_name\nFROM Students\nWHERE Year_group = 10 OR Year_group = 11;",
+              options: ["Liam, Noah and Mia", "Only Liam and Noah", "No rows come back"],
+              right: 0 },
+            { id: "6.3", type: "sql", label: "Fix SELECT *",
+              stem: "The task says: show the first and last names of the students in Year 10. This query shows too much. Type the fixed query.",
+              tables: [
+                { name: "Students", cols: ["Student_ID", "First_name", "Last_name", "Year_group"] }
+              ],
+              code: "SELECT *\nFROM Students\nWHERE Year_group = 10;",
+              expected: "SELECT First_name, Last_name FROM Students WHERE Year_group = 10;" },
+            { id: "6.4", type: "sql", label: "Write: snacks Z to A",
+              stem: "Write a query that shows the names of the items in the Snacks category, from Z to A.",
+              tables: [
+                { name: "Items", cols: ["Item_ID", "Item_name", "Category", "Supplier_ID"] }
+              ],
+              expected: "SELECT Item_name FROM Items WHERE Category = 'Snacks' ORDER BY Item_name DESC;" },
+            { id: "6.5", type: "read", label: "Read: the match line",
+              stem: "This query uses two tables. Which line links each item to its supplier?",
+              tables: [
+                { name: "Items", cols: ["Item_ID", "Item_name", "Category", "Supplier_ID"] },
+                { name: "Suppliers", cols: ["Supplier_ID", "Supplier_name"] }
+              ],
+              code: "SELECT Items.Item_name, Suppliers.Supplier_name\nFROM Items, Suppliers\nWHERE Items.Supplier_ID = Suppliers.Supplier_ID\nORDER BY Items.Item_name;",
+              options: [
+                "The line starting with SELECT",
+                "The line starting with FROM",
+                "The line starting with WHERE"
+              ], right: 2 },
+            { id: "6.6", type: "read", label: "Read: COUNT with GROUP BY",
+              stem: "Here is a query. What does each row of the result tell you?",
+              tables: [
+                { name: "Items", cols: ["Item_ID", "Item_name", "Category", "Supplier_ID"] }
+              ],
+              code: "SELECT Category, COUNT(*) AS Number_of_items\nFROM Items\nGROUP BY Category;",
+              options: [
+                "One category and the total of its prices",
+                "One category and how many items it has",
+                "One item and how many students bought it"
+              ], right: 1 },
+            { id: "6.7", type: "sql", label: "Write: total sold per item",
+              stem: "Write a query that shows each item's name with the total number sold, highest total first. <code>Qty</code> is how many were sold in each row of Purchase_Items.",
+              tables: [
+                { name: "Items", cols: ["Item_ID", "Item_name", "Category", "Supplier_ID"] },
+                { name: "Purchase_Items", cols: ["Purchase_ID", "Item_ID", "Qty", "Sale_price"] }
+              ],
+              expected: "SELECT Items.Item_name, SUM(Purchase_Items.Qty) AS Total_sold FROM Items, Purchase_Items WHERE Items.Item_ID = Purchase_Items.Item_ID GROUP BY Items.Item_name ORDER BY Total_sold DESC;" },
+            { id: "6.8", type: "mc", label: "ORM",
+              stem: "Some apps never write SQL themselves. The code works with objects, like <code>student.First_name</code>, not tables, and a library writes the SQL for it. What is that kind of library called?",
+              options: ["An ORM", "A CMS", "An API"], right: 0 },
+            { id: "6.9", type: "explain", label: "Explain: GROUP BY",
+              stem: "What does GROUP BY do? Say it in your own words." }
+          ]
+        },
+        {
+          id: "7",
+          name: "Secure software (preview)",
+          note: "A preview of next term. Most of this is new, so guessing is expected. When you guess, tap Guessed.",
+          items: [
+            { id: "7.1", type: "mc", label: "Confidentiality",
+              stem: "What does confidentiality mean?",
+              options: [
+                "The data is there whenever you need it",
+                "Nobody can change the data without being noticed",
+                "Only the right people can see the data"
+              ], right: 2 },
+            { id: "7.2", type: "mc", label: "Flood of requests",
+              stem: "A site is knocked offline by a flood of requests. Which of these does the site lose?",
+              options: ["Availability", "Confidentiality", "Integrity"], right: 0 },
+            { id: "7.3", type: "mc", label: "Login box attack",
+              stem: "Someone types <code>' OR 1=1 --</code> into a login box. What kind of attack is this?",
+              options: ["Cross-site scripting", "SQL injection", "Password guessing"], right: 1 },
+            { id: "7.4", type: "mc", label: "Checking what was typed",
+              stem: "You check what a user typed before you use it. What is this called?",
+              options: ["Password hashing", "Data encryption", "Input validation"], right: 2 },
+            { id: "7.5", type: "mc", label: "Paid attack on own app",
+              stem: "You pay someone to attack your own app, to find its weak spots. What is this called?",
+              options: ["Penetration testing", "Unit testing", "Beta testing"], right: 0 },
+            { id: "7.6", type: "explain", label: "Explain: keeping data safe",
+              stem: "Name one thing a developer can do to keep users' data safe, and say why it works." }
+          ]
+        }
+      ];
+      /* DATA END */
+
+      var KEY = "skillCheckV1";
+      var CAP = 5 * 60 * 1000;
+      var SURE = [["sure", "Sure"], ["think", "Think so"], ["guess", "Guessed"]];
+      var AUTO = { mc: true, read: true, order: true, match: true };
+      var root = document.getElementById("sc");
+
+      var byId = {};
+      SECTIONS.forEach(function (s, i) {
+        s.num = i + 1;
+        s.items.forEach(function (q) {
+          q.section = s;
+          byId[q.id] = q;
+        });
+      });
+
+      // ---------- Saving ----------
+      // Everything is wrapped in try/catch, so the page still works when
+      // storage is blocked. Answers then only last until the tab closes.
+
+      function blank() {
+        return { v: 1, started: false, cur: null, ans: {}, finishedAt: null };
+      }
+
+      function load() {
+        try {
+          var saved = JSON.parse(localStorage.getItem(KEY));
+          if (saved && saved.v === 1 && saved.ans) {
+            return saved;
+          }
+        } catch (e) {
+          // Ignore: start fresh.
+        }
+        return blank();
+      }
+
+      function save() {
+        try {
+          localStorage.setItem(KEY, JSON.stringify(state));
+        } catch (e) {
+          // Ignore: answers just won't be remembered.
+        }
+      }
+
+      function storageWorks() {
+        try {
+          localStorage.setItem(KEY + "-test", "1");
+          localStorage.removeItem(KEY + "-test");
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      var state = load();
+
+      function rec(id) {
+        if (!state.ans[id]) {
+          state.ans[id] = { t: 0 };
+        }
+        return state.ans[id];
+      }
+
+      // ---------- Answered, right, wrong ----------
+
+      function hasAnswer(q, r) {
+        if (!r || r.a === undefined || r.a === null) {
+          return false;
+        }
+        if (q.type === "mc" || q.type === "read") {
+          return typeof r.a === "number";
+        }
+        if (q.type === "order") {
+          return r.a.length === q.steps.length;
+        }
+        if (q.type === "match") {
+          return r.a.length === q.items.length && r.a.every(function (x) {
+            return typeof x === "number";
+          });
+        }
+        return typeof r.a === "string" && r.a.trim() !== "";
+      }
+
+      function isAnswered(q) {
+        var r = state.ans[q.id];
+        if (!r) {
+          return false;
+        }
+        if (q.type === "explain") {
+          return Boolean(r.done);
+        }
+        if (q.type === "sql" && r.skipped) {
+          return true;
+        }
+        return Boolean(r.sure) && hasAnswer(q, r);
+      }
+
+      function isRight(q, r) {
+        if (q.type === "mc" || q.type === "read") {
+          return r.a === q.right;
+        }
+        if (q.type === "order") {
+          return r.a.every(function (step, place) {
+            return step === place;
+          });
+        }
+        return q.items.every(function (item, i) {
+          return r.a[i] === item.right;
+        });
+      }
+
+      function countAnswered(s) {
+        return s.items.filter(isAnswered).length;
+      }
+
+      function sectionDone(s) {
+        return countAnswered(s) === s.items.length;
+      }
+
+      function allDone() {
+        return SECTIONS.every(sectionDone);
+      }
+
+      // ---------- Active time ----------
+      // Time on a question screen counts only while the tab is showing,
+      // and one question never counts for more than 5 minutes.
+
+      var timing = null;
+
+      function flushTime() {
+        if (!timing || timing.since === null) {
+          return;
+        }
+        var now = Date.now();
+        var r = rec(timing.id);
+        r.t = Math.min((r.t || 0) + (now - timing.since), CAP);
+        timing.since = now;
+      }
+
+      function startTimer(q) {
+        stopTimer();
+        timing = { id: q.id, since: document.hidden ? null : Date.now() };
+      }
+
+      function stopTimer() {
+        flushTime();
+        timing = null;
+        save();
+      }
+
+      document.addEventListener("visibilitychange", function () {
+        if (!timing) {
+          return;
+        }
+        if (document.hidden) {
+          flushTime();
+          timing.since = null;
+          save();
+        } else {
+          timing.since = Date.now();
+        }
+      });
+
+      window.addEventListener("pagehide", function () {
+        flushTime();
+        save();
+      });
+
+      setInterval(function () {
+        if (timing && timing.since !== null) {
+          flushTime();
+          save();
+        }
+      }, 15000);
+
+      // ---------- Building the page ----------
+
+      function el(tag, attrs, kids) {
+        var node = document.createElement(tag);
+        Object.keys(attrs || {}).forEach(function (name) {
+          var value = attrs[name];
+          if (name === "text") {
+            node.textContent = value;
+          } else if (name === "html") {
+            node.innerHTML = value;
+          } else if (name === "class") {
+            node.className = value;
+          } else if (name.indexOf("on") === 0) {
+            node.addEventListener(name.slice(2), value);
+          } else if (value !== null && value !== undefined && value !== false) {
+            node.setAttribute(name, value === true ? "" : value);
+          }
+        });
+        (kids || []).forEach(function (kid) {
+          if (kid) {
+            node.appendChild(typeof kid === "string" ? document.createTextNode(kid) : kid);
+          }
+        });
+        return node;
+      }
+
+      // Plain text with `backticks` around code.
+      function rich(text) {
+        var frag = document.createDocumentFragment();
+        text.split("`").forEach(function (part, i) {
+          if (part === "") {
+            return;
+          }
+          frag.appendChild(i % 2 ? el("code", { text: part }) : document.createTextNode(part));
+        });
+        return frag;
+      }
+
+      function plain(text) {
+        return text.replace(/`/g, "");
+      }
+
+      function button(text, onclick, extra) {
+        var attrs = { type: "button", class: "button" + (extra ? " " + extra : ""), onclick: onclick };
+        return el("button", attrs, [text]);
+      }
+
+      // Swaps in a new screen and puts focus on its heading.
+      function show(kids) {
+        root.innerHTML = "";
+        kids.forEach(function (kid) {
+          if (kid) {
+            root.appendChild(kid);
+          }
+        });
+        window.scrollTo(0, 0);
+        var heading = root.querySelector("[tabindex='-1']");
+        if (heading) {
+          heading.focus({ preventScroll: true });
+        }
+      }
+
+      // ---------- Start screen ----------
+
+      function showStart() {
+        var notes = [
+          el("h2", { tabindex: "-1", text: "Before you start" }),
+          el("p", { class: "hook", text: "This is not a test, and nothing here counts for marks. It finds out what you already know, so the next lessons can teach what you don't." }),
+          el("p", { text: "Guessing is fine. After each answer, tap Sure, Think so or Guessed. Being honest about that is the most useful part." }),
+          el("p", { text: "You won't see whether your answers are right. That's on purpose." }),
+          el("p", { text: "There are seven sections, about 5 minutes each. Do them in any order. Stop any time and come back later: your answers are saved in this browser." }),
+          el("p", { text: "At the end you copy a short report and send it back." })
+        ];
+        if (!storageWorks()) {
+          notes.push(el("p", { class: "sc-message", text: "This browser won't save your answers, so they'll be lost if you close the page. Try to finish a section in one go." }));
+        }
+        notes.push(el("div", { class: "sc-actions" }, [
+          button("Start", function () {
+            state.started = true;
+            save();
+            showMenu("");
+          }, "sc-main")
+        ]));
+        show(notes);
+      }
+
+      // ---------- Section menu ----------
+
+      function showMenu(message) {
+        state.cur = null;
+        save();
+        var list = el("ol", { class: "sc-menu" });
+        SECTIONS.forEach(function (s) {
+          var n = countAnswered(s);
+          var m = s.items.length;
+          var status;
+          var action;
+          if (n === m) {
+            status = "All " + m + " answered";
+            action = el("span", { class: "done-badge", text: "Done" });
+          } else if (n > 0 || anyStarted(s)) {
+            status = "In progress: " + n + " of " + m;
+            action = button("Carry on", function () { openSection(s); });
+            action.setAttribute("aria-label", "Carry on with " + s.name);
+          } else {
+            status = "Not started";
+            action = button("Start", function () { openSection(s); });
+            action.setAttribute("aria-label", "Start " + s.name);
+          }
+          list.appendChild(el("li", {}, [
+            el("span", { class: "course-num", "aria-hidden": "true", text: String(s.num) }),
+            el("div", {}, [
+              el("p", { class: "sc-menu-name", text: s.name }),
+              el("p", { class: "sc-menu-status", text: status })
+            ]),
+            action
+          ]));
+        });
+
+        var done = allDone();
+        show([
+          el("h2", { tabindex: "-1", text: done ? "All seven sections done" : "Pick a section" }),
+          el("p", { class: "sc-message", role: "status", text: message || "" }),
+          done ? null : el("p", { text: "Any order is fine. Each one takes about 5 minutes." }),
+          list,
+          el("div", { class: "sc-actions" }, [
+            button(done ? "See your report" : "Make report so far", function () { showReport(); }, done ? "sc-main" : ""),
+            el("button", { type: "button", class: "sc-quiet", onclick: startAgain, text: "Start again" })
+          ])
+        ]);
+      }
+
+      function anyStarted(s) {
+        return s.items.some(function (q) {
+          var r = state.ans[q.id];
+          return r && (r.t > 0 || r.sure || hasAnswer(q, r));
+        });
+      }
+
+      function startAgain() {
+        if (!window.confirm("Start again? This clears all your answers on this page.")) {
+          return;
+        }
+        stopTimer();
+        try {
+          localStorage.removeItem(KEY);
+        } catch (e) {
+          // Ignore.
+        }
+        state = blank();
+        showStart();
+      }
+
+      // ---------- A section ----------
+
+      function openSection(s) {
+        var next = s.items.filter(function (q) {
+          return !isAnswered(q);
+        })[0];
+        if (!next) {
+          finishSection(s);
+          return;
+        }
+        state.cur = s.id;
+        save();
+        showQuestion(s, next);
+      }
+
+      function finishSection(s) {
+        stopTimer();
+        if (allDone()) {
+          if (!state.finishedAt) {
+            state.finishedAt = new Date().toISOString();
+          }
+          state.cur = null;
+          save();
+          showReport();
+          return;
+        }
+        showMenu("You finished " + s.name + ". Pick another section, or stop here and come back later.");
+      }
+
+      function showQuestion(s, q) {
+        var place = s.items.indexOf(q) + 1;
+        var total = s.items.length;
+        var r = rec(q.id);
+        var isLast = place === total;
+
+        var next = button(isLast ? "Finish section" : "Next", function () {
+          if (q.type === "explain") {
+            r.a = box.value;
+            r.done = true;
+          }
+          if (!isAnswered(q)) {
+            return;
+          }
+          stopTimer();
+          openSection(s);
+        }, "sc-main");
+        var hint = el("p", { class: "sc-hint", "aria-live": "polite" });
+
+        function update() {
+          flushTime();
+          save();
+          if (q.type === "explain") {
+            return;
+          }
+          var ready = isAnswered(q);
+          next.disabled = !ready;
+          if (ready) {
+            hint.textContent = "";
+          } else if (q.type === "order") {
+            hint.textContent = HINTS.order;
+          } else if (!hasAnswer(q, r)) {
+            hint.textContent = r.sure ? AFTER_SURE[q.type] : HINTS[q.type];
+          } else {
+            hint.textContent = "Now tap how sure you are.";
+          }
+        }
+
+        var card = el("section", { class: "sc-card", "aria-labelledby": "sc-stem" }, [
+          el("h2", { id: "sc-stem", class: "sc-stem", tabindex: "-1", html: q.stem })
+        ]);
+        (q.tables || []).forEach(function (t) {
+          card.appendChild(t.rows ? dbTable(t) : columnsLine(t));
+        });
+        if (q.code) {
+          card.appendChild(el("pre", {}, [el("code", {}, q.code.split("\n").map(function (line) {
+            return el("span", { class: "sc-line", text: line || " " });
+          }))]));
+        }
+
+        var box = null;
+        if (q.type === "mc" || q.type === "read") {
+          card.appendChild(optionsBlock(q, r, update));
+        } else if (q.type === "order") {
+          card.appendChild(orderBlock(q, r, update));
+        } else if (q.type === "match") {
+          card.appendChild(matchBlock(q, r, update));
+        } else {
+          box = el("textarea", {
+            id: "sc-typed",
+            class: "sc-text" + (q.type === "sql" ? " sc-sql" : ""),
+            rows: q.type === "sql" ? "6" : "5",
+            spellcheck: q.type === "sql" ? "false" : "true",
+            autocapitalize: q.type === "sql" ? "off" : "sentences",
+            autocomplete: "off",
+            oninput: function () {
+              r.a = box.value;
+              update();
+            }
+          });
+          box.value = typeof r.a === "string" ? r.a : "";
+          card.appendChild(el("label", { class: "sc-label", for: "sc-typed",
+            text: q.type === "sql" ? "Type your query:" : "Two or three sentences is plenty. You can leave it empty if you're stuck." }));
+          card.appendChild(box);
+        }
+
+        if (q.type !== "explain") {
+          card.appendChild(sureBlock(r, update));
+        }
+
+        var actions = [next];
+        if (q.type === "sql") {
+          actions.push(el("button", { type: "button", class: "sc-quiet", text: "Skip, I can't write this yet",
+            onclick: function () {
+              r.skipped = true;
+              stopTimer();
+              openSection(s);
+            } }));
+        }
+        actions.push(el("button", { type: "button", class: "sc-quiet", text: "Stop for now",
+          onclick: function () {
+            stopTimer();
+            showMenu("Your answers are saved. Come back any time.");
+          } }));
+        card.appendChild(el("div", { class: "sc-actions" }, actions));
+        card.appendChild(hint);
+
+        show([
+          el("p", { class: "sc-crumb", text: "Section " + s.num + " of " + SECTIONS.length + ": " + s.name }),
+          el("div", { class: "sc-progress" }, [
+            el("p", { text: q.type === "explain" ? "Last one: in your own words" : "Question " + place + " of " + total }),
+            el("div", { class: "sc-bar", "aria-hidden": "true" }, [
+              el("span", { style: "width: " + Math.round((place - 1) / total * 100) + "%" })
+            ])
+          ]),
+          s.note ? el("aside", { class: "in-app" }, [el("p", { html: s.note })]) : null,
+          card
+        ]);
+        startTimer(q);
+        update();
+      }
+
+      var HINTS = {
+        mc: "Choose an answer, then tap how sure you are.",
+        read: "Choose an answer, then tap how sure you are.",
+        order: "When the order looks right, tap how sure you are.",
+        match: "Choose one for every line, then tap how sure you are.",
+        sql: "Type your query, then tap how sure you are."
+      };
+
+      // The same hints for when he taps how sure first.
+      var AFTER_SURE = {
+        mc: "Now choose an answer.",
+        read: "Now choose an answer.",
+        match: "Now choose one for every line.",
+        sql: "Now type your query."
+      };
+
+      // ---------- Answer blocks ----------
+
+      function optionsBlock(q, r, update) {
+        var set = el("fieldset", { class: "sc-fieldset sc-options" }, [
+          el("legend", { class: "visually-hidden", text: "Choose one answer" })
+        ]);
+        var labels = [];
+        q.options.forEach(function (text, i) {
+          var input = el("input", { type: "radio", name: "sc-opt", value: String(i) });
+          input.checked = r.a === i;
+          var label = el("label", { class: r.a === i ? "chosen" : "" }, [input, el("span", {}, [rich(text)])]);
+          input.addEventListener("change", function () {
+            r.a = i;
+            labels.forEach(function (l, j) {
+              l.classList.toggle("chosen", j === i);
+            });
+            update();
+          });
+          labels.push(label);
+          set.appendChild(label);
+        });
+        return set;
+      }
+
+      function sureBlock(r, update) {
+        var buttons = [];
+        var row = el("div", { class: "sc-row", role: "group", "aria-labelledby": "sc-sure-label" });
+        SURE.forEach(function (pair) {
+          var b = el("button", { type: "button", class: "button", "aria-pressed": String(r.sure === pair[0]), text: pair[1] });
+          b.addEventListener("click", function () {
+            r.sure = pair[0];
+            buttons.forEach(function (other) {
+              other.setAttribute("aria-pressed", String(other === b));
+            });
+            update();
+          });
+          buttons.push(b);
+          row.appendChild(b);
+        });
+        return el("div", { class: "sc-sure" }, [
+          el("p", { id: "sc-sure-label", class: "sc-sure-label", text: "How sure are you?" }),
+          row
+        ]);
+      }
+
+      // Steps start shuffled (never already in order). Each move is saved.
+      function orderBlock(q, r, update) {
+        if (!Array.isArray(r.a) || r.a.length !== q.steps.length) {
+          r.a = startingOrder(q.steps.length);
+          r.moved = false;
+        }
+        var wrap = el("div", {});
+        var list = el("ol", { class: "sc-order" });
+        var status = el("p", { class: "visually-hidden", "aria-live": "polite" });
+        wrap.appendChild(el("p", { class: "sc-hint", text: "Use the arrows to move a step up or down." }));
+        wrap.appendChild(list);
+        wrap.appendChild(status);
+
+        function draw(movedTo, dir) {
+          list.innerHTML = "";
+          r.a.forEach(function (step, i) {
+            var text = q.steps[step];
+            var up = el("button", { type: "button", "aria-label": "Move up: " + plain(text), text: "\u2191" });
+            var down = el("button", { type: "button", "aria-label": "Move down: " + plain(text), text: "\u2193" });
+            up.disabled = i === 0;
+            down.disabled = i === r.a.length - 1;
+            up.addEventListener("click", function () { move(i, -1); });
+            down.addEventListener("click", function () { move(i, 1); });
+            var item = el("li", { class: i === movedTo ? "moved" : "" }, [
+              el("span", { class: "sc-step-num", "aria-hidden": "true", text: String(i + 1) }),
+              el("span", { class: "sc-step-text" }, [rich(text)]),
+              el("span", { class: "sc-move" }, [up, down])
+            ]);
+            list.appendChild(item);
+            if (i === movedTo) {
+              var keep = dir < 0 ? up : down;
+              (keep.disabled ? (dir < 0 ? down : up) : keep).focus();
+              setTimeout(function () { item.classList.remove("moved"); }, 600);
+            }
+          });
+        }
+
+        function move(i, dir) {
+          var j = i + dir;
+          var tmp = r.a[i];
+          r.a[i] = r.a[j];
+          r.a[j] = tmp;
+          r.moved = true;
+          draw(j, dir);
+          status.textContent = "Moved to place " + (j + 1) + " of " + r.a.length + ".";
+          update();
+        }
+
+        draw(-1, 0);
+        return wrap;
+      }
+
+      function startingOrder(n) {
+        var order;
+        do {
+          order = [];
+          for (var i = 0; i < n; i++) {
+            order.push(i);
+          }
+          for (var k = n - 1; k > 0; k--) {
+            var j = Math.floor(Math.random() * (k + 1));
+            var tmp = order[k];
+            order[k] = order[j];
+            order[j] = tmp;
+          }
+        } while (order.every(function (x, i) { return x === i; }));
+        return order;
+      }
+
+      function matchBlock(q, r, update) {
+        if (!Array.isArray(r.a) || r.a.length !== q.items.length) {
+          r.a = q.items.map(function () { return null; });
+        }
+        var list = el("ul", { class: "sc-match" });
+        q.items.forEach(function (item, i) {
+          var nameId = "sc-item-" + i;
+          var row = el("div", { class: "sc-row", role: "group", "aria-labelledby": nameId });
+          var buttons = [];
+          q.choices.forEach(function (choice, c) {
+            var b = el("button", { type: "button", class: "button", "aria-pressed": String(r.a[i] === c) }, [rich(choice)]);
+            b.addEventListener("click", function () {
+              r.a[i] = c;
+              buttons.forEach(function (other) {
+                other.setAttribute("aria-pressed", String(other === b));
+              });
+              update();
+            });
+            buttons.push(b);
+            row.appendChild(b);
+          });
+          list.appendChild(el("li", {}, [
+            el("p", { id: nameId, class: "sc-match-item" }, [rich(item.text)]),
+            row
+          ]));
+        });
+        return list;
+      }
+
+      function dbTable(t) {
+        var head = el("tr", {}, t.cols.map(function (c) {
+          var th = el("th", { scope: "col" });
+          c.split("_").forEach(function (part, i) {
+            if (i > 0) {
+              th.appendChild(document.createTextNode("_"));
+              th.appendChild(el("wbr"));
+            }
+            th.appendChild(document.createTextNode(part));
+          });
+          return th;
+        }));
+        var body = el("tbody", {}, t.rows.map(function (row) {
+          return el("tr", {}, row.map(function (cell) {
+            return el("td", { text: cell });
+          }));
+        }));
+        return el("div", { class: "sc-table-wrap" }, [
+          el("table", { class: "db-table" }, [
+            el("caption", { text: "The " + t.name + " table" }),
+            el("thead", {}, [head]),
+            body
+          ])
+        ]);
+      }
+
+      function columnsLine(t) {
+        var p = el("p", { class: "sc-cols" }, [el("strong", { text: t.name + " columns: " })]);
+        t.cols.forEach(function (c, i) {
+          if (i > 0) {
+            p.appendChild(document.createTextNode(", "));
+          }
+          p.appendChild(el("code", { text: c }));
+        });
+        return p;
+      }
+
+      // ---------- The report ----------
+
+      var MONTHS = ["January", "February", "March", "April", "May", "June", "July",
+        "August", "September", "October", "November", "December"];
+
+      function formatDate(iso) {
+        var d = iso ? new Date(iso) : new Date();
+        return d.getDate() + " " + MONTHS[d.getMonth()] + " " + d.getFullYear();
+      }
+
+      function formatTime(ms) {
+        var secs = Math.round(ms / 1000);
+        var mins = Math.floor(secs / 60);
+        return mins + " min " + (secs % 60) + " s";
+      }
+
+      // His typed text, with phone punctuation turned into plain ASCII.
+      function ascii(text) {
+        return text
+          .replace(/[\u2018\u2019\u201A\u2032]/g, "'")
+          .replace(/[\u201C\u201D\u201E\u2033]/g, "\"")
+          .replace(/[\u2013\u2014\u2212]/g, "-")
+          .replace(/\u2026/g, "...")
+          .replace(/\u00A0/g, " ");
+      }
+
+      function indent(text) {
+        return ascii(text).replace(/\r\n?/g, "\n").split("\n").map(function (line) {
+          return "    " + line;
+        }).join("\n");
+      }
+
+      function sureWord(r) {
+        var found = SURE.filter(function (pair) { return pair[0] === r.sure; })[0];
+        return found ? found[1] : "no answer for how sure";
+      }
+
+      function buildReport() {
+        var lines = [];
+        var flags = { wrong: [], guessed: [], sure: [], missing: [] };
+        var right = 0;
+        var autoTotal = 0;
+        var totalTime = 0;
+        var sectionLines = [];
+
+        SECTIONS.forEach(function (s) {
+          var sRight = 0;
+          var sAuto = 0;
+          var sHand = 0;
+          var sTime = 0;
+          var out = [];
+          s.items.forEach(function (q) {
+            var r = state.ans[q.id] || { t: 0 };
+            sTime += r.t || 0;
+            var head = q.id + " " + q.label;
+            if (AUTO[q.type]) {
+              sAuto += 1;
+            } else {
+              sHand += 1;
+            }
+            if (!isAnswered(q)) {
+              out.push(head + " | not answered");
+              flags.missing.push(q.id);
+              return;
+            }
+            if (q.type === "explain" || q.type === "sql") {
+              var said = q.type === "sql" && r.skipped ? "" : (r.a || "");
+              var bits = [head, "TO MARK BY HAND"];
+              if (q.type === "sql") {
+                bits.push(r.skipped ? "skipped" : sureWord(r));
+              }
+              out.push(bits.join(" | "));
+              out.push(said.trim() === "" ? "    " + (r.skipped ? "(skipped)" : "(left empty)") : indent(said.trim()));
+              if (q.type === "sql") {
+                out.push("    Expected: " + q.expected);
+              }
+              return;
+            }
+            var ok = isRight(q, r);
+            if (ok) {
+              sRight += 1;
+            } else {
+              flags.wrong.push(q.id);
+            }
+            var flag = "";
+            if (ok && r.sure === "guess") {
+              flag = " | RIGHT but guessed";
+              flags.guessed.push(q.id);
+            } else if (!ok && r.sure === "sure") {
+              flag = " | WRONG but sure";
+              flags.sure.push(q.id);
+            }
+            var verdict = (ok ? "RIGHT" : "WRONG") + " | " + sureWord(r) + flag;
+            if (q.type === "mc" || q.type === "read") {
+              out.push(head + " | " + plain(q.options[r.a]) + " | " + verdict);
+            } else if (q.type === "order") {
+              out.push(head + " | his order below | " + verdict);
+              r.a.forEach(function (step, i) {
+                var note = step === i ? "" : "  (belongs at " + (step + 1) + ")";
+                out.push("    " + (i + 1) + ". " + plain(q.steps[step]) + note);
+              });
+              if (!r.moved) {
+                out.push("    (left in the starting order, nothing moved)");
+              }
+            } else {
+              out.push(head + " | his choices below | " + verdict);
+              q.items.forEach(function (item, i) {
+                var note = r.a[i] === item.right ? "" : "  (wrong)";
+                out.push("    " + plain(item.text) + " -> " + plain(q.choices[r.a[i]]) + note);
+              });
+            }
+          });
+          right += sRight;
+          autoTotal += sAuto;
+          totalTime += sTime;
+          sectionLines.push("");
+          sectionLines.push("== " + s.num + ". " + s.name + " ==");
+          sectionLines.push("Score: " + sRight + " of " + sAuto + " auto-marked" +
+            (sHand ? ", plus " + sHand + " to mark by hand" : "") +
+            " | Time: " + formatTime(sTime));
+          sectionLines = sectionLines.concat(out);
+        });
+
+        var done = allDone();
+        lines.push("Web basics skill check");
+        lines.push(done ? "Finished: " + formatDate(state.finishedAt) :
+          "Not finished yet. Report made: " + formatDate(null));
+        lines.push("Right: " + right + " of " + autoTotal + " auto-marked questions");
+        lines.push("Total time: " + formatTime(totalTime));
+        lines = lines.concat(sectionLines);
+        lines.push("");
+        lines.push("== Summary of flags ==");
+        lines.push("Wrong: " + list(flags.wrong));
+        lines.push("Right but guessed: " + list(flags.guessed));
+        lines.push("Wrong but sure: " + list(flags.sure));
+        if (flags.missing.length) {
+          lines.push("Not answered: " + list(flags.missing));
+        }
+        return ascii(lines.join("\n"));
+      }
+
+      function list(ids) {
+        return ids.length ? ids.join(", ") : "none";
+      }
+
+      function showReport() {
+        stopTimer();
+        state.cur = null;
+        save();
+        var done = allDone();
+        var report = buildReport();
+        var copied = el("p", { class: "sc-copied", role: "status" });
+        var area = el("textarea", { id: "sc-report", class: "sc-text sc-report", readonly: true, rows: "16" });
+        area.value = report;
+
+        function copyReport() {
+          function said(ok) {
+            copied.textContent = ok ?
+              "Copied. Now paste it into a message." :
+              "That didn't copy. Select all the text in the box and copy it yourself.";
+          }
+          function fallback() {
+            area.focus();
+            area.select();
+            area.setSelectionRange(0, area.value.length);
+            var ok = false;
+            try {
+              ok = document.execCommand("copy");
+            } catch (e) {
+              ok = false;
+            }
+            said(ok);
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(report).then(function () { said(true); }, fallback);
+          } else {
+            fallback();
+          }
+        }
+
+        var buttons = [button("Copy report", copyReport, "sc-main")];
+        if (navigator.share) {
+          buttons.push(button("Share", function () {
+            navigator.share({ title: "Web basics skill check", text: report }).catch(function () {
+              // He closed the share sheet: nothing to do.
+            });
+          }));
+        }
+        buttons.push(button("Back to sections", function () { showMenu(""); }));
+
+        show([
+          el("h2", { tabindex: "-1", text: done ? "Thank you!" : "Your report so far" }),
+          el("p", { text: done ?
+            "That's all seven sections. Thanks for being honest about how sure you were: it's the most useful part." :
+            "Thanks! You can send this now and finish the rest later." }),
+          el("ul", { class: "sc-done-list" }, SECTIONS.map(function (s) {
+            return el("li", { text: s.name + ": answered " + countAnswered(s) + " of " + s.items.length });
+          })),
+          el("p", { text: "Copy the report below and send it back in a message. This page doesn't send it anywhere." }),
+          el("label", { class: "sc-label", for: "sc-report", text: "Your report" }),
+          area,
+          el("div", { class: "sc-actions" }, buttons),
+          copied
+        ]);
+      }
+
+      // ---------- Start up ----------
+
+      var current = state.cur && SECTIONS.filter(function (s) { return s.id === state.cur; })[0];
+      if (current && !sectionDone(current)) {
+        openSection(current);
+      } else if (state.started) {
+        showMenu("");
+      } else {
+        showStart();
+      }
+    })();
+  </script>
+</body>
+</html>
